@@ -1,0 +1,1048 @@
+<style>
+mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}
+.quiz-opt .opt-letter{flex-shrink:0;}
+.sm-strip{display:flex;gap:2px;font-family:'JetBrains Mono',monospace;margin:.12rem 0;width:max-content;align-items:center;}
+.sm-cell{width:21px;height:23px;flex:0 0 21px;display:flex;align-items:center;justify-content:center;border:1.5px solid #c9c2b3;border-radius:3px;background:#fffdf7;font-weight:700;font-size:.78rem;box-sizing:border-box;}
+.sm-cell.blank{border-color:transparent;background:transparent;}
+.sm-cell.ix{border:none;background:none;font-size:.56rem;color:var(--muted);font-weight:400;height:13px;}
+.sm-cell.ix.ptr{color:var(--accent);font-weight:700;}
+.sm-cell.win{background:#d6eaf8;border-color:#5b8db8;}
+.sm-cell.ok{background:#aed6f1;border-color:#2874a6;}
+.sm-cell.bad{background:#f5b7b1;border-color:#c0392b;}
+.sm-cell.cmp{box-shadow:inset 0 0 0 2px #f39c12;}
+.sm-cell.cur{border-color:#f39c12;border-width:3px;}
+.sm-cell.found{background:#a9dfbf;border-color:#1e8449;}
+.sm-cell.sp{background:#f9e79f;border-color:#b7950b;}
+.sm-cell.old{background:#e5e7e9;color:#7b7d7d;}
+.sm-cell.num{font-size:.66rem;}
+.sm-lab{flex:0 0 2.6em;font-size:.68rem;color:var(--muted);text-align:right;padding-right:.3em;font-family:'JetBrains Mono',monospace;}
+.sm-card{font-family:'JetBrains Mono',monospace;font-size:.74rem;line-height:1.5;background:#fffdf7;border:1px solid #e3ddd0;border-radius:6px;padding:.35rem .55rem;margin-top:.5rem;overflow-wrap:anywhere;}
+.sm-card .sep{border-top:1px solid #e3ddd0;margin-top:.2rem;padding-top:.15rem;}
+.sm-preset{font-size:.8rem;margin-bottom:.3rem;display:block;}
+.sm-preset select{max-width:100%;}
+.sm-legend .lg-swatch{border-radius:3px;border:1.5px solid transparent;}
+.sm-tab{border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.74rem;margin:.4rem auto;}
+.sm-tab th,.sm-tab td{border:1px solid #e3ddd0;min-width:1.7em;padding:.1rem .25rem;text-align:center;}
+.sm-tab th{background:#f6f1e7;font-weight:600;white-space:nowrap;}
+.sm-tab td.sm-v{background:#a9dfbf;}
+.sm-tab td.sm-sp{background:#f9e79f;}
+.sm-tab .sm-hi{background:#aed6f1;}
+.clrs-code.hs-idle{opacity:.45;}
+</style>
+<nav class="float-nav" id="floatNav"><div class="fn-title">章節導覽</div><a href="#intro" data-target="intro"><span class="fn-num">01</span><span class="fn-name">字串比對問題</span></a><a href="#naive" data-target="naive"><span class="fn-num">02</span><span class="fn-name">32.1 naive 比對</span></a><a href="#rabinkarp" data-target="rabinkarp"><span class="fn-num">03</span><span class="fn-name">32.2 Rabin-Karp</span></a><a href="#kmp" data-target="kmp"><span class="fn-num">04</span><span class="fn-name">32.4 KMP</span></a><a href="#pitfalls" data-target="pitfalls"><span class="fn-num">05</span><span class="fn-name">常見錯誤與反例</span></a><a href="#reference" data-target="reference"><span class="fn-num">06</span><span class="fn-name">本章速查表</span></a><a href="#cards" data-target="cards"><span class="fn-num">07</span><span class="fn-name">關鍵詞彙卡</span></a></nav><div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="orange">字串比對</span></h1><div class="subtitle">自主學習模組（3 小時）— String Matching（CLRS 4e 32.1, 32.2, 32.4）</div><div class="big-formula">naive｜Rabin-Karp｜KMP</div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀（自主學習模組）</div><p>這個模組沒有課堂講義，整頁就是教材，預計 3 小時。完成方式：依序讀完下面四節並逐步播放三個動畫，做完每節的自我檢測，最後完成練習 notebook <code>Flex_Strings.ipynb</code> 並繳交。本模組不列入考試範圍，完成紀錄計入「出席與小考」。</p>
+<div class="x-scroll"><table class="cmp-table"><tr><th>段落</th><th>內容</th><th>建議時間</th></tr><tr><td>01</td><td>問題定義、記號、Lemma 32.1</td><td>20 分鐘</td></tr><tr><td>02</td><td>NAIVE-STRING-MATCHER、圖 32.3</td><td>25 分鐘</td></tr><tr><td>03</td><td>Rabin-Karp：滾動雜湊、偽命中、圖 32.4</td><td>45 分鐘</td></tr><tr><td>04</td><td>KMP：前綴函數、攤還分析、正確性梗概</td><td>70 分鐘</td></tr><tr><td>05–07</td><td>常見錯誤、速查表、詞彙卡</td><td>20 分鐘</td></tr></table></div><div class="sg-links">
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/Flex_Strings.ipynb">練習 Flex_Strings</a>
+<a href="https://github.com/cormen/clrsPython">clrsPython</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#intro"><span class="toc-num">01</span>字串比對問題</a><a href="#naive"><span class="toc-num">02</span>32.1 naive 比對</a><a href="#rabinkarp"><span class="toc-num">03</span>32.2 Rabin-Karp</a><a href="#kmp"><span class="toc-num">04</span>32.4 KMP</a><a href="#pitfalls"><span class="toc-num">05</span>常見錯誤與反例</a><a href="#reference"><span class="toc-num">06</span>本章速查表</a><a href="#cards"><span class="toc-num">07</span>關鍵詞彙卡</a></div></div>
+
+<section id="intro"><h2>字串比對問題 <span class="sec-badge">§CLRS 32 引言</span></h2>
+<p>文書編輯器的「尋找」、在 DNA 序列中找特定片段、搜尋引擎找出含有查詢字詞的網頁，背後都是同一個問題：在一段文字中找出某個樣式（pattern）出現的所有位置。這就是字串比對（string matching）。</p>
+<h3>定義：有效位移</h3>
+<p>文字是長度 $n$ 的陣列 $T[1:n]$，樣式是長度 $m$ 的陣列 $P[1:m]$，$m\le n$。兩者的元素都是取自有限字母集 $\Sigma$ 的字元，例如 $\Sigma=\{0,1\}$ 或 $\Sigma=\{\mathtt{a},\mathtt{b},\ldots,\mathtt{z}\}$。若 $0\le s\le n-m$ 且 $T[s+1:s+m]=P[1:m]$，也就是對 $1\le j\le m$ 都有 $T[s+j]=P[j]$，就說 P 在 T 中以位移（shift）$s$ 出現，或說 P 從 T 的位置 $s+1$ 開始出現。這樣的 $s$ 是有效位移（valid shift），其餘的 $s$ 是無效位移。<strong>字串比對問題就是找出所有有效位移。</strong></p>
+<div class="viz-panel"><svg viewBox="0 0 340 108" width="100%" style="max-width:360px;display:block;margin:0 auto" role="img" aria-label="圖 32.1"><defs><marker id="ar321" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#555"/></marker></defs><text x="8" y="31" font-size="12" text-anchor="start" fill="#333">text T</text><rect x="70" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="80.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="90" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="100.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="110" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="120.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="130" y="16" width="20" height="22" fill="#aed6f1" stroke="#8a8578"/><text x="140.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="150" y="16" width="20" height="22" fill="#aed6f1" stroke="#8a8578"/><text x="160.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="170" y="16" width="20" height="22" fill="#aed6f1" stroke="#8a8578"/><text x="180.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="190" y="16" width="20" height="22" fill="#aed6f1" stroke="#8a8578"/><text x="200.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="210" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="220.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="230" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="240.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="250" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="260.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="270" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="280.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="290" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="300.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="310" y="16" width="20" height="22" fill="#fffdf7" stroke="#8a8578"/><text x="320.0" y="31.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="130" y="76" width="20" height="22" fill="#aed6f1" stroke="#8a8578"/><text x="140.0" y="91.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="150" y="76" width="20" height="22" fill="#aed6f1" stroke="#8a8578"/><text x="160.0" y="91.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="170" y="76" width="20" height="22" fill="#aed6f1" stroke="#8a8578"/><text x="180.0" y="91.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="190" y="76" width="20" height="22" fill="#aed6f1" stroke="#8a8578"/><text x="200.0" y="91.84" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="8" y="91" font-size="12" text-anchor="start" fill="#333">pattern P</text><line x1="140.0" y1="38" x2="140.0" y2="76" stroke="#2e86c1" stroke-width="1.5"/><line x1="160.0" y1="38" x2="160.0" y2="76" stroke="#2e86c1" stroke-width="1.5"/><line x1="180.0" y1="38" x2="180.0" y2="76" stroke="#2e86c1" stroke-width="1.5"/><line x1="200.0" y1="38" x2="200.0" y2="76" stroke="#2e86c1" stroke-width="1.5"/><line x1="70" y1="64" x2="127" y2="64" stroke="#555" marker-end="url(#ar321)"/><text x="100.0" y="59" font-size="12" text-anchor="middle" fill="#333" font-style="italic">s = 3</text></svg></div>
+<p>圖 32.1：$P=\mathtt{abaa}$、$T=\mathtt{abcabaabcabac}$。樣式只出現一次，位移 $s=3$；直線連接比對成功的字元，相符的字元塗成藍色。注意位移從 0 起算，位置從 1 起算：位移 3 代表 P 的第一個字元對齊 T[4]。</p>
+<h3>預處理與比對</h3>
+<p>除了 32.1 節的 naive 演算法，本章每個演算法都先根據樣式做一些預處理（preprocessing），再找出所有有效位移，後一階段稱為比對（matching）。總執行時間是預處理時間加上比對時間：</p>
+<div class="x-scroll"><table class="cmp-table"><tr><th>演算法</th><th>預處理時間</th><th>比對時間</th><th>本模組</th></tr><tr><td>Naive（32.1）</td><td>0</td><td>$O((n-m+1)m)$</td><td>學</td></tr><tr><td>Rabin-Karp（32.2）</td><td>$\Theta(m)$</td><td>$O((n-m+1)m)$</td><td>學</td></tr><tr><td>有限自動機（32.3）</td><td>$O(m\,|\Sigma|)$</td><td>$\Theta(n)$</td><td>只提一句</td></tr><tr><td>Knuth-Morris-Pratt（32.4）</td><td>$\Theta(m)$</td><td>$\Theta(n)$</td><td>學</td></tr><tr><td>後綴陣列（32.5）</td><td>$O(n\lg n)$</td><td>$O(m\lg n+km)$</td><td>不在範圍</td></tr></table></div>
+<p>Rabin-Karp 的最差情況和 naive 一樣，但平均與實務上好得多，也容易推廣到其他比對問題。有限自動機法先為樣式建一台專用的自動機，預處理 $O(m\,|\Sigma|)$、比對 $\Theta(n)$；KMP 保留 $\Theta(n)$ 的比對時間，又把預處理降到 $\Theta(m)$，本模組直接學 KMP。後綴陣列表中的 $k$ 是樣式出現的次數。</p>
+<h3>記號</h3>
+<p>$\Sigma^*$（讀作 sigma-star）是由 $\Sigma$ 的字元組成的所有有限長度字串的集合，長度 0 的空字串 $\varepsilon$ 也屬於 $\Sigma^*$。字串 $x$ 的長度記為 $|x|$；$x$ 與 $y$ 的串接（concatenation）記為 $xy$，長度 $|x|+|y|$。</p>
+<ul>
+<li><strong>前綴</strong>：若存在 $y\in\Sigma^*$ 使 $x=wy$，則 $w$ 是 $x$ 的前綴（prefix），記為 $w\sqsubset x$。此時 $|w|\le|x|$。</li>
+<li><strong>後綴</strong>：若存在 $y\in\Sigma^*$ 使 $x=yw$，則 $w$ 是 $x$ 的後綴（suffix），記為 $w\sqsupset x$，同樣 $|w|\le|x|$。</li>
+<li>例：$\mathtt{ab}\sqsubset\mathtt{abcca}$，$\mathtt{cca}\sqsupset\mathtt{abcca}$。若 $w\sqsubset x$ 且 $|w|\lt|x|$，$w$ 是 $x$ 的真前綴（proper prefix）；真後綴同理。</li>
+<li>空字串 $\varepsilon$ 是每個字串的前綴，也是每個字串的後綴。</li>
+<li>對任意字串 $x$、$y$ 與字元 $a$：$x\sqsupset y$ 若且唯若 $xa\sqsupset ya$。$\sqsubset$ 與 $\sqsupset$ 都具有遞移性。</li>
+</ul>
+<div class="thm-box"><div class="thm-label">LEMMA 32.1（OVERLAPPING-SUFFIX LEMMA，重疊後綴引理）</div><p>設 $x$、$y$、$z$ 是字串，且 $x\sqsupset z$、$y\sqsupset z$。若 $|x|\le|y|$，則 $x\sqsupset y$；若 $|x|\ge|y|$，則 $y\sqsupset x$；若 $|x|=|y|$，則 $x=y$。</p></div>
+<div class="viz-panel"><svg viewBox="0 0 490 236" width="100%" style="max-width:520px;display:block;margin:0 auto" role="img" aria-label="圖 32.2"><defs><marker id="ar322" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#666"/></marker></defs><text x="104" y="22" font-size="13" text-anchor="end" fill="#333" font-style="italic">x</text><rect x="110" y="8" width="40" height="20" fill="#aed6f1" stroke="#333"/><text x="24" y="62" font-size="13" text-anchor="end" fill="#333" font-style="italic">z</text><rect x="30" y="48" width="40" height="20" fill="#fdebd0" stroke="#333"/><rect x="70" y="48" width="80" height="20" fill="#aed6f1" stroke="#333"/><text x="64" y="102" font-size="13" text-anchor="end" fill="#333" font-style="italic">y</text><rect x="70" y="88" width="80" height="20" fill="#aed6f1" stroke="#333"/><line x1="140" y1="28" x2="140" y2="48" stroke="#2e86c1"/><line x1="120" y1="28" x2="120" y2="48" stroke="#2e86c1"/><line x1="140" y1="68" x2="140" y2="88" stroke="#2e86c1"/><line x1="120" y1="68" x2="120" y2="88" stroke="#2e86c1"/><line x1="100" y1="68" x2="100" y2="88" stroke="#2e86c1"/><line x1="80" y1="68" x2="80" y2="88" stroke="#2e86c1"/><line x1="110" y1="116" x2="110" y2="138" stroke="#666" stroke-width="2" marker-end="url(#ar322)"/><text x="104" y="160" font-size="13" text-anchor="end" fill="#333" font-style="italic">x</text><rect x="110" y="146" width="40" height="20" fill="#aed6f1" stroke="#333"/><text x="64" y="200" font-size="13" text-anchor="end" fill="#333" font-style="italic">y</text><rect x="70" y="186" width="40" height="20" fill="#fdebd0" stroke="#333"/><rect x="110" y="186" width="40" height="20" fill="#aed6f1" stroke="#333"/><line x1="140" y1="166" x2="140" y2="186" stroke="#2e86c1"/><line x1="120" y1="166" x2="120" y2="186" stroke="#2e86c1"/><text x="90" y="228" font-size="12" text-anchor="middle" fill="#333">(a)</text><text x="224" y="22" font-size="13" text-anchor="end" fill="#333" font-style="italic">x</text><rect x="230" y="8" width="80" height="20" fill="#aed6f1" stroke="#333"/><text x="184" y="62" font-size="13" text-anchor="end" fill="#333" font-style="italic">z</text><rect x="190" y="48" width="40" height="20" fill="#fdebd0" stroke="#333"/><rect x="230" y="48" width="80" height="20" fill="#aed6f1" stroke="#333"/><text x="264" y="102" font-size="13" text-anchor="end" fill="#333" font-style="italic">y</text><rect x="270" y="88" width="40" height="20" fill="#aed6f1" stroke="#333"/><line x1="300" y1="28" x2="300" y2="48" stroke="#2e86c1"/><line x1="280" y1="28" x2="280" y2="48" stroke="#2e86c1"/><line x1="260" y1="28" x2="260" y2="48" stroke="#2e86c1"/><line x1="240" y1="28" x2="240" y2="48" stroke="#2e86c1"/><line x1="300" y1="68" x2="300" y2="88" stroke="#2e86c1"/><line x1="280" y1="68" x2="280" y2="88" stroke="#2e86c1"/><line x1="270" y1="116" x2="270" y2="138" stroke="#666" stroke-width="2" marker-end="url(#ar322)"/><text x="224" y="160" font-size="13" text-anchor="end" fill="#333" font-style="italic">x</text><rect x="230" y="146" width="40" height="20" fill="#fdebd0" stroke="#333"/><rect x="270" y="146" width="40" height="20" fill="#aed6f1" stroke="#333"/><text x="264" y="200" font-size="13" text-anchor="end" fill="#333" font-style="italic">y</text><rect x="270" y="186" width="40" height="20" fill="#aed6f1" stroke="#333"/><line x1="300" y1="166" x2="300" y2="186" stroke="#2e86c1"/><line x1="280" y1="166" x2="280" y2="186" stroke="#2e86c1"/><text x="250" y="228" font-size="12" text-anchor="middle" fill="#333">(b)</text><text x="404" y="22" font-size="13" text-anchor="end" fill="#333" font-style="italic">x</text><rect x="410" y="8" width="60" height="20" fill="#aed6f1" stroke="#333"/><text x="344" y="62" font-size="13" text-anchor="end" fill="#333" font-style="italic">z</text><rect x="350" y="48" width="60" height="20" fill="#fdebd0" stroke="#333"/><rect x="410" y="48" width="60" height="20" fill="#aed6f1" stroke="#333"/><text x="404" y="102" font-size="13" text-anchor="end" fill="#333" font-style="italic">y</text><rect x="410" y="88" width="60" height="20" fill="#aed6f1" stroke="#333"/><line x1="460" y1="28" x2="460" y2="48" stroke="#2e86c1"/><line x1="440" y1="28" x2="440" y2="48" stroke="#2e86c1"/><line x1="420" y1="28" x2="420" y2="48" stroke="#2e86c1"/><line x1="460" y1="68" x2="460" y2="88" stroke="#2e86c1"/><line x1="440" y1="68" x2="440" y2="88" stroke="#2e86c1"/><line x1="420" y1="68" x2="420" y2="88" stroke="#2e86c1"/><line x1="430" y1="116" x2="430" y2="138" stroke="#666" stroke-width="2" marker-end="url(#ar322)"/><text x="404" y="160" font-size="13" text-anchor="end" fill="#333" font-style="italic">x</text><rect x="410" y="146" width="60" height="20" fill="#aed6f1" stroke="#333"/><text x="404" y="200" font-size="13" text-anchor="end" fill="#333" font-style="italic">y</text><rect x="410" y="186" width="60" height="20" fill="#aed6f1" stroke="#333"/><line x1="460" y1="166" x2="460" y2="186" stroke="#2e86c1"/><line x1="440" y1="166" x2="440" y2="186" stroke="#2e86c1"/><line x1="420" y1="166" x2="420" y2="186" stroke="#2e86c1"/><text x="410" y="228" font-size="12" text-anchor="middle" fill="#333">(c)</text></svg></div>
+<p>圖 32.2 是這個引理的圖解證明。$x$ 與 $y$ 都是 $z$ 的後綴，所以兩者都和 $z$ 的右端對齊；藍色區域表示相同的字元。(a) $|x|\le|y|$：$x$ 落在 $y$ 的右端之內，是 $y$ 的後綴。(b) $|x|\ge|y|$：反過來 $y\sqsupset x$。(c) 長度相同時兩者完全重合。KMP 的正確性證明會用到這個引理。</p>
+<p>為了方便，把樣式的 $k$ 字元前綴 $P[1:k]$ 記為 $P[:k]$，所以 $P[:0]=\varepsilon$、$P[:m]=P$；文字的 $k$ 字元前綴記為 $T[:k]$。用這個記號，字串比對問題可以改寫成：找出所有滿足 $P\sqsupset T[:s+m]$ 的位移 $s$，$0\le s\le n-m$。</p>
+<p>本章的 pseudocode 把兩個等長字串的相等測試當成基本運算。比較由左往右進行、遇到第一個不同的字元就停下，所以測試 “x == y” 花 $\Theta(t)$ 時間，其中 $t$ 是同時滿足 $z\sqsubset x$ 與 $z\sqsubset y$ 的最長字串 $z$ 的長度，也就是比對成功的字元數。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 32.1 中 $T=\mathtt{abcabaabcabac}$（$n=13$）、$P=\mathtt{abaa}$（$m=4$）。下列敘述何者正確？</p><div class="quiz-options" id="in1Options"><div class="quiz-opt" data-correct="false" data-fb="位移 3 表示 P[1] 對齊 T[4]，不是 T[3]。位移從 0 起算，位置從 1 起算。" onclick="quizCheck('in1',this)"><span class="opt-letter">(A)</span><span class="opt-text">有效位移是 3，P[1] 對齊 T[3]</span></div><div class="quiz-opt" data-correct="true" data-fb="T[4..7] = abaa = P，所以 s = 3 有效；可能的位移是 0 到 n − m = 9，共 10 個。" onclick="quizCheck('in1',this)"><span class="opt-letter">(B)</span><span class="opt-text">有效位移是 3，可能的位移共有 10 個</span></div><div class="quiz-opt" data-correct="false" data-fb="T[1..4] = abca，第 3 個字元 c 與 P[3] = a 不符；而且 n − m + 1 = 10 才是位移的個數。" onclick="quizCheck('in1',this)"><span class="opt-letter">(C)</span><span class="opt-text">有效位移是 0，可能的位移共有 13 個</span></div></div><div class="quiz-feedback" id="in1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>設 $x\sqsupset z$、$y\sqsupset z$ 且 $|x|=2$、$|y|=5$。由 Lemma 32.1 可以推出什麼？</p><div class="quiz-options" id="in2Options"><div class="quiz-opt" data-correct="true" data-fb="兩者都對齊 z 的右端，較短的 x 落在 y 的最後 2 個字元上，所以 x 是 y 的後綴。" onclick="quizCheck('in2',this)"><span class="opt-letter">(A)</span><span class="opt-text">$x\sqsupset y$</span></div><div class="quiz-opt" data-correct="false" data-fb="後綴對齊的是右端。x 是 y 的最後 2 個字元，不一定是開頭 2 個字元。" onclick="quizCheck('in2',this)"><span class="opt-letter">(B)</span><span class="opt-text">$x\sqsubset y$</span></div><div class="quiz-opt" data-correct="false" data-fb="y 比 x 長，不可能是 x 的後綴。" onclick="quizCheck('in2',this)"><span class="opt-letter">(C)</span><span class="opt-text">$y\sqsupset x$</span></div></div><div class="quiz-feedback" id="in2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>依照 Ch32 引言的表，哪一個演算法的預處理是 Θ(m)、比對是 Θ(n)？</p><div class="quiz-options" id="in3Options"><div class="quiz-opt" data-correct="false" data-fb="Rabin-Karp 預處理 Θ(m)，但最差的比對時間和 naive 一樣是 Θ((n − m + 1)m)。" onclick="quizCheck('in3',this)"><span class="opt-letter">(A)</span><span class="opt-text">Rabin-Karp</span></div><div class="quiz-opt" data-correct="false" data-fb="有限自動機的比對是 Θ(n)，但預處理要 O(m|Σ|)。" onclick="quizCheck('in3',this)"><span class="opt-letter">(B)</span><span class="opt-text">有限自動機</span></div><div class="quiz-opt" data-correct="true" data-fb="KMP 只花 Θ(m) 算出前綴函數 π，比對時間仍是 Θ(n)。" onclick="quizCheck('in3',this)"><span class="opt-letter">(C)</span><span class="opt-text">Knuth-Morris-Pratt</span></div></div><div class="quiz-feedback" id="in3Feedback"></div></div>
+</section>
+
+<section id="naive"><h2>32.1 naive 字串比對演算法 <span class="sec-badge">§CLRS 32.1</span></h2>
+<p>NAIVE-STRING-MATCHER 對 $n-m+1$ 個可能的位移 $s$ 逐一檢查條件 $P[1:m]=T[s+1:s+m]$。</p>
+<div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">NAIVE-STRING-MATCHER(T, P, n, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for s = 0 to n − m</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[1 : m] == T[s + 1 : s + m]</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:8ch;">        print “Pattern occurs with shift” s</span></span></div>
+<p>第 1–3 行的 for 迴圈明確地考慮每一個位移。第 2 行的測試判斷目前的位移是否有效；這個測試隱含一個迴圈，逐一比較對應位置的字元，直到全部相符或遇到第一個不符為止。第 3 行印出每個有效位移。可以把 P 想成一塊模板，在文字旁邊一格一格往右滑，記下模板上每個字元都和文字相同的那些位移。</p>
+<div class="viz-panel"><svg viewBox="0 0 330 200" width="100%" style="max-width:390px;display:block;margin:0 auto" role="img" aria-label="圖 32.3"><rect x="44" y="8" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="53.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="62" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="71.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="80" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="89.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="98" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="107.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="116" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="125.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="134" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="143.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="44" y="50" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="53.0" y="64.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="62" y="50" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="71.0" y="64.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="80" y="50" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="89.0" y="64.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><line x1="53.0" y1="28" x2="53.0" y2="50" stroke="#2e86c1" stroke-width="1.5"/><polyline points="71,29 67,36.0 75,42.0 71,49" fill="none" stroke="#c0392b" stroke-width="1.6"/><text x="41" y="65" font-size="11" text-anchor="end" fill="#333" font-style="italic">s=0</text><text x="98" y="90" font-size="11" text-anchor="middle" fill="#333">(a)</text><rect x="204" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="213.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="222" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="240" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="249.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="258" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="267.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="276" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="285.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="294" y="8" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="303.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="222" y="50" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="64.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="240" y="50" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="249.0" y="64.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="258" y="50" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="267.0" y="64.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><polyline points="231,29 227,36.0 235,42.0 231,49" fill="none" stroke="#c0392b" stroke-width="1.6"/><text x="219" y="65" font-size="11" text-anchor="end" fill="#333" font-style="italic">s=1</text><text x="258" y="90" font-size="11" text-anchor="middle" fill="#333">(b)</text><rect x="44" y="106" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="53.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="62" y="106" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="71.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="80" y="106" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="89.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="98" y="106" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="107.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="116" y="106" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="125.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="134" y="106" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="143.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="80" y="148" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="89.0" y="162.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="98" y="148" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="107.0" y="162.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="116" y="148" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="125.0" y="162.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><line x1="89.0" y1="126" x2="89.0" y2="148" stroke="#2e86c1" stroke-width="1.5"/><line x1="107.0" y1="126" x2="107.0" y2="148" stroke="#2e86c1" stroke-width="1.5"/><line x1="125.0" y1="126" x2="125.0" y2="148" stroke="#2e86c1" stroke-width="1.5"/><text x="77" y="163" font-size="11" text-anchor="end" fill="#333" font-style="italic">s=2</text><text x="98" y="188" font-size="11" text-anchor="middle" fill="#333">(c)</text><rect x="204" y="106" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="213.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="222" y="106" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="240" y="106" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="249.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="258" y="106" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="267.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="276" y="106" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="285.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="294" y="106" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="303.0" y="120.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="258" y="148" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="267.0" y="162.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="276" y="148" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="285.0" y="162.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="294" y="148" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="303.0" y="162.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><line x1="267.0" y1="126" x2="267.0" y2="148" stroke="#2e86c1" stroke-width="1.5"/><polyline points="285,127 281,134.0 289,140.0 285,147" fill="none" stroke="#c0392b" stroke-width="1.6"/><text x="255" y="163" font-size="11" text-anchor="end" fill="#333" font-style="italic">s=3</text><text x="258" y="188" font-size="11" text-anchor="middle" fill="#333">(d)</text></svg></div>
+<p>圖 32.3：$P=\mathtt{aab}$、$T=\mathtt{acaabc}$，(a)–(d) 是 naive 演算法依序嘗試的四個對齊。藍色是比對成功的字元，紅色鋸齒線連接第一個不符的字元。四個位移分別比較了 2、1、3、2 個字元，共 8 次；只有 (c) 的 $s=2$ 是有效位移。</p>
+<h3>動畫一：滑動比對</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label class="sm-preset">輸入 <select id="nvPreset"><option value="fig">圖 32.3：T = acaabc，P = aab</option><option value="ex">Exercise 32.1-1：P = 0001</option><option value="worst">最差情況：T = a⁸，P = a⁴</option></select></label><div class="x-scroll" id="nvView"></div><div class="legend anim-legend sm-legend"><span class="legend-item"><span class="lg-swatch" style="background:#aed6f1;border-color:#2874a6"></span>比對成功</span><span class="legend-item"><span class="lg-swatch" style="background:#f5b7b1;border-color:#c0392b"></span>第一個不符</span><span class="legend-item"><span class="lg-swatch" style="background:#a9dfbf;border-color:#1e8449"></span>已找到的出現位置</span></div><div class="status-banner" id="nvStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="nvPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="nvPlayer.step()">單步</button><button class="btn btn-reset" onclick="nvPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="nvCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">NAIVE-STRING-MATCHER(T, P, n, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for s = 0 to n − m</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[1 : m] == T[s + 1 : s + m]</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:8ch;">        print “Pattern occurs with shift” s</span></span></div><div class="sm-card" id="nvInfo"></div></div></div>
+<p>第 2 行的隱含迴圈在動畫裡拆成一格一格：每一格比較一對字元。三個輸入分別是圖 32.3、Exercise 32.1-1（$T=\mathtt{000010001010001}$，有效位移 1、5、11，共 31 次比較）與最差情況。</p>
+<h3>執行時間</h3>
+<p>NAIVE-STRING-MATCHER 花 $O((n-m+1)m)$ 時間，而且這個界在最差情況下是緊的。考慮 $T=\mathtt{a}^n$（$n$ 個 a）與 $P=\mathtt{a}^m$：對 $n-m+1$ 個位移中的每一個，第 2 行的隱含迴圈都要比較 $m$ 次才能確認位移有效。所以最差執行時間是 $\Theta((n-m+1)m)$，當 $m=\lfloor n/2\rfloor$ 時是 $\Theta(n^2)$。naive 不做預處理，執行時間就等於比對時間。</p>
+<p>naive 的浪費在於：考慮下一個位移時，完全不理會前一個位移已經得到的文字資訊。例如 $P=\mathtt{aaab}$ 而 $s=0$ 是有效位移，那就知道 $T[4]=\mathtt{b}$，位移 1、2、3 都不可能有效，因為它們都會把 P 中的某個 a 對到 T[4]。後面兩節用不同方式利用這類資訊。</p>
+<p>Python 版把第 2 行寫成切片比較 <code>P == T[s:s + m]</code>；CLRS 的 $T[s+1:s+m]$ 對應 0 起算的 <code>T[s:s + m]</code>。另一個函式把隱含迴圈展開，逐一計算每個位移的比較次數，並檢查 $\mathtt{a}^n$ 上的總次數等於 $(n-m+1)m$。</p>
+<div class="code-tabs" id="ctNaive"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctNaive','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctNaive','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctNaive','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">NAIVE-STRING-MATCHER(T, P, n, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for s = 0 to n − m</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[1 : m] == T[s + 1 : s + m]</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:8ch;">        print “Pattern occurs with shift” s</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 32.1: NAIVE-STRING-MATCHER. CLRS T[j] is T[j - 1] here (0-indexed strings).</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">naive_string_matcher</span>(T, P):</span>
+<span class="line">    n, m = <span class="fn">len</span>(T), <span class="fn">len</span>(P)</span>
+<span class="line">    shifts = []</span>
+<span class="line">    <span class="kw">for</span> s in <span class="fn">range</span>(n - m + <span class="num">1</span>):            <span class="com"># line 1: for s = 0 to n - m</span></span>
+<span class="line">        <span class="kw">if</span> P == T[s:s + m]:               <span class="com"># line 2: P[1:m] == T[s+1:s+m]</span></span>
+<span class="line">            shifts.append(s)              <span class="com"># line 3: "Pattern occurs with shift" s</span></span>
+<span class="line">    <span class="kw">return</span> shifts</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">comparisons</span>(T, P):</span>
+<span class="line">    <span class="str">"""Spell out the implicit loop of line 2, which stops at the first mismatch."""</span></span>
+<span class="line">    n, m = <span class="fn">len</span>(T), <span class="fn">len</span>(P)</span>
+<span class="line">    per_shift = []</span>
+<span class="line">    <span class="kw">for</span> s in <span class="fn">range</span>(n - m + <span class="num">1</span>):</span>
+<span class="line">        j = <span class="num">0</span>                             <span class="com"># characters matched so far</span></span>
+<span class="line">        <span class="kw">while</span> j &lt; m and P[j] == T[s + j]:</span>
+<span class="line">            j += <span class="num">1</span></span>
+<span class="line">        per_shift.append(j <span class="kw">if</span> j == m <span class="kw">else</span> j + <span class="num">1</span>)   <span class="com"># + 1 for the mismatch</span></span>
+<span class="line">    <span class="kw">return</span> per_shift</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> T, P in [(<span class="str">"</span><span class="str">acaabc</span><span class="str">"</span>, <span class="str">"</span><span class="str">aab</span><span class="str">"</span>),                  <span class="com"># Figure 32.3</span></span>
+<span class="line">             (<span class="str">"</span><span class="str">000010001010001</span><span class="str">"</span>, <span class="str">"</span><span class="str">0001</span><span class="str">"</span>)]:       <span class="com"># Exercise 32.1-1</span></span>
+<span class="line">    c = comparisons(T, P)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">T = </span><span class="str">{</span>T<span class="str">}</span><span class="str">, P = </span><span class="str">{</span>P<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">"</span><span class="str">  valid shifts:</span><span class="str">"</span>, naive_string_matcher(T, P))</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">"</span><span class="str">  comparisons per shift:</span><span class="str">"</span>, c, <span class="str">"</span><span class="str">total</span><span class="str">"</span>, <span class="fn">sum</span>(c))</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Worst case: T = a^n, P = a^m, every shift is valid and costs m comparisons</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> n   m  comparisons  (n-m+1)m</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> n in (<span class="num">8</span>, <span class="num">16</span>, <span class="num">32</span>, <span class="num">64</span>):</span>
+<span class="line">    m = n // <span class="num">2</span></span>
+<span class="line">    total = <span class="fn">sum</span>(comparisons(<span class="str">"</span><span class="str">a</span><span class="str">"</span> * n, <span class="str">"</span><span class="str">a</span><span class="str">"</span> * m))</span>
+<span class="line">    <span class="kw">assert</span> total == (n - m + <span class="num">1</span>) * m</span>
+<span class="line">    <span class="kw">assert</span> naive_string_matcher(<span class="str">"</span><span class="str">a</span><span class="str">"</span> * n, <span class="str">"</span><span class="str">a</span><span class="str">"</span> * m) == <span class="fn">list</span>(<span class="fn">range</span>(n - m + <span class="num">1</span>))</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>n<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>m<span class="str">:</span><span class="str">3</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>total<span class="str">:</span><span class="str">12</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>(n - m + <span class="num">1</span>) * m<span class="str">:</span><span class="str">9</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>naive.py）</span><pre>T = acaabc, P = aab
+  valid shifts: [2]
+  comparisons per shift: [2, 1, 3, 2] total 8
+T = 000010001010001, P = 0001
+  valid shifts: [1, 5, 11]
+  comparisons per shift: [4, 4, 3, 2, 1, 4, 3, 2, 1, 2, 1, 4] total 31
+ n   m  comparisons  (n-m+1)m
+ 8   4           20        20
+16   8           72        72
+32  16          272       272
+64  32         1056      1056</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 32.1: NAIVE-STRING-MATCHER. CLRS T[j] is T[j - 1] here (0-indexed strings).</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line">vector&lt;<span class="kw">int</span>&gt; naive_string_matcher(<span class="kw">const</span> string&amp; T, <span class="kw">const</span> string&amp; P) {</span>
+<span class="line">    <span class="kw">int</span> n = T.size(), m = P.size();</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; shifts;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> s = <span class="num">0</span>; s &lt;= n - m; s++)            <span class="com">// line 1: for s = 0 to n - m</span></span>
+<span class="line">        <span class="kw">if</span> (T.compare(s, m, P) == <span class="num">0</span>)            <span class="com">// line 2: P[1:m] == T[s+1:s+m]</span></span>
+<span class="line">            shifts.push_back(s);                <span class="com">// line 3</span></span>
+<span class="line">    <span class="kw">return</span> shifts;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="com">// The implicit loop of line 2, which stops at the first mismatch.</span></span>
+<span class="line">vector&lt;<span class="kw">int</span>&gt; comparisons(<span class="kw">const</span> string&amp; T, <span class="kw">const</span> string&amp; P) {</span>
+<span class="line">    <span class="kw">int</span> n = T.size(), m = P.size();</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; per_shift;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> s = <span class="num">0</span>; s &lt;= n - m; s++) {</span>
+<span class="line">        <span class="kw">int</span> j = <span class="num">0</span>;                              <span class="com">// characters matched so far</span></span>
+<span class="line">        <span class="kw">while</span> (j &lt; m &amp;&amp; P[j] == T[s + j]) j++;</span>
+<span class="line">        per_shift.push_back(j == m ? j : j + <span class="num">1</span>);   <span class="com">// + 1 for the mismatch</span></span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> per_shift;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">void</span> show(<span class="kw">const</span> vector&lt;<span class="kw">int</span>&gt;&amp; v) {</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">[</span><span class="str">"</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">size_t</span> i = <span class="num">0</span>; i &lt; v.size(); i++) cout &lt;&lt; (i ? <span class="str">"</span><span class="str">, </span><span class="str">"</span> : <span class="str">"</span><span class="str">"</span>) &lt;&lt; v[i];</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">]</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> main() {</span>
+<span class="line">    vector&lt;pair&lt;string, string&gt;&gt; tests = {{<span class="str">"</span><span class="str">acaabc</span><span class="str">"</span>, <span class="str">"</span><span class="str">aab</span><span class="str">"</span>},             <span class="com">// Figure 32.3</span></span>
+<span class="line">                                          {<span class="str">"</span><span class="str">000010001010001</span><span class="str">"</span>, <span class="str">"</span><span class="str">0001</span><span class="str">"</span>}};  <span class="com">// Exercise 32.1-1</span></span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">auto</span>&amp; [T, P] : tests) {</span>
+<span class="line">        vector&lt;<span class="kw">int</span>&gt; c = comparisons(T, P);</span>
+<span class="line">        <span class="kw">int</span> total = <span class="num">0</span>;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> x : c) total += x;</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">T = </span><span class="str">"</span> &lt;&lt; T &lt;&lt; <span class="str">"</span><span class="str">, P = </span><span class="str">"</span> &lt;&lt; P &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">  valid shifts: </span><span class="str">"</span>;</span>
+<span class="line">        show(naive_string_matcher(T, P));</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">  comparisons per shift: </span><span class="str">"</span>;</span>
+<span class="line">        show(c);</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str"> total </span><span class="str">"</span> &lt;&lt; total &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">n = 64, m = 32 on a^n: </span><span class="str">"</span>;</span>
+<span class="line">    string T(<span class="num">64</span>, <span class="str">'</span><span class="str">a</span><span class="str">'</span>), P(<span class="num">32</span>, <span class="str">'</span><span class="str">a</span><span class="str">'</span>);</span>
+<span class="line">    <span class="kw">int</span> total = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> x : comparisons(T, P)) total += x;</span>
+<span class="line">    cout &lt;&lt; total &lt;&lt; <span class="str">"</span><span class="str"> comparisons = (n - m + 1) m = </span><span class="str">"</span> &lt;&lt; <span class="num">33</span> * <span class="num">32</span> &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>naive.cpp）</span><pre>T = acaabc, P = aab
+  valid shifts: [2]
+  comparisons per shift: [2, 1, 3, 2] total 8
+T = 000010001010001, P = 0001
+  valid shifts: [1, 5, 11]
+  comparisons per shift: [4, 4, 3, 2, 1, 4, 3, 2, 1, 2, 1, 4] total 31
+n = 64, m = 32 on a^n: 1056 comparisons = (n - m + 1) m = 1056</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>對 $P=\mathtt{aab}$、$T=\mathtt{acaabc}$（圖 32.3），若每個位移比到第一個不符就停，naive 演算法總共比較幾對字元？</p><div class="quiz-options" id="nv1Options"><div class="quiz-opt" data-correct="false" data-fb="(n − m + 1)m = 4 · 3 = 12 是每個位移都比滿 m 次的上界；這裡遇到不符就停。" onclick="quizCheck('nv1',this)"><span class="opt-letter">(A)</span><span class="opt-text">12</span></div><div class="quiz-opt" data-correct="true" data-fb="s = 0：a=a、c≠a，2 次；s = 1：c≠a，1 次；s = 2：3 次全符；s = 3：a=a、b≠a，2 次；共 8 次。" onclick="quizCheck('nv1',this)"><span class="opt-letter">(B)</span><span class="opt-text">8</span></div><div class="quiz-opt" data-correct="false" data-fb="這只數了不符的次數，沒有算比對成功的字元。" onclick="quizCheck('nv1',this)"><span class="opt-letter">(C)</span><span class="opt-text">3</span></div></div><div class="quiz-feedback" id="nv1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪一組輸入讓 NAIVE-STRING-MATCHER 達到 $\Theta((n-m+1)m)$？</p><div class="quiz-options" id="nv2Options"><div class="quiz-opt" data-correct="false" data-fb="P 的第一個字元在 T 中從不出現，每個位移只比 1 次就停，總共 Θ(n − m + 1)。" onclick="quizCheck('nv2',this)"><span class="opt-letter">(A)</span><span class="opt-text">$T=\mathtt{a}^n$、$P=\mathtt{b}^m$</span></div><div class="quiz-opt" data-correct="true" data-fb="每個位移都有效，第 2 行都要比完 m 個字元。" onclick="quizCheck('nv2',this)"><span class="opt-letter">(B)</span><span class="opt-text">$T=\mathtt{a}^n$、$P=\mathtt{a}^m$</span></div><div class="quiz-opt" data-correct="false" data-fb="只有一個位移可試，成本 Θ(m)。" onclick="quizCheck('nv2',this)"><span class="opt-letter">(C)</span><span class="opt-text">$m=n$ 的任意輸入</span></div></div><div class="quiz-feedback" id="nv2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$P=\mathtt{aaab}$，已知 $s=0$ 是有效位移。不再看文字，哪些位移可以直接排除？</p><div class="quiz-options" id="nv3Options"><div class="quiz-opt" data-correct="true" data-fb="T[4] = b。位移 1、2、3 會分別把 P[3]、P[2]、P[1]（都是 a）對到 T[4]，必然不符。" onclick="quizCheck('nv3',this)"><span class="opt-letter">(A)</span><span class="opt-text">1、2、3</span></div><div class="quiz-opt" data-correct="false" data-fb="位移 4 讓 P[1] 對齊 T[5]，那個字元還沒看過，不能排除。" onclick="quizCheck('nv3',this)"><span class="opt-letter">(B)</span><span class="opt-text">1、2、3、4</span></div><div class="quiz-opt" data-correct="false" data-fb="位移 2、3 也會把 a 對到 T[4] = b。" onclick="quizCheck('nv3',this)"><span class="opt-letter">(C)</span><span class="opt-text">只有 1</span></div></div><div class="quiz-feedback" id="nv3Feedback"></div></div>
+</section>
+
+<section id="rabinkarp"><h2>32.2 Rabin-Karp 演算法 <span class="sec-badge">§CLRS 32.2</span></h2>
+<p>Rabin 與 Karp 提出的演算法預處理 $\Theta(m)$，最差執行時間 $\Theta((n-m+1)m)$，但在一些假設下平均情況好得多。它用到 31.1 節「對另一個數同餘」的基本數論概念。</p>
+<h3>把字串看成數字</h3>
+<p>先假設 $\Sigma=\{0,1,2,\ldots,9\}$，每個字元都是十進位數字。一般情況下把每個字元看成 $d$ 進位的一位數，值在 0 到 $d-1$ 之間，$d=|\Sigma|$。這樣 $k$ 個連續字元就是一個 $k$ 位數，例如字串 31415 對應十進位數 31,415。</p>
+<p>令 $p$ 為 $P[1:m]$ 對應的十進位值，$t_s$ 為長度 $m$ 的子字串 $T[s+1:s+m]$ 的十進位值，$s=0,1,\ldots,n-m$。顯然 $t_s=p$ 若且唯若 $T[s+1:s+m]=P[1:m]$，所以 <strong>$s$ 是有效位移若且唯若 $t_s=p$</strong>。如果能在 $\Theta(m)$ 時間算出 $p$、在總共 $\Theta(n-m+1)$ 時間算出所有 $t_s$，比較 $p$ 與每個 $t_s$ 就能在 $\Theta(m)+\Theta(n-m+1)=\Theta(n)$ 時間找出所有有效位移。（寫 $\Theta(n-m+1)$ 而不寫 $\Theta(n-m)$，是因為 $s$ 有 $n-m+1$ 個值；$m=n$ 時算唯一的 $t_s$ 要 $\Theta(1)$，不是 $\Theta(0)$。）</p>
+<p>用 Horner 法則（Problem 2-3）可以在 $\Theta(m)$ 時間算出 $p$：</p>
+<div class="x-scroll">$$p=P[m]+10\bigl(P[m-1]+10\bigl(P[m-2]+\cdots+10\bigl(P[2]+10P[1]\bigr)\cdots\bigr)\bigr).$$</div>
+<p>同樣可以從 $T[1:m]$ 在 $\Theta(m)$ 時間算出 $t_0$。其餘的 $t_1,t_2,\ldots,t_{n-m}$ 不必各花 $\Theta(m)$ 重算：$t_{s+1}$ 可以由 $t_s$ 在常數時間得到，因為</p>
+<div class="x-scroll">$$t_{s+1}=10\bigl(t_s-10^{m-1}T[s+1]\bigr)+T[s+m+1].\tag{32.1}$$</div>
+<p>減去 $10^{m-1}T[s+1]$ 移除最高位數字，乘以 10 讓整個數左移一位，再加上 $T[s+m+1]$ 補進新的最低位。例如 $m=5$、$t_s=31415$，新的最低位是 $T[s+5+1]=2$，要移除的最高位是 $T[s+1]=3$：</p>
+<div class="x-scroll">$$t_{s+1}=10\,(31415-10000\cdot 3)+2=14152.$$</div>
+<p>先算好常數 $10^{m-1}$（可以用 31.6 節的方法在 $O(\lg m)$ 時間算，但這裡直接 $O(m)$ 也夠），每次套用式 (32.1) 只要常數個算術運算。於是 $p$ 花 $\Theta(m)$、所有 $t_0,\ldots,t_{n-m}$ 花 $\Theta(n-m+1)$：預處理 $\Theta(m)$、比對 $\Theta(n-m+1)$。</p>
+<h3>取模 q 與偽命中</h3>
+<p>上面的做法只在 P 夠短、$\Sigma$ 夠小，使 $p$ 與 $t_s$ 的算術是常數時間時才成立。P 很長，或字母集很大（例如延伸 ASCII 要用 256 的冪次）時，$p$ 與 $t_s$ 大到無法在常數時間處理。解決方法是對一個適當的模數 $q$ 取餘數：$p\bmod q$ 花 $\Theta(m)$，所有 $t_s\bmod q$ 花 $\Theta(n-m+1)$。$|\Sigma|=10$ 時，取質數 $q$ 使 $10q$ 剛好放得進一個電腦字組，全部計算都能用單精度算術完成。一般的 $d$ 進位字母集 $\{0,1,\ldots,d-1\}$ 則取 $q$ 使 $dq$ 放得進一個字組，並把式 (32.1) 改成模 $q$ 的版本：</p>
+<div class="x-scroll">$$t_{s+1}=\bigl(d\,(t_s-T[s+1]h)+T[s+m+1]\bigr)\bmod q,\tag{32.2}$$</div>
+<p>其中 $h=d^{m-1}\bmod q$，是 $m$ 位數窗口最高位上數字「1」的值。$t_s\bmod q$ 可以看成窗口 $T[s+1:s+m]$ 的雜湊值（hash value），式 (32.2) 讓它隨著窗口右移一格而常數時間更新，這種做法常稱為滾動雜湊（rolling hash）。</p>
+<p>取模並不完美：$t_s\equiv p\pmod q$ 不保證 $t_s=p$。反過來，若 $t_s\not\equiv p\pmod q$，就確定 $t_s\ne p$，位移 $s$ 無效。所以 $t_s\equiv p\pmod q$ 是一個快速的過濾測試。通過測試稱為命中（hit），命中之後還要明確檢查 $P[1:m]=T[s+1:s+m]$，判斷 $s$ 真的有效，還是偽命中（spurious hit）。$q$ 夠大時，偽命中應該夠少，額外檢查的成本就低。</p>
+<h3>RABIN-KARP-MATCHER</h3>
+<div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">RABIN-KARP-MATCHER(T, P, n, m, d, q)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">h = d<sup>m−1</sup> mod q</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">p = 0</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">t<sub>0</sub> = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to m <span class="com">// preprocessing</span></span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    p = (dp + P[i]) mod q</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    t<sub>0</sub> = (dt<sub>0</sub> + T[i]) mod q</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">for s = 0 to n − m <span class="com">// matching—try all possible shifts</span></span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    if p == t<sub>s</sub> <span class="com">// a hit?</span></span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:8ch;">        if P[1 : m] == T[s + 1 : s + m] <span class="com">// valid shift?</span></span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:12ch;">            print “Pattern occurs with shift” s</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:4ch;">    if s &lt; n − m</span></span><span class="line" data-l="12"><span class="ln">12</span><span class="foundations-code-text" style="--code-indent:8ch;">        t<sub>s+1</sub> = (d(t<sub>s</sub> − T[s + 1]h) + T[s + m + 1]) mod q</span></span></div>
+<p>輸入是文字 T、樣式 P、兩者的長度 $n$、$m$、進位 $d$（通常取 $|\Sigma|$）與質數 $q$。所有字元都當成 $d$ 進位的數字。$t$ 的下標只是為了清楚，去掉下標程序一樣正確。第 1 行把 $h$ 設成 $m$ 位數窗口最高位的值；第 2–6 行算出 $p=P[1:m]\bmod q$ 與 $t_0=T[1:m]\bmod q$。第 7–12 行的 for 迴圈走過所有可能的位移 $s$，並維持下面的不變式：</p>
+<div class="thm-box"><div class="thm-label">LOOP INVARIANT</div><p>每次執行第 8 行時，$t_s=T[s+1:s+m]\bmod q$（把 $T[s+1:s+m]$ 看成 $d$ 進位數）。</p></div>
+<p>第 8 行 $p=t_s$ 是命中時，第 9 行用 $P[1:m]==T[s+1:s+m]$ 判斷 $s$ 是有效位移還是偽命中，第 10 行印出有效位移。若 $s\lt n-m$（第 11 行），迴圈至少還會再跑一次，所以第 12 行先用式 (32.2) 在常數時間由 $t_s\bmod q$ 算出 $t_{s+1}\bmod q$，讓不變式在下一次迭代成立。</p>
+<h3>圖 32.4：q = 13 的每個窗口</h3>
+<p>$T=\mathtt{2359023141526739921}$（$n=19$）、$P=\mathtt{31415}$（$m=5$）、$d=10$、$q=13$。$p=31415\bmod 13=7$，$h=10^4\bmod 13=3$。下表把每個窗口的值 $t_s\bmod 13$ 放在窗口起點的位置下方（位置 $s+1$）：</p>
+<div class="x-scroll"><table class="sm-tab"><tr><th>位置</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th></tr><tr><th>T</th><td class="">2</td><td class="">3</td><td class="">5</td><td class="">9</td><td class="">0</td><td class="">2</td><td class="sm-v">3</td><td class="sm-v">1</td><td class="sm-v">4</td><td class="sm-v">1</td><td class="sm-v">5</td><td class="">2</td><td class="sm-sp">6</td><td class="sm-sp">7</td><td class="sm-sp">3</td><td class="sm-sp">9</td><td class="sm-sp">9</td><td class="">2</td><td class="">1</td></tr><tr><th>s</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td></td><td></td><td></td><td></td></tr><tr><th>t<sub>s</sub> mod 13</th><td class="">8</td><td class="">9</td><td class="">3</td><td class="">11</td><td class="">0</td><td class="">1</td><td class="sm-v">7</td><td class="">8</td><td class="">4</td><td class="">5</td><td class="">10</td><td class="">11</td><td class="sm-sp">7</td><td class="">9</td><td class="">11</td><td></td><td></td><td></td><td></td></tr></table></div>
+<p>值等於 7 的窗口有兩個。位置 7 開始的窗口（$s=6$）是 31415，確實是樣式的出現位置，綠色；位置 13 開始的窗口（$s=12$）是 67399，$67399\bmod 13=7$ 但字元不同，是偽命中，黃色。15 個窗口中只有這兩個要做第 9 行的逐字檢查。</p>
+<p>圖 32.4(c) 示範常數時間的更新：第一個窗口 31415 的值是 7，去掉最高位 3、左移一位、補上最低位 2，得到 14152：</p>
+<div class="x-scroll">$$\begin{aligned}14152&\equiv(31415-3\cdot 10000)\cdot 10+2\pmod{13}\\&\equiv(7-3\cdot 3)\cdot 10+2\pmod{13}\\&\equiv 8\pmod{13}.\end{aligned}$$</div>
+<p>中間的 $(7-9)\cdot 10+2=-18$ 是負數，$-18\bmod 13=8$。實作時要確認取模的結果落在 0 到 $q-1$。</p>
+<h3>動畫二：滾動雜湊</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label class="sm-preset">輸入 <select id="rkPreset"><option value="fig">圖 32.4：P = 31415，q = 13</option><option value="ex">Exercise 32.2-1：P = 26，q = 11</option></select></label><div class="x-scroll" id="rkView"></div><div class="legend anim-legend sm-legend"><span class="legend-item"><span class="lg-swatch" style="background:#d6eaf8;border-color:#5b8db8"></span>目前窗口</span><span class="legend-item"><span class="lg-swatch" style="background:#e5e7e9"></span>移出的最高位</span><span class="legend-item"><span class="lg-swatch" style="background:#a9dfbf;border-color:#1e8449"></span>有效命中</span><span class="legend-item"><span class="lg-swatch" style="background:#f9e79f;border-color:#b7950b"></span>偽命中</span></div><div class="status-banner" id="rkStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="rkPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="rkPlayer.step()">單步</button><button class="btn btn-reset" onclick="rkPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="rkCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">RABIN-KARP-MATCHER(T, P, n, m, d, q)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">h = d<sup>m−1</sup> mod q</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">p = 0</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">t<sub>0</sub> = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to m <span class="com">// preprocessing</span></span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    p = (dp + P[i]) mod q</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    t<sub>0</sub> = (dt<sub>0</sub> + T[i]) mod q</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">for s = 0 to n − m <span class="com">// matching—try all possible shifts</span></span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    if p == t<sub>s</sub> <span class="com">// a hit?</span></span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:8ch;">        if P[1 : m] == T[s + 1 : s + m] <span class="com">// valid shift?</span></span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:12ch;">            print “Pattern occurs with shift” s</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:4ch;">    if s &lt; n − m</span></span><span class="line" data-l="12"><span class="ln">12</span><span class="foundations-code-text" style="--code-indent:8ch;">        t<sub>s+1</sub> = (d(t<sub>s</sub> − T[s + 1]h) + T[s + m + 1]) mod q</span></span></div><div class="sm-card" id="rkInfo"></div></div></div>
+<p>動畫中「t」列是到目前為止算出的 $t_s\bmod q$，放在窗口起點下方，和上表相同。第二個輸入是 Exercise 32.2-1：$T=\mathtt{3141592653589793}$、$P=\mathtt{26}$、$q=11$，$p=26\bmod 11=4$；窗口 15、59、92、26 的值都是 4，前三個是偽命中，只有 $s=6$ 有效。</p>
+<h3>執行時間</h3>
+<p>RABIN-KARP-MATCHER 的預處理是 $\Theta(m)$。最差情況下比對時間是 $\Theta((n-m+1)m)$，因為它和 naive 一樣要明確驗證每個有效位移：$P=\mathtt{a}^m$、$T=\mathtt{a}^n$ 時，$n-m+1$ 個位移全部有效，驗證就花 $\Theta((n-m+1)m)$。</p>
+<p>在許多應用中，有效位移很少，例如只有常數 $c$ 個。這時期望的比對時間只有 $O((n-m+1)+cm)=O(n+m)$，再加上處理偽命中的時間。若假設取模 $q$ 的行為像是從 $\Sigma^*$ 到 $\mathbb{Z}_q$ 的隨機映射，任一個 $t_s$ 與 $p$ 同餘的機率約為 $1/q$，偽命中的期望個數就是 $O(n/q)$。第 8 行的測試在 $O(n)$ 個位置失敗，每次命中在第 9 行花 $O(m)$，所以期望比對時間是</p>
+<div class="x-scroll">$$O(n)+O(m(v+n/q)),$$</div>
+<p>其中 $v$ 是有效位移的個數。若 $v=O(1)$ 且取 $q\ge m$，這是 $O(n)$。本模組只陳述這個結果，不推導其中的機率假設。</p>
+<p>程式第 12 行對應 CLRS 的 $T[s+1]$ 與 $T[s+m+1]$，0 起算後是 <code>T[s]</code> 與 <code>T[s + m]</code>。Python 版重算圖 32.4 與 Exercise 32.2-1，並用 <code>ord</code> 與 $d=256$ 處理一般文字。</p>
+<div class="code-tabs" id="ctRk"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctRk','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctRk','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctRk','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">RABIN-KARP-MATCHER(T, P, n, m, d, q)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">h = d<sup>m−1</sup> mod q</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">p = 0</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">t<sub>0</sub> = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to m <span class="com">// preprocessing</span></span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    p = (dp + P[i]) mod q</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    t<sub>0</sub> = (dt<sub>0</sub> + T[i]) mod q</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">for s = 0 to n − m <span class="com">// matching—try all possible shifts</span></span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    if p == t<sub>s</sub> <span class="com">// a hit?</span></span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:8ch;">        if P[1 : m] == T[s + 1 : s + m] <span class="com">// valid shift?</span></span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:12ch;">            print “Pattern occurs with shift” s</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:4ch;">    if s &lt; n − m</span></span><span class="line" data-l="12"><span class="ln">12</span><span class="foundations-code-text" style="--code-indent:8ch;">        t<sub>s+1</sub> = (d(t<sub>s</sub> − T[s + 1]h) + T[s + m + 1]) mod q</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 32.2: RABIN-KARP-MATCHER. CLRS T[j] is T[j - 1] here (0-indexed strings).</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">rabin_karp_matcher</span>(T, P, d, q, digit=<span class="fn">int</span>):</span>
+<span class="line">    <span class="str">"""digit maps a character to its value 0..d-1 (int for decimal digits)."""</span></span>
+<span class="line">    n, m = <span class="fn">len</span>(T), <span class="fn">len</span>(P)</span>
+<span class="line">    h = <span class="fn">pow</span>(d, m - <span class="num">1</span>, q)                        <span class="com"># line 1: h = d^(m-1) mod q</span></span>
+<span class="line">    p = <span class="num">0</span>                                       <span class="com"># line 2</span></span>
+<span class="line">    t = <span class="num">0</span>                                       <span class="com"># line 3: t_0</span></span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, m + <span class="num">1</span>):                   <span class="com"># line 4  // preprocessing</span></span>
+<span class="line">        p = (d * p + digit(P[i - <span class="num">1</span>])) % q       <span class="com"># line 5</span></span>
+<span class="line">        t = (d * t + digit(T[i - <span class="num">1</span>])) % q       <span class="com"># line 6</span></span>
+<span class="line">    valid, spurious, windows = [], [], []</span>
+<span class="line">    <span class="kw">for</span> s in <span class="fn">range</span>(n - m + <span class="num">1</span>):                  <span class="com"># line 7  // matching</span></span>
+<span class="line">        windows.append(t)                       <span class="com"># t = t_s here (loop invariant)</span></span>
+<span class="line">        <span class="kw">if</span> p == t:                              <span class="com"># line 8  // a hit?</span></span>
+<span class="line">            <span class="kw">if</span> P == T[s:s + m]:                 <span class="com"># line 9  // valid shift?</span></span>
+<span class="line">                valid.append(s)                 <span class="com"># line 10</span></span>
+<span class="line">            <span class="kw">else</span>:</span>
+<span class="line">                spurious.append(s)</span>
+<span class="line">        <span class="kw">if</span> s &lt; n - m:                           <span class="com"># line 11</span></span>
+<span class="line">            t = (d * (t - digit(T[s]) * h) + digit(T[s + m])) % q   <span class="com"># line 12</span></span>
+<span class="line">    <span class="kw">return</span> valid, spurious, windows</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Equation (32.1) without a modulus: 31415 -&gt; 14152</span></span>
+<span class="line">ts, m = <span class="num">31415</span>, <span class="num">5</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">t_</span><span class="str">{</span><span class="str">s+1} =</span><span class="str">"</span>, <span class="num">10</span> * (ts - <span class="num">10</span> ** (m - <span class="num">1</span>) * <span class="num">3</span>) + <span class="num">2</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 32.4: d = 10, q = 13</span></span>
+<span class="line">T, P = <span class="str">"</span><span class="str">2359023141526739921</span><span class="str">"</span>, <span class="str">"</span><span class="str">31415</span><span class="str">"</span></span>
+<span class="line">valid, spurious, w = rabin_karp_matcher(T, P, <span class="num">10</span>, <span class="num">13</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">h =</span><span class="str">"</span>, <span class="fn">pow</span>(<span class="num">10</span>, <span class="num">4</span>, <span class="num">13</span>), <span class="str">"</span><span class="str"> p =</span><span class="str">"</span>, <span class="fn">int</span>(P) % <span class="num">13</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">t_s mod 13 for s = 0..14:</span><span class="str">"</span>, w)</span>
+<span class="line"><span class="kw">assert</span> w == [<span class="fn">int</span>(T[s:s + <span class="num">5</span>]) % <span class="num">13</span> <span class="kw">for</span> s in <span class="fn">range</span>(<span class="fn">len</span>(T) - <span class="num">4</span>)]</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">valid shifts:</span><span class="str">"</span>, valid, <span class="str">"</span><span class="str"> spurious hits:</span><span class="str">"</span>, spurious)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Exercise 32.2-1: q = 11</span></span>
+<span class="line">valid, spurious, w = rabin_karp_matcher(<span class="str">"</span><span class="str">3141592653589793</span><span class="str">"</span>, <span class="str">"</span><span class="str">26</span><span class="str">"</span>, <span class="num">10</span>, <span class="num">11</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">Exercise 32.2-1: valid</span><span class="str">"</span>, valid, <span class="str">"</span><span class="str">spurious</span><span class="str">"</span>, spurious)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Any text: radix d = 256, characters mapped by ord</span></span>
+<span class="line">valid, spurious, _ = rabin_karp_matcher(<span class="str">"</span><span class="str">abracadabra</span><span class="str">"</span>, <span class="str">"</span><span class="str">abra</span><span class="str">"</span>, <span class="num">256</span>, <span class="num">101</span>, <span class="fn">ord</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">abracadabra / abra:</span><span class="str">"</span>, valid, spurious)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>rabin_karp.py）</span><pre>t_{s+1} = 14152
+h = 3  p = 7
+t_s mod 13 for s = 0..14: [8, 9, 3, 11, 0, 1, 7, 8, 4, 5, 10, 11, 7, 9, 11]
+valid shifts: [6]  spurious hits: [12]
+Exercise 32.2-1: valid [6] spurious [3, 4, 5]
+abracadabra / abra: [0, 7] []</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 32.2: RABIN-KARP-MATCHER on decimal digits. CLRS T[j] is T[j - 1] here.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">long</span> <span class="kw">long</span> <span class="fn">mod</span>(<span class="kw">long</span> <span class="kw">long</span> a, <span class="kw">long</span> <span class="kw">long</span> q) { <span class="kw">return</span> ((a % q) + q) % q; }  <span class="com">// never negative</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">struct</span> Result { vector&lt;<span class="kw">int</span>&gt; valid, spurious, windows; };</span>
+<span class="line"> </span>
+<span class="line">Result <span class="fn">rabin_karp_matcher</span>(<span class="kw">const</span> string&amp; T, <span class="kw">const</span> string&amp; P, <span class="kw">long</span> <span class="kw">long</span> d, <span class="kw">long</span> <span class="kw">long</span> q) {</span>
+<span class="line">    <span class="kw">int</span> n = T.size(), m = P.size();</span>
+<span class="line">    <span class="kw">auto</span> digit = [](<span class="kw">char</span> c) { <span class="kw">return</span> (<span class="kw">long</span> <span class="kw">long</span>)(c - <span class="str">'</span><span class="str">0</span><span class="str">'</span>); };</span>
+<span class="line">    <span class="kw">long</span> <span class="kw">long</span> h = <span class="num">1</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; m; i++) h = h * d % q;           <span class="com">// line 1: h = d^(m-1) mod q</span></span>
+<span class="line">    <span class="kw">long</span> <span class="kw">long</span> p = <span class="num">0</span>;                                      <span class="com">// line 2</span></span>
+<span class="line">    <span class="kw">long</span> <span class="kw">long</span> t = <span class="num">0</span>;                                      <span class="com">// line 3: t_0</span></span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= m; i++) {                        <span class="com">// line 4  // preprocessing</span></span>
+<span class="line">        p = (d * p + digit(P[i - <span class="num">1</span>])) % q;                <span class="com">// line 5</span></span>
+<span class="line">        t = (d * t + digit(T[i - <span class="num">1</span>])) % q;                <span class="com">// line 6</span></span>
+<span class="line">    }</span>
+<span class="line">    Result r;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> s = <span class="num">0</span>; s &lt;= n - m; s++) {                    <span class="com">// line 7  // matching</span></span>
+<span class="line">        r.windows.push_back(t);</span>
+<span class="line">        <span class="kw">if</span> (p == t) {                                     <span class="com">// line 8  // a hit?</span></span>
+<span class="line">            <span class="kw">if</span> (T.compare(s, m, P) == <span class="num">0</span>) r.valid.push_back(s);   <span class="com">// lines 9-10</span></span>
+<span class="line">            <span class="kw">else</span> r.spurious.push_back(s);</span>
+<span class="line">        }</span>
+<span class="line">        <span class="kw">if</span> (s &lt; n - m)                                    <span class="com">// line 11</span></span>
+<span class="line">            t = mod(d * (t - digit(T[s]) * h) + digit(T[s + m]), q);   <span class="com">// line 12</span></span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> r;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">void</span> <span class="fn">show</span>(<span class="kw">const</span> <span class="kw">char</span>* tag, <span class="kw">const</span> vector&lt;<span class="kw">int</span>&gt;&amp; v) {</span>
+<span class="line">    cout &lt;&lt; tag &lt;&lt; <span class="str">"</span><span class="str">[</span><span class="str">"</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">size_t</span> i = <span class="num">0</span>; i &lt; v.size(); i++) cout &lt;&lt; (i ? <span class="str">"</span><span class="str">, </span><span class="str">"</span> : <span class="str">"</span><span class="str">"</span>) &lt;&lt; v[i];</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">]</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    Result r = rabin_karp_matcher(<span class="str">"</span><span class="str">2359023141526739921</span><span class="str">"</span>, <span class="str">"</span><span class="str">31415</span><span class="str">"</span>, <span class="num">10</span>, <span class="num">13</span>);  <span class="com">// Figure 32.4</span></span>
+<span class="line">    show(<span class="str">"</span><span class="str">t_s mod 13: </span><span class="str">"</span>, r.windows);</span>
+<span class="line">    show(<span class="str">"</span><span class="str">\n</span><span class="str">valid shifts: </span><span class="str">"</span>, r.valid);</span>
+<span class="line">    show(<span class="str">"</span><span class="str">  spurious hits: </span><span class="str">"</span>, r.spurious);</span>
+<span class="line">    r = rabin_karp_matcher(<span class="str">"</span><span class="str">3141592653589793</span><span class="str">"</span>, <span class="str">"</span><span class="str">26</span><span class="str">"</span>, <span class="num">10</span>, <span class="num">11</span>);               <span class="com">// Exercise 32.2-1</span></span>
+<span class="line">    show(<span class="str">"</span><span class="str">\n</span><span class="str">Exercise 32.2-1: valid </span><span class="str">"</span>, r.valid);</span>
+<span class="line">    show(<span class="str">"</span><span class="str"> spurious </span><span class="str">"</span>, r.spurious);</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">C++ % keeps the sign: (7 - 3*3) % 13 = </span><span class="str">"</span> &lt;&lt; (<span class="num">7</span> - <span class="num">3</span> * <span class="num">3</span>) % <span class="num">13</span></span>
+<span class="line">         &lt;&lt; <span class="str">"</span><span class="str">, mod() gives </span><span class="str">"</span> &lt;&lt; mod(<span class="num">7</span> - <span class="num">3</span> * <span class="num">3</span>, <span class="num">13</span>) &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>rabin_karp.cpp）</span><pre>t_s mod 13: [8, 9, 3, 11, 0, 1, 7, 8, 4, 5, 10, 11, 7, 9, 11]
+valid shifts: [6]  spurious hits: [12]
+Exercise 32.2-1: valid [6] spurious [3, 4, 5]
+C++ % keeps the sign: (7 - 3*3) % 13 = -2, mod() gives 11</pre></div>
+</div>
+</div>
+<p class="ct-note">第 12 行先減後乘，中間值可能是負數；C++ 版用 <code>mod()</code> 把餘數調回 0 到 q − 1。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 32.4 中（$q=13$、$p=7$），RABIN-KARP-MATCHER 在第 8 行命中幾次？其中哪些是偽命中？</p><div class="quiz-options" id="rk1Options"><div class="quiz-opt" data-correct="false" data-fb="位置 13 開始的窗口 67399 也 ≡ 7 (mod 13)，第 8 行一樣命中。" onclick="quizCheck('rk1',this)"><span class="opt-letter">(A)</span><span class="opt-text">1 次，沒有偽命中</span></div><div class="quiz-opt" data-correct="true" data-fb="s = 6（31415）是有效位移；s = 12（67399）的值也是 7，但字元不同，是偽命中。" onclick="quizCheck('rk1',this)"><span class="opt-letter">(B)</span><span class="opt-text">2 次，$s=12$ 是偽命中</span></div><div class="quiz-opt" data-correct="false" data-fb="13 是圖中窗口起點的位置，位移是位置減 1；偽命中的位移是 12。" onclick="quizCheck('rk1',this)"><span class="opt-letter">(C)</span><span class="opt-text">2 次，$s=13$ 是偽命中</span></div></div><div class="quiz-feedback" id="rk1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 32.4 中 $t_1=35902\bmod 13$。已知 $t_0=23590\bmod 13=8$、$h=3$，用式 (32.2) 算 $t_1$：</p><div class="quiz-options" id="rk2Options"><div class="quiz-opt" data-correct="true" data-fb="移出 T[1] = 2、補進 T[6] = 2：(10 · (8 − 2 · 3) + 2) mod 13 = 22 mod 13 = 9，與 35902 mod 13 = 9 相符。" onclick="quizCheck('rk2',this)"><span class="opt-letter">(A)</span><span class="opt-text">9</span></div><div class="quiz-opt" data-correct="false" data-fb="這是 10 · 8 + 2 = 82 mod 13 = 4，忘了先減去最高位的 T[1] · h。" onclick="quizCheck('rk2',this)"><span class="opt-letter">(B)</span><span class="opt-text">4</span></div><div class="quiz-opt" data-correct="false" data-fb="這是沒有取模的 22。" onclick="quizCheck('rk2',this)"><span class="opt-letter">(C)</span><span class="opt-text">22</span></div></div><div class="quiz-feedback" id="rk2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>第 8 行發現 $p\ne t_s$。關於位移 $s$ 可以說什麼？</p><div class="quiz-options" id="rk3Options"><div class="quiz-opt" data-correct="true" data-fb="若 T[s+1 : s+m] = P，兩者的值相同，取模後也必然相同；所以餘數不同就一定不是出現位置。" onclick="quizCheck('rk3',this)"><span class="opt-letter">(A)</span><span class="opt-text">一定是無效位移，不必再檢查</span></div><div class="quiz-opt" data-correct="false" data-fb="不需要逐字檢查：相等的字串一定有相同的餘數，所以餘數不同就足以排除。" onclick="quizCheck('rk3',this)"><span class="opt-letter">(B)</span><span class="opt-text">可能有效，還要逐字檢查</span></div><div class="quiz-opt" data-correct="false" data-fb="偽命中指的是 p = tₛ 但字元不同；這裡連命中都不是。" onclick="quizCheck('rk3',this)"><span class="opt-letter">(C)</span><span class="opt-text">是偽命中</span></div></div><div class="quiz-feedback" id="rk3Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Rabin-Karp 的期望比對時間 $O(n)+O(m(v+n/q))$ 在什麼條件下是 $O(n)$？</p><div class="quiz-options" id="rk4Options"><div class="quiz-opt" data-correct="false" data-fb="v 很大時（例如 T = aⁿ、P = aᵐ），驗證有效位移本身就要 Θ((n − m + 1)m)。" onclick="quizCheck('rk4',this)"><span class="opt-letter">(A)</span><span class="opt-text">只要 $q\ge m$，不論有效位移多少</span></div><div class="quiz-opt" data-correct="true" data-fb="v = O(1) 讓 mv = O(m)；q ≥ m 讓 mn/q ≤ n；又 m ≤ n，合計 O(n)。" onclick="quizCheck('rk4',this)"><span class="opt-letter">(B)</span><span class="opt-text">有效位移個數 $v=O(1)$ 且 $q\ge m$</span></div><div class="quiz-opt" data-correct="false" data-fb="q 小反而讓偽命中變多，n/q 項變大。" onclick="quizCheck('rk4',this)"><span class="opt-letter">(C)</span><span class="opt-text">$q$ 取得越小越好</span></div></div><div class="quiz-feedback" id="rk4Feedback"></div></div>
+</section>
+
+<section id="kmp"><h2>32.4 Knuth-Morris-Pratt 演算法 <span class="sec-badge">§CLRS 32.4</span></h2>
+<p>Knuth、Morris 與 Pratt 提出一個線性時間的字串比對演算法。它從樣式預先算出輔助函數 $\pi$，存在陣列 $\pi[1:m]$，花 $\Theta(m)$ 時間；比對時只靠 $\pi$ 決定失配後要退到哪裡，比對時間 $\Theta(n)$。32.3 節的有限自動機要預先算出 $\Theta(m\,|\Sigma|)$ 個轉移值，KMP 的 $\pi$ 只有 $m$ 個值，預處理省下 $|\Sigma|$ 倍。</p>
+<h3>圖 32.9：失配後可以滑多遠</h3>
+<div class="viz-panel"><svg viewBox="0 0 362 292" width="100%" style="max-width:420px;display:block;margin:0 auto" role="img" aria-label="圖 32.9"><defs><marker id="ar329" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#555"/></marker></defs><text x="318" y="21" font-size="12" text-anchor="start" fill="#333" font-style="italic">T</text><rect x="42" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="51.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="60" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="69.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="78" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="87.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="96" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="105.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="114" y="6" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="123.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="132" y="6" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="141.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="150" y="6" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="159.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="168" y="6" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="177.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="186" y="6" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="195.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="204" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="213.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="222" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="240" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="249.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="258" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="267.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="276" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="285.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="294" y="6" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="303.0" y="20.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="114" y="44" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="123.0" y="58.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="132" y="44" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="141.0" y="58.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="150" y="44" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="159.0" y="58.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="168" y="44" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="177.0" y="58.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="186" y="44" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="195.0" y="58.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="204" y="44" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="213.0" y="58.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="222" y="44" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="58.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="246" y="59" font-size="12" text-anchor="start" fill="#333" font-style="italic">P</text><line x1="123.0" y1="26" x2="123.0" y2="44" stroke="#2e86c1" stroke-width="1.5"/><line x1="141.0" y1="26" x2="141.0" y2="44" stroke="#2e86c1" stroke-width="1.5"/><line x1="159.0" y1="26" x2="159.0" y2="44" stroke="#2e86c1" stroke-width="1.5"/><line x1="177.0" y1="26" x2="177.0" y2="44" stroke="#2e86c1" stroke-width="1.5"/><line x1="195.0" y1="26" x2="195.0" y2="44" stroke="#2e86c1" stroke-width="1.5"/><polyline points="213.0,27 209.0,32.0 217.0,38.0 213.0,43" fill="none" stroke="#c0392b" stroke-width="1.6"/><line x1="2" y1="54" x2="111" y2="54" stroke="#555" marker-end="url(#ar329)"/><text x="6" y="50" font-size="11" text-anchor="start" fill="#333" font-style="italic">s</text><text x="336" y="46" font-size="11" text-anchor="start" fill="#333">(a)</text><text x="318" y="93" font-size="12" text-anchor="start" fill="#333" font-style="italic">T</text><rect x="42" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="51.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="60" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="69.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="78" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="87.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="96" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="105.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="114" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="123.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="132" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="141.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="150" y="78" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="159.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="168" y="78" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="177.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="186" y="78" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="195.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="204" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="213.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="222" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="240" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="249.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="258" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="267.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="276" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="285.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="294" y="78" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="303.0" y="92.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="150" y="116" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="159.0" y="130.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="168" y="116" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="177.0" y="130.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="186" y="116" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="195.0" y="130.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="204" y="116" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="213.0" y="130.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="222" y="116" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="130.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="240" y="116" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="249.0" y="130.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="258" y="116" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="267.0" y="130.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="282" y="131" font-size="12" text-anchor="start" fill="#333" font-style="italic">P</text><line x1="159.0" y1="98" x2="159.0" y2="116" stroke="#2e86c1" stroke-width="1.5"/><line x1="177.0" y1="98" x2="177.0" y2="116" stroke="#2e86c1" stroke-width="1.5"/><line x1="195.0" y1="98" x2="195.0" y2="116" stroke="#2e86c1" stroke-width="1.5"/><line x1="2" y1="126" x2="147" y2="126" stroke="#555" marker-end="url(#ar329)"/><text x="6" y="122" font-size="11" text-anchor="start" fill="#333" font-style="italic">s′ = s + 2</text><text x="336" y="118" font-size="11" text-anchor="start" fill="#333">(b)</text><text x="318" y="165" font-size="12" text-anchor="start" fill="#333" font-style="italic">T</text><rect x="42" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="51.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="60" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="69.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="78" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="87.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="96" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="105.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="114" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="123.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="132" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="141.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="150" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="159.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="168" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="177.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="186" y="150" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="195.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="204" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="213.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="222" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="240" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="249.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="258" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="267.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="276" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="285.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="294" y="150" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="303.0" y="164.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="186" y="188" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="195.0" y="202.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="204" y="188" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="213.0" y="202.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="222" y="188" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="231.0" y="202.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="240" y="188" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="249.0" y="202.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="258" y="188" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="267.0" y="202.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="276" y="188" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="285.0" y="202.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><rect x="294" y="188" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="303.0" y="202.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="318" y="203" font-size="12" text-anchor="start" fill="#333" font-style="italic">P</text><line x1="195.0" y1="170" x2="195.0" y2="188" stroke="#2e86c1" stroke-width="1.5"/><line x1="2" y1="198" x2="183" y2="198" stroke="#555" marker-end="url(#ar329)"/><text x="6" y="194" font-size="11" text-anchor="start" fill="#333" font-style="italic">s + 4</text><text x="336" y="190" font-size="11" text-anchor="start" fill="#333">(c)</text><rect x="114" y="228" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="123.0" y="242.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="132" y="228" width="18" height="20" fill="#fffdf7" stroke="#8a8578"/><text x="141.0" y="242.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="150" y="228" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="159.0" y="242.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="168" y="228" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="177.0" y="242.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="186" y="228" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="195.0" y="242.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="210" y="243" font-size="12" text-anchor="start" fill="#333" font-style="italic">P[ : q]</text><rect x="150" y="266" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="159.0" y="280.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="168" y="266" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="177.0" y="280.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="186" y="266" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="195.0" y="280.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="210" y="281" font-size="12" text-anchor="start" fill="#333" font-style="italic">P[ : k]</text><line x1="159.0" y1="248" x2="159.0" y2="266" stroke="#2e86c1" stroke-width="1.5"/><line x1="177.0" y1="248" x2="177.0" y2="266" stroke="#2e86c1" stroke-width="1.5"/><line x1="195.0" y1="248" x2="195.0" y2="266" stroke="#2e86c1" stroke-width="1.5"/><text x="336" y="268" font-size="11" text-anchor="start" fill="#333">(d)</text></svg></div>
+<p>(a) 樣式 $P=\mathtt{ababaca}$ 以位移 $s$ 對齊文字 T，前 $q=5$ 個字元比對成功，第 6 個字元失配。比對成功的 $q$ 個字元也就決定了對應的文字字元，因此某些位移一定無效。位移 $s+1$ 必然無效：P 的第一個字元 a 會對到一個與 P 的第二個字元 b 相同、因而不是 a 的文字字元。(b) 位移 $s'=s+2$ 讓 P 的前三個字元對上三個必然相符的文字字元，所以它可能有效。(c) 位移 $s+4$ 也可能有效，但只留下 $P[:1]$ 與已讀的文字對齊。(d) 這些資訊可以拿樣式和自己比較而預先算好：$P[:5]$ 的真後綴中，同時是 P 的前綴的最長者是 $P[:3]$。</p>
+<p>一般地，已知 $P[:q]\sqsupset T[:s+q]$，也就是 $P[1:q]=T[s+1:s+q]$。想把 P 右移，讓某個較短的前綴 $P[:k]$ 和 $T[:s+q]$ 的後綴相符。有好幾種移法時，要取最小的移動量，才不會漏掉可能的出現位置。精確的問題是：找最小的位移 $s'\gt s$，使得對某個 $k\lt q$，</p>
+<div class="x-scroll">$$P[1:k]=T[s'+1:s'+k],\tag{32.6}$$</div>
+<p>也就是 $P[:k]\sqsupset T[:s'+k]$，其中 $s'+k=s+q$。給定 $s$ 與 $q$，要求 $s'+k=s+q$ 表示找最小的 $s'$ 等同於找最大的 $k$：$s'=s+(q-k)$。最好的情況 $k=0$，$s'=s+q$，一次排除 $s+1,\ldots,s+q-1$。而且在新位移 $s'$ 上，P 的前 $k$ 個字元不必再比，式 (32.6) 保證它們相符。</p>
+<p>$T[s'+1:s'+k]$ 落在文字已比對的部分，所以它是 $P[:q]$ 的後綴。於是式 (32.6) 只和樣式有關：找最大的 $k\lt q$ 使 $P[:k]\sqsupset P[:q]$。對每個 $q$ 存下這個 $k$（新位移上已相符的字元數），而不是存移動量 $s'-s$，會比較方便。</p>
+<h3>前綴函數</h3>
+<p>樣式 $P[1:m]$ 的前綴函數（prefix function）是 $\pi:\{1,2,\ldots,m\}\to\{0,1,\ldots,m-1\}$，</p>
+<div class="x-scroll">$$\pi[q]=\max\{k:k\lt q\text{ and }P[:k]\sqsupset P[:q]\}.$$</div>
+<p>也就是說，$\pi[q]$ 是「P 的前綴中，同時是 $P[:q]$ 的真後綴」的最長長度。$\mathtt{ababaca}$ 的完整前綴函數：</p>
+<div class="x-scroll"><table class="sm-tab sm-pitab"><tr><th>i</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><th>P[i]</th><td>a</td><td>b</td><td>a</td><td>b</td><td>a</td><td>c</td><td>a</td></tr><tr><th>π[i]</th><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td><td>1</td></tr></table></div>
+<p>逐一驗證：$P[:3]=\mathtt{aba}$ 的真後綴 ba、a、ε 中，a 與 ε 是 P 的前綴，最長的是 a，$\pi[3]=1$；$P[:5]=\mathtt{ababa}$ 的真後綴中 aba 是前綴，$\pi[5]=3$；$P[:6]=\mathtt{ababac}$ 以 c 結尾，而 P 的非空前綴都以 a 開頭、不含 c 的後綴對不上，$\pi[6]=0$。</p>
+<h3>KMP-MATCHER 與 COMPUTE-PREFIX-FUNCTION</h3>
+<div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">KMP-MATCHER(T, P, n, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">π = COMPUTE-PREFIX-FUNCTION(P, m)</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">q = 0 <span class="com">// number of characters matched</span></span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to n <span class="com">// scan the text from left to right</span></span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    while q &gt; 0 and P[q + 1] ≠ T[i]</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = π[q] <span class="com">// next character does not match</span></span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[q + 1] == T[i]</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = q + 1 <span class="com">// next character matches</span></span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    if q == m <span class="com">// is all of P matched?</span></span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:8ch;">        print “Pattern occurs with shift” i − m</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = π[q] <span class="com">// look for the next match</span></span></span></div>
+<div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">COMPUTE-PREFIX-FUNCTION(P, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">let π[1 : m] be a new array</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">π[1] = 0</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">k = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for q = 2 to m</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    while k &gt; 0 and P[k + 1] ≠ P[q]</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = π[k]</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[k + 1] == P[q]</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = k + 1</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    π[q] = k</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">return π</span></span></div>
+<p>KMP-MATCHER 在第 1 行呼叫輔助程序 COMPUTE-PREFIX-FUNCTION 算出 $\pi$。兩個程序非常像，因為都是拿一個字串去和樣式 P 比對：KMP-MATCHER 拿文字 T 和 P 比，COMPUTE-PREFIX-FUNCTION 拿 P 和自己比。在 KMP-MATCHER 中，$q$ 是目前已比對成功的字元數。第 4–5 行在下一個字元不符時把 $q$ 退成 $\pi[q]$，相當於把樣式右移 $q-\pi[q]$ 格；第 6–7 行在下一個字元相符時把 $q$ 加 1；第 8–9 行在整個 P 都比對成功時印出位移 $i-m$，第 10 行再把 $q$ 設成 $\pi[q]$，繼續找下一個出現位置。文字指標 $i$ 從不後退。</p>
+<h3>動畫三、四：計算 π 與 KMP 比對</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label class="sm-preset">預設 <select id="kmpPreset"><option value="pi">動畫三：計算 π（ababaca）</option><option value="fig">動畫四：KMP，圖 32.9 的 T</option><option value="two">動畫四：KMP，兩個重疊的出現</option></select></label><div class="x-scroll" id="kmpView"></div><div class="legend anim-legend sm-legend"><span class="legend-item"><span class="lg-swatch" style="background:#aed6f1;border-color:#2874a6"></span>已相符的前綴</span><span class="legend-item"><span class="lg-swatch" style="background:#fffdf7;border-color:#f39c12;border-width:2px"></span>正在比較</span><span class="legend-item"><span class="lg-swatch" style="background:#f5b7b1;border-color:#c0392b"></span>不符</span><span class="legend-item"><span class="lg-swatch" style="background:#a9dfbf;border-color:#1e8449"></span>找到的出現位置</span></div><div class="status-banner" id="kmpStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="kmpPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="kmpPlayer.step()">單步</button><button class="btn btn-reset" onclick="kmpPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="kmpCode0" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">COMPUTE-PREFIX-FUNCTION(P, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">let π[1 : m] be a new array</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">π[1] = 0</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">k = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for q = 2 to m</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    while k &gt; 0 and P[k + 1] ≠ P[q]</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = π[k]</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[k + 1] == P[q]</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = k + 1</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    π[q] = k</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">return π</span></span></div><div class="clrs-code pseudo-code foundations-animation-code" id="kmpCode1" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">KMP-MATCHER(T, P, n, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">π = COMPUTE-PREFIX-FUNCTION(P, m)</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">q = 0 <span class="com">// number of characters matched</span></span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to n <span class="com">// scan the text from left to right</span></span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    while q &gt; 0 and P[q + 1] ≠ T[i]</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = π[q] <span class="com">// next character does not match</span></span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[q + 1] == T[i]</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = q + 1 <span class="com">// next character matches</span></span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    if q == m <span class="com">// is all of P matched?</span></span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:8ch;">        print “Pattern occurs with shift” i − m</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = π[q] <span class="com">// look for the next match</span></span></span></div><div class="sm-card" id="kmpInfo"></div></div></div>
+<p>動畫三把 P 和自己對齊：下排的 P 往右移，使 $P[k+1]$ 對到 $P[q]$，藍色的 $k$ 個字元就是目前「既是前綴又是後綴」的部分。動畫四有兩個文字：圖 32.9 的 $T=\mathtt{bacbababaabcbab}$ 沒有出現位置，但第 10 個字元 a 會讓 $q$ 依序退成 $5\to 3\to 1\to 0$，再前進到 1；$T=\mathtt{bacbabababacababacab}$ 有兩個共用一個 a 的出現位置（位移 6 與 12），第 10 行的 $q=\pi[7]=1$ 讓第二個出現不會被漏掉。</p>
+<h3>執行時間：攤還分析</h3>
+<p>CLRS 用 16.1 節的聚集分析證明 COMPUTE-PREFIX-FUNCTION 是 $\Theta(m)$。唯一不明顯的是第 5–6 行的 while 迴圈總共只執行 $O(m)$ 次，下面證明它最多執行 $m-1$ 次：</p>
+<ol>
+<li>第 3 行讓 $k$ 從 0 開始；$k$ 只會在第 8 行增加，而第 8 行在第 4–9 行 for 迴圈的每次迭代中至多執行一次，所以 $k$ 的總增加量至多 $m-1$。</li>
+<li>進入 for 迴圈時 $k\lt q$，而每次迭代 $q$ 都加 1，所以始終 $k\lt q$。第 2、9 行的指派保證對所有 $q$ 都有 $\pi[q]\lt q$，因此 while 迴圈每執行一次，$k$ 就嚴格減少。</li>
+<li>$k$ 永遠不為負。</li>
+</ol>
+<p>合起來，while 迴圈讓 $k$ 減少的總量不超過 for 迴圈讓 $k$ 增加的總量 $m-1$，while 迴圈總共至多執行 $m-1$ 次，COMPUTE-PREFIX-FUNCTION 花 $\Theta(m)$ 時間。</p>
+<p>同一個論證也可以寫成 16.3 節的位能法。Exercise 32.4-5 要求用位能函數分析 KMP-MATCHER，這裡先把同樣的方法用在 COMPUTE-PREFIX-FUNCTION：取位能 $\Phi=k$，初值 $\Phi_0=0$ 且永遠 $\Phi\ge 0$。for 迴圈的一次迭代若執行 $w$ 次 while，實際成本是 $1+w$；每次 while 讓 $k$ 至少減 1，第 8 行至多加 1，所以 $\Delta\Phi\le 1-w$，攤還成本 $\le(1+w)+(1-w)=2$。$m-1$ 次迭代的總實際成本不超過總攤還成本 $2(m-1)$。</p>
+<p>KMP-MATCHER 完全一樣，取 $\Phi=q$（Exercise 32.4-4、32.4-5）：$q$ 只在第 7 行增加，每次 for 迭代至多加 1，總增加量至多 $n$；第 5 行與第 10 行都讓 $q$ 嚴格減少（因為 $\pi[q]\lt q$），而 $q\ge 0$。所以第 5 行總共執行至多 $n$ 次，比對時間 $\Theta(n)$。加上預處理，KMP 總共 $\Theta(m+n)$；由於 $m\le n$，就是 $\Theta(n)$。</p>
+<h3>正確性（梗概）</h3>
+<p>先證明 COMPUTE-PREFIX-FUNCTION 算對 $\pi$。要找出 $P[:q]$ 的所有「是 P 的前綴」的真後綴，定義迭代的前綴函數</p>
+<div class="x-scroll">$$\pi^*[q]=\{\pi[q],\pi^{(2)}[q],\pi^{(3)}[q],\ldots,\pi^{(t)}[q]\},$$</div>
+<p>其中 $\pi^{(0)}[q]=q$、$\pi^{(i)}[q]=\pi[\pi^{(i-1)}[q]]$（$i\ge 1$），序列在第一次到達 $\pi^{(t)}[q]=0$ 時停止。</p>
+<div class="thm-box"><div class="thm-label">LEMMA 32.5（PREFIX-FUNCTION ITERATION LEMMA，前綴函數迭代引理）</div><p>設 P 是長度 $m$ 的樣式，前綴函數為 $\pi$。則對 $q=1,2,\ldots,m$，$\pi^*[q]=\{k:k\lt q\text{ and }P[:k]\sqsupset P[:q]\}$。</p></div>
+<div class="thm-box proof"><div class="thm-label">證明梗概</div><p>「$\subseteq$」：對迭代次數歸納。$\pi[q]\lt q$ 且 $P[:\pi[q]]\sqsupset P[:q]$ 是定義；若 $i$ 已在右邊集合，則 $\pi[i]\lt i\lt q$ 且 $P[:\pi[i]]\sqsupset P[:i]\sqsupset P[:q]$，由 $\lt$ 與 $\sqsupset$ 的遞移性，$\pi[i]$ 也在。「$\supseteq$」：反證。設 $j$ 是右邊集合中不在 $\pi^*[q]$ 的最大者，$j'$ 是 $\pi^*[q]$ 中大於 $j$ 的最小者。$P[:j]$ 與 $P[:j']$ 都是 $P[:q]$ 的後綴，由 Lemma 32.1，$P[:j]\sqsupset P[:j']$，而且 $j$ 是小於 $j'$ 而有此性質的最大值，所以 $\pi[j']=j$，$j$ 也在 $\pi^*[q]$，矛盾。</p></div>
+<div class="viz-panel"><svg viewBox="0 0 370 174" width="100%" style="max-width:420px;display:block;margin:0 auto" role="img" aria-label="圖 32.10(b)"><text x="6" y="23" font-size="13" font-style="italic">P<tspan font-size="9" dy="3">5</tspan></text><rect x="50" y="8" width="18" height="20" fill="#fdebd0" stroke="#8a8578"/><text x="59.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="68" y="8" width="18" height="20" fill="#fdebd0" stroke="#8a8578"/><text x="77.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="86" y="8" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="95.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="104" y="8" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="113.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="122" y="8" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="131.0" y="22.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="149" y="23" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><text x="167" y="23" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="6" y="63" font-size="13" font-style="italic">P<tspan font-size="9" dy="3">3</tspan></text><rect x="86" y="48" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="95.0" y="62.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><rect x="104" y="48" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="113.0" y="62.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><rect x="122" y="48" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="131.0" y="62.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="149" y="63" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><text x="167" y="63" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="185" y="63" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><text x="203" y="63" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="296" y="63" font-size="12" text-anchor="start" fill="#333">π[5] = 3</text><line x1="95.0" y1="28" x2="95.0" y2="48" stroke="#2e86c1" stroke-width="1.5"/><line x1="113.0" y1="28" x2="113.0" y2="48" stroke="#2e86c1" stroke-width="1.5"/><line x1="131.0" y1="28" x2="131.0" y2="48" stroke="#2e86c1" stroke-width="1.5"/><text x="6" y="103" font-size="13" font-style="italic">P<tspan font-size="9" dy="3">1</tspan></text><rect x="122" y="88" width="18" height="20" fill="#aed6f1" stroke="#8a8578"/><text x="131.0" y="102.4" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="149" y="103" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><text x="167" y="103" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="185" y="103" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><text x="203" y="103" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="221" y="103" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><text x="239" y="103" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="296" y="103" font-size="12" text-anchor="start" fill="#333">π[3] = 1</text><line x1="131.0" y1="68" x2="131.0" y2="88" stroke="#2e86c1" stroke-width="1.5"/><text x="6" y="143" font-size="13" font-style="italic">P<tspan font-size="9" dy="3">0</tspan></text><text x="131" y="143" font-size="13" text-anchor="middle" fill="#333" font-style="italic">ε</text><text x="149" y="143" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="167" y="143" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><text x="185" y="143" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="203" y="143" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">b</text><text x="221" y="143" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="239" y="143" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">c</text><text x="257" y="143" text-anchor="middle" font-size="12" font-family="'JetBrains Mono',monospace">a</text><text x="296" y="143" font-size="12" text-anchor="start" fill="#333">π[1] = 0</text><line x1="140" y1="2" x2="140" y2="170" stroke="#c0392b" stroke-width="2"/></svg></div>
+<p>圖 32.10：$P=\mathtt{ababaca}$、$q=5$。(a) 就是上面的 $\pi$ 表。(b) 把含有 P 的模板往右滑，紅線畫在 $P[:5]$ 之後，記下 P 的某個前綴 $P[:k]$ 與 $P[:5]$ 的真後綴相符的時候：$k=3,1,0$。所以 $\{k:k\lt 5\text{ and }P[:k]\sqsupset P[:5]\}=\{3,1,0\}$，恰好等於迭代 $\pi$ 得到的 $\pi^*[5]$：$\pi[5]=3$、$\pi[3]=1$、$\pi[1]=0$。</p>
+<p>接著，Lemma 32.6 說：若 $\pi[q]\gt 0$，則 $\pi[q]-1\in\pi^*[q-1]$（把 $P[:\pi[q]]$ 與 $P[:q]$ 的最後一個字元去掉）。令 $E_{q-1}=\{k\in\pi^*[q-1]:P[k+1]=P[q]\}$，也就是把 $P[:k]$ 延長一個字元後，仍是 $P[:q]$ 的真後綴的那些 $k$。Corollary 32.7 給出遞迴關係：</p>
+<div class="x-scroll">$$\pi[q]=\begin{cases}0 & \text{if }E_{q-1}=\emptyset,\\ 1+\max E_{q-1} & \text{if }E_{q-1}\ne\emptyset.\end{cases}$$</div>
+<p>COMPUTE-PREFIX-FUNCTION 正是照這個關係計算：每次 for 迭代開始時 $k=\pi[q-1]$（第 2、3 行讓它在第一次成立，第 9 行讓它保持成立）；第 5–6 行的 while 迴圈依遞減順序走過 $\pi^*[q-1]$ 中的值，停在 $E_{q-1}$ 的最大值或 0；第 7–9 行依 Corollary 32.7 設定 $\pi[q]$。</p>
+<p>KMP-MATCHER 的正確性，CLRS 是證明它模擬 32.3 節的 FINITE-AUTOMATON-MATCHER（用到該節的 Theorem 32.4 與 Lemma 32.3），那部分不在本模組範圍。直接的梗概是下面的不變式：在第 $i$ 次 for 迭代執行到第 8 行時，$q$ 等於「P 的前綴中是 $T[:i]$ 的後綴」的最長長度。迭代開始時 $q$ 對 $T[:i-1]$ 成立；新的答案若不是 0，就是某個 $q'+1$，其中 $P[:q']$ 是 $T[:i-1]$ 的後綴且 $P[q'+1]=T[i]$。由 Lemma 32.1 與 Lemma 32.5，這樣的 $q'$ 只能是 $q$ 或 $\pi^*[q]$ 中的值，第 4–5 行正是依遞減順序逐一嘗試，第一個成功的就是最長的。</p>
+<p>以 $P=\mathtt{ababaca}$、$q=5$（已比對 ababa）為例，$\pi^*[5]$ 依序是 3、1、0。下一個字元是 c 時，第 4 行條件一開始就不成立，第 7 行讓 $q=6$；是 b 時，第 5 行執行一次得 $q=\pi[5]=3$，$P[4]=\mathtt{b}$ 相符，$q=4$；是 a 時，第 4 行的測試前三次成立：$P[6]=\mathtt{c}\ne\mathtt{a}$ 退到 3，$P[4]=\mathtt{b}\ne\mathtt{a}$ 退到 1，$P[2]=\mathtt{b}\ne\mathtt{a}$ 退到 0，接著第 6 行發現 $P[1]=\mathtt{a}$，$q=1$。圖 32.9 的文字正是最後這種情況。</p>
+<p>第 10 行不可省略：找到一個出現位置後 $q=m$，若不把 $q$ 退成 $\pi[m]$，下一次第 4 行就會讀 $P[m+1]$。退到 $\pi[m]$ 後不變式仍然成立（Exercise 32.4-8 的提示）。</p>
+<h3>程式</h3>
+<p>兩個版本的程式都讓 $q$、$k$、$i$ 保留 CLRS 的 1 起算意義，只在陣列下標減 1：CLRS 的 $P[j]$ 寫成 <code>P[j - 1]</code>，$\pi[q]$ 存在 <code>pi[q - 1]</code>。所以 <code>ababaca</code> 印出的 π 和書上的表一模一樣，第 9 行的位移也一樣是 <code>i - m</code>。程式另外用定義直接暴力算 π 來核對，並在 2000 組隨機輸入上和 naive 比較，同時檢查第 5、10 行讓 $q$ 減少的總次數不超過 $n$。</p>
+<div class="code-tabs" id="ctPi"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctPi','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctPi','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctPi','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">COMPUTE-PREFIX-FUNCTION(P, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">let π[1 : m] be a new array</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">π[1] = 0</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">k = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for q = 2 to m</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    while k &gt; 0 and P[k + 1] ≠ P[q]</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = π[k]</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[k + 1] == P[q]</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = k + 1</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    π[q] = k</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">return π</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 32.4: COMPUTE-PREFIX-FUNCTION. q and k keep their CLRS (1-based) meaning;</span></span>
+<span class="line"><span class="com"># CLRS P[j] is P[j - 1] here, and CLRS pi[q] is stored in pi[q - 1].</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">compute_prefix_function</span>(P):</span>
+<span class="line">    m = <span class="fn">len</span>(P)</span>
+<span class="line">    pi = [<span class="num">0</span>] * m                               <span class="com"># line 1: pi[1 : m]</span></span>
+<span class="line">    pi[<span class="num">0</span>] = <span class="num">0</span>                                  <span class="com"># line 2: pi[1] = 0</span></span>
+<span class="line">    k = <span class="num">0</span>                                      <span class="com"># line 3</span></span>
+<span class="line">    <span class="kw">for</span> q in <span class="fn">range</span>(<span class="num">2</span>, m + <span class="num">1</span>):                  <span class="com"># line 4: for q = 2 to m</span></span>
+<span class="line">        <span class="kw">while</span> k &gt; <span class="num">0</span> and P[k] != P[q - <span class="num">1</span>]:      <span class="com"># line 5: P[k + 1] != P[q]</span></span>
+<span class="line">            k = pi[k - <span class="num">1</span>]                      <span class="com"># line 6: k = pi[k]</span></span>
+<span class="line">        <span class="kw">if</span> P[k] == P[q - <span class="num">1</span>]:                   <span class="com"># line 7: P[k + 1] == P[q]</span></span>
+<span class="line">            k = k + <span class="num">1</span>                          <span class="com"># line 8</span></span>
+<span class="line">        pi[q - <span class="num">1</span>] = k                          <span class="com"># line 9: pi[q] = k</span></span>
+<span class="line">    <span class="kw">return</span> pi                                  <span class="com"># line 10</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">by_definition</span>(P):</span>
+<span class="line">    <span class="str">"""pi[q] = max{k : k &lt; q and P[:k] is a suffix of P[:q]}, straight from the definition."""</span></span>
+<span class="line">    <span class="kw">return</span> [<span class="fn">max</span>(k <span class="kw">for</span> k in <span class="fn">range</span>(q) <span class="kw">if</span> P[:q].endswith(P[:k])) <span class="kw">for</span> q in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(P) + <span class="num">1</span>)]</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">pi_star</span>(pi, q):</span>
+<span class="line">    <span class="str">"""Lemma 32.5: pi*[q] = {pi[q], pi^(2)[q], ...}, stopping at 0."""</span></span>
+<span class="line">    out = []</span>
+<span class="line">    <span class="kw">while</span> q &gt; <span class="num">0</span>:</span>
+<span class="line">        q = pi[q - <span class="num">1</span>]</span>
+<span class="line">        out.append(q)</span>
+<span class="line">    <span class="kw">return</span> out</span>
+<span class="line"> </span>
+<span class="line">P = <span class="str">"</span><span class="str">ababaca</span><span class="str">"</span></span>
+<span class="line">pi = compute_prefix_function(P)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">i     :</span><span class="str">"</span>, <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(P) + <span class="num">1</span>)))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">P[i]  :</span><span class="str">"</span>, <span class="fn">list</span>(P))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">pi[i] :</span><span class="str">"</span>, pi)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">pi*[5] =</span><span class="str">"</span>, pi_star(pi, <span class="num">5</span>))              <span class="com"># Figure 32.10: {3, 1, 0}</span></span>
+<span class="line"> </span>
+<span class="line">P2 = <span class="str">"</span><span class="str">ababbabbabbababbabb</span><span class="str">"</span>                     <span class="com"># Exercise 32.4-1</span></span>
+<span class="line"><span class="fn">print</span>(P2, compute_prefix_function(P2))</span>
+<span class="line"><span class="kw">for</span> P in [<span class="str">"</span><span class="str">ababaca</span><span class="str">"</span>, P2, <span class="str">"</span><span class="str">aaaaa</span><span class="str">"</span>, <span class="str">"</span><span class="str">abcabcab</span><span class="str">"</span>, <span class="str">"</span><span class="str">aabaaab</span><span class="str">"</span>]:</span>
+<span class="line">    <span class="kw">assert</span> compute_prefix_function(P) == by_definition(P)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">matches the definition on 5 patterns</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>prefix_function.py）</span><pre>i     : [1, 2, 3, 4, 5, 6, 7]
+P[i]  : [&#x27;a&#x27;, &#x27;b&#x27;, &#x27;a&#x27;, &#x27;b&#x27;, &#x27;a&#x27;, &#x27;c&#x27;, &#x27;a&#x27;]
+pi[i] : [0, 0, 1, 2, 3, 0, 1]
+pi*[5] = [3, 1, 0]
+ababbabbabbababbabb [0, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 3, 4, 5, 6, 7, 8]
+matches the definition on 5 patterns</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 32.4: COMPUTE-PREFIX-FUNCTION. q and k keep their CLRS (1-based) meaning;</span></span>
+<span class="line"><span class="com">// CLRS P[j] is P[j - 1] here, and CLRS pi[q] is stored in pi[q - 1].</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line">vector&lt;<span class="kw">int</span>&gt; compute_prefix_function(<span class="kw">const</span> string&amp; P) {</span>
+<span class="line">    <span class="kw">int</span> m = P.size();</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; pi(m);                          <span class="com">// line 1: pi[1 : m]</span></span>
+<span class="line">    pi[<span class="num">0</span>] = <span class="num">0</span>;                                  <span class="com">// line 2: pi[1] = 0</span></span>
+<span class="line">    <span class="kw">int</span> k = <span class="num">0</span>;                                  <span class="com">// line 3</span></span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> q = <span class="num">2</span>; q &lt;= m; q++) {              <span class="com">// line 4</span></span>
+<span class="line">        <span class="kw">while</span> (k &gt; <span class="num">0</span> &amp;&amp; P[k] != P[q - <span class="num">1</span>])       <span class="com">// line 5: P[k + 1] != P[q]</span></span>
+<span class="line">            k = pi[k - <span class="num">1</span>];                      <span class="com">// line 6: k = pi[k]</span></span>
+<span class="line">        <span class="kw">if</span> (P[k] == P[q - <span class="num">1</span>])                   <span class="com">// line 7</span></span>
+<span class="line">            k = k + <span class="num">1</span>;                          <span class="com">// line 8</span></span>
+<span class="line">        pi[q - <span class="num">1</span>] = k;                          <span class="com">// line 9: pi[q] = k</span></span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> pi;                                  <span class="com">// line 10</span></span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> main() {</span>
+<span class="line">    <span class="kw">for</span> (string P : {<span class="str">"</span><span class="str">ababaca</span><span class="str">"</span>, <span class="str">"</span><span class="str">ababbabbabbababbabb</span><span class="str">"</span>}) {   <span class="com">// Figure 32.10, Exercise 32.4-1</span></span>
+<span class="line">        cout &lt;&lt; P &lt;&lt; <span class="str">"</span><span class="str">:</span><span class="str">"</span>;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> v : compute_prefix_function(P)) cout &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span> &lt;&lt; v;</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; pi = compute_prefix_function(<span class="str">"</span><span class="str">ababaca</span><span class="str">"</span>);</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">pi*[5] =</span><span class="str">"</span>;                         <span class="com">// Lemma 32.5: iterate pi from q = 5</span></span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> q = <span class="num">5</span>; q &gt; <span class="num">0</span>;) { q = pi[q - <span class="num">1</span>]; cout &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span> &lt;&lt; q; }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>prefix_function.cpp）</span><pre>ababaca: 0 0 1 2 3 0 1
+ababbabbabbababbabb: 0 0 1 2 0 1 2 0 1 2 0 1 2 3 4 5 6 7 8
+pi*[5] = 3 1 0</pre></div>
+</div>
+</div>
+<div class="code-tabs" id="ctKmp"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctKmp','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctKmp','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctKmp','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">KMP-MATCHER(T, P, n, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">π = COMPUTE-PREFIX-FUNCTION(P, m)</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">q = 0 <span class="com">// number of characters matched</span></span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to n <span class="com">// scan the text from left to right</span></span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    while q &gt; 0 and P[q + 1] ≠ T[i]</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = π[q] <span class="com">// next character does not match</span></span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[q + 1] == T[i]</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = q + 1 <span class="com">// next character matches</span></span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    if q == m <span class="com">// is all of P matched?</span></span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:8ch;">        print “Pattern occurs with shift” i − m</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:8ch;">        q = π[q] <span class="com">// look for the next match</span></span></span></div><div class="clrs-code pseudo-code foundations-animation-code" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">COMPUTE-PREFIX-FUNCTION(P, m)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">let π[1 : m] be a new array</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">π[1] = 0</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">k = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for q = 2 to m</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    while k &gt; 0 and P[k + 1] ≠ P[q]</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = π[k]</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    if P[k + 1] == P[q]</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = k + 1</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    π[q] = k</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">return π</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 32.4: KMP-MATCHER. i and q keep their CLRS (1-based) meaning;</span></span>
+<span class="line"><span class="com"># CLRS T[i] is T[i - 1], P[q + 1] is P[q], and pi[q] is pi[q - 1] here.</span></span>
+<span class="line"><span class="kw">import</span> random</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">compute_prefix_function</span>(P):</span>
+<span class="line">    m = <span class="fn">len</span>(P)</span>
+<span class="line">    pi = [<span class="num">0</span>] * m</span>
+<span class="line">    k = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> q in <span class="fn">range</span>(<span class="num">2</span>, m + <span class="num">1</span>):</span>
+<span class="line">        <span class="kw">while</span> k &gt; <span class="num">0</span> and P[k] != P[q - <span class="num">1</span>]:</span>
+<span class="line">            k = pi[k - <span class="num">1</span>]</span>
+<span class="line">        <span class="kw">if</span> P[k] == P[q - <span class="num">1</span>]:</span>
+<span class="line">            k = k + <span class="num">1</span></span>
+<span class="line">        pi[q - <span class="num">1</span>] = k</span>
+<span class="line">    <span class="kw">return</span> pi</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">kmp_matcher</span>(T, P):</span>
+<span class="line">    n, m = <span class="fn">len</span>(T), <span class="fn">len</span>(P)</span>
+<span class="line">    pi = compute_prefix_function(P)            <span class="com"># line 1</span></span>
+<span class="line">    q = <span class="num">0</span>                                      <span class="com"># line 2: number of characters matched</span></span>
+<span class="line">    shifts, steps = [], <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, n + <span class="num">1</span>):                  <span class="com"># line 3: scan the text from left to right</span></span>
+<span class="line">        <span class="kw">while</span> q &gt; <span class="num">0</span> and P[q] != T[i - <span class="num">1</span>]:      <span class="com"># line 4: P[q + 1] != T[i]</span></span>
+<span class="line">            q = pi[q - <span class="num">1</span>]                      <span class="com"># line 5: next character does not match</span></span>
+<span class="line">            steps += <span class="num">1</span></span>
+<span class="line">        <span class="kw">if</span> P[q] == T[i - <span class="num">1</span>]:                   <span class="com"># line 6</span></span>
+<span class="line">            q = q + <span class="num">1</span>                          <span class="com"># line 7: next character matches</span></span>
+<span class="line">        <span class="kw">if</span> q == m:                             <span class="com"># line 8: is all of P matched?</span></span>
+<span class="line">            shifts.append(i - m)               <span class="com"># line 9: "Pattern occurs with shift" i - m</span></span>
+<span class="line">            q = pi[q - <span class="num">1</span>]                      <span class="com"># line 10: look for the next match</span></span>
+<span class="line">            steps += <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> shifts, steps</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> T in [<span class="str">"</span><span class="str">bacbababaabcbab</span><span class="str">"</span>,                   <span class="com"># the text of Figure 32.9</span></span>
+<span class="line">          <span class="str">"</span><span class="str">bacbabababacababacab</span><span class="str">"</span>]:             <span class="com"># two overlapping occurrences</span></span>
+<span class="line">    shifts, steps = kmp_matcher(T, <span class="str">"</span><span class="str">ababaca</span><span class="str">"</span>)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>T<span class="str">}</span><span class="str">: shifts </span><span class="str">{</span>shifts<span class="str">}</span><span class="str">, q decreased </span><span class="str">{</span>steps<span class="str">}</span><span class="str"> times (n = </span><span class="str">{</span><span class="fn">len</span>(T)<span class="str">}</span><span class="str">)</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Every decrease of q is paid for by an earlier increase, so steps &lt;= n.</span></span>
+<span class="line">rng = random.Random(<span class="num">32</span>)</span>
+<span class="line"><span class="kw">for</span> trial in <span class="fn">range</span>(<span class="num">2000</span>):</span>
+<span class="line">    T = <span class="str">"</span><span class="str">"</span>.join(rng.choice(<span class="str">"</span><span class="str">ab</span><span class="str">"</span>) <span class="kw">for</span> _ in <span class="fn">range</span>(rng.randint(<span class="num">0</span>, <span class="num">40</span>)))</span>
+<span class="line">    P = <span class="str">"</span><span class="str">"</span>.join(rng.choice(<span class="str">"</span><span class="str">ab</span><span class="str">"</span>) <span class="kw">for</span> _ in <span class="fn">range</span>(rng.randint(<span class="num">1</span>, <span class="num">5</span>)))</span>
+<span class="line">    shifts, steps = kmp_matcher(T, P)</span>
+<span class="line">    <span class="kw">assert</span> shifts == [s <span class="kw">for</span> s in <span class="fn">range</span>(<span class="fn">len</span>(T) - <span class="fn">len</span>(P) + <span class="num">1</span>) <span class="kw">if</span> T[s:s + <span class="fn">len</span>(P)] == P]</span>
+<span class="line">    <span class="kw">assert</span> steps &lt;= <span class="fn">len</span>(T)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">2000 random tests agree with the naive matcher</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>kmp_matcher.py）</span><pre>bacbababaabcbab: shifts [], q decreased 5 times (n = 15)
+bacbabababacababacab: shifts [6, 12], q decreased 4 times (n = 20)
+2000 random tests agree with the naive matcher</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 32.4: KMP-MATCHER. i and q keep their CLRS (1-based) meaning;</span></span>
+<span class="line"><span class="com">// CLRS T[i] is T[i - 1], P[q + 1] is P[q], and pi[q] is pi[q - 1] here.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line">vector&lt;<span class="kw">int</span>&gt; compute_prefix_function(<span class="kw">const</span> string&amp; P) {</span>
+<span class="line">    <span class="kw">int</span> m = P.size(), k = <span class="num">0</span>;</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; pi(m, <span class="num">0</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> q = <span class="num">2</span>; q &lt;= m; q++) {</span>
+<span class="line">        <span class="kw">while</span> (k &gt; <span class="num">0</span> &amp;&amp; P[k] != P[q - <span class="num">1</span>]) k = pi[k - <span class="num">1</span>];</span>
+<span class="line">        <span class="kw">if</span> (P[k] == P[q - <span class="num">1</span>]) k = k + <span class="num">1</span>;</span>
+<span class="line">        pi[q - <span class="num">1</span>] = k;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> pi;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line">vector&lt;<span class="kw">int</span>&gt; kmp_matcher(<span class="kw">const</span> string&amp; T, <span class="kw">const</span> string&amp; P) {</span>
+<span class="line">    <span class="kw">int</span> n = T.size(), m = P.size();</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; pi = compute_prefix_function(P);   <span class="com">// line 1</span></span>
+<span class="line">    <span class="kw">int</span> q = <span class="num">0</span>;                                     <span class="com">// line 2: number of characters matched</span></span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; shifts;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {                 <span class="com">// line 3: scan the text from left to right</span></span>
+<span class="line">        <span class="kw">while</span> (q &gt; <span class="num">0</span> &amp;&amp; P[q] != T[i - <span class="num">1</span>])          <span class="com">// line 4</span></span>
+<span class="line">            q = pi[q - <span class="num">1</span>];                         <span class="com">// line 5: next character does not match</span></span>
+<span class="line">        <span class="kw">if</span> (P[q] == T[i - <span class="num">1</span>])                      <span class="com">// line 6</span></span>
+<span class="line">            q = q + <span class="num">1</span>;                             <span class="com">// line 7: next character matches</span></span>
+<span class="line">        <span class="kw">if</span> (q == m) {                              <span class="com">// line 8: is all of P matched?</span></span>
+<span class="line">            shifts.push_back(i - m);               <span class="com">// line 9</span></span>
+<span class="line">            q = pi[q - <span class="num">1</span>];                         <span class="com">// line 10: look for the next match</span></span>
+<span class="line">        }</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> shifts;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> main() {</span>
+<span class="line">    <span class="kw">for</span> (string T : {<span class="str">"</span><span class="str">bacbababaabcbab</span><span class="str">"</span>, <span class="str">"</span><span class="str">bacbabababacababacab</span><span class="str">"</span>, <span class="str">"</span><span class="str">aaaaaa</span><span class="str">"</span>}) {</span>
+<span class="line">        string P = T == <span class="str">"</span><span class="str">aaaaaa</span><span class="str">"</span> ? <span class="str">"</span><span class="str">aaa</span><span class="str">"</span> : <span class="str">"</span><span class="str">ababaca</span><span class="str">"</span>;</span>
+<span class="line">        cout &lt;&lt; T &lt;&lt; <span class="str">"</span><span class="str"> / </span><span class="str">"</span> &lt;&lt; P &lt;&lt; <span class="str">"</span><span class="str">: shifts</span><span class="str">"</span>;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> s : kmp_matcher(T, P)) cout &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span> &lt;&lt; s;</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>kmp_matcher.cpp）</span><pre>bacbababaabcbab / ababaca: shifts
+bacbabababacababacab / ababaca: shifts 6 12
+aaaaaa / aaa: shifts 0 1 2 3</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$P=\mathtt{aabaaab}$ 的前綴函數 $\pi[1..7]$ 是？</p><div class="quiz-options" id="km1Options"><div class="quiz-opt" data-correct="true" data-fb="π[5]：aabaa 的真後綴 aa 是前綴，π[5] = 2；π[6]：aabaaa 的後綴 aaa 不是前綴（P 以 aab 開頭），次長的 aa 是，π[6] = 2；π[7]：aab 是 aabaaab 的後綴，π[7] = 3。" onclick="quizCheck('km1',this)"><span class="opt-letter">(A)</span><span class="opt-text">0 1 0 1 2 2 3</span></div><div class="quiz-opt" data-correct="false" data-fb="π[6] 不是 3：aaa 不是 P 的前綴，因為 P[3] = b。" onclick="quizCheck('km1',this)"><span class="opt-letter">(B)</span><span class="opt-text">0 1 0 1 2 3 4</span></div><div class="quiz-opt" data-correct="false" data-fb="π[2] = 1：P[:2] = aa 的真後綴 a 就是 P 的前綴。" onclick="quizCheck('km1',this)"><span class="opt-letter">(C)</span><span class="opt-text">0 0 0 1 2 2 3</span></div></div><div class="quiz-feedback" id="km1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$P=\mathtt{ababaca}$，KMP-MATCHER 已比對 $q=5$ 個字元，下一個文字字元是 a。第 5 行執行幾次？第 7 行之後 $q$ 是多少？</p><div class="quiz-options" id="km2Options"><div class="quiz-opt" data-correct="false" data-fb="退到 3 時比較的是 P[4] = b，與 a 不符，還要繼續退。" onclick="quizCheck('km2',this)"><span class="opt-letter">(A)</span><span class="opt-text">1 次，$q=4$</span></div><div class="quiz-opt" data-correct="true" data-fb="5 → 3（P[6] = c ≠ a）→ 1（P[4] = b ≠ a）→ 0（P[2] = b ≠ a），共 3 次；P[1] = a 相符，q = 1。" onclick="quizCheck('km2',this)"><span class="opt-letter">(B)</span><span class="opt-text">3 次，$q=1$</span></div><div class="quiz-opt" data-correct="false" data-fb="退到 q = 0 後第 6 行還會比較 P[1] = a 與 T[i] = a，相符，q 變成 1。" onclick="quizCheck('km2',this)"><span class="opt-letter">(C)</span><span class="opt-text">3 次，$q=0$</span></div></div><div class="quiz-feedback" id="km2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>為什麼 COMPUTE-PREFIX-FUNCTION 的 while 迴圈總共至多執行 $m-1$ 次？</p><div class="quiz-options" id="km3Options"><div class="quiz-opt" data-correct="false" data-fb="單次 for 迭代可以執行很多次 while，例如 k 從 5 一路退到 0。" onclick="quizCheck('km3',this)"><span class="opt-letter">(A)</span><span class="opt-text">每次 for 迭代至多執行一次 while</span></div><div class="quiz-opt" data-correct="true" data-fb="這是聚集分析：總減少量 ≤ 總增加量 ≤ m − 1。寫成位能 Φ = k 也一樣。" onclick="quizCheck('km3',this)"><span class="opt-letter">(B)</span><span class="opt-text">每次 while 讓 $k$ 嚴格減少、$k\ge 0$，而 $k$ 總共至多增加 $m-1$</span></div><div class="quiz-opt" data-correct="false" data-fb="π 的值可以大到 m − 1（例如樣式 aᵐ），而且這不是界的來源。" onclick="quizCheck('km3',this)"><span class="opt-letter">(C)</span><span class="opt-text">因為 $\pi[q]$ 至多是 1</span></div></div><div class="quiz-feedback" id="km3Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$P=\mathtt{ababaca}$，$\pi^*[5]$ 是什麼？</p><div class="quiz-options" id="km4Options"><div class="quiz-opt" data-correct="true" data-fb="π[5] = 3、π[3] = 1、π[1] = 0，到 0 停止，與圖 32.10(b) 的 k = 3, 1, 0 相同。" onclick="quizCheck('km4',this)"><span class="opt-letter">(A)</span><span class="opt-text">{3, 1, 0}</span></div><div class="quiz-opt" data-correct="false" data-fb="π*[q] 只含小於 q 的值；5 本身是 π⁽⁰⁾[5]，不在集合裡。" onclick="quizCheck('km4',this)"><span class="opt-letter">(B)</span><span class="opt-text">{5, 3, 1, 0}</span></div><div class="quiz-opt" data-correct="false" data-fb="序列停在第一次出現的 0，而且 0 要包含在內。" onclick="quizCheck('km4',this)"><span class="opt-letter">(C)</span><span class="opt-text">{3, 1}</span></div></div><div class="quiz-feedback" id="km4Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>KMP-MATCHER 第 10 行 $q=\pi[q]$ 的作用是？</p><div class="quiz-options" id="km5Options"><div class="quiz-opt" data-correct="false" data-fb="改成 q = 0 會漏掉重疊的出現，例如 aaa 在 aaaaaa 中只找到位移 0、3。" onclick="quizCheck('km5',this)"><span class="opt-letter">(A)</span><span class="opt-text">可以換成 $q=0$，效果相同</span></div><div class="quiz-opt" data-correct="true" data-fb="q = m 時下一輪會讀 P[m + 1]；退到 π[m] 保留最長的「前綴兼後綴」，重疊的出現也找得到。" onclick="quizCheck('km5',this)"><span class="opt-letter">(B)</span><span class="opt-text">避免讀到 $P[m+1]$，並保留可以和下一個出現重疊的部分</span></div><div class="quiz-opt" data-correct="false" data-fb="i 從不後退；第 10 行改的是 q。" onclick="quizCheck('km5',this)"><span class="opt-letter">(C)</span><span class="opt-text">讓文字指標 $i$ 退回 $i-\pi[q]$</span></div></div><div class="quiz-feedback" id="km5Feedback"></div></div>
+</section>
+
+<section id="pitfalls"><h2>常見錯誤與反例 <span class="sec-badge">§CLRS 32.1, 32.2, 32.4</span></h2>
+<h3>1. 切片比較不是一個步驟</h3>
+<p><code>T[s:s + m] == P</code> 看起來只有一個運算，其實先複製 $m$ 個字元，再逐一比較最多 $m$ 個字元，是 $O(m)$。CLRS 也把第 2 行當成隱含迴圈來計成本。用切片寫的 naive 比對在 $\mathtt{a}^{40}$ 中找 $\mathtt{a}^{20}$，21 個位移共比較 420 次，正好是 $(n-m+1)m$。</p>
+<h3>2. Rabin-Karp 忘了取模</h3>
+<p>不取模時，$t_s$ 是一個 $m$ 位的 $d$ 進位數。Python 的整數不會溢位，所以程式照樣跑，但 20 個字元、$d=256$ 的窗口已經是 159 位元的整數，每次乘法與減法都不再是常數時間，「滾動」省下的時間被大數運算吃掉。固定寬度的整數則會溢位：$256^{19}=2^{152}$ 放進 64 位元變成 0。取模的另一個細節：第 12 行先減 $T[s+1]h$，結果可能是負數，要把餘數調回 0 到 $q-1$。</p>
+<h3>3. q 太小，偽命中太多</h3>
+<p>每次偽命中都要在第 9 行花 $\Theta(m)$ 逐字檢查。把 1² 到 2000² 串成 $n=12543$ 位的數字文字，找 $P=\mathtt{99856}$（$316^2$，只出現一次）：$q=13$ 有 976 次偽命中，$q=101$ 有 131 次，$q=10007$ 只有 1 次，和 $n/q$ 的估計（約 965、124、1.25）同一個量級。</p>
+<h3>4. π 的 0 起算與 1 起算混用</h3>
+<p>CLRS 的 $\pi[q]$ 是長度，下標從 1 起算。本頁程式把 $\pi[q]$ 存在 <code>pi[q - 1]</code>，所以第 6 行要寫 <code>k = pi[k - 1]</code>。寫成 <code>k = pi[k]</code> 時，$\mathtt{ababaca}$ 碰巧算對，但 $\mathtt{aab}$ 在 $q=3$、$k=1$ 時讀到 <code>pi[1] = 1</code>，$k$ 不再減少，while 迴圈永遠停不下來。只拿書上的例子測試抓不到這個錯，至少要和用定義暴力算出的 π 比對幾組。另一種常見的寫法（例如 clrsPython）存的是「長度減 1」，初值是 −1；選定一種慣例後，第 5–9 行的每個下標都要跟著改。</p>
+<h3>5. KMP 找到一次後忘了 q = π[q]</h3>
+<p>第 10 行是 $q=\pi[q]$。整行省略會在下一輪讀 $P[m+1]$；改成 $q=0$ 則會漏掉重疊的出現：$\mathtt{aaa}$ 在 $\mathtt{aaaaaa}$ 中應有位移 0、1、2、3，重設為 0 只找到 0 與 3；$\mathtt{ababaca}$ 在 $\mathtt{bacbabababacababacab}$ 中應有 6 與 12，重設為 0 只找到 6，因為第二個出現借用了第一個出現最後的 a（$\pi[7]=1$）。</p>
+<div class="code-tabs" id="ctPit"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctPit','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctPit','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctPit','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><p class="ct-note">這一節的程式故意示範錯誤寫法，正確的版本見各節的 NAIVE-STRING-MATCHER、RABIN-KARP-MATCHER、COMPUTE-PREFIX-FUNCTION 與 KMP-MATCHER。</p></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># Five common mistakes; each part prints what goes wrong.</span></span>
+<span class="line"> </span>
+<span class="line"><span class="com"># 1. A slice comparison is not one step: it copies m characters and compares</span></span>
+<span class="line"><span class="com">#    up to m of them. Count the comparisons with a character class.</span></span>
+<span class="line"><span class="kw">class</span> Ch:</span>
+<span class="line">    count = <span class="num">0</span></span>
+<span class="line">    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="fn">self</span>, c):</span>
+<span class="line">        <span class="fn">self</span>.c = c</span>
+<span class="line">    <span class="kw">def</span> <span class="fn">__eq__</span>(<span class="fn">self</span>, other):</span>
+<span class="line">        Ch.count += <span class="num">1</span></span>
+<span class="line">        <span class="kw">return</span> <span class="fn">self</span>.c == other.c</span>
+<span class="line"> </span>
+<span class="line">n, m = <span class="num">40</span>, <span class="num">20</span></span>
+<span class="line">T, P = [Ch(<span class="str">"</span><span class="str">a</span><span class="str">"</span>) <span class="kw">for</span> _ in <span class="fn">range</span>(n)], [Ch(<span class="str">"</span><span class="str">a</span><span class="str">"</span>) <span class="kw">for</span> _ in <span class="fn">range</span>(m)]</span>
+<span class="line">hits = <span class="fn">sum</span>(T[s:s + m] == P <span class="kw">for</span> s in <span class="fn">range</span>(n - m + <span class="num">1</span>))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">1. a^</span><span class="str">{</span>n<span class="str">}</span><span class="str"> vs a^</span><span class="str">{</span>m<span class="str">}</span><span class="str">: </span><span class="str">{</span>hits<span class="str">}</span><span class="str"> shifts, </span><span class="str">{</span>Ch.count<span class="str">}</span><span class="str"> character comparisons = (n-m+1)m</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># 2. Rabin-Karp without "mod q": the window values become huge integers.</span></span>
+<span class="line">text = <span class="str">"</span><span class="str">Rabin and Karp proposed a string-matching algorithm</span><span class="str">"</span></span>
+<span class="line">d, m = <span class="num">256</span>, <span class="num">20</span></span>
+<span class="line">t = <span class="num">0</span></span>
+<span class="line"><span class="kw">for</span> c in text[:m]:</span>
+<span class="line">    t = d * t + <span class="fn">ord</span>(c)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">2. a 20-character window without mod has</span><span class="str">"</span>, t.bit_length(), <span class="str">"</span><span class="str">bits; with mod 101 it is</span><span class="str">"</span>, t % <span class="num">101</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># 3. q too small: many spurious hits, each costing a Theta(m) check in line 9.</span></span>
+<span class="line">T = <span class="str">"</span><span class="str">"</span>.join(<span class="fn">str</span>(i * i) <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">2001</span>))</span>
+<span class="line">P = <span class="str">"</span><span class="str">99856</span><span class="str">"</span>                                 <span class="com"># 316 * 316</span></span>
+<span class="line"><span class="kw">for</span> q in (<span class="num">13</span>, <span class="num">101</span>, <span class="num">10007</span>):</span>
+<span class="line">    h, p, t, hits, valid = <span class="fn">pow</span>(<span class="num">10</span>, <span class="num">4</span>, q), <span class="fn">int</span>(P) % q, <span class="fn">int</span>(T[:<span class="num">5</span>]) % q, <span class="num">0</span>, <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> s in <span class="fn">range</span>(<span class="fn">len</span>(T) - <span class="num">4</span>):</span>
+<span class="line">        <span class="kw">if</span> p == t:</span>
+<span class="line">            hits += <span class="num">1</span></span>
+<span class="line">            valid += T[s:s + <span class="num">5</span>] == P</span>
+<span class="line">        <span class="kw">if</span> s &lt; <span class="fn">len</span>(T) - <span class="num">5</span>:</span>
+<span class="line">            t = (<span class="num">10</span> * (t - <span class="fn">int</span>(T[s]) * h) + <span class="fn">int</span>(T[s + <span class="num">5</span>])) % q</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">3. n = </span><span class="str">{</span><span class="fn">len</span>(T)<span class="str">}</span><span class="str">, q = </span><span class="str">{</span>q<span class="str">:</span><span class="str">5</span><span class="str">}</span><span class="str">: </span><span class="str">{</span>hits<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str"> hits, </span><span class="str">{</span>valid<span class="str">}</span><span class="str"> valid, </span><span class="str">{</span>hits - valid<span class="str">}</span><span class="str"> spurious</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># 4. Mixing 0- and 1-indexing in line 6: with pi[q - 1] holding CLRS pi[q],</span></span>
+<span class="line"><span class="com">#    writing k = pi[k] instead of k = pi[k - 1] can loop forever.</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">prefix_function</span>(P, wrong=<span class="kw">False</span>, limit=<span class="num">100</span>):</span>
+<span class="line">    pi, k, steps = [<span class="num">0</span>] * <span class="fn">len</span>(P), <span class="num">0</span>, <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> q in <span class="fn">range</span>(<span class="num">2</span>, <span class="fn">len</span>(P) + <span class="num">1</span>):</span>
+<span class="line">        <span class="kw">while</span> k &gt; <span class="num">0</span> and P[k] != P[q - <span class="num">1</span>]:</span>
+<span class="line">            k = pi[k] <span class="kw">if</span> wrong <span class="kw">else</span> pi[k - <span class="num">1</span>]</span>
+<span class="line">            steps += <span class="num">1</span></span>
+<span class="line">            <span class="kw">if</span> steps &gt; limit:</span>
+<span class="line">                <span class="kw">return</span> <span class="str">"</span><span class="str">stuck in the while loop</span><span class="str">"</span></span>
+<span class="line">        <span class="kw">if</span> P[k] == P[q - <span class="num">1</span>]:</span>
+<span class="line">            k += <span class="num">1</span></span>
+<span class="line">        pi[q - <span class="num">1</span>] = k</span>
+<span class="line">    <span class="kw">return</span> pi</span>
+<span class="line"><span class="kw">for</span> P in (<span class="str">"</span><span class="str">ababaca</span><span class="str">"</span>, <span class="str">"</span><span class="str">aab</span><span class="str">"</span>):</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">4. </span><span class="str">{</span>P<span class="str">}</span><span class="str">: correct </span><span class="str">{</span>prefix_function(P)<span class="str">}</span><span class="str">, k = pi[k]: </span><span class="str">{</span>prefix_function(P, <span class="kw">True</span>)<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># 5. After a match, line 10 sets q = pi[q]. Resetting q = 0 misses overlaps.</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">kmp</span>(T, P, reset_to_zero=<span class="kw">False</span>):</span>
+<span class="line">    pi, q, out = prefix_function(P), <span class="num">0</span>, []</span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(T) + <span class="num">1</span>):</span>
+<span class="line">        <span class="kw">while</span> q &gt; <span class="num">0</span> and P[q] != T[i - <span class="num">1</span>]:</span>
+<span class="line">            q = pi[q - <span class="num">1</span>]</span>
+<span class="line">        <span class="kw">if</span> P[q] == T[i - <span class="num">1</span>]:</span>
+<span class="line">            q += <span class="num">1</span></span>
+<span class="line">        <span class="kw">if</span> q == <span class="fn">len</span>(P):</span>
+<span class="line">            out.append(i - <span class="fn">len</span>(P))</span>
+<span class="line">            q = <span class="num">0</span> <span class="kw">if</span> reset_to_zero <span class="kw">else</span> pi[q - <span class="num">1</span>]</span>
+<span class="line">    <span class="kw">return</span> out</span>
+<span class="line"><span class="kw">for</span> T, P in ((<span class="str">"</span><span class="str">aaaaaa</span><span class="str">"</span>, <span class="str">"</span><span class="str">aaa</span><span class="str">"</span>), (<span class="str">"</span><span class="str">bacbabababacababacab</span><span class="str">"</span>, <span class="str">"</span><span class="str">ababaca</span><span class="str">"</span>)):</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">5. </span><span class="str">{</span>T<span class="str">}</span><span class="str"> / </span><span class="str">{</span>P<span class="str">}</span><span class="str">: q = pi[q] gives </span><span class="str">{</span>kmp(T, P)<span class="str">}</span><span class="str">, q = 0 gives </span><span class="str">{</span>kmp(T, P, <span class="kw">True</span>)<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>pitfalls.py）</span><pre>1. a^40 vs a^20: 21 shifts, 420 character comparisons = (n-m+1)m
+2. a 20-character window without mod has 159 bits; with mod 101 it is 9
+3. n = 12543, q =    13:  977 hits, 1 valid, 976 spurious
+3. n = 12543, q =   101:  132 hits, 1 valid, 131 spurious
+3. n = 12543, q = 10007:    2 hits, 1 valid, 1 spurious
+4. ababaca: correct [0, 0, 1, 2, 3, 0, 1], k = pi[k]: [0, 0, 1, 2, 3, 0, 1]
+4. aab: correct [0, 1, 0], k = pi[k]: stuck in the while loop
+5. aaaaaa / aaa: q = pi[q] gives [0, 1, 2, 3], q = 0 gives [0, 3]
+5. bacbabababacababacab / ababaca: q = pi[q] gives [6, 12], q = 0 gives [6]</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// Common mistakes in string matching; each part prints what goes wrong.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">long</span> <span class="kw">long</span> <span class="fn">mod</span>(<span class="kw">long</span> <span class="kw">long</span> a, <span class="kw">long</span> <span class="kw">long</span> q) { <span class="kw">return</span> ((a % q) + q) % q; }</span>
+<span class="line"> </span>
+<span class="line"><span class="com">// 4. With pi[q - 1] holding CLRS pi[q], line 6 must read k = pi[k - 1].</span></span>
+<span class="line">string <span class="fn">prefix_function</span>(<span class="kw">const</span> string&amp; P, <span class="kw">bool</span> wrong) {</span>
+<span class="line">    <span class="kw">int</span> m = P.size(), k = <span class="num">0</span>, steps = <span class="num">0</span>;</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; pi(m, <span class="num">0</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> q = <span class="num">2</span>; q &lt;= m; q++) {</span>
+<span class="line">        <span class="kw">while</span> (k &gt; <span class="num">0</span> &amp;&amp; P[k] != P[q - <span class="num">1</span>]) {</span>
+<span class="line">            k = wrong ? pi[k] : pi[k - <span class="num">1</span>];</span>
+<span class="line">            <span class="kw">if</span> (++steps &gt; <span class="num">100</span>) <span class="kw">return</span> <span class="str">"</span><span class="str">stuck in the while loop</span><span class="str">"</span>;</span>
+<span class="line">        }</span>
+<span class="line">        <span class="kw">if</span> (P[k] == P[q - <span class="num">1</span>]) k++;</span>
+<span class="line">        pi[q - <span class="num">1</span>] = k;</span>
+<span class="line">    }</span>
+<span class="line">    string s;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> v : pi) s += (s.empty() ? <span class="str">"</span><span class="str">"</span> : <span class="str">"</span><span class="str"> </span><span class="str">"</span>) + to_string(v);</span>
+<span class="line">    <span class="kw">return</span> s;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="com">// 1. T.substr(s, m) == P copies m characters and compares up to m of them.</span></span>
+<span class="line">    string T(<span class="num">40</span>, <span class="str">'</span><span class="str">a</span><span class="str">'</span>), P(<span class="num">20</span>, <span class="str">'</span><span class="str">a</span><span class="str">'</span>);</span>
+<span class="line">    <span class="kw">long</span> <span class="kw">long</span> work = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> s = <span class="num">0</span>; s + <span class="num">20</span> &lt;= <span class="num">40</span>; s++) {</span>
+<span class="line">        string w = T.substr(s, <span class="num">20</span>);</span>
+<span class="line">        <span class="kw">int</span> j = <span class="num">0</span>;</span>
+<span class="line">        <span class="kw">while</span> (j &lt; <span class="num">20</span> &amp;&amp; w[j] == P[j]) j++;</span>
+<span class="line">        work += j;</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">1. a^40 vs a^20: </span><span class="str">"</span> &lt;&lt; work &lt;&lt; <span class="str">"</span><span class="str"> character comparisons = (n-m+1)m</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line"> </span>
+<span class="line">    <span class="com">// 2. Without mod q, h = d^(m-1) = 256^19 = 2^152 does not fit in 64 bits.</span></span>
+<span class="line">    <span class="kw">unsigned</span> <span class="kw">long</span> <span class="kw">long</span> h = <span class="num">1</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; <span class="num">20</span>; i++) h *= <span class="num">256</span>;</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">2. 256^19 in 64 bits wraps around to </span><span class="str">"</span> &lt;&lt; h &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line"> </span>
+<span class="line">    <span class="com">// 3. q too small gives many spurious hits.</span></span>
+<span class="line">    string text;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">2000</span>; i++) text += to_string(i * i);</span>
+<span class="line">    string pat = <span class="str">"</span><span class="str">99856</span><span class="str">"</span>;                                 <span class="com">// 316 * 316</span></span>
+<span class="line">    <span class="kw">int</span> n = text.size();</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">long</span> <span class="kw">long</span> q : {<span class="num">13L</span>L, <span class="num">101L</span>L, <span class="num">10007L</span>L}) {</span>
+<span class="line">        <span class="kw">long</span> <span class="kw">long</span> hh = <span class="num">1</span>, p = <span class="num">0</span>, t = <span class="num">0</span>;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; <span class="num">5</span>; i++) hh = hh * <span class="num">10</span> % q;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) { p = (<span class="num">10</span> * p + pat[i] - <span class="str">'</span><span class="str">0</span><span class="str">'</span>) % q; t = (<span class="num">10</span> * t + text[i] - <span class="str">'</span><span class="str">0</span><span class="str">'</span>) % q; }</span>
+<span class="line">        <span class="kw">int</span> hits = <span class="num">0</span>, valid = <span class="num">0</span>;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> s = <span class="num">0</span>; s &lt;= n - <span class="num">5</span>; s++) {</span>
+<span class="line">            <span class="kw">if</span> (p == t) { hits++; valid += text.compare(s, <span class="num">5</span>, pat) == <span class="num">0</span>; }</span>
+<span class="line">            <span class="kw">if</span> (s &lt; n - <span class="num">5</span>) t = mod(<span class="num">10</span> * (t - (text[s] - <span class="str">'</span><span class="str">0</span><span class="str">'</span>) * hh) + (text[s + <span class="num">5</span>] - <span class="str">'</span><span class="str">0</span><span class="str">'</span>), q);</span>
+<span class="line">        }</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">3. q = </span><span class="str">"</span> &lt;&lt; q &lt;&lt; <span class="str">"</span><span class="str">: </span><span class="str">"</span> &lt;&lt; hits &lt;&lt; <span class="str">"</span><span class="str"> hits, </span><span class="str">"</span> &lt;&lt; hits - valid &lt;&lt; <span class="str">"</span><span class="str"> spurious</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line"> </span>
+<span class="line">    <span class="com">// 4.</span></span>
+<span class="line">    <span class="kw">for</span> (string pp : {<span class="str">"</span><span class="str">ababaca</span><span class="str">"</span>, <span class="str">"</span><span class="str">aab</span><span class="str">"</span>})</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">4. </span><span class="str">"</span> &lt;&lt; pp &lt;&lt; <span class="str">"</span><span class="str">: correct </span><span class="str">"</span> &lt;&lt; prefix_function(pp, <span class="fn">false</span>)</span>
+<span class="line">             &lt;&lt; <span class="str">"</span><span class="str">, k = pi[k]: </span><span class="str">"</span> &lt;&lt; prefix_function(pp, <span class="fn">true</span>) &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>strings/<wbr>pitfalls.cpp）</span><pre>1. a^40 vs a^20: 420 character comparisons = (n-m+1)m
+2. 256^19 in 64 bits wraps around to 0
+3. q = 13: 977 hits, 976 spurious
+3. q = 101: 132 hits, 131 spurious
+3. q = 10007: 2 hits, 1 spurious
+4. ababaca: correct 0 0 1 2 3 0 1, k = pi[k]: 0 0 1 2 3 0 1
+4. aab: correct 0 1 0, k = pi[k]: stuck in the while loop</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>程式把 CLRS 的 $\pi[q]$ 存在 <code>pi[q - 1]</code>，第 6 行卻寫成 <code>k = pi[k]</code>。對 $P=\mathtt{aab}$ 會發生什麼事？</p><div class="quiz-options" id="pf1Options"><div class="quiz-opt" data-correct="false" data-fb="ababaca 碰巧算對，但 aab 不行；同一個錯誤不一定在每個輸入上出現。" onclick="quizCheck('pf1',this)"><span class="opt-letter">(A)</span><span class="opt-text">結果和正確版本相同</span></div><div class="quiz-opt" data-correct="true" data-fb="q = 3 時 k = 1，P[1] = a ≠ b，k = pi[1] = 1（應為 pi[0] = 0），k 不變，迴圈不會結束。" onclick="quizCheck('pf1',this)"><span class="opt-letter">(B)</span><span class="opt-text">while 迴圈停不下來</span></div><div class="quiz-opt" data-correct="false" data-fb="k ≤ q − 1 ≤ 2，pi[k] 不會越界；問題是 k 沒有減少。" onclick="quizCheck('pf1',this)"><span class="opt-letter">(C)</span><span class="opt-text">下標越界</span></div></div><div class="quiz-feedback" id="pf1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Rabin-Karp 的模數從 $q=10007$ 改成 $q=13$，對 $n=12543$ 的文字有什麼影響？</p><div class="quiz-options" id="pf2Options"><div class="quiz-opt" data-correct="false" data-fb="第 9 行會逐字檢查每個命中，所以結果仍然正確，只是變慢。" onclick="quizCheck('pf2',this)"><span class="opt-letter">(A)</span><span class="opt-text">會印出錯誤的位移</span></div><div class="quiz-opt" data-correct="true" data-fb="偽命中約 n/q 個，從 1 次增加到 976 次，每次都要 Θ(m) 的逐字檢查。" onclick="quizCheck('pf2',this)"><span class="opt-letter">(B)</span><span class="opt-text">結果不變，但偽命中大增，比對變慢</span></div><div class="quiz-opt" data-correct="false" data-fb="有效位移的窗口與 P 同值，取任何模數都會命中，不會漏掉。" onclick="quizCheck('pf2',this)"><span class="opt-letter">(C)</span><span class="opt-text">會漏掉有效位移</span></div></div><div class="quiz-feedback" id="pf2Feedback"></div></div>
+</section>
+
+<section id="reference"><h2>本章速查表 <span class="sec-badge">§CLRS 32</span></h2>
+<div class="x-scroll"><table class="cmp-table"><tr><th>演算法</th><th>預處理</th><th>比對（最差）</th><th>核心想法</th><th>記住</th></tr><tr><td>NAIVE-STRING-MATCHER</td><td>0</td><td>$\Theta((n-m+1)m)$</td><td>逐一嘗試 $n-m+1$ 個位移</td><td>$T=\mathtt{a}^n$、$P=\mathtt{a}^m$ 達到最差情況</td></tr><tr><td>RABIN-KARP-MATCHER</td><td>$\Theta(m)$</td><td>$\Theta((n-m+1)m)$</td><td>窗口值 $t_s\bmod q$，式 (32.2) 常數時間滾動</td><td>命中後逐字檢查；期望 $O(n)+O(m(v+n/q))$</td></tr><tr><td>KMP-MATCHER</td><td>$\Theta(m)$</td><td>$\Theta(n)$</td><td>失配時 $q=\pi[q]$，文字指標不後退</td><td>位能 $k$（或 $q$）：減少總量 ≤ 增加總量</td></tr></table></div>
+<div class="x-scroll"><table class="cmp-table"><tr><th>名稱</th><th>內容</th></tr><tr><td>有效位移</td><td>$0\le s\le n-m$ 且 $T[s+1:s+m]=P[1:m]$，即 $P\sqsupset T[:s+m]$</td></tr><tr><td>式 (32.1)</td><td>$t_{s+1}=10(t_s-10^{m-1}T[s+1])+T[s+m+1]$</td></tr><tr><td>式 (32.2)</td><td>$t_{s+1}=(d(t_s-T[s+1]h)+T[s+m+1])\bmod q$，$h=d^{m-1}\bmod q$</td></tr><tr><td>前綴函數</td><td>$\pi[q]=\max\{k:k\lt q\text{ and }P[:k]\sqsupset P[:q]\}$；ababaca：0 0 1 2 3 0 1</td></tr><tr><td>失配後的新位移</td><td>$s'=s+(q-\pi[q])$</td></tr><tr><td>Lemma 32.1</td><td>$x,y$ 同為 $z$ 的後綴，短的是長的的後綴</td></tr><tr><td>Lemma 32.5</td><td>$\pi^*[q]=\{k:k\lt q\text{ and }P[:k]\sqsupset P[:q]\}$</td></tr><tr><td>Corollary 32.7</td><td>$\pi[q]=0$ 若 $E_{q-1}=\emptyset$，否則 $1+\max E_{q-1}$</td></tr></table></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>文字有 $n$ 個字元，樣式 $P=\mathtt{a}^m$ 而 $T=\mathtt{a}^n$。三個演算法的比對時間分別是？</p><div class="quiz-options" id="ref1Options"><div class="quiz-opt" data-correct="true" data-fb="每個位移都有效：naive 與 Rabin-Karp 都要驗證每個位移，Θ((n − m + 1)m)；KMP 每次找到後 q = π[m] = m − 1，仍是 Θ(n)。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(A)</span><span class="opt-text">naive 與 Rabin-Karp $\Theta((n-m+1)m)$，KMP $\Theta(n)$</span></div><div class="quiz-opt" data-correct="false" data-fb="Rabin-Karp 每次命中都是有效位移，第 9 行逐字檢查無法省略。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(B)</span><span class="opt-text">naive $\Theta((n-m+1)m)$，Rabin-Karp 與 KMP $\Theta(n)$</span></div><div class="quiz-opt" data-correct="false" data-fb="KMP 的比對時間對所有輸入都是 Θ(n)。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(C)</span><span class="opt-text">三者都是 $\Theta((n-m+1)m)$</span></div></div><div class="quiz-feedback" id="ref1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>KMP 已比對 $q$ 個字元後失配，樣式的新位移是？</p><div class="quiz-options" id="ref2Options"><div class="quiz-opt" data-correct="false" data-fb="π[q] 是新位移上已相符的字元數，不是移動量。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(A)</span><span class="opt-text">$s+\pi[q]$</span></div><div class="quiz-opt" data-correct="true" data-fb="s′ + k = s + q 且 k = π[q]，所以移動量是 q − π[q]。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(B)</span><span class="opt-text">$s+(q-\pi[q])$</span></div><div class="quiz-opt" data-correct="false" data-fb="一律右移 q 格可能跳過有效位移，例如圖 32.9 的 s + 2。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(C)</span><span class="opt-text">$s+q$</span></div></div><div class="quiz-feedback" id="ref2Feedback"></div></div>
+</section>
+
+<section id="cards"><h2>關鍵詞彙卡 <span class="sec-badge">§CLRS 32</span></h2>
+<div class="fc-controls"><button id="fcShuffle">洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Rabin-Karp 中「命中」是指什麼？</p><div class="quiz-options" id="card1Options"><div class="quiz-opt" data-correct="true" data-fb="命中只是通過快速過濾，還要逐字檢查才知道是有效位移還是偽命中。" onclick="quizCheck('card1',this)"><span class="opt-letter">(A)</span><span class="opt-text">第 8 行 $p=t_s$（模 $q$ 同餘）</span></div><div class="quiz-opt" data-correct="false" data-fb="那是有效位移；命中可能是偽命中。" onclick="quizCheck('card1',this)"><span class="opt-letter">(B)</span><span class="opt-text">$T[s+1:s+m]=P[1:m]$</span></div></div><div class="quiz-feedback" id="card1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$\pi[q]$ 的值域是？</p><div class="quiz-options" id="card2Options"><div class="quiz-opt" data-correct="false" data-fb="π[q] 要求 k 嚴格小於 q，所以不會是 q 本身，最大 m − 1。" onclick="quizCheck('card2',this)"><span class="opt-letter">(A)</span><span class="opt-text">{0, 1, …, m}</span></div><div class="quiz-opt" data-correct="true" data-fb="π : {1, …, m} → {0, 1, …, m − 1}，而且 π[q] ≤ q − 1。" onclick="quizCheck('card2',this)"><span class="opt-letter">(B)</span><span class="opt-text">{0, 1, …, m − 1}，且 $\pi[q]\lt q$</span></div></div><div class="quiz-feedback" id="card2Feedback"></div></div>
+</section>
+<div class="chapter-nav"><a class="prev" href="number_theory.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">數論演算法</div></a><a class="home" href="index.html"><div class="nav-title">章節總覽</div></a><a class="next" href="index.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">回到章節總覽</div></a></div></div>
+<script>
+const FLASHCARDS = [
+  {"front": "字串比對問題", "back": "文字 T[1 : n]、樣式 P[1 : m]（m ≤ n），找出所有有效位移 s：0 ≤ s ≤ n − m 且 T[s + 1 : s + m] = P[1 : m]。"},
+  {"front": "位移與位置", "back": "位移 s 表示 P[1] 對齊 T[s + 1]。圖 32.1：P = abaa 在 T = abcabaabcabac 中只有位移 3，即從位置 4 開始。"},
+  {"front": "前綴 ⊏ 與後綴 ⊐", "back": "w ⊏ x 若 x = wy；w ⊐ x 若 x = yw。空字串 ε 是每個字串的前綴與後綴，兩個關係都有遞移性。P[:k] 表示 P 的 k 字元前綴。"},
+  {"front": "Lemma 32.1（重疊後綴引理）", "back": "x ⊐ z 且 y ⊐ z：若 |x| ≤ |y| 則 x ⊐ y；若 |x| ≥ |y| 則 y ⊐ x；若 |x| = |y| 則 x = y。兩者都對齊 z 的右端（圖 32.2）。"},
+  {"front": "預處理時間與比對時間", "back": "naive：0 與 O((n − m + 1)m)；Rabin-Karp：Θ(m) 與 O((n − m + 1)m)；有限自動機：O(m|Σ|) 與 Θ(n)；KMP：Θ(m) 與 Θ(n)。"},
+  {"front": "NAIVE-STRING-MATCHER（32.1）", "back": "逐一檢查 n − m + 1 個位移，第 2 行是隱含的逐字比較迴圈。最差 Θ((n − m + 1)m)，例如 T = aⁿ、P = aᵐ；m = ⌊n/2⌋ 時 Θ(n²)。"},
+  {"front": "Horner 法則（32.2）", "back": "p = P[m] + 10(P[m − 1] + 10(⋯ + 10(P[2] + 10P[1])⋯))，Θ(m) 算出樣式的十進位值；t₀ 同理。"},
+  {"front": "滾動更新：式 (32.1) 與 (32.2)", "back": "(32.1)：tₛ₊₁ = 10(tₛ − 10ᵐ⁻¹T[s + 1]) + T[s + m + 1]。(32.2)：tₛ₊₁ = (d(tₛ − T[s + 1]h) + T[s + m + 1]) mod q，h = dᵐ⁻¹ mod q。常數時間。"},
+  {"front": "命中與偽命中", "back": "tₛ ≡ p (mod q) 稱為命中（hit），要再逐字檢查；字元不同就是偽命中（spurious hit）。tₛ ≢ p 則位移一定無效。"},
+  {"front": "圖 32.4", "back": "T = 2359023141526739921、P = 31415、q = 13，p = 7、h = 3。值為 7 的窗口：s = 6（31415，有效）與 s = 12（67399，偽命中）。"},
+  {"front": "Rabin-Karp 的執行時間", "back": "預處理 Θ(m)；最差比對 Θ((n − m + 1)m)（每個位移都有效時）；期望 O(n) + O(m(v + n/q))，v = O(1) 且 q ≥ m 時是 O(n)。"},
+  {"front": "前綴函數 π（32.4）", "back": "π[q] = max{k : k < q 且 P[:k] ⊐ P[:q]}：P 的前綴中同時是 P[:q] 真後綴的最長長度。ababaca：0 0 1 2 3 0 1。"},
+  {"front": "KMP-MATCHER", "back": "失配時 q = π[q]，樣式右移 q − π[q] 格，文字指標 i 不後退；q = m 時印出 i − m，第 10 行 q = π[q] 繼續找重疊的出現。預處理 Θ(m)、比對 Θ(n)。"},
+  {"front": "KMP 的攤還分析", "back": "k 只在第 8 行增加，每次 for 迭代至多加 1；while 每次讓 k 嚴格減少且 k ≥ 0，所以減少總量 ≤ 增加總量 ≤ m − 1。位能 Φ = k：每次迭代攤還成本 ≤ 2。"},
+  {"front": "Lemma 32.5 與 π*", "back": "π*[q] = {π[q], π⁽²⁾[q], …}（到 0 為止）恰好是所有 k < q 且 P[:k] ⊐ P[:q] 的 k。ababaca：π*[5] = {3, 1, 0}（圖 32.10）。"}
+];
+function hlLines(id, arr){
+ const r=$(id); if(!r) return;
+ r.querySelectorAll('.line').forEach(l=>l.classList.remove('active'));
+ (arr||[]).forEach(n=>{const l=r.querySelector('.line[data-l="'+n+'"]'); if(l) l.classList.add('active');});
+}
+const SB=t=>'<sub>'+t+'</sub>';
+const NEG=x=>x<0?'−'+(-x):String(x);
+const md=(a,q)=>((a%q)+q)%q;
+const cell=(ch,cls)=>'<div class="sm-cell '+(cls||'')+'">'+ch+'</div>';
+const strip=(lab,inner)=>'<div class="sm-strip"><div class="sm-lab">'+lab+'</div>'+inner+'</div>';
+const blanks=k=>cell('','blank').repeat(Math.max(0,k));
+function ixRow(n,ptr){let s='';for(let i=1;i<=n;i++) s+=cell(i,'ix'+(i===ptr?' ptr':''));return strip('',s);}
+const list=a=>a.length?a.join(', '):'—';
+// 窄螢幕：讓 .x-scroll 橫向捲到目前的格子（只動 scrollLeft，不動頁面）
+function follow(boxId,row,col){
+ const box=$(boxId), st=box.querySelectorAll('.sm-strip')[row];
+ if(col===null||!st||!st.children[col+1]){ box.scrollLeft=0; return; }
+ const br=box.getBoundingClientRect(), tr=st.children[col+1].getBoundingClientRect();
+ if(tr.right+40>br.right) box.scrollLeft+=tr.right+40-br.right;
+ else if(tr.left-40<br.left) box.scrollLeft-=Math.min(box.scrollLeft,br.left-(tr.left-40));
+}
+
+/* ===== 動畫一：NAIVE-STRING-MATCHER ===== */
+const NV={fig:{T:'acaabc',P:'aab'}, ex:{T:'000010001010001',P:'0001'}, worst:{T:'aaaaaaaa',P:'aaaa'}};
+function nvFrames(I){
+ const T=I.T,P=I.P,n=T.length,m=P.length,F=[],per=[],found=[];
+ let tot=0;
+ const snap=o=>F.push(Object.assign({T,P,n,m,s:null,j:0,res:null,c:0,per:per.slice(),tot,found:found.slice(),line:[]},o));
+ snap({msg:'T = '+T+'（n = '+n+'），P = '+P+'（m = '+m+'）。可能的位移 s = 0, 1, …, '+(n-m)+'，共 '+(n-m+1)+' 個。'});
+ for(let s=0;s<=n-m;s++){
+  snap({s,line:[1],msg:'第 1 行：s = '+s+'，把 P 對齊 T['+(s+1)+' : '+(s+m)+']。'});
+  let j=0,c=0;
+  while(true){
+   c++; tot++;
+   const ok=P[j]===T[s+j];
+   snap({s,j,c,res:ok?'ok':'bad',line:[2],msg:'第 2 行的隱含迴圈：P['+(j+1)+'] = '+P[j]+(ok?' = ':' ≠ ')+'T['+(s+j+1)+'] = '+T[s+j]+'。'
+     +(ok?(j+1===m?'m 個字元全部相符。':'繼續比下一個字元。'):'失配，位移 '+s+' 無效，這個位移比較了 '+c+' 次。')});
+   if(!ok) break;
+   j++; if(j===m) break;
+  }
+  per.push(c);
+  if(j===m){found.push(s); snap({s,j:m,c,res:'full',line:[3],msg:'第 3 行：印出 “Pattern occurs with shift” '+s+'。這個位移比較了 '+m+' 次。'});}
+ }
+ snap({done:true,line:[],c:0,msg:'完成：有效位移 '+(found.length?found.join('、'):'無')+'；共比較 '+tot+' 次，上界 (n − m + 1)m = '+((n-m+1)*m)+'。'});
+ return F;
+}
+function nvApply(f){
+ const inWin=i=>f.s!==null&&i>=f.s&&i<f.s+f.m;
+ const cls=j=>{ if(f.res==='full') return 'ok'; if(j<f.j) return 'ok'; if(j===f.j&&f.res) return f.res+' cmp'; return ''; };
+ let t='';
+ for(let i=0;i<f.n;i++){
+  let c=f.found.some(s=>i>=s&&i<s+f.m)?'found':'';
+  if(inWin(i)){const k=cls(i-f.s); if(k) c=k;}
+  t+=cell(f.T[i],c);
+ }
+ let p=blanks(f.s===null?0:f.s);
+ for(let j=0;j<f.m;j++) p+=cell(f.P[j],f.s===null?'':cls(j));
+ $('nvView').innerHTML=ixRow(f.n,null)+strip('T',t)+strip('P',p);
+ follow('nvView',1,f.done?f.n-1:f.s===null?null:(f.res&&f.res!=='full'?f.s+f.j:f.s+f.m-1));
+ let h='<div>s = '+(f.s===null?'—':f.s)+(f.s===null?'':'，本位移已比較 '+f.c+' 次')+'</div>';
+ h+='<div>累計比較 '+f.tot+' 次；上界 (n − m + 1)m = '+((f.n-f.m+1)*f.m)+'</div>';
+ h+='<div class="sep">各位移的比較次數：'+(f.per.length?f.per.map((v,k)=>'s='+k+':'+v).join(' '):'—')+'</div>';
+ h+='<div>有效位移：'+list(f.found)+'</div>';
+ $('nvInfo').innerHTML=h;
+ hlLines('nvCode',f.line); setStatus('nvStatus',f.msg);
+}
+const nvPlayer=new Player({frames:nvFrames(NV.fig),apply:nvApply});
+$('nvPreset').onchange=()=>{nvPlayer.stop();nvPlayer.frames=nvFrames(NV[$('nvPreset').value]);nvPlayer.reset();};
+
+/* ===== 動畫二：RABIN-KARP-MATCHER ===== */
+const RK={fig:{T:'2359023141526739921',P:'31415',d:10,q:13}, ex:{T:'3141592653589793',P:'26',d:10,q:11}};
+function rkFrames(I){
+ const T=I.T,P=I.P,d=I.d,q=I.q,n=T.length,m=P.length,F=[],W=[],found=[],spur=[],D=c=>+c;
+ let h=null,p=null,t=null;
+ const snap=o=>F.push(Object.assign({T,P,n,m,d,q,h,p,t,W:W.slice(),found:found.slice(),spur:spur.slice(),s:null,pi:null,drop:null,add:null,line:[]},o));
+ snap({msg:'T = '+T+'（n = '+n+'），P = '+P+'（m = '+m+'），d = '+d+'，q = '+q+'。'});
+ h=1; for(let i=1;i<m;i++) h=h*d%q;
+ snap({line:[1],msg:'第 1 行：h = '+d+'<sup>'+(m-1)+'</sup> mod '+q+' = '+h+'，是 '+m+' 位數窗口最高位上「1」的值。'});
+ p=0; t=0;
+ snap({line:[2,3],msg:'第 2–3 行：p = 0，t'+SB(0)+' = 0。'});
+ for(let i=1;i<=m;i++){
+  const op=p,ot=t;
+  p=(d*p+D(P[i-1]))%q; t=(d*t+D(T[i-1]))%q;
+  snap({pi:i,line:[4,5,6],msg:'第 4–6 行（i = '+i+'，Horner 法則）：p = ('+d+'·'+op+' + '+P[i-1]+') mod '+q+' = '+p+'；t'+SB(0)+' = ('+d+'·'+ot+' + '+T[i-1]+') mod '+q+' = '+t+'。'});
+ }
+ for(let s=0;s<=n-m;s++){
+  W.push(t);
+  const hit=p===t;
+  snap({s,line:[7,8],msg:'第 7–8 行：s = '+s+'，t'+SB('s')+' = '+t+'，p = '+p+'：'+(hit?'相等，命中（hit）。':'不相等，位移 '+s+' 無效。')});
+  if(hit){
+   const w=T.substr(s,m);
+   if(w===P){found.push(s); snap({s,line:[9,10],msg:'第 9–10 行：逐字檢查 T['+(s+1)+' : '+(s+m)+'] = '+w+' = P，有效位移，印出 '+s+'。'});}
+   else{spur.push(s); snap({s,line:[9],msg:'第 9 行：T['+(s+1)+' : '+(s+m)+'] = '+w+' ≠ P = '+P+'，偽命中（spurious hit）。'});}
+  }
+  if(s<n-m){
+   const ot=t,hi=D(T[s]),lo=D(T[s+m]),raw=d*(ot-hi*h)+lo;
+   t=md(raw,q);
+   snap({s,drop:s,add:s+m,line:[11,12],msg:'第 11–12 行：t'+SB('s+1')+' = ('+d+'('+ot+' − '+hi+'·'+h+') + '+lo+') mod '+q+' = '+NEG(raw)+' mod '+q+' = '+t+'。移出最高位 T['+(s+1)+'] = '+hi+'，補進 T['+(s+m+1)+'] = '+lo+'。'});
+  } else snap({s,line:[11],msg:'第 11 行：s = n − m = '+s+'，不再更新，迴圈結束。'});
+ }
+ snap({done:true,line:[],msg:'完成：'+W.length+' 個窗口中命中 '+(found.length+spur.length)+' 次，有效位移 '+list(found)+'，偽命中 '+list(spur)+'。只有命中的窗口需要第 9 行的逐字檢查。'});
+ return F;
+}
+function rkApply(f){
+ let ps='';
+ for(let i=0;i<f.m;i++) ps+=cell(f.P[i],f.pi!==null&&i<f.pi?(i===f.pi-1?'ok cmp':'ok'):'');
+ let ts='';
+ for(let i=0;i<f.n;i++){
+  let c=f.found.some(s=>i>=s&&i<s+f.m)?'found':'';
+  if(f.pi!==null&&i<f.pi) c=i===f.pi-1?'win cmp':'win';
+  if(f.s!==null){
+   const ws=f.drop!==null?f.s+1:f.s;
+   if(i>=ws&&i<ws+f.m&&!c) c='win';
+   if(i>=ws&&i<ws+f.m&&c==='found') c='found';
+   if(f.drop===i) c='old';
+   if(f.add===i) c+=' cmp';
+  }
+  ts+=cell(f.T[i],c);
+ }
+ let ws='';
+ for(let i=0;i<f.n;i++){
+  if(i<f.W.length){
+   const c=f.found.includes(i)?'found':f.spur.includes(i)?'sp':(i===f.s&&f.drop===null?'cur':'');
+   ws+=cell(f.W[i],'num '+c);
+  } else ws+=cell('','blank');
+ }
+ $('rkView').innerHTML=strip('P',ps)+ixRow(f.n,null)+strip('T',ts)+strip('t',ws);
+ follow('rkView',2,f.done?f.n-1:f.add!==null?f.add:f.s!==null?f.s+f.m-1:f.pi!==null?f.pi-1:null);
+ let h='<div>d = '+f.d+'，q = '+f.q+(f.h===null?'':'，h = '+f.h)+'</div>';
+ h+='<div>p = '+(f.p===null?'—':f.p)+(f.t===null?'':'，目前的 t = '+f.t)+'</div>';
+ h+='<div class="sep">有效位移：'+list(f.found)+'</div><div>偽命中：'+list(f.spur)+'</div>';
+ $('rkInfo').innerHTML=h;
+ hlLines('rkCode',f.line); setStatus('rkStatus',f.msg);
+}
+const rkPlayer=new Player({frames:rkFrames(RK.fig),apply:rkApply});
+$('rkPreset').onchange=()=>{rkPlayer.stop();rkPlayer.frames=rkFrames(RK[$('rkPreset').value]);rkPlayer.reset();};
+
+/* ===== 動畫三、四：COMPUTE-PREFIX-FUNCTION 與 KMP-MATCHER ===== */
+const KP='ababaca';
+const KM={pi:null, fig:'bacbababaabcbab', two:'bacbabababacababacab'};
+function computePi(P){
+ const m=P.length,pi=Array(m).fill(0); let k=0;
+ for(let q=2;q<=m;q++){ while(k>0&&P[k]!==P[q-1]) k=pi[k-1]; if(P[k]===P[q-1]) k++; pi[q-1]=k; }
+ return pi;
+}
+function piFrames(P){
+ const m=P.length,F=[],pi=Array(m).fill(null);
+ let k=0,inc=0,wh=0;
+ // 上排是 P，下排是 P 右移 off 格；下排前 nok 格相符，cmpPos（1 起算）正在比較
+ const snap=o=>F.push(Object.assign({mode:'pi',P,m,pi:pi.slice(),q:null,k,kn:k,inc,wh,off:null,nok:0,cmpPos:null,cmpRes:null,line0:[],line1:[]},o));
+ snap({msg:'COMPUTE-PREFIX-FUNCTION(P, m)：P = '+P+'，m = '+m+'。拿 P 和自己比對：下排的 P 右移，使 P[k + 1] 對齊 P[q]。'});
+ pi[0]=0; k=0;
+ snap({q:1,line0:[1,2,3],msg:'第 1–3 行：建立 π[1 : '+m+']，π[1] = 0（π[q] 一定小於 q），k = 0。'});
+ for(let q=2;q<=m;q++){
+  snap({q,k,off:q-1-k,nok:k,cmpPos:k+1,line0:[4],msg:'第 4 行：q = '+q+'。此時 k = π['+(q-1)+'] = '+k+(k?'：P[:'+k+'] 是 P[:'+(q-1)+'] 的後綴（藍色）。':'。')+'接著比較 P['+(k+1)+'] 與 P['+q+']。'});
+  while(k>0&&P[k]!==P[q-1]){
+   const ok=k; k=pi[k-1]; wh++;
+   snap({q,k:ok,off:q-1-ok,nok:ok,cmpPos:ok+1,cmpRes:'bad',line0:[5,6],msg:'第 5–6 行：P['+(ok+1)+'] = '+P[ok]+' ≠ P['+q+'] = '+P[q-1]+'，k = π['+ok+'] = '+k+'，下排右移 '+(ok-k)+' 格。'});
+  }
+  if(P[k]===P[q-1]){
+   const ok=k; k++; inc++;
+   snap({q,k:ok,off:q-1-ok,nok:ok,cmpPos:ok+1,cmpRes:'ok',line0:[7,8],msg:'第 7–8 行：P['+(ok+1)+'] = '+P[ok]+' = P['+q+']，k = '+k+'。'});
+  } else snap({q,k,off:q-1,nok:0,cmpPos:1,cmpRes:'bad',line0:[7],msg:'第 7 行：k = 0 且 P[1] = '+P[0]+' ≠ P['+q+'] = '+P[q-1]+'，k 維持 0。'});
+  pi[q-1]=k;
+  snap({q,k,off:q-k,nok:k,line0:[9],msg:'第 9 行：π['+q+'] = '+k+(k?'：P[:'+k+'] = '+P.slice(0,k)+' 是 P[:'+q+'] = '+P.slice(0,q)+' 最長的真後綴兼前綴。':'：P[:'+q+'] 沒有非空的真後綴是 P 的前綴。')});
+ }
+ snap({line0:[10],msg:'第 10 行：回傳 π = '+pi.join(' ')+'，和書上 ababaca 的表相同。'});
+ snap({done:true,line0:[],msg:'完成：for 迴圈 '+(m-1)+' 次迭代中 k 增加 '+inc+' 次，while 迴圈執行 '+wh+' 次；'+wh+' ≤ '+inc+' ≤ m − 1 = '+(m-1)+'，與聚集分析一致。'});
+ return F;
+}
+function kmpFrames(T,P){
+ const n=T.length,m=P.length,F=[],pi=computePi(P),found=[];
+ let q=0,dec=0,inc=0;
+ const snap=o=>F.push(Object.assign({mode:'kmp',T,P,n,m,pi,found:found.slice(),i:null,qa:q,off:null,nok:0,cmpPos:null,cmpRes:null,dec,inc,line0:[],line1:[]},o));
+ snap({msg:'KMP-MATCHER(T, P, n, m)：T = '+T+'（n = '+n+'），P = '+P+'（m = '+m+'）。'});
+ snap({line1:[1],msg:'第 1 行：呼叫 COMPUTE-PREFIX-FUNCTION，得到 π = '+pi.join(' ')+'（動畫三）。'});
+ snap({line1:[2],msg:'第 2 行：q = 0，還沒有比對成功的字元。'});
+ for(let i=1;i<=n;i++){
+  let first=true;
+  const L=a=>first?[3].concat(a):a;
+  while(q>0&&P[q]!==T[i-1]){
+   const oq=q; q=pi[q-1]; dec++;
+   snap({i,qa:q,off:i-1-oq,nok:oq,cmpPos:oq+1,cmpRes:'bad',line1:L([4,5]),msg:'i = '+i+'，T['+i+'] = '+T[i-1]+'。第 4–5 行：P['+(oq+1)+'] = '+P[oq]+' ≠ T['+i+']，q = π['+oq+'] = '+q+'，樣式右移 '+(oq-q)+' 格。'});
+   first=false;
+  }
+  if(P[q]===T[i-1]){
+   const oq=q; q++; inc++;
+   snap({i,qa:q,off:i-1-oq,nok:oq,cmpPos:oq+1,cmpRes:'ok',line1:L([6,7]),msg:'i = '+i+'，T['+i+'] = '+T[i-1]+'。第 6–7 行：P['+(oq+1)+'] = '+P[oq]+' = T['+i+']，q = '+q+'。'});
+  } else snap({i,qa:q,off:i-1,nok:0,cmpPos:1,cmpRes:'bad',line1:L([6]),msg:'i = '+i+'，T['+i+'] = '+T[i-1]+'。第 6 行：q = 0 且 P[1] = '+P[0]+' ≠ T['+i+']，q 維持 0，樣式移到下一格。'});
+  if(q===m){
+   found.push(i-m);
+   snap({i,qa:q,off:i-m,nok:m,line1:[8,9],msg:'第 8–9 行：q = m = '+m+'，印出 “Pattern occurs with shift” '+(i-m)+'。'});
+   const oq=q; q=pi[q-1]; dec++;
+   snap({i,qa:q,off:i-q,nok:q,line1:[10],msg:'第 10 行：q = π['+oq+'] = '+q+'，保留 P[:'+q+'] = '+(q?P.slice(0,q):'ε')+'，繼續找下一個（可能重疊的）出現。'});
+  }
+ }
+ snap({done:true,line1:[],off:null,msg:'完成：有效位移 '+(found.length?found.join('、'):'無')+'。q 增加 '+inc+' 次、減少 '+dec+' 次（第 5、10 行），減少次數不超過增加次數，也不超過 n = '+n+'。'});
+ return F;
+}
+function kmpApply(f){
+ let html='';
+ if(f.mode==='pi'){
+  const top=[],low=[];
+  for(let j=1;j<=f.m;j++){
+   let c='';
+   if(f.q!==null&&f.off!==null){
+    if(j===f.q&&f.cmpPos!==null) c=f.cmpRes?f.cmpRes+' cmp':'cmp';
+    else if(j>f.off&&j<=f.off+f.nok) c='ok';
+   }
+   top.push(cell(f.P[j-1],c));
+  }
+  if(f.off!==null){
+   for(let j=1;j<=f.m;j++){
+    let c='';
+    if(j<=f.nok) c='ok'; else if(j===f.cmpPos) c=f.cmpRes?f.cmpRes+' cmp':'cmp';
+    low.push(cell(f.P[j-1],c));
+   }
+  }
+  let pr='';
+  for(let j=0;j<f.m;j++) pr+=cell(f.pi[j]===null?'':f.pi[j],(j===f.q-1&&f.line0.includes(9))?'ok':'');
+  html=ixRow(f.m,f.q)+strip('P',top.join(''))+(f.off!==null?strip('P',blanks(f.off)+low.join('')):strip('',''))+strip('π',pr);
+  let h='<div>q = '+(f.q===null?'—':f.q)+'，k = '+f.kn+'</div><div>k 增加 '+f.inc+' 次，while 執行 '+f.wh+' 次（位能 Φ = k ≥ 0）</div><div class="sep">π = ['+f.pi.map(v=>v===null?'·':v).join(' ')+']</div>';
+  $('kmpInfo').innerHTML=h;
+ } else {
+  let t='';
+  for(let i=0;i<f.n;i++){
+   let c=f.found.some(s=>i>=s&&i<s+f.m)?'found':'';
+   if(f.off!==null&&i>=f.off&&i<f.off+f.nok) c='ok';
+   if(f.i!==null&&i===f.i-1&&f.cmpPos!==null) c=(f.cmpRes||'')+' cmp';
+   t+=cell(f.T[i],c);
+  }
+  let p='';
+  if(f.off!==null){
+   p=blanks(f.off);
+   for(let j=1;j<=f.m;j++){let c=''; if(j<=f.nok) c='ok'; else if(j===f.cmpPos) c=(f.cmpRes||'')+' cmp'; p+=cell(f.P[j-1],c);}
+  }
+  let pr='';
+  for(let j=0;j<f.m;j++) pr+=cell(f.pi[j],j===f.qa-1?'ok':'');
+  html=ixRow(f.n,f.i)+strip('T',t)+strip('P',p)+'<div class="sm-strip"><div class="sm-lab">π</div>'+pr+'</div>';
+  let h='<div>i = '+(f.i===null?'—':f.i)+'，q = '+f.qa+'</div>';
+  h+='<div>q 增加 '+f.inc+' 次，減少 '+f.dec+' 次（位能 Φ = q ≥ 0）</div>';
+  h+='<div class="sep">有效位移：'+list(f.found)+'</div>';
+  $('kmpInfo').innerHTML=h;
+ }
+ $('kmpView').innerHTML=html;
+ follow('kmpView',1,f.mode==='pi'?null:f.done?f.n-1:f.i!==null?f.i-1:null);
+ $('kmpCode0').classList.toggle('hs-idle',f.mode!=='pi');
+ $('kmpCode1').classList.toggle('hs-idle',f.mode==='pi');
+ hlLines('kmpCode0',f.line0); hlLines('kmpCode1',f.line1); setStatus('kmpStatus',f.msg);
+}
+const kmpLoad=v=>v==='pi'?piFrames(KP):kmpFrames(KM[v],KP);
+const kmpPlayer=new Player({frames:kmpLoad('pi'),apply:kmpApply});
+$('kmpPreset').onchange=()=>{kmpPlayer.stop();kmpPlayer.frames=kmpLoad($('kmpPreset').value);kmpPlayer.reset();};
+nvPlayer.reset();rkPlayer.reset();kmpPlayer.reset();
+</script>
