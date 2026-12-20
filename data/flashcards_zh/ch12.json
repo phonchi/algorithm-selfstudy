@@ -1,0 +1,66 @@
+[
+ {
+  "front": "輸入大小與多項式時間（Ch 31 引言）",
+  "back": "整數 a 有 ⌊lg a⌋ + 1 個位元。輸入為 a₁, …, aₖ 的演算法是多項式時間，指時間是 lg a₁, …, lg aₖ 的多項式。和數值 a 成正比的時間是位元數的指數。"
+ },
+ {
+  "front": "除法定理（Theorem 31.1）",
+  "back": "對任意整數 a 與正整數 n，存在唯一的 q、r 使 a = qn + r、0 ≤ r < n。q = ⌊a/n⌋，r = a mod n；例如 −11 mod 7 = 3。"
+ },
+ {
+  "front": "同餘類與 ℤₙ（31.1）",
+  "back": "[a]ₙ = {a + kn : k ∈ ℤ}；a ≡ b (mod n) 表示 a ∈ [b]ₙ。ℤₙ = {[a]ₙ : 0 ≤ a ≤ n − 1}，常寫成 {0, 1, …, n − 1}。"
+ },
+ {
+  "front": "最大公因數與 Theorem 31.2",
+  "back": "gcd(a, b) 是 a、b 公因數中最大的一個，gcd(0, 0) = 0。Theorem 31.2：a、b 不全為 0 時，gcd(a, b) 是 {ax + by} 中最小的正元素。"
+ },
+ {
+  "front": "互質",
+  "back": "gcd(a, b) = 1，即唯一的公因數是 1。等價於存在整數 x、y 使 ax + by = 1。例：8 與 15 互質。"
+ },
+ {
+  "front": "GCD 遞迴定理（Theorem 31.9）",
+  "back": "對非負整數 a 與正整數 b，gcd(a, b) = gcd(b, a mod b)。證明：兩邊互相整除（式 (31.14)、(31.15)），再用 (31.5)。"
+ },
+ {
+  "front": "EUCLID(a, b)",
+  "back": "if b == 0 return a，else return EUCLID(b, a mod b)。EUCLID(30, 21) = EUCLID(21, 9) = EUCLID(9, 3) = EUCLID(3, 0) = 3。"
+ },
+ {
+  "front": "Lamé 定理（Theorem 31.11）",
+  "back": "若 a > b ≥ 1 且 b < F₍ₖ₊₁₎，EUCLID(a, b) 的遞迴呼叫少於 k 次。相鄰 Fibonacci 數 (F₍ₖ₊₁₎, Fₖ) 是最差情況，恰好 k − 1 次。所以是 O(lg b) 次，β 位元輸入 O(β) 次算術、O(β³) 位元運算。"
+ },
+ {
+  "front": "擴展歐幾里得演算法 EXTENDED-EUCLID",
+  "back": "回傳 (d, x, y) 使 d = gcd(a, b) = ax + by (31.16)。b = 0 回傳 (a, 1, 0)；否則遞迴得 (d′, x′, y′)，回傳 (d′, y′, x′ − ⌊a/b⌋ y′)。圖 31.1：(99, 78) → (3, −11, 14)。"
+ },
+ {
+  "front": "ℤₙ* 與 Euler 的 φ 函數",
+  "back": "ℤₙ* 是與 n 互質的同餘類，在模 n 乘法下成有限交換群。φ(n) = |ℤₙ*| = n·∏(1 − 1/p) (31.21)；φ(p) = p − 1 (31.22)；φ(pq) = (p − 1)(q − 1)。"
+ },
+ {
+  "front": "模反元素（Corollary 31.26）",
+  "back": "n > 1 時，ax ≡ 1 (mod n) 有唯一解若且唯若 gcd(a, n) = 1。EXTENDED-EUCLID(a, n) 給出 ax + ny = 1 (31.20)，a⁻¹ mod n = x mod n。例：5⁻¹ mod 11 = 9。"
+ },
+ {
+  "front": "Euler 定理與 Fermat 定理（31.30、31.31）",
+  "back": "Euler：n > 1 時 a^φ(n) ≡ 1 (mod n) 對所有 a ∈ ℤₙ* 成立。Fermat：p 為質數時 a^(p−1) ≡ 1 (mod p) 對所有 a ∈ ℤₚ* 成立。"
+ },
+ {
+  "front": "模冪運算 MODULAR-EXPONENTIATION",
+  "back": "用重複平方法算 a^b mod n（式 (31.34)）：b 偶數算 d = a^(b/2) 再回傳 d·d mod n，b 奇數回傳 a·a^(b−1) mod n。β 位元的 b 做 β 到 2β − 1 次遞迴，O(β) 次算術、O(β³) 位元運算。圖 31.4：7⁵⁶⁰ mod 561 = 1。"
+ },
+ {
+  "front": "公鑰／私鑰與數位簽章（31.7）",
+  "back": "P_A 公開、S_A 保密，M = S_A(P_A(M)) = P_A(S_A(M))。加密：Bob 送 C = P_A(M)，Alice 算 S_A(C)。簽章：Alice 送 (M′, σ = S_A(M′))，Bob 檢查 P_A(σ) = M′。"
+ },
+ {
+  "front": "RSA",
+  "back": "選不同質數 p、q，n = pq，小的奇數 e 與 φ(n) 互質，d = e⁻¹ mod φ(n)；公鑰 (e, n)、私鑰 (d, n)。P(M) = M^e mod n (31.37)，S(C) = C^d mod n (31.38)。例：p = 11、q = 29、e = 3 → d = 187，100 加密成 254。"
+ },
+ {
+  "front": "RSA 的正確性與安全性",
+  "back": "Theorem 31.36：ed = 1 + k(p − 1)(q − 1)，由 Fermat 定理得 M^ed ≡ M (mod p) 與 (mod q)，再由 Corollary 31.29 得 (mod n)。安全性靠分解大整數困難：能分解 n 就能算出 d。"
+ }
+]

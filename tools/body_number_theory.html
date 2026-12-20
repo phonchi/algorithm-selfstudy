@@ -1,0 +1,972 @@
+<style>
+mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}
+.nt-fig{font-family:'JetBrains Mono',monospace;font-size:.8rem;width:auto;margin:0 auto;}
+.nt-fig td,.nt-fig th{text-align:center;padding:.15rem .5rem;}
+.nt-tab{font-family:'JetBrains Mono',monospace;font-size:.74rem;border-collapse:collapse;margin:.2rem auto;}
+.nt-tab td,.nt-tab th{padding:.08rem .45rem;line-height:1.35;min-width:2em;text-align:center;border:1px solid #e3ddd0;}
+.nt-tab th{background:#f6f1e7;font-weight:600;}
+.nt-tab tr.nt-cur td,.nt-tab tr.nt-cur th{background:#f9e79f;}
+.nt-tab td.nt-ret{color:#1f618d;font-weight:700;}
+.nt-tab td.nt-new,.nt-tab tr.nt-cur td.nt-new{background:#aed6f1;}
+.nt-tab td.nt-key{text-align:left;font-weight:600;}
+.nt-card{font-family:'JetBrains Mono',monospace;font-size:.74rem;line-height:1.5;background:#fffdf7;border:1px solid #e3ddd0;border-radius:6px;padding:.35rem .55rem;margin-top:.5rem;overflow-wrap:anywhere;}
+.nt-card .sep{border-top:1px solid #e3ddd0;margin-top:.2rem;padding-top:.15rem;}
+.nt-preset{font-size:.8rem;margin-bottom:.3rem;display:block;}
+.nt-legend .lg-swatch{border-radius:3px;}
+.quiz-opt .opt-letter{flex-shrink:0;}
+.nt-svg text{font-family:'Noto Serif TC','Times New Roman',serif;}
+</style>
+<nav class="float-nav" id="floatNav"><div class="fn-title">章節導覽</div><a href="#intro" data-target="intro"><span class="fn-num">01</span><span class="fn-name">模組導讀</span></a><a href="#basics" data-target="basics"><span class="fn-num">02</span><span class="fn-name">31.1 數論預備</span></a><a href="#gcd" data-target="gcd"><span class="fn-num">03</span><span class="fn-name">31.2 最大公因數</span></a><a href="#modular" data-target="modular"><span class="fn-num">04</span><span class="fn-name">31.3–31.4 模反元素</span></a><a href="#powers" data-target="powers"><span class="fn-num">05</span><span class="fn-name">31.6 模冪運算</span></a><a href="#rsa" data-target="rsa"><span class="fn-num">06</span><span class="fn-name">31.7 RSA</span></a><a href="#pitfalls" data-target="pitfalls"><span class="fn-num">07</span><span class="fn-name">常見錯誤與反例</span></a><a href="#reference" data-target="reference"><span class="fn-num">08</span><span class="fn-name">本章速查表</span></a><a href="#cards" data-target="cards"><span class="fn-num">09</span><span class="fn-name">關鍵詞彙卡</span></a></nav><div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="orange">數論演算法</span></h1><div class="subtitle">自主學習模組 — Number-Theoretic Algorithms（CLRS 4e 31.1–31.4, 31.6–31.7）</div><div class="big-formula">最大公因數｜模反元素｜模冪運算｜RSA</div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀（自主學習，約 3 小時）</div><p>這個模組不考試，也沒有課堂講義：本頁就是完整教材。讀完各節、做完每節的自我檢測，再完成練習 notebook 繳交，就算完成。內容從整除與最大公因數出發，經過擴展歐幾里得演算法、模反元素與模冪運算，最後組成 RSA 公鑰密碼系統。動畫右側會標示目前執行的 pseudocode 行。</p><div class="sg-links">
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/Flex_NumberTheory.ipynb">練習 Flex_NumberTheory</a>
+<a href="https://github.com/cormen/clrsPython">clrsPython</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#intro"><span class="toc-num">01</span>模組導讀</a><a href="#basics"><span class="toc-num">02</span>31.1 數論預備</a><a href="#gcd"><span class="toc-num">03</span>31.2 最大公因數</a><a href="#modular"><span class="toc-num">04</span>31.3–31.4 模反元素</a><a href="#powers"><span class="toc-num">05</span>31.6 模冪運算</a><a href="#rsa"><span class="toc-num">06</span>31.7 RSA</a><a href="#pitfalls"><span class="toc-num">07</span>常見錯誤與反例</a><a href="#reference"><span class="toc-num">08</span>本章速查表</a><a href="#cards"><span class="toc-num">09</span>關鍵詞彙卡</a></div></div>
+
+<section id="intro"><h2>模組導讀 <span class="sec-badge">§CLRS 31 引言</span></h2>
+<p>數論曾被看成優美但沒有用處的純數學。今天數論演算法到處都在用，主要原因是以大質數為基礎的密碼系統：這些系統之所以可行，是因為大質數很容易找到；之所以安全，是因為沒有人知道如何有效率地分解兩個大質數的乘積。RSA 公鑰密碼系統（31.7 節）就是整數運算演算法最經典的應用，它用到的工具正好是本模組的主線：</p>
+<ul>
+<li>EUCLID 與 EXTENDED-EUCLID（31.2 節）：求最大公因數，並寫成線性組合；</li>
+<li>模反元素（31.3–31.4 節）：由 EXTENDED-EUCLID 直接得到，RSA 用它算私鑰；</li>
+<li>MODULAR-EXPONENTIATION（31.6 節）：用重複平方法算 $a^b \bmod n$，RSA 的加密、解密、簽章都靠它。</li>
+</ul>
+<h3>輸入大小用位元數 β 衡量</h3>
+<p>排序的「大輸入」是指很多個數；本章的「大輸入」則是指很大的整數，所以輸入大小是表示這些整數所需的位元數，而不只是整數的個數。一個正整數 $a$ 的二進位表示有 $\lfloor\lg a\rfloor+1$ 個位元，例如 $1000=1111101000_2$ 有 $\lfloor\lg 1000\rfloor+1=9+1=10$ 個位元。以下常用 β 表示輸入整數的位元數。</p>
+<p>輸入為整數 $a_1,a_2,\ldots,a_k$ 的演算法是<strong>多項式時間</strong>演算法，指它的執行時間是 $\lg a_1,\lg a_2,\ldots,\lg a_k$ 的多項式，也就是二進位編碼長度的多項式。一個數值 $a$ 本身大約是 $2^{\beta}$，所以「執行時間和 $a$ 成正比」是 β 的<strong>指數</strong>時間，不是多項式時間。</p>
+<p>整數很大時，一次乘法或除法也不再是一個單位時間。CLRS 因此同時計算兩種量：算術運算的次數，以及位元運算的次數。用一般的直式乘法，兩個 β 位元整數相乘要 $\Theta(\beta^2)$ 次位元運算；β 位元整數除以較短的整數、或取餘數，用簡單的演算法也是 $\Theta(\beta^2)$。更快的方法存在（例如分治法的 $\Theta(\beta^{\lg 3})$ 乘法），但本章的分析以 $\Theta(\beta^2)$ 為準。</p>
+<div class="x-scroll"><table class="cmp-table"><tr><th>演算法（輸入為 β 位元整數）</th><th>算術運算次數</th><th>位元運算次數</th><th>節</th></tr><tr><td>EUCLID、EXTENDED-EUCLID</td><td>$O(\beta)$</td><td>$O(\beta^3)$</td><td>31.2</td></tr><tr><td>MODULAR-EXPONENTIATION</td><td>$O(\beta)$</td><td>$O(\beta^3)$</td><td>31.6</td></tr><tr><td>試除法判斷 $n$ 是否為質數（試到 $\sqrt n$）</td><td>約 $\sqrt n\approx 2^{\beta/2}$</td><td>指數</td><td>常見錯誤</td></tr></table></div>
+<h3>建議的學習順序（約 3 小時）</h3>
+<div class="x-scroll"><table class="cmp-table"><tr><th>步驟</th><th>內容</th><th>時間</th></tr><tr><td>1</td><td>本節與 31.1 數論預備：整除、除法定理、同餘類、gcd 與 Theorem 31.2</td><td>30 分鐘</td></tr><tr><td>2</td><td>31.2：EUCLID、Lamé 定理、EXTENDED-EUCLID 與圖 31.1 動畫</td><td>45 分鐘</td></tr><tr><td>3</td><td>31.3–31.4：$\mathbb{Z}_n^*$、$\phi(n)$、模反元素</td><td>20 分鐘</td></tr><tr><td>4</td><td>31.6：Euler 與 Fermat 定理、MODULAR-EXPONENTIATION 與圖 31.4 動畫</td><td>30 分鐘</td></tr><tr><td>5</td><td>31.7：公鑰系統、RSA 與小例子動畫；常見錯誤</td><td>30 分鐘</td></tr><tr><td>6</td><td>速查表、詞彙卡，完成練習 notebook</td><td>25 分鐘</td></tr></table></div>
+<p>每節的程式分頁都有 Pseudocode、Python、C++ 三種寫法，Python 與 C++ 版各自獨立、可直接執行，輸出就是分頁下方的執行結果。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>正整數 $a=1000$ 的二進位表示有幾個位元？</p><div class="quiz-options" id="in1Options"><div class="quiz-opt" data-correct="false" data-fb="3 是十進位的位數減一；本章看的是二進位位元數。" onclick="quizCheck('in1',this)"><span class="opt-letter">(A)</span><span class="opt-text">3</span></div><div class="quiz-opt" data-correct="false" data-fb="十進位寫成 1000 需要 4 位數，但輸入大小以二進位計。" onclick="quizCheck('in1',this)"><span class="opt-letter">(B)</span><span class="opt-text">4</span></div><div class="quiz-opt" data-correct="true" data-fb="⌊lg 1000⌋ + 1 = 9 + 1 = 10，因為 2⁹ = 512 ≤ 1000 &lt; 1024 = 2¹⁰。" onclick="quizCheck('in1',this)"><span class="opt-letter">(C)</span><span class="opt-text">10</span></div><div class="quiz-opt" data-correct="false" data-fb="1000 是數值本身，大約是 2 的位元數次方。" onclick="quizCheck('in1',this)"><span class="opt-letter">(D)</span><span class="opt-text">1000</span></div></div><div class="quiz-feedback" id="in1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>某演算法對輸入的整數 $n$ 做 $\Theta(n)$ 次算術運算。$n$ 有 β 個位元。這是多項式時間演算法嗎？</p><div class="quiz-options" id="in2Options"><div class="quiz-opt" data-correct="false" data-fb="線性是對數值 n 而言；輸入大小是 β ≈ lg n。" onclick="quizCheck('in2',this)"><span class="opt-letter">(A)</span><span class="opt-text">是，$\Theta(n)$ 是線性時間</span></div><div class="quiz-opt" data-correct="true" data-fb="n 至少是 2^(β−1)，Θ(n) 次運算對 β 是指數成長，不是 β 的多項式。" onclick="quizCheck('in2',this)"><span class="opt-letter">(B)</span><span class="opt-text">不是，$n\ge 2^{\beta-1}$，運算次數是 β 的指數</span></div><div class="quiz-opt" data-correct="false" data-fb="單次運算便宜，但運算次數本身已經是指數。" onclick="quizCheck('in2',this)"><span class="opt-letter">(C)</span><span class="opt-text">是，因為每次算術運算只要 $\Theta(\beta^2)$ 次位元運算</span></div></div><div class="quiz-feedback" id="in2Feedback"></div></div>
+</section>
+
+<section id="basics"><h2>31.1 數論預備 <span class="sec-badge">§CLRS 31.1</span></h2>
+<p>本節複習整數集合 $\mathbb{Z}=\{\ldots,-2,-1,0,1,2,\ldots\}$ 與自然數集合 $\mathbb{N}=\{0,1,2,\ldots\}$ 上的基本概念。只陳述定義與事實，Theorem 31.2 附證明梗概。</p>
+<h3>整除與因數</h3>
+<p>$d\mid a$（讀作「$d$ 整除 $a$」）表示存在整數 $k$ 使 $a=kd$；此時也說 $a$ 是 $d$ 的倍數。$d$ 不整除 $a$ 時寫成 $d\nmid a$。每個整數都整除 0。若 $a>0$ 且 $d\mid a$，則 $|d|\le|a|$。</p>
+<p>若 $d\mid a$ 且 $d\ge 0$，稱 $d$ 是 $a$ 的<strong>因數</strong>（divisor）。因為 $d\mid a$ 若且唯若 $-d\mid a$，一般只考慮非負的因數。非零整數 $a$ 的因數介於 1 與 $|a|$ 之間，例如 24 的因數是 1、2、3、4、6、8、12、24。1 與 $a$ 是 $a$ 的平凡因數，其餘的稱為 $a$ 的 factor：20 的 factor 是 2、4、5、10。</p>
+<h3>質數與合成數</h3>
+<p>大於 1、而且只有平凡因數 1 與 $a$ 的整數 $a$ 是<strong>質數</strong>。前 20 個質數是 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71。質數有無限多個（Exercise 31.1-2）。大於 1 但不是質數的整數是<strong>合成數</strong>，例如 39 是合成數，因為 $3\mid 39$。1 稱為 unit，既不是質數也不是合成數；0 與所有負整數也都不是。</p>
+<h3>除法定理、餘數與同餘</h3>
+<div class="thm-box"><div class="thm-label">THEOREM 31.1（除法定理）</div><p>對任意整數 $a$ 與任意正整數 $n$，存在唯一的整數 $q$ 與 $r$，使 $0\le r&lt;n$ 且 $a=qn+r$。</p></div>
+<p>$q=\lfloor a/n\rfloor$ 稱為商，$r=a\bmod n$ 稱為餘數，所以 $n\mid a$ 若且唯若 $a\bmod n=0$。注意餘數永遠落在 $0\le r&lt;n$，即使 $a$ 是負的：$-11=(-2)\cdot 7+3$，所以 $\lfloor -11/7\rfloor=-2$、$-11\bmod 7=3$。</p>
+<p>依照除以 $n$ 的餘數，整數分成 $n$ 個<strong>同餘類</strong>。含 $a$ 的模 $n$ 同餘類是 $[a]_n=\{a+kn:k\in\mathbb{Z}\}$，例如 $[3]_7=\{\ldots,-11,-4,3,10,17,\ldots\}$，$[-4]_7$ 與 $[10]_7$ 也是同一個集合。$a\in[b]_n$ 就是 $a\equiv b\pmod n$。所有同餘類組成的集合是</p>
+<div class="x-scroll">$$\mathbb{Z}_n=\{[a]_n:0\le a\le n-1\}.\tag{31.1}$$</div>
+<p>常見的寫法 $\mathbb{Z}_n=\{0,1,\ldots,n-1\}$（式 (31.2)）應讀成和 (31.1) 相同：0 代表 $[0]_n$，1 代表 $[1]_n$，以此類推，每一類用它最小的非負元素代表。所以說 $-1$ 是 $\mathbb{Z}_n$ 的元素，其實是指 $[n-1]_n$。</p>
+<h3>公因數與最大公因數</h3>
+<p>若 $d$ 同時是 $a$ 與 $b$ 的因數，$d$ 是 $a$、$b$ 的<strong>公因數</strong>。30 的因數是 1、2、3、5、6、10、15、30，所以 24 與 30 的公因數是 1、2、3、6。公因數有一個重要性質：</p>
+<div class="x-scroll">$$d\mid a,\ d\mid b\ \Rightarrow\ d\mid(a+b),\ d\mid(a-b).\tag{31.3}$$</div>
+<p>更一般地，對任意整數 $x$、$y$，</p>
+<div class="x-scroll">$$d\mid a,\ d\mid b\ \Rightarrow\ d\mid(ax+by).\tag{31.4}$$</div>
+<p>另外，若 $a\mid b$ 且 $b\mid a$，則 $a=\pm b$（式 (31.5)）。不全為 0 的整數 $a$、$b$ 的<strong>最大公因數</strong> $\gcd(a,b)$ 是它們公因數中最大的一個，例如 $\gcd(24,30)=6$、$\gcd(5,7)=1$、$\gcd(0,9)=9$。定義 $\gcd(0,0)=0$。gcd 有以下基本性質（Exercise 31.1-9）：</p>
+<div class="x-scroll">$$\begin{gather}\gcd(a,b)=\gcd(b,a),\tag{31.6}\\ \gcd(a,b)=\gcd(-a,b),\tag{31.7}\\ \gcd(a,b)=\gcd(|a|,|b|),\tag{31.8}\\ \gcd(a,0)=|a|,\tag{31.9}\\ \gcd(a,ka)=|a|\quad\text{對任意 }k\in\mathbb{Z}.\tag{31.10}\end{gather}$$</div>
+<p>下面的定理給出 gcd 的另一種刻劃，EXTENDED-EUCLID 與模反元素都建立在它上面。</p>
+<div class="thm-box"><div class="thm-label">THEOREM 31.2</div><p>若 $a$、$b$ 是不全為 0 的任意整數，則 $\gcd(a,b)$ 是線性組合集合 $\{ax+by:x,y\in\mathbb{Z}\}$ 中最小的正元素。</p></div>
+<div class="thm-box proof"><div class="thm-label">PROOF（梗概）</div><p>令 $s=ax+by$ 是最小的正線性組合，$q=\lfloor a/s\rfloor$。則 $a\bmod s=a-qs=a(1-qx)+b(-qy)$ 也是 $a$、$b$ 的線性組合，而 $0\le a\bmod s&lt;s$。$s$ 是最小的正線性組合，所以 $a\bmod s$ 不能是正的，只能是 0，即 $s\mid a$；同理 $s\mid b$。因此 $s$ 是公因數，$\gcd(a,b)\ge s$。反過來，$\gcd(a,b)$ 整除 $a$ 與 $b$，由 (31.4) 也整除 $s=ax+by$，而 $s>0$，所以 $\gcd(a,b)\le s$。合起來 $\gcd(a,b)=s$。</p></div>
+<p>例：$\gcd(99,78)=3$，而 $3=99\cdot(-11)+78\cdot 14$（31.2 節的圖 31.1 會算出這組係數）。在 $-40\le x,y\le 40$ 內窮舉 $99x+78y$，最小的正值確實是 3（見 31.2 節 EXTENDED-EUCLID 程式的輸出）。</p>
+<div class="thm-box"><div class="thm-label">COROLLARY 31.3</div><p>對任意整數 $a$ 與 $b$，若 $d\mid a$ 且 $d\mid b$，則 $d\mid\gcd(a,b)$。</p></div>
+<div class="thm-box"><div class="thm-label">COROLLARY 31.4</div><p>對所有整數 $a$、$b$ 與任意非負整數 $n$，$\gcd(an,bn)=n\gcd(a,b)$。</p></div>
+<p>Corollary 31.3 由 (31.4) 與 Theorem 31.2 立得：$\gcd(a,b)$ 本身是 $a$、$b$ 的線性組合。Corollary 31.4 也一樣：$\{anx+bny\}$ 的最小正元素是 $\{ax+by\}$ 的最小正元素的 $n$ 倍。例如 $\gcd(48,60)=\gcd(4\cdot12,5\cdot12)=12\gcd(4,5)=12$。</p>
+<h3>互質</h3>
+<p>若 $a$ 與 $b$ 唯一的公因數是 1，也就是 $\gcd(a,b)=1$，就說 $a$ 與 $b$ <strong>互質</strong>。例如 8 的因數是 1、2、4、8，15 的因數是 1、3、5、15，所以 8 與 15 互質，雖然兩者都不是質數。由 Theorem 31.2，$a$ 與 $b$ 互質若且唯若存在整數 $x,y$ 使 $ax+by=1$；31.3 節就用這一點求模反元素。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>依 Theorem 31.1，$-11\bmod 7$ 等於多少？</p><div class="quiz-options" id="ba1Options"><div class="quiz-opt" data-correct="false" data-fb="餘數必須滿足 0 ≤ r &lt; n；−4 不在這個範圍。" onclick="quizCheck('ba1',this)"><span class="opt-letter">(A)</span><span class="opt-text">$-4$</span></div><div class="quiz-opt" data-correct="true" data-fb="−11 = (−2)·7 + 3，商是 ⌊−11/7⌋ = −2，餘數 3；−11 屬於同餘類 [3]₇。" onclick="quizCheck('ba1',this)"><span class="opt-letter">(B)</span><span class="opt-text">3</span></div><div class="quiz-opt" data-correct="false" data-fb="4 是 11 mod 7；負號不能直接拿掉。" onclick="quizCheck('ba1',this)"><span class="opt-letter">(C)</span><span class="opt-text">4</span></div></div><div class="quiz-feedback" id="ba1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>下列敘述哪一個正確？</p><div class="quiz-options" id="ba2Options"><div class="quiz-opt" data-correct="false" data-fb="1 稱為 unit，既不是質數也不是合成數；最小的質數是 2。" onclick="quizCheck('ba2',this)"><span class="opt-letter">(A)</span><span class="opt-text">1 是最小的質數</span></div><div class="quiz-opt" data-correct="false" data-fb="8 與 15 互質，但兩者都是合成數。" onclick="quizCheck('ba2',this)"><span class="opt-letter">(B)</span><span class="opt-text">兩個互質的整數至少有一個是質數</span></div><div class="quiz-opt" data-correct="true" data-fb="9 整除 0 也整除 9，是最大的公因數；gcd(0, 0) = 0 是為了讓 (31.9) 這類性質處處成立。" onclick="quizCheck('ba2',this)"><span class="opt-letter">(C)</span><span class="opt-text">$\gcd(0,9)=9$，而 $\gcd(0,0)$ 定義為 0</span></div></div><div class="quiz-feedback" id="ba2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$\{99x+78y:x,y\in\mathbb{Z}\}$ 中最小的正數是多少？</p><div class="quiz-options" id="ba3Options"><div class="quiz-opt" data-correct="false" data-fb="99 與 78 都是 3 的倍數，所以每個 99x + 78y 都是 3 的倍數，不可能是 1。" onclick="quizCheck('ba3',this)"><span class="opt-letter">(A)</span><span class="opt-text">1</span></div><div class="quiz-opt" data-correct="true" data-fb="Theorem 31.2：最小的正線性組合就是 gcd(99, 78) = 3，例如 99·(−11) + 78·14 = 3。" onclick="quizCheck('ba3',this)"><span class="opt-letter">(B)</span><span class="opt-text">3</span></div><div class="quiz-opt" data-correct="false" data-fb="21 = 99 − 78 是一個正的線性組合，但不是最小的。" onclick="quizCheck('ba3',this)"><span class="opt-letter">(C)</span><span class="opt-text">21</span></div></div><div class="quiz-feedback" id="ba3Feedback"></div></div>
+</section>
+
+<section id="gcd"><h2>31.2 最大公因數 <span class="sec-badge">§CLRS 31.2</span></h2>
+<p>本節只考慮非負整數，由 (31.8) $\gcd(a,b)=\gcd(|a|,|b|)$ 可知這樣不失一般性。原則上，把 $a$、$b$ 做質因數分解（式 (31.11)、(31.12)）就能讀出 gcd：每個質數取兩邊指數的較小值（式 (31.13)）。但目前最好的分解演算法都不是多項式時間，這條路不會給出有效率的演算法。歐幾里得演算法完全不用分解，靠的是下面的定理。</p>
+<div class="thm-box"><div class="thm-label">THEOREM 31.9（GCD 遞迴定理）</div><p>對任意非負整數 $a$ 與任意正整數 $b$，$\gcd(a,b)=\gcd(b,a\bmod b)$。</p></div>
+<div class="thm-box proof"><div class="thm-label">PROOF（梗概）</div><p>證明兩者互相整除，再用 (31.5)（兩者都非負，所以相等）。令 $d=\gcd(a,b)$。$a\bmod b=a-qb$（$q=\lfloor a/b\rfloor$）是 $a$、$b$ 的線性組合，由 (31.4)，$d\mid(a\bmod b)$；又 $d\mid b$，由 Corollary 31.3 得 $d\mid\gcd(b,a\bmod b)$，這是式 (31.14)。反方向幾乎一樣：令 $d=\gcd(b,a\bmod b)$，$a=qb+(a\bmod b)$ 是 $b$ 與 $a\bmod b$ 的線性組合，所以 $d\mid a$；再用 Corollary 31.3 得 $d\mid\gcd(a,b)$，這是式 (31.15)。</p></div>
+<h3>歐幾里得演算法</h3>
+<p>歐幾里得的《幾何原本》（約西元前 300 年）就記載了這個演算法。遞迴程序 EUCLID 直接照 Theorem 31.9 實作，輸入 $a$、$b$ 是任意非負整數：</p>
+<div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">EUCLID(a, b)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return a</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else return EUCLID(b, a mod b)</span></span></div>
+<p>例如 EUCLID(30, 21) = EUCLID(21, 9) = EUCLID(9, 3) = EUCLID(3, 0) = 3，共遞迴呼叫 3 次。正確性：第 2 行回傳 $a$ 時 $b=0$，由 (31.9) $\gcd(a,0)=a$；其他情況由 Theorem 31.9 化成較小的問題。第二個參數每次嚴格變小且永遠非負，所以 EUCLID 一定停止，而且答案正確。</p>
+<h3>執行時間：Lamé 定理</h3>
+<p>EUCLID 的總時間和遞迴呼叫次數成正比。分析時假設 $a>b\ge 0$：若 $b=a>0$，$a\bmod b=0$，一次遞迴就結束；若 $b>a\ge 0$，EUCLID(a, b) 立刻呼叫 EUCLID(b, a)，只比 $a>b$ 的情況多一次。分析用到 Fibonacci 數 $F_k$（式 (3.31)：$F_0=0$，$F_1=1$，$F_k=F_{k-1}+F_{k-2}$）。</p>
+<div class="thm-box"><div class="thm-label">LEMMA 31.10</div><p>若 $a>b\ge 1$，而且呼叫 EUCLID(a, b) 做了 $k\ge 1$ 次遞迴呼叫，則 $a\ge F_{k+2}$ 且 $b\ge F_{k+1}$。</p></div>
+<div class="thm-box proof"><div class="thm-label">PROOF（梗概）</div><p>對 $k$ 做歸納。基本情況 $k=1$：$b\ge 1=F_2$，又 $a>b$，所以 $a\ge 2=F_3$。因為 $b>(a\bmod b)$，每一層遞迴的第一個參數都嚴格大於第二個，假設 $a>b$ 在每層都成立。歸納步驟：EUCLID(a, b) 呼叫 EUCLID(b, a mod b)，後者做 $k-1$ 次遞迴呼叫，由歸納假設 $b\ge F_{k+1}$ 且 $a\bmod b\ge F_k$。而 $a>b>0$ 推得 $\lfloor a/b\rfloor\ge 1$，所以 $b+(a\bmod b)=b+(a-b\lfloor a/b\rfloor)\le a$，因此 $a\ge b+(a\bmod b)\ge F_{k+1}+F_k=F_{k+2}$。</p></div>
+<div class="thm-box"><div class="thm-label">THEOREM 31.11（Lamé 定理）</div><p>對任意整數 $k\ge 1$，若 $a>b\ge 1$ 且 $b&lt;F_{k+1}$，則呼叫 EUCLID(a, b) 的遞迴呼叫少於 $k$ 次。</p></div>
+<p>這個上界不能再改進：$k\ge 2$ 時，EUCLID($F_{k+1}$, $F_k$) 恰好遞迴呼叫 $k-1$ 次（$F_{k+1}\bmod F_k=F_{k-1}$，所以每一層都往下一個 Fibonacci 數走，Exercise 31.1-1）。相鄰的 Fibonacci 數是 EUCLID 的最差情況輸入。</p>
+<p>$F_k$ 約為 $\phi^k/\sqrt5$，其中 $\phi=(1+\sqrt5)/2$ 是黃金比例（式 (3.32)），所以 EUCLID 的遞迴呼叫次數是 $O(\lg b)$。對兩個 β 位元的數，EUCLID 做 $O(\beta)$ 次算術運算；若 β 位元數的乘除法要 $O(\beta^2)$ 次位元運算，總共是 $O(\beta^3)$ 次位元運算（Problem 31-2 證明更好的 $O(\beta^2)$）。</p>
+<p>程式先重現 gcd(30, 21) 的遞迴鏈，再驗證 Lamé 定理：$k=2,\ldots,11$ 時，EUCLID($F_{k+1}$, $F_k$) 恰好遞迴 $k-1$ 次；窮舉所有 $b&lt;F_{k+1}$、$b&lt;a&lt;300$ 的輸入，最多也只有 $k-1$ 次。</p>
+<div class="code-tabs" id="ctEuclid"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctEuclid','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctEuclid','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctEuclid','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">EUCLID(a, b)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return a</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else return EUCLID(b, a mod b)</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 31.2: EUCLID and Lame's theorem (Theorem 31.11) on Fibonacci inputs.</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">euclid</span>(a, b):</span>
+<span class="line">    <span class="str">"""gcd of nonnegative integers a, b."""</span></span>
+<span class="line">    <span class="kw">if</span> b == <span class="num">0</span>:                       <span class="com"># line 1</span></span>
+<span class="line">        <span class="kw">return</span> a                     <span class="com"># line 2</span></span>
+<span class="line">    <span class="kw">return</span> euclid(b, a % b)          <span class="com"># line 3 (else return ...)</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">calls</span>(a, b):</span>
+<span class="line">    <span class="str">"""Number of recursive calls made by EUCLID(a, b)."""</span></span>
+<span class="line">    <span class="kw">return</span> <span class="num">0</span> <span class="kw">if</span> b == <span class="num">0</span> <span class="kw">else</span> <span class="num">1</span> + calls(b, a % b)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># gcd(30, 21), as traced in Section 31.2</span></span>
+<span class="line">a, b = <span class="num">30</span>, <span class="num">21</span></span>
+<span class="line">chain = [<span class="str">f</span><span class="str">"</span><span class="str">EUCLID(</span><span class="str">{</span>a<span class="str">}</span><span class="str">, </span><span class="str">{</span>b<span class="str">}</span><span class="str">)</span><span class="str">"</span>]</span>
+<span class="line"><span class="kw">while</span> b != <span class="num">0</span>:</span>
+<span class="line">    a, b = b, a % b</span>
+<span class="line">    chain.append(<span class="str">f</span><span class="str">"</span><span class="str">EUCLID(</span><span class="str">{</span>a<span class="str">}</span><span class="str">, </span><span class="str">{</span>b<span class="str">}</span><span class="str">)</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> = </span><span class="str">"</span>.join(chain), <span class="str">"</span><span class="str">=</span><span class="str">"</span>, euclid(<span class="num">30</span>, <span class="num">21</span>))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">recursive calls:</span><span class="str">"</span>, calls(<span class="num">30</span>, <span class="num">21</span>))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">gcd(24, 30) =</span><span class="str">"</span>, euclid(<span class="num">24</span>, <span class="num">30</span>), <span class="str">"</span><span class="str"> gcd(5, 7) =</span><span class="str">"</span>, euclid(<span class="num">5</span>, <span class="num">7</span>),</span>
+<span class="line">      <span class="str">"</span><span class="str"> gcd(0, 9) =</span><span class="str">"</span>, euclid(<span class="num">0</span>, <span class="num">9</span>))</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Fibonacci numbers F_0, F_1, ... (equation (3.31))</span></span>
+<span class="line">F = [<span class="num">0</span>, <span class="num">1</span>]</span>
+<span class="line"><span class="kw">while</span> <span class="fn">len</span>(F) &lt; <span class="num">20</span>:</span>
+<span class="line">    F.append(F[-<span class="num">1</span>] + F[-<span class="num">2</span>])</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># EUCLID(F_{k+1}, F_k) makes exactly k - 1 recursive calls ...</span></span>
+<span class="line"><span class="com"># ... and no pair a &gt; b &gt;= 1 with b &lt; F_{k+1} makes k or more (Theorem 31.11)</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> k  F(k+1)  F(k)  calls  max over b &lt; F(k+1)</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">2</span>, <span class="num">12</span>):</span>
+<span class="line">    c = calls(F[k + <span class="num">1</span>], F[k])</span>
+<span class="line">    worst = <span class="fn">max</span>(calls(a, b) <span class="kw">for</span> b in <span class="fn">range</span>(<span class="num">1</span>, F[k + <span class="num">1</span>]) <span class="kw">for</span> a in <span class="fn">range</span>(b + <span class="num">1</span>, <span class="num">300</span>))</span>
+<span class="line">    <span class="kw">assert</span> c == k - <span class="num">1</span> and worst == k - <span class="num">1</span></span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>k<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>F[k + <span class="num">1</span>]<span class="str">:</span><span class="str">7</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>F[k]<span class="str">:</span><span class="str">5</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>c<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>worst<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>euclid.py）</span><pre>EUCLID(30, 21) = EUCLID(21, 9) = EUCLID(9, 3) = EUCLID(3, 0) = 3
+recursive calls: 3
+gcd(24, 30) = 6  gcd(5, 7) = 1  gcd(0, 9) = 9
+ k  F(k+1)  F(k)  calls  max over b &lt; F(k+1)
+ 2       2     1      1      1
+ 3       3     2      2      2
+ 4       5     3      3      3
+ 5       8     5      4      4
+ 6      13     8      5      5
+ 7      21    13      6      6
+ 8      34    21      7      7
+ 9      55    34      8      8
+10      89    55      9      9
+11     144    89     10     10</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 31.2: EUCLID and Lame's theorem (Theorem 31.11) on Fibonacci inputs.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cstdio&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">long</span> <span class="kw">long</span> <span class="fn">euclid</span>(<span class="kw">long</span> <span class="kw">long</span> a, <span class="kw">long</span> <span class="kw">long</span> b) {</span>
+<span class="line">    <span class="kw">if</span> (b == <span class="num">0</span>)                      <span class="com">// line 1</span></span>
+<span class="line">        <span class="kw">return</span> a;                    <span class="com">// line 2</span></span>
+<span class="line">    <span class="kw">return</span> euclid(b, a % b);         <span class="com">// line 3 (else return ...)</span></span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">calls</span>(<span class="kw">long</span> <span class="kw">long</span> a, <span class="kw">long</span> <span class="kw">long</span> b) {    <span class="com">// recursive calls made by EUCLID(a, b)</span></span>
+<span class="line">    <span class="kw">return</span> b == <span class="num">0</span> ? <span class="num">0</span> : <span class="num">1</span> + calls(b, a % b);</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">long</span> <span class="kw">long</span> a = <span class="num">30</span>, b = <span class="num">21</span>;            <span class="com">// gcd(30, 21), as traced in Section 31.2</span></span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">EUCLID(</span><span class="str">"</span> &lt;&lt; a &lt;&lt; <span class="str">"</span><span class="str">, </span><span class="str">"</span> &lt;&lt; b &lt;&lt; <span class="str">"</span><span class="str">)</span><span class="str">"</span>;</span>
+<span class="line">    <span class="kw">while</span> (b != <span class="num">0</span>) {</span>
+<span class="line">        <span class="kw">long</span> <span class="kw">long</span> r = a % b;</span>
+<span class="line">        a = b; b = r;</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str"> = EUCLID(</span><span class="str">"</span> &lt;&lt; a &lt;&lt; <span class="str">"</span><span class="str">, </span><span class="str">"</span> &lt;&lt; b &lt;&lt; <span class="str">"</span><span class="str">)</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str"> = </span><span class="str">"</span> &lt;&lt; euclid(<span class="num">30</span>, <span class="num">21</span>) &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">recursive calls: </span><span class="str">"</span> &lt;&lt; calls(<span class="num">30</span>, <span class="num">21</span>) &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">gcd(24, 30) = </span><span class="str">"</span> &lt;&lt; euclid(<span class="num">24</span>, <span class="num">30</span>) &lt;&lt; <span class="str">"</span><span class="str">  gcd(5, 7) = </span><span class="str">"</span> &lt;&lt; euclid(<span class="num">5</span>, <span class="num">7</span>)</span>
+<span class="line">         &lt;&lt; <span class="str">"</span><span class="str">  gcd(0, 9) = </span><span class="str">"</span> &lt;&lt; euclid(<span class="num">0</span>, <span class="num">9</span>) &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line"> </span>
+<span class="line">    vector&lt;<span class="kw">long</span> <span class="kw">long</span>&gt; F = {<span class="num">0</span>, <span class="num">1</span>};        <span class="com">// Fibonacci numbers</span></span>
+<span class="line">    <span class="kw">while</span> (F.size() &lt; <span class="num">20</span>) F.push_back(F[F.size() - <span class="num">1</span>] + F[F.size() - <span class="num">2</span>]);</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str"> k  F(k+1)  F(k)  calls  max over b &lt; F(k+1)</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> k = <span class="num">2</span>; k &lt; <span class="num">12</span>; k++) {</span>
+<span class="line">        <span class="kw">int</span> c = calls(F[k + <span class="num">1</span>], F[k]), worst = <span class="num">0</span>;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">long</span> <span class="kw">long</span> y = <span class="num">1</span>; y &lt; F[k + <span class="num">1</span>]; y++)</span>
+<span class="line">            <span class="kw">for</span> (<span class="kw">long</span> <span class="kw">long</span> x = y + <span class="num">1</span>; x &lt; <span class="num">300</span>; x++) worst = max(worst, calls(x, y));</span>
+<span class="line">        <span class="kw">if</span> (c != k - <span class="num">1</span> || worst != k - <span class="num">1</span>) { cout &lt;&lt; <span class="str">"</span><span class="str">Lame bound violated</span><span class="str">\n</span><span class="str">"</span>; <span class="kw">return</span> <span class="num">1</span>; }</span>
+<span class="line">        printf(<span class="str">"</span><span class="str">%2d %7lld %5lld %6d %6d</span><span class="str">\n</span><span class="str">"</span>, k, F[k + <span class="num">1</span>], F[k], c, worst);</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>euclid.cpp）</span><pre>EUCLID(30, 21) = EUCLID(21, 9) = EUCLID(9, 3) = EUCLID(3, 0) = 3
+recursive calls: 3
+gcd(24, 30) = 6  gcd(5, 7) = 1  gcd(0, 9) = 9
+ k  F(k+1)  F(k)  calls  max over b &lt; F(k+1)
+ 2       2     1      1      1
+ 3       3     2      2      2
+ 4       5     3      3      3
+ 5       8     5      4      4
+ 6      13     8      5      5
+ 7      21    13      6      6
+ 8      34    21      7      7
+ 9      55    34      8      8
+10      89    55      9      9
+11     144    89     10     10</pre></div>
+</div>
+</div>
+<h3>擴展歐幾里得演算法</h3>
+<p>改寫 EUCLID 可以多得到一些資訊：同時求出整數係數 $x$、$y$，使</p>
+<div class="x-scroll">$$d=\gcd(a,b)=ax+by,\tag{31.16}$$</div>
+<p>其中 $x$、$y$ 可以是 0 或負數。這組係數在 31.3 節用來求模反元素。EXTENDED-EUCLID 輸入一對非負整數，回傳滿足 (31.16) 的三元組 $(d,x,y)$：</p>
+<div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">EXTENDED-EUCLID(a, b)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a, 1, 0)</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else (d′, x′, y′) = EXTENDED-EUCLID(b, a mod b)</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    (d, x, y) = (d′, y′, x′ − ⌊a/b⌋ y′)</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d, x, y)</span></span></div>
+<p>第 1 行和 EUCLID 的第 1 行相同。若 $b=0$，第 2 行回傳 $d=a$ 與係數 $x=1$、$y=0$，滿足 $a=a\cdot1+b\cdot0$。若 $b\ne0$，第 3 行先遞迴求出 $(d',x',y')$，使 $d'=\gcd(b,a\bmod b)$ 且</p>
+<div class="x-scroll">$$d'=bx'+(a\bmod b)y'.\tag{31.17}$$</div>
+<p>和 EUCLID 一樣，$d=\gcd(a,b)=d'$。把 $a\bmod b=a-b\lfloor a/b\rfloor$（式 (3.11)）代入 (31.17)：</p>
+<div class="x-scroll">$$d=bx'+(a-b\lfloor a/b\rfloor)y'=ay'+b\,(x'-\lfloor a/b\rfloor y').$$</div>
+<p>所以取 $x=y'$、$y=x'-\lfloor a/b\rfloor y'$ 就滿足 $d=ax+by$，這正是第 4 行，也證明了 EXTENDED-EUCLID 的正確性。它的遞迴呼叫次數和 EUCLID 相同，對 $a>b>0$ 是 $O(\lg b)$。</p>
+<h3>圖 31.1：EXTENDED-EUCLID(99, 78)</h3>
+<div class="x-scroll"><table class="cmp-table nt-fig"><tr><th>a</th><th>b</th><th>⌊a/b⌋</th><th>d</th><th>x</th><th>y</th></tr><tr><td>99</td><td>78</td><td>1</td><td>3</td><td>−11</td><td>14</td></tr><tr><td>78</td><td>21</td><td>3</td><td>3</td><td>3</td><td>−11</td></tr><tr><td>21</td><td>15</td><td>1</td><td>3</td><td>−2</td><td>3</td></tr><tr><td>15</td><td>6</td><td>2</td><td>3</td><td>1</td><td>−2</td></tr><tr><td>6</td><td>3</td><td>2</td><td>3</td><td>0</td><td>1</td></tr><tr><td>3</td><td>0</td><td>—</td><td>3</td><td>1</td><td>0</td></tr></table></div>
+<p>每一列是一層遞迴：輸入 $a$、$b$，算出的 $\lfloor a/b\rfloor$，以及回傳的 $d$、$x$、$y$。某一層回傳的 $(d,x,y)$ 就是上一層的 $(d',x',y')$。例如第 4 列 $(15,6)$ 收到 $(d',x',y')=(3,0,1)$，算出 $(3,\,1,\,0-2\cdot1)=(3,1,-2)$，檢查 $15\cdot1+6\cdot(-2)=3$。最上層回傳 $(3,-11,14)$，所以 $\gcd(99,78)=3=99\cdot(-11)+78\cdot14$。</p>
+<h3>動畫：EXTENDED-EUCLID 的遞迴呼叫與回傳</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label class="nt-preset">輸入 <select id="eePreset"><option value="fig">圖 31.1：(99, 78)</option><option value="inv">求 5⁻¹ mod 11：(5, 11)</option><option value="rsa">RSA 私鑰：(3, 280)</option><option value="fib">最差情況：(F₉, F₈) = (34, 21)</option></select></label><div class="x-scroll" id="eeView"></div><div class="legend anim-legend nt-legend"><span class="legend-item"><span class="lg-swatch" style="background:#f9e79f;border-color:#d4ac0d"></span>目前這一層</span><span class="legend-item"><span class="lg-swatch" style="background:#aed6f1;border-color:#2874a6"></span>這一步剛填入</span><span class="legend-item"><span class="lg-swatch" style="background:#fff;border-color:#1f618d"></span>藍字：回傳值 d、x、y</span></div><div class="status-banner" id="eeStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="eePlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="eePlayer.step()">單步</button><button class="btn btn-reset" onclick="eePlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="eeCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">EXTENDED-EUCLID(a, b)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a, 1, 0)</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else (d′, x′, y′) = EXTENDED-EUCLID(b, a mod b)</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    (d, x, y) = (d′, y′, x′ − ⌊a/b⌋ y′)</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d, x, y)</span></span></div><div class="nt-card" id="eeInfo"></div></div></div>
+<p>往下時，每一層先在第 1 行檢查 $b$，再在第 3 行以 $(b,a\bmod b)$ 遞迴；到 $b=0$ 的基本情況回傳 $(a,1,0)$。往上時，每一層在第 4 行把下一層的 $(d',x',y')$ 換成自己的 $(d,x,y)$，第 5 行回傳。另外三組輸入：$(5,11)$ 是 31.3 節求 $5^{-1}\bmod 11$ 的例子；$(3,280)$ 是 31.7 節 RSA 小例子求私鑰 $d$；$(34,21)=(F_9,F_8)$ 是 Lamé 定理的最差情況（$k=8$），恰好遞迴 $k-1=7$ 次。</p>
+<p>程式重算圖 31.1，逐列檢查 $d=ax+by$，並窮舉驗證 Theorem 31.2；最後用 EXTENDED-EUCLID 求兩個模反元素（31.3 節）。</p>
+<div class="code-tabs" id="ctExt"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctExt','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctExt','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctExt','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">EXTENDED-EUCLID(a, b)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a, 1, 0)</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else (d′, x′, y′) = EXTENDED-EUCLID(b, a mod b)</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    (d, x, y) = (d′, y′, x′ − ⌊a/b⌋ y′)</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d, x, y)</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 31.2: EXTENDED-EUCLID; Figure 31.1 and modular inverses (Corollary 31.26).</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">extended_euclid</span>(a, b, rows=<span class="kw">None</span>):</span>
+<span class="line">    <span class="str">"""Return (d, x, y) with d = gcd(a, b) = ax + by; rows records each level."""</span></span>
+<span class="line">    <span class="kw">if</span> b == <span class="num">0</span>:                                       <span class="com"># line 1</span></span>
+<span class="line">        <span class="kw">if</span> rows is not <span class="kw">None</span>:</span>
+<span class="line">            rows.append((a, b, <span class="kw">None</span>, a, <span class="num">1</span>, <span class="num">0</span>))</span>
+<span class="line">        <span class="kw">return</span> a, <span class="num">1</span>, <span class="num">0</span>                               <span class="com"># line 2</span></span>
+<span class="line">    d1, x1, y1 = extended_euclid(b, a % b, rows)     <span class="com"># line 3: (d', x', y')</span></span>
+<span class="line">    d, x, y = d1, y1, x1 - (a // b) * y1             <span class="com"># line 4</span></span>
+<span class="line">    <span class="kw">if</span> rows is not <span class="kw">None</span>:</span>
+<span class="line">        rows.append((a, b, a // b, d, x, y))</span>
+<span class="line">    <span class="kw">return</span> d, x, y                                   <span class="com"># line 5</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">inverse</span>(a, n):</span>
+<span class="line">    <span class="str">"""a^{-1} mod n, or None when gcd(a, n) != 1."""</span></span>
+<span class="line">    d, x, y = extended_euclid(a, n)</span>
+<span class="line">    <span class="kw">return</span> x % n <span class="kw">if</span> d == <span class="num">1</span> <span class="kw">else</span> <span class="kw">None</span></span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 31.1: EXTENDED-EUCLID(99, 78), one line per level of recursion</span></span>
+<span class="line">rows = []</span>
+<span class="line">d, x, y = extended_euclid(<span class="num">99</span>, <span class="num">78</span>, rows)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">  a   b  a//b  d    x    y</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> a, b, q, dd, xx, yy in <span class="fn">reversed</span>(rows):       <span class="com"># rows were recorded bottom-up</span></span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>a<span class="str">:</span><span class="str">3</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>b<span class="str">:</span><span class="str">3</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="str">'</span><span class="str">-</span><span class="str">'</span> <span class="kw">if</span> q is <span class="kw">None</span> <span class="kw">else</span> q<span class="str">:</span><span class="str">&gt;5</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>dd<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>xx<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>yy<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">assert</span> dd == a * xx + b * yy</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">gcd(99, 78) = </span><span class="str">{</span>d<span class="str">}</span><span class="str"> = 99*(</span><span class="str">{</span>x<span class="str">}</span><span class="str">) + 78*</span><span class="str">{</span>y<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Theorem 31.2: gcd is the smallest positive linear combination 99x + 78y</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">smallest positive 99x + 78y:</span><span class="str">"</span>,</span>
+<span class="line">      <span class="fn">min</span>(v <span class="kw">for</span> v in (<span class="num">99</span> * i + <span class="num">78</span> * j <span class="kw">for</span> i in <span class="fn">range</span>(-<span class="num">40</span>, <span class="num">41</span>) <span class="kw">for</span> j in <span class="fn">range</span>(-<span class="num">40</span>, <span class="num">41</span>)) <span class="kw">if</span> v &gt; <span class="num">0</span>))</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Inverses: Section 31.3 example (5 mod 11) and the RSA exponent of Exercise 31.7-1</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">EXTENDED-EUCLID(5, 11) =</span><span class="str">"</span>, extended_euclid(<span class="num">5</span>, <span class="num">11</span>), <span class="str">"</span><span class="str">-&gt; 5^-1 mod 11 =</span><span class="str">"</span>, inverse(<span class="num">5</span>, <span class="num">11</span>))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">EXTENDED-EUCLID(3, 280) =</span><span class="str">"</span>, extended_euclid(<span class="num">3</span>, <span class="num">280</span>), <span class="str">"</span><span class="str">-&gt; 3^-1 mod 280 =</span><span class="str">"</span>, inverse(<span class="num">3</span>, <span class="num">280</span>))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">6^-1 mod 15:</span><span class="str">"</span>, inverse(<span class="num">6</span>, <span class="num">15</span>), <span class="str">"</span><span class="str">(gcd(6, 15) = 3)</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>extended_euclid.py）</span><pre>  a   b  a//b  d    x    y
+ 99  78     1  3  -11   14
+ 78  21     3  3    3  -11
+ 21  15     1  3   -2    3
+ 15   6     2  3    1   -2
+  6   3     2  3    0    1
+  3   0     -  3    1    0
+gcd(99, 78) = 3 = 99*(-11) + 78*14
+smallest positive 99x + 78y: 3
+EXTENDED-EUCLID(5, 11) = (1, -2, 1) -&gt; 5^-1 mod 11 = 9
+EXTENDED-EUCLID(3, 280) = (1, -93, 1) -&gt; 3^-1 mod 280 = 187
+6^-1 mod 15: None (gcd(6, 15) = 3)</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 31.2: EXTENDED-EUCLID; Figure 31.1 and modular inverses (Corollary 31.26).</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cstdio&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;tuple&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">typedef</span> <span class="kw">long</span> <span class="kw">long</span> ll;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">struct</span> Row { ll a, b, q, d, x, y; };     <span class="com">// q = -1 marks the base case ("-")</span></span>
+<span class="line">vector&lt;Row&gt; rows;</span>
+<span class="line"> </span>
+<span class="line">tuple&lt;ll, ll, ll&gt; extended_euclid(ll a, ll b) {</span>
+<span class="line">    <span class="kw">if</span> (b == <span class="num">0</span>) {                                     <span class="com">// line 1</span></span>
+<span class="line">        rows.push_back({a, b, <span class="num">-1</span>, a, <span class="num">1</span>, <span class="num">0</span>});</span>
+<span class="line">        <span class="kw">return</span> {a, <span class="num">1</span>, <span class="num">0</span>};                             <span class="com">// line 2</span></span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">auto</span> [d1, x1, y1] = extended_euclid(b, a % b);    <span class="com">// line 3: (d', x', y')</span></span>
+<span class="line">    ll d = d1, x = y1, y = x1 - (a / b) * y1;         <span class="com">// line 4</span></span>
+<span class="line">    rows.push_back({a, b, a / b, d, x, y});</span>
+<span class="line">    <span class="kw">return</span> {d, x, y};                                 <span class="com">// line 5</span></span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line">ll inverse(ll a, ll n) {                 <span class="com">// a^{-1} mod n, or -1 when gcd(a, n) != 1</span></span>
+<span class="line">    <span class="kw">auto</span> [d, x, y] = extended_euclid(a, n);</span>
+<span class="line">    <span class="kw">return</span> d == <span class="num">1</span> ? ((x % n) + n) % n : <span class="num">-1</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> main() {</span>
+<span class="line">    rows.clear();                        <span class="com">// Figure 31.1: EXTENDED-EUCLID(99, 78)</span></span>
+<span class="line">    <span class="kw">auto</span> [d, x, y] = extended_euclid(<span class="num">99</span>, <span class="num">78</span>);</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">  a   b  a/b  d    x    y</span><span class="str">\n</span><span class="str">"</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = (<span class="kw">int</span>)rows.size() - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) {   <span class="com">// recorded bottom-up</span></span>
+<span class="line">        Row r = rows[i];</span>
+<span class="line">        <span class="kw">if</span> (r.q &lt; <span class="num">0</span>) printf(<span class="str">"</span><span class="str">%3lld %3lld    - %2lld %4lld %4lld</span><span class="str">\n</span><span class="str">"</span>, r.a, r.b, r.d, r.x, r.y);</span>
+<span class="line">        <span class="kw">else</span> printf(<span class="str">"</span><span class="str">%3lld %3lld %4lld %2lld %4lld %4lld</span><span class="str">\n</span><span class="str">"</span>, r.a, r.b, r.q, r.d, r.x, r.y);</span>
+<span class="line">        <span class="kw">if</span> (r.d != r.a * r.x + r.b * r.y) { printf(<span class="str">"</span><span class="str">wrong row</span><span class="str">\n</span><span class="str">"</span>); <span class="kw">return</span> <span class="num">1</span>; }</span>
+<span class="line">    }</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">gcd(99, 78) = %lld = 99*(%lld) + 78*%lld</span><span class="str">\n</span><span class="str">"</span>, d, x, y);</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">5^-1 mod 11 = %lld</span><span class="str">\n</span><span class="str">"</span>, inverse(<span class="num">5</span>, <span class="num">11</span>));</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">3^-1 mod 280 = %lld</span><span class="str">\n</span><span class="str">"</span>, inverse(<span class="num">3</span>, <span class="num">280</span>));</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">6^-1 mod 15: %s</span><span class="str">\n</span><span class="str">"</span>, inverse(<span class="num">6</span>, <span class="num">15</span>) &lt; <span class="num">0</span> ? <span class="str">"</span><span class="str">none (gcd(6, 15) = 3)</span><span class="str">"</span> : <span class="str">"</span><span class="str">?</span><span class="str">"</span>);</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>extended_euclid.cpp）</span><pre>  a   b  a/b  d    x    y
+ 99  78    1  3  -11   14
+ 78  21    3  3    3  -11
+ 21  15    1  3   -2    3
+ 15   6    2  3    1   -2
+  6   3    2  3    0    1
+  3   0    -  3    1    0
+gcd(99, 78) = 3 = 99*(-11) + 78*14
+5^-1 mod 11 = 9
+3^-1 mod 280 = 187
+6^-1 mod 15: none (gcd(6, 15) = 3)</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>EUCLID(30, 21) 共做幾次遞迴呼叫？</p><div class="quiz-options" id="gc1Options"><div class="quiz-opt" data-correct="false" data-fb="30 → 21 → 9 → 3 → 0：EUCLID(21, 9)、EUCLID(9, 3)、EUCLID(3, 0) 都是遞迴呼叫。" onclick="quizCheck('gc1',this)"><span class="opt-letter">(A)</span><span class="opt-text">2</span></div><div class="quiz-opt" data-correct="true" data-fb="EUCLID(30, 21) = EUCLID(21, 9) = EUCLID(9, 3) = EUCLID(3, 0) = 3，遞迴呼叫 3 次。" onclick="quizCheck('gc1',this)"><span class="opt-letter">(B)</span><span class="opt-text">3</span></div><div class="quiz-opt" data-correct="false" data-fb="最外層的 EUCLID(30, 21) 是原始呼叫，不算遞迴呼叫。" onclick="quizCheck('gc1',this)"><span class="opt-letter">(C)</span><span class="opt-text">4</span></div></div><div class="quiz-feedback" id="gc1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>已知 $F_{11}=89$。若 $a>b\ge1$ 且 $b&lt;89$，Lamé 定理保證 EUCLID(a, b) 的遞迴呼叫次數如何？</p><div class="quiz-options" id="gc2Options"><div class="quiz-opt" data-correct="true" data-fb="b &lt; F₁₁ = F₍ₖ₊₁₎ 對應 k = 10，所以少於 10 次；(F₁₁, F₁₀) = (89, 55) 本身是邊界，恰好 9 次。" onclick="quizCheck('gc2',this)"><span class="opt-letter">(A)</span><span class="opt-text">少於 10 次</span></div><div class="quiz-opt" data-correct="false" data-fb="這個界成立但不緊；b &lt; F₍ₖ₊₁₎ 中的 k 是 10。" onclick="quizCheck('gc2',this)"><span class="opt-letter">(B)</span><span class="opt-text">少於 11 次</span></div><div class="quiz-opt" data-correct="false" data-fb="Lamé 定理用 Fibonacci 數界定；O(lg b) 是它的漸近推論，不是精確界。" onclick="quizCheck('gc2',this)"><span class="opt-letter">(C)</span><span class="opt-text">至多 $\lg 89$ 次</span></div></div><div class="quiz-feedback" id="gc2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>EXTENDED-EUCLID(15, 6) 從遞迴呼叫得到 $(d',x',y')=(3,0,1)$。第 4 行算出的 $(d,x,y)$ 是什麼？</p><div class="quiz-options" id="gc3Options"><div class="quiz-opt" data-correct="false" data-fb="第 4 行要交換並修正係數，不能原樣回傳。" onclick="quizCheck('gc3',this)"><span class="opt-letter">(A)</span><span class="opt-text">$(3,0,1)$</span></div><div class="quiz-opt" data-correct="false" data-fb="y = x′ − ⌊a/b⌋ y′，⌊15/6⌋ = 2，不是 1。" onclick="quizCheck('gc3',this)"><span class="opt-letter">(B)</span><span class="opt-text">$(3,1,-1)$</span></div><div class="quiz-opt" data-correct="true" data-fb="(d′, y′, x′ − ⌊15/6⌋ y′) = (3, 1, 0 − 2·1) = (3, 1, −2)，而 15·1 + 6·(−2) = 3。" onclick="quizCheck('gc3',this)"><span class="opt-letter">(C)</span><span class="opt-text">$(3,1,-2)$</span></div></div><div class="quiz-feedback" id="gc3Feedback"></div></div>
+</section>
+
+<section id="modular"><h2>31.3–31.4 模運算與模反元素 <span class="sec-badge">§CLRS 31.3–31.4</span></h2>
+<p>這一節只取 RSA 需要的部分：$\mathbb{Z}_n$ 與 $\mathbb{Z}_n^*$、Euler 的 φ 函數、模反元素何時存在以及怎麼求。群論的一般性質（子群、Lagrange 定理）與解一般的模線性方程式都略過。</p>
+<h3>$\mathbb{Z}_n$ 上的加法與乘法</h3>
+<p>非正式地說，模 $n$ 運算就是一般的整數運算，只是每個結果 $x$ 都換成 $x\bmod n$。這樣做合理，因為兩個整數所在的同餘類決定了它們的和與積所在的類：若 $a\equiv a'$、$b\equiv b'\pmod n$，則 $a+b\equiv a'+b'$、$ab\equiv a'b'\pmod n$。因此定義</p>
+<div class="x-scroll">$$[a]_n+_n[b]_n=[a+b]_n,\qquad [a]_n\cdot_n[b]_n=[ab]_n.\tag{31.19}$$</div>
+<p>計算時就在代表元素上做加、減、乘，再把結果取 $\bmod n$。除法比較麻煩，要先知道模反元素。</p>
+<h3>$\mathbb{Z}_n^*$ 與 φ 函數</h3>
+<p>和 $n$ 互質的同餘類組成</p>
+<div class="x-scroll">$$\mathbb{Z}_n^*=\{[a]_n\in\mathbb{Z}_n:\gcd(a,n)=1\}.$$</div>
+<p>由 Exercise 31.2-3，$\gcd(a,n)=1$ 推得 $\gcd(a+kn,n)=1$，所以這個定義和代表元素的選法無關。例如 $\mathbb{Z}_{15}^*=\{1,2,4,7,8,11,13,14\}$，運算是模 15 乘法，例如 $8\cdot11=88\equiv13\pmod{15}$。$(\mathbb{Z}_n^*,\cdot_n)$ 是有限交換群（Theorem 31.13），單位元素是 1；其中每個元素都有唯一的乘法反元素。</p>
+<p>$\mathbb{Z}_n^*$ 的大小記為 $\phi(n)$，稱為 Euler 的 φ 函數。它滿足</p>
+<div class="x-scroll">$$\phi(n)=n\prod_{p\text{ 是質數},\ p\mid n}\Bigl(1-\frac1p\Bigr),\tag{31.21}$$</div>
+<p>其中 $p$ 跑遍整除 $n$ 的所有質數（$n$ 是質數時包括 $n$ 本身）。直觀上，從 $0,1,\ldots,n-1$ 開始，對每個整除 $n$ 的質數 $p$ 劃掉 $p$ 的倍數。例如 45 的質因數是 3 與 5，$\phi(45)=45\cdot\frac23\cdot\frac45=24$。若 $p$ 是質數，$\mathbb{Z}_p^*=\{1,2,\ldots,p-1\}$，</p>
+<div class="x-scroll">$$\phi(p)=p\Bigl(1-\frac1p\Bigr)=p-1.\tag{31.22}$$</div>
+<p>RSA 用到的情形是 $n=pq$，$p\ne q$ 都是質數。由 (31.21)，</p>
+<div class="x-scroll">$$\phi(pq)=pq\Bigl(1-\frac1p\Bigr)\Bigl(1-\frac1q\Bigr)=(p-1)(q-1).$$</div>
+<p>例如 $\phi(15)=2\cdot4=8$，正好是上面 $\mathbb{Z}_{15}^*$ 的 8 個元素；$\phi(319)=\phi(11\cdot29)=10\cdot28=280$。</p>
+<h3>用 EXTENDED-EUCLID 求模反元素</h3>
+<p>設 $\gcd(a,n)=1$，EXTENDED-EUCLID(a, n) 回傳 $(d,x,y)$。此時 $d=1$，</p>
+<div class="x-scroll">$$ax+ny=1,\tag{31.20}$$</div>
+<p>也就是 $ax\equiv1\pmod n$，所以 $[x]_n$ 是 $[a]_n$ 的模 $n$ 乘法反元素。例：$a=5$、$n=11$，EXTENDED-EUCLID(5, 11) 回傳 $(1,-2,1)$，$1=5\cdot(-2)+11\cdot1$，所以 $[-2]_{11}$，也就是 $[9]_{11}$，是 $[5]_{11}$ 的反元素：$5\cdot9=45=4\cdot11+1$。上面 EXTENDED-EUCLID 動畫的第二組輸入就是這個例子。</p>
+<div class="thm-box"><div class="thm-label">COROLLARY 31.26</div><p>對任意 $n>1$，若 $\gcd(a,n)=1$，則方程式 $ax\equiv1\pmod n$ 在模 $n$ 下有唯一解；否則無解。</p></div>
+<p>因此「模反元素存在若且唯若 $a$ 與 $n$ 互質」。無解的一半可以直接從 Theorem 31.2 看出：若 $d=\gcd(a,n)>1$，每個 $ax+ny$ 都是 $d$ 的倍數，不可能等於 1，所以 $ax\equiv1\pmod n$ 無解。例如 $\gcd(6,15)=3$，6 在模 15 下沒有反元素。$a,n$ 互質時，反元素記為 $a^{-1}\bmod n$，EXTENDED-EUCLID 回傳的 $x$（取 $\bmod n$ 落到 $0,\ldots,n-1$）就是它，所以模反元素可以有效率地算出來。</p>
+<p>有了反元素，$\mathbb{Z}_n^*$ 中的除法定義為 $a/b\equiv ab^{-1}\pmod n$。例：在 $\mathbb{Z}_{15}^*$ 中 $7^{-1}\equiv13\pmod{15}$，因為 $7\cdot13=91\equiv1\pmod{15}$；所以 $2/7\equiv2\cdot13=26\equiv11\pmod{15}$。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$7^{-1}\bmod 15$ 是多少？</p><div class="quiz-options" id="md1Options"><div class="quiz-opt" data-correct="false" data-fb="7·7 = 49 ≡ 4 (mod 15)，不是 1。" onclick="quizCheck('md1',this)"><span class="opt-letter">(A)</span><span class="opt-text">7</span></div><div class="quiz-opt" data-correct="true" data-fb="7·13 = 91 = 6·15 + 1 ≡ 1 (mod 15)。EXTENDED-EUCLID(7, 15) 回傳 (1, −2, 1)，−2 mod 15 = 13。" onclick="quizCheck('md1',this)"><span class="opt-letter">(B)</span><span class="opt-text">13</span></div><div class="quiz-opt" data-correct="false" data-fb="7·2 = 14 ≡ −1 (mod 15)；差了一個負號，反元素是 −2 ≡ 13。" onclick="quizCheck('md1',this)"><span class="opt-letter">(C)</span><span class="opt-text">2</span></div><div class="quiz-opt" data-correct="false" data-fb="gcd(7, 15) = 1，由 Corollary 31.26 一定存在。" onclick="quizCheck('md1',this)"><span class="opt-letter">(D)</span><span class="opt-text">不存在</span></div></div><div class="quiz-feedback" id="md1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$\phi(77)$ 是多少？</p><div class="quiz-options" id="md2Options"><div class="quiz-opt" data-correct="false" data-fb="76 = 77 − 1 只在 77 是質數時成立，但 77 = 7·11。" onclick="quizCheck('md2',this)"><span class="opt-letter">(A)</span><span class="opt-text">76</span></div><div class="quiz-opt" data-correct="true" data-fb="77 = 7·11，φ(77) = (7 − 1)(11 − 1) = 6·10 = 60。" onclick="quizCheck('md2',this)"><span class="opt-letter">(B)</span><span class="opt-text">60</span></div><div class="quiz-opt" data-correct="false" data-fb="18 = 7 + 11，φ(pq) 是 (p − 1)(q − 1)，不是 p + q。" onclick="quizCheck('md2',this)"><span class="opt-letter">(C)</span><span class="opt-text">18</span></div></div><div class="quiz-feedback" id="md2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>下列哪一個數在模 12 下<strong>沒有</strong>乘法反元素？</p><div class="quiz-options" id="md3Options"><div class="quiz-opt" data-correct="false" data-fb="gcd(5, 12) = 1；5·5 = 25 ≡ 1 (mod 12)，5 是自己的反元素。" onclick="quizCheck('md3',this)"><span class="opt-letter">(A)</span><span class="opt-text">5</span></div><div class="quiz-opt" data-correct="false" data-fb="gcd(7, 12) = 1；7·7 = 49 ≡ 1 (mod 12)。" onclick="quizCheck('md3',this)"><span class="opt-letter">(B)</span><span class="opt-text">7</span></div><div class="quiz-opt" data-correct="true" data-fb="gcd(9, 12) = 3 > 1，每個 9x + 12y 都是 3 的倍數，不可能是 1，所以 9x ≡ 1 (mod 12) 無解。" onclick="quizCheck('md3',this)"><span class="opt-letter">(C)</span><span class="opt-text">9</span></div><div class="quiz-opt" data-correct="false" data-fb="11 ≡ −1，(−1)·(−1) = 1，11 是自己的反元素。" onclick="quizCheck('md3',this)"><span class="opt-letter">(D)</span><span class="opt-text">11</span></div></div><div class="quiz-feedback" id="md3Feedback"></div></div>
+</section>
+
+<section id="powers"><h2>31.6 元素的冪與模冪運算 <span class="sec-badge">§CLRS 31.6</span></h2>
+<p>除了倍數，也常考慮 $a\in\mathbb{Z}_n^*$ 的冪次序列 $a^0,a^1,a^2,\ldots$（模 $n$），第 0 項是 $a^0\bmod n=1$。例如 3 的冪次模 7 是 1, 3, 2, 6, 4, 5, 1, 3, 2, 6, 4, 5, …，2 的冪次模 7 是 1, 2, 4, 1, 2, 4, …，都會循環。</p>
+<h3>Euler 定理與 Fermat 定理</h3>
+<div class="thm-box"><div class="thm-label">THEOREM 31.30（Euler 定理）</div><p>對任意整數 $n>1$，$a^{\phi(n)}\equiv1\pmod n$ 對所有 $a\in\mathbb{Z}_n^*$ 成立。</p></div>
+<div class="thm-box"><div class="thm-label">THEOREM 31.31（Fermat 定理）</div><p>若 $p$ 是質數，則 $a^{p-1}\equiv1\pmod p$ 對所有 $a\in\mathbb{Z}_p^*$ 成立。</p></div>
+<p>本模組只陳述這兩個定理（Fermat 定理就是 Euler 定理在 $\phi(p)=p-1$ 的特例）。例：3 的冪次模 7 在 $3^6\equiv1$ 回到 1，$6=\phi(7)$；$\phi(15)=8$，而 $2^8=256=17\cdot15+1\equiv1\pmod{15}$。Fermat 定理對 $\mathbb{Z}_p$ 中除了 0 的每個元素都成立；對所有 $a\in\mathbb{Z}_p$，則有 $a^p\equiv a\pmod p$。RSA 的正確性證明會用到 Fermat 定理。</p>
+<h3>重複平方法</h3>
+<p>許多數論計算都要算 $a^b\bmod n$，其中 $a$、$b$ 是非負整數，$n$ 是正整數，稱為<strong>模冪運算</strong>。質數測試與 RSA 都以它為核心。重複平方法根據</p>
+<div class="x-scroll">$$a^b=\begin{cases}1, & b=0,\\ (a^{b/2})^2, & b>0\text{ 且 }b\text{ 是偶數},\\ a\cdot a^{b-1}, & b>0\text{ 且 }b\text{ 是奇數}.\end{cases}\tag{31.34}$$</div>
+<p>$b$ 是奇數時 $b-1$ 是偶數，所以第三種情況會化成前兩種。遞迴程序 MODULAR-EXPONENTIATION 照 (31.34) 計算，但所有運算都模 $n$；「重複平方」指的是第 5 行把中間結果 $d=a^{b/2}$ 平方。</p>
+<div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MODULAR-EXPONENTIATION(a, b, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">elseif b mod 2 == 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    d = MODULAR-EXPONENTIATION(a, b/2, n)    // b is even</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d · d) mod n</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">else d = MODULAR-EXPONENTIATION(a, b − 1, n)    // b is odd</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a · d) mod n</span></span></div>
+<h3>圖 31.4：MODULAR-EXPONENTIATION(7, 560, 561)</h3>
+<div class="x-scroll"><table class="cmp-table nt-fig"><tr><th>b</th><td>560</td><td>280</td><td>140</td><td>70</td><td>35</td><td>34</td><td>17</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td><td>0</td></tr><tr><th>d</th><td>67</td><td>166</td><td>298</td><td>241</td><td>355</td><td>160</td><td>103</td><td>526</td><td>157</td><td>49</td><td>7</td><td>1</td><td>–</td></tr><tr><th>回傳值</th><td>1</td><td>67</td><td>166</td><td>298</td><td>241</td><td>355</td><td>160</td><td>103</td><td>526</td><td>157</td><td>49</td><td>7</td><td>1</td></tr></table></div>
+<p>每一欄是一次遞迴呼叫的參數 $b$、區域變數 $d$ 與回傳值；每次遞迴呼叫的回傳值直接指定給上一層的 $d$，所以把「回傳值」那一列往左移一格，就是「d」那一列（例如 $b=280$ 回傳的 67 就是 $b=560$ 的 $d$）。最外層回傳 1，也就是 $7^{560}\equiv1\pmod{561}$。例如 $b=35$ 是奇數，收到 $d=355$，回傳 $(7\cdot355)\bmod561=2485\bmod561=241$；$b=70$ 是偶數，收到 $d=241$，回傳 $241^2\bmod561=58081\bmod561=298$。</p>
+<h3>需要幾次遞迴呼叫</h3>
+<p>遞迴呼叫的總數取決於 $b$ 的位元數與各位元的值。設 $b>0$，最高位元是 1。每個 0 位元產生一次遞迴呼叫（第 4 行），每個 1 位元產生兩次（先第 6 行，再接著第 4 行，因為 $b$ 是奇數時 $b-1$ 是偶數）；只有最高位的 1 在 $b=1$ 時由第 6 行呼叫 $b=0$，直接到基本情況。若 $a$、$b$、$n$ 都是 β 位元的數，遞迴呼叫共有 β 到 $2\beta-1$ 次，總共 $O(\beta)$ 次算術運算、$O(\beta^3)$ 次位元運算。例：$560=1000110000_2$ 有 10 個位元、3 個 1，遞迴呼叫 $7+2\cdot3-1=12$ 次，對應圖 31.4 除了最外層以外的 12 欄。</p>
+<h3>動畫：MODULAR-EXPONENTIATION 逐層</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label class="nt-preset">輸入 <select id="mePreset"><option value="fig">圖 31.4：(7, 560, 561)</option><option value="enc">RSA 加密：(100, 3, 319)</option><option value="dec">RSA 解密：(254, 187, 319)</option></select></label><div class="x-scroll" id="meView"></div><div class="legend anim-legend nt-legend"><span class="legend-item"><span class="lg-swatch" style="background:#f9e79f;border-color:#d4ac0d"></span>目前這一層</span><span class="legend-item"><span class="lg-swatch" style="background:#aed6f1;border-color:#2874a6"></span>這一步剛填入</span><span class="legend-item"><span class="lg-swatch" style="background:#fff;border-color:#1f618d"></span>藍字：回傳值</span></div><div class="status-banner" id="meStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="mePlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="mePlayer.step()">單步</button><button class="btn btn-reset" onclick="mePlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="meCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MODULAR-EXPONENTIATION(a, b, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">elseif b mod 2 == 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    d = MODULAR-EXPONENTIATION(a, b/2, n)    // b is even</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d · d) mod n</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">else d = MODULAR-EXPONENTIATION(a, b − 1, n)    // b is odd</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a · d) mod n</span></span></div><div class="nt-card" id="meInfo"></div></div></div>
+<p>表格把圖 31.4 轉成直的：圖中的一欄是這裡的一列，最上面一列是最外層的呼叫。往下時，偶數的 $b$ 走第 4 行呼叫 $b/2$，奇數的 $b$ 走第 6 行呼叫 $b-1$；到 $b=0$ 回傳 1。往上時，第 5 行把 $d$ 平方、第 7 行乘上 $a$，每次都取 $\bmod n$，所以中間值永遠小於 $n$。後兩組輸入是 31.7 節 RSA 小例子的加密與解密。</p>
+<p>程式重算圖 31.4，並對幾個指數檢查遞迴呼叫次數等於「β + 1 的個數 − 1」，落在 β 與 $2\beta-1$ 之間。</p>
+<div class="code-tabs" id="ctModExp"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctModExp','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctModExp','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctModExp','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MODULAR-EXPONENTIATION(a, b, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">elseif b mod 2 == 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    d = MODULAR-EXPONENTIATION(a, b/2, n)    // b is even</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d · d) mod n</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">else d = MODULAR-EXPONENTIATION(a, b − 1, n)    // b is odd</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a · d) mod n</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 31.6: MODULAR-EXPONENTIATION (recursive repeated squaring); Figure 31.4.</span></span>
+<span class="line">levels = []                 <span class="com"># (b, d, returned value) of every call, innermost first</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">record</span>(b, d, value):</span>
+<span class="line">    levels.append((b, d, value))</span>
+<span class="line">    <span class="kw">return</span> value</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">modular_exponentiation</span>(a, b, n):</span>
+<span class="line">    <span class="str">"""a^b mod n for b &gt;= 0, n &gt;= 1."""</span></span>
+<span class="line">    <span class="kw">if</span> b == <span class="num">0</span>:                                               <span class="com"># line 1</span></span>
+<span class="line">        <span class="kw">return</span> record(b, <span class="kw">None</span>, <span class="num">1</span>)                            <span class="com"># line 2</span></span>
+<span class="line">    <span class="kw">elif</span> b % <span class="num">2</span> == <span class="num">0</span>:                                         <span class="com"># line 3</span></span>
+<span class="line">        d = modular_exponentiation(a, b // <span class="num">2</span>, n)             <span class="com"># line 4: b is even</span></span>
+<span class="line">        <span class="kw">return</span> record(b, d, (d * d) % n)                     <span class="com"># line 5</span></span>
+<span class="line">    <span class="kw">else</span>:</span>
+<span class="line">        d = modular_exponentiation(a, b - <span class="num">1</span>, n)              <span class="com"># line 6: b is odd</span></span>
+<span class="line">        <span class="kw">return</span> record(b, d, (a * d) % n)                     <span class="com"># line 7</span></span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 31.4: a = 7, b = 560, n = 561</span></span>
+<span class="line">r = modular_exponentiation(<span class="num">7</span>, <span class="num">560</span>, <span class="num">561</span>)</span>
+<span class="line">fig = levels[::-<span class="num">1</span>]                                           <span class="com"># outermost call first</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">b       </span><span class="str">"</span>, <span class="str">"</span><span class="str"> </span><span class="str">"</span>.join(<span class="str">f</span><span class="str">"</span><span class="str">{</span>b<span class="str">:</span><span class="str">&gt;3</span><span class="str">}</span><span class="str">"</span> <span class="kw">for</span> b, d, v in fig))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">d       </span><span class="str">"</span>, <span class="str">"</span><span class="str"> </span><span class="str">"</span>.join(<span class="str">f</span><span class="str">"</span><span class="str">{</span><span class="str">'</span><span class="str">-</span><span class="str">'</span> <span class="kw">if</span> d is <span class="kw">None</span> <span class="kw">else</span> d<span class="str">:</span><span class="str">&gt;3</span><span class="str">}</span><span class="str">"</span> <span class="kw">for</span> b, d, v in fig))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">returned</span><span class="str">"</span>, <span class="str">"</span><span class="str"> </span><span class="str">"</span>.join(<span class="str">f</span><span class="str">"</span><span class="str">{</span>v<span class="str">:</span><span class="str">&gt;3</span><span class="str">}</span><span class="str">"</span> <span class="kw">for</span> b, d, v in fig))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">MODULAR-EXPONENTIATION(7, 560, 561) =</span><span class="str">"</span>, r, <span class="str">"</span><span class="str">  pow:</span><span class="str">"</span>, <span class="fn">pow</span>(<span class="num">7</span>, <span class="num">560</span>, <span class="num">561</span>))</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># beta-bit exponent: between beta and 2*beta - 1 recursive calls</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span><span class="str">'</span><span class="str">b</span><span class="str">'</span><span class="str">:</span><span class="str">&gt;7</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="str">'</span><span class="str">binary</span><span class="str">'</span><span class="str">:</span><span class="str">&gt;20</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="str">'</span><span class="str">beta</span><span class="str">'</span><span class="str">:</span><span class="str">&gt;4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="str">'</span><span class="str">ones</span><span class="str">'</span><span class="str">:</span><span class="str">&gt;4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="str">'</span><span class="str">calls</span><span class="str">'</span><span class="str">:</span><span class="str">&gt;5</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> b in [<span class="num">560</span>, <span class="num">512</span>, <span class="num">1023</span>, <span class="num">65537</span>, <span class="num">10</span>**<span class="num">6</span>]:</span>
+<span class="line">    levels.clear()</span>
+<span class="line">    <span class="kw">assert</span> modular_exponentiation(<span class="num">3</span>, b, <span class="num">1000003</span>) == <span class="fn">pow</span>(<span class="num">3</span>, b, <span class="num">1000003</span>)</span>
+<span class="line">    beta, ones = b.bit_length(), <span class="fn">bin</span>(b).count(<span class="str">"</span><span class="str">1</span><span class="str">"</span>)</span>
+<span class="line">    calls = <span class="fn">len</span>(levels) - <span class="num">1</span>                                  <span class="com"># all calls but the outermost</span></span>
+<span class="line">    <span class="kw">assert</span> calls == beta + ones - <span class="num">1</span> and beta &lt;= calls &lt;= <span class="num">2</span> * beta - <span class="num">1</span></span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>b<span class="str">:</span><span class="str">&gt;7</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="fn">bin</span>(b)[<span class="num">2</span>:]<span class="str">:</span><span class="str">&gt;20</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>beta<span class="str">:</span><span class="str">&gt;4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>ones<span class="str">:</span><span class="str">&gt;4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>calls<span class="str">:</span><span class="str">&gt;5</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>modular_exponentiation.py）</span><pre>b        560 280 140  70  35  34  17  16   8   4   2   1   0
+d         67 166 298 241 355 160 103 526 157  49   7   1   -
+returned   1  67 166 298 241 355 160 103 526 157  49   7   1
+MODULAR-EXPONENTIATION(7, 560, 561) = 1   pow: 1
+      b               binary beta ones calls
+    560           1000110000   10    3    12
+    512           1000000000   10    1    10
+   1023           1111111111   10   10    19
+  65537    10000000000000001   17    2    18
+1000000 11110100001001000000   20    7    26</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 31.6: MODULAR-EXPONENTIATION (recursive repeated squaring); Figure 31.4.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cstdio&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;initializer_list&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">typedef</span> <span class="kw">unsigned</span> <span class="kw">long</span> <span class="kw">long</span> ull;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">struct</span> Level { ull b; <span class="kw">long</span> <span class="kw">long</span> d; ull value; };   <span class="com">// d = -1 marks "-"</span></span>
+<span class="line">vector&lt;Level&gt; levels;                              <span class="com">// innermost call first</span></span>
+<span class="line"> </span>
+<span class="line">ull <span class="fn">record</span>(ull b, <span class="kw">long</span> <span class="kw">long</span> d, ull value) {</span>
+<span class="line">    levels.push_back({b, d, value});</span>
+<span class="line">    <span class="kw">return</span> value;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="com">// n &lt; 2^32, so every product below fits in 64 bits</span></span>
+<span class="line">ull <span class="fn">modular_exponentiation</span>(ull a, ull b, ull n) {</span>
+<span class="line">    <span class="kw">if</span> (b == <span class="num">0</span>)                                            <span class="com">// line 1</span></span>
+<span class="line">        <span class="kw">return</span> record(b, <span class="num">-1</span>, <span class="num">1</span>);                           <span class="com">// line 2</span></span>
+<span class="line">    <span class="kw">else</span> <span class="kw">if</span> (b % <span class="num">2</span> == <span class="num">0</span>) {                                 <span class="com">// line 3</span></span>
+<span class="line">        ull d = modular_exponentiation(a, b / <span class="num">2</span>, n);       <span class="com">// line 4: b is even</span></span>
+<span class="line">        <span class="kw">return</span> record(b, d, (d * d) % n);                  <span class="com">// line 5</span></span>
+<span class="line">    } <span class="kw">else</span> {</span>
+<span class="line">        ull d = modular_exponentiation(a, b - <span class="num">1</span>, n);       <span class="com">// line 6: b is odd</span></span>
+<span class="line">        <span class="kw">return</span> record(b, d, (a * d) % n);                  <span class="com">// line 7</span></span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    ull r = modular_exponentiation(<span class="num">7</span>, <span class="num">560</span>, <span class="num">561</span>);           <span class="com">// Figure 31.4</span></span>
+<span class="line">    <span class="kw">int</span> m = levels.size();</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">b       </span><span class="str">"</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = m - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) printf(<span class="str">"</span><span class="str"> %3llu</span><span class="str">"</span>, levels[i].b);</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">\n</span><span class="str">d       </span><span class="str">"</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = m - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--)</span>
+<span class="line">        <span class="kw">if</span> (levels[i].d &lt; <span class="num">0</span>) printf(<span class="str">"</span><span class="str">   -</span><span class="str">"</span>); <span class="kw">else</span> printf(<span class="str">"</span><span class="str"> %3lld</span><span class="str">"</span>, levels[i].d);</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">\n</span><span class="str">returned</span><span class="str">"</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = m - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) printf(<span class="str">"</span><span class="str"> %3llu</span><span class="str">"</span>, levels[i].value);</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">\n</span><span class="str">MODULAR-EXPONENTIATION(7, 560, 561) = %llu</span><span class="str">\n</span><span class="str">"</span>, r);</span>
+<span class="line"> </span>
+<span class="line">    printf(<span class="str">"</span><span class="str">      b  beta  ones  calls</span><span class="str">\n</span><span class="str">"</span>);</span>
+<span class="line">    <span class="kw">for</span> (ull b : {<span class="num">560ULL</span>, <span class="num">512ULL</span>, <span class="num">1023ULL</span>, <span class="num">65537ULL</span>, <span class="num">1000000ULL</span>}) {</span>
+<span class="line">        levels.clear();</span>
+<span class="line">        modular_exponentiation(<span class="num">3</span>, b, <span class="num">1000003</span>);</span>
+<span class="line">        <span class="kw">int</span> beta = <span class="num">64</span> - __builtin_clzll(b), ones = __builtin_popcountll(b);</span>
+<span class="line">        <span class="kw">int</span> calls = (<span class="kw">int</span>)levels.size() - <span class="num">1</span>;</span>
+<span class="line">        <span class="kw">if</span> (calls != beta + ones - <span class="num">1</span> || calls &lt; beta || calls &gt; <span class="num">2</span> * beta - <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;</span>
+<span class="line">        printf(<span class="str">"</span><span class="str">%7llu %5d %5d %6d</span><span class="str">\n</span><span class="str">"</span>, b, beta, ones, calls);</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>modular_exponentiation.cpp）</span><pre>b        560 280 140  70  35  34  17  16   8   4   2   1   0
+d         67 166 298 241 355 160 103 526 157  49   7   1   -
+returned   1  67 166 298 241 355 160 103 526 157  49   7   1
+MODULAR-EXPONENTIATION(7, 560, 561) = 1
+      b  beta  ones  calls
+    560    10     3     12
+    512    10     1     10
+   1023    10    10     19
+  65537    17     2     18
+1000000    20     7     26</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>呼叫 MODULAR-EXPONENTIATION(a, 13, n)，參數 $b$ 依序經過哪些值？</p><div class="quiz-options" id="pw1Options"><div class="quiz-opt" data-correct="true" data-fb="13 奇 → 12，12 偶 → 6，6 偶 → 3，3 奇 → 2，2 偶 → 1，1 奇 → 0：6 次遞迴呼叫。13 = 1101₂，β = 4、三個 1，4 + 3 − 1 = 6。" onclick="quizCheck('pw1',this)"><span class="opt-letter">(A)</span><span class="opt-text">13, 12, 6, 3, 2, 1, 0</span></div><div class="quiz-opt" data-correct="false" data-fb="奇數的 b 走第 6 行，呼叫 b − 1，不是 ⌊b/2⌋。" onclick="quizCheck('pw1',this)"><span class="opt-letter">(B)</span><span class="opt-text">13, 6, 3, 1, 0</span></div><div class="quiz-opt" data-correct="false" data-fb="只有奇數才減 1；偶數走第 4 行折半，所以次數是 O(β) 而不是 b。" onclick="quizCheck('pw1',this)"><span class="opt-letter">(C)</span><span class="opt-text">13, 12, 11, …, 1, 0</span></div></div><div class="quiz-feedback" id="pw1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>依 Fermat 定理，$3^{100}\bmod 7$ 是多少？</p><div class="quiz-options" id="pw2Options"><div class="quiz-opt" data-correct="false" data-fb="3⁶ ≡ 1，但 100 不是 6 的倍數。" onclick="quizCheck('pw2',this)"><span class="opt-letter">(A)</span><span class="opt-text">1</span></div><div class="quiz-opt" data-correct="true" data-fb="100 = 6·16 + 4，3¹⁰⁰ = (3⁶)¹⁶·3⁴ ≡ 3⁴ = 81 ≡ 4 (mod 7)。" onclick="quizCheck('pw2',this)"><span class="opt-letter">(B)</span><span class="opt-text">4</span></div><div class="quiz-opt" data-correct="false" data-fb="只有指數 ≡ 1 (mod 6) 時才會回到 3。" onclick="quizCheck('pw2',this)"><span class="opt-letter">(C)</span><span class="opt-text">3</span></div></div><div class="quiz-feedback" id="pw2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 31.4 中 $b=34$ 那一層回傳 355。$b=35$ 那一層回傳什麼？</p><div class="quiz-options" id="pw3Options"><div class="quiz-opt" data-correct="false" data-fb="35 是奇數，走第 6–7 行，回傳 (a·d) mod n，不是平方。" onclick="quizCheck('pw3',this)"><span class="opt-letter">(A)</span><span class="opt-text">$355^2\bmod561$</span></div><div class="quiz-opt" data-correct="true" data-fb="第 6 行 d = 355，第 7 行回傳 (7·355) mod 561 = 2485 − 4·561 = 241。" onclick="quizCheck('pw3',this)"><span class="opt-letter">(B)</span><span class="opt-text">241</span></div><div class="quiz-opt" data-correct="false" data-fb="第 7 行還要乘上 a = 7 再取 mod。" onclick="quizCheck('pw3',this)"><span class="opt-letter">(C)</span><span class="opt-text">355</span></div></div><div class="quiz-feedback" id="pw3Feedback"></div></div>
+</section>
+
+<section id="rsa"><h2>31.7 RSA 公鑰密碼系統 <span class="sec-badge">§CLRS 31.7</span></h2>
+<p>公鑰密碼系統讓兩方互傳加密訊息，竊聽者即使截到密文也無法解讀；它也讓一方在電子訊息後面附上無法偽造的<strong>數位簽章</strong>：任何人都能檢查，沒有人能偽造，訊息只要改一個位元簽章就失效。RSA 依賴的是兩件事的難易落差：找大質數很容易，分解兩個大質數的乘積很難。</p>
+<h3>公鑰系統</h3>
+<p>每個參與者都有一把<strong>公鑰</strong>與一把<strong>私鑰</strong>（CLRS 稱 secret key）。慣例上用 Alice 與 Bob，他們的公鑰記為 $P_A$、$P_B$，私鑰記為 $S_A$、$S_B$。私鑰保密，公鑰可以公開，甚至放在公開目錄中。設 $\mathcal D$ 是允許的訊息集合，Alice 的公鑰與私鑰分別決定 $\mathcal D$ 上的函數 $P_A()$ 與 $S_A()$，兩者都是 $\mathcal D$ 的排列，給定金鑰就能有效率地計算，而且互為反函數：</p>
+<div class="x-scroll">$$M=S_A(P_A(M)),\tag{31.35}$$</div>
+<div class="x-scroll">$$M=P_A(S_A(M))\tag{31.36}$$</div>
+<p>對所有 $M\in\mathcal D$ 成立。關鍵假設是只有 Alice 能在合理時間內計算 $S_A()$，即使每個人都知道 $P_A$、都能計算它的反函數 $P_A()$。</p>
+<div class="viz-layout"><div class="viz-panel" style="grid-column:1/-1"><p>圖 31.5：用公鑰加密</p><svg class="nt-svg" viewBox="0 0 620 180" width="100%" style="max-width:620px;display:block;margin:0 auto" role="img" aria-label="圖 31.5 公鑰加密"><defs><marker id="ntArrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs><text x="140" y="22" text-anchor="middle" font-size="15">Bob</text><text x="140" y="48" text-anchor="middle" font-size="13">加密</text><text x="460" y="22" text-anchor="middle" font-size="15">Alice</text><text x="460" y="48" text-anchor="middle" font-size="13">解密</text><text x="300" y="30" text-anchor="middle" font-size="13" fill="#555">通訊管道</text><text x="16" y="86" font-size="16" font-style="italic">M</text><line x1="34" y1="81" x2="108" y2="81" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrA)"/><rect x="110" y="60" width="60" height="42" fill="#fadbaa" stroke="#e67e22" stroke-width="1.5"/><text x="140" y="87" text-anchor="middle" font-size="16" font-style="italic">P<tspan font-size="11" dy="4">A</tspan></text><line x1="170" y1="81" x2="428" y2="81" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrA)"/><text x="265" y="72" text-anchor="middle" font-size="14" font-style="italic">C = P<tspan font-size="10" dy="4">A</tspan><tspan dy="-4">(M)</tspan></text><circle cx="350" cy="81" r="5" fill="#222"/><path d="M350,81 C366,92 366,112 356,126 S350,150 366,162" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#ntArrA)"/><text x="340" y="140" text-anchor="end" font-size="13">竊聽者</text><text x="376" y="176" font-size="15" font-style="italic">C</text><rect x="430" y="60" width="60" height="42" fill="#fadbaa" stroke="#e67e22" stroke-width="1.5"/><text x="460" y="87" text-anchor="middle" font-size="16" font-style="italic">S<tspan font-size="11" dy="4">A</tspan></text><line x1="490" y1="81" x2="568" y2="81" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrA)"/><text x="576" y="86" font-size="16" font-style="italic">M</text></svg></div></div>
+<p>加密的流程（圖 31.5）：Bob 取得 Alice 的公鑰 $P_A$；算出密文 $C=P_A(M)$ 送給 Alice；Alice 收到後用私鑰還原 $S_A(C)=S_A(P_A(M))=M$。只有 Alice 能計算 $S_A()$，所以只有 Alice 能從 $C$ 算出 $M$；截到 $C$ 的竊聽者得不到 $M$ 的任何資訊。</p>
+<div class="viz-layout"><div class="viz-panel" style="grid-column:1/-1"><p>圖 31.6：數位簽章</p><svg class="nt-svg" viewBox="0 0 650 200" width="100%" style="max-width:650px;display:block;margin:0 auto" role="img" aria-label="圖 31.6 數位簽章"><defs><marker id="ntArrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs><text x="130" y="20" text-anchor="middle" font-size="15">Alice</text><text x="130" y="38" text-anchor="middle" font-size="13">簽章</text><text x="460" y="20" text-anchor="middle" font-size="15">Bob</text><text x="460" y="38" text-anchor="middle" font-size="13">驗證</text><text x="10" y="156" font-size="16" font-style="italic">M′</text><line x1="36" y1="150" x2="545" y2="150" stroke="#333" stroke-width="1.6"/><polyline points="70,150 70,66 98,66" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrB)"/><rect x="100" y="46" width="60" height="40" fill="#fadbaa" stroke="#e67e22" stroke-width="1.5"/><text x="130" y="72" text-anchor="middle" font-size="16" font-style="italic">S<tspan font-size="11" dy="4">A</tspan></text><polyline points="160,66 250,66 250,148" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrB)"/><text x="205" y="58" text-anchor="middle" font-size="14" font-style="italic">σ = S<tspan font-size="10" dy="4">A</tspan><tspan dy="-4">(M′)</tspan></text><text x="325" y="140" text-anchor="middle" font-size="14" font-style="italic">(M′, σ)</text><text x="325" y="185" text-anchor="middle" font-size="13" fill="#555">通訊管道</text><polyline points="400,150 400,66 428,66" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrB)"/><text x="412" y="58" text-anchor="middle" font-size="14" font-style="italic">σ</text><rect x="430" y="46" width="60" height="40" fill="#fadbaa" stroke="#e67e22" stroke-width="1.5"/><text x="460" y="72" text-anchor="middle" font-size="16" font-style="italic">P<tspan font-size="11" dy="4">A</tspan></text><polyline points="490,66 545,66 545,93" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrB)"/><polyline points="545,150 545,127" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrB)"/><text x="478" y="143" text-anchor="middle" font-size="14" font-style="italic">M′</text><rect x="520" y="95" width="50" height="30" fill="#fadbaa" stroke="#e67e22" stroke-width="1.5"/><text x="545" y="115" text-anchor="middle" font-size="14">=?</text><line x1="570" y1="110" x2="598" y2="110" stroke="#333" stroke-width="1.6" marker-end="url(#ntArrB)"/><text x="603" y="115" font-size="13">接受</text></svg></div></div>
+<p>數位簽章的流程（圖 31.6）：Alice 用私鑰算出訊息 $M'$ 的簽章 $\sigma=S_A(M')$，把 $(M',\sigma)$ 送給 Bob；Bob 用 Alice 的公鑰檢查 $M'=P_A(\sigma)$ 是否成立。成立就接受，代表訊息確實由 Alice 簽署；不成立則表示傳輸出錯或有人偽造。簽章同時認證簽署者的身分與訊息內容，任何拿得到 Alice 公鑰的人都能驗證。兩者可以合用：Alice 先簽章，再用 Bob 的公鑰加密「訊息＋簽章」。</p>
+<h3>RSA 金鑰的建立</h3>
+<p>在 RSA 中，參與者依下列步驟建立公鑰與私鑰：</p>
+<ol>
+<li>隨機選兩個不同的大質數 $p$、$q$，例如各 1024 位元。</li>
+<li>計算 $n=pq$。</li>
+<li>選一個小的奇數 $e$，與 $\phi(n)$ 互質；由式 (31.21)，$\phi(n)=(p-1)(q-1)$。</li>
+<li>計算 $d$ 為 $e$ 模 $\phi(n)$ 的乘法反元素。Corollary 31.26 保證 $d$ 存在且唯一；可以用 EXTENDED-EUCLID 求出。</li>
+<li>公開 $P=(e,n)$，作為這個參與者的 RSA 公鑰。</li>
+<li>保密 $S=(d,n)$，作為這個參與者的 RSA 私鑰。</li>
+</ol>
+<p>訊息集合 $\mathcal D$ 是 $\mathbb{Z}_n$。對應公鑰 $P=(e,n)$ 的轉換與對應私鑰 $S=(d,n)$ 的轉換分別是</p>
+<div class="x-scroll">$$P(M)=M^e\bmod n,\tag{31.37}$$</div>
+<div class="x-scroll">$$S(C)=C^d\bmod n.\tag{31.38}$$</div>
+<p>這兩式同時用於加密與簽章：簽章時把簽署者的私鑰套在要簽的訊息上，驗證時把簽署者的公鑰套在簽章上。兩者都用 MODULAR-EXPONENTIATION 計算。若 $\lg e=O(1)$、$\lg d\le\beta$、$\lg n\le\beta$，套用公鑰要 $O(1)$ 次模乘法、$O(\beta^2)$ 次位元運算；套用私鑰要 $O(\beta)$ 次模乘法、$O(\beta^3)$ 次位元運算。</p>
+<h3>正確性</h3>
+<div class="thm-box"><div class="thm-label">THEOREM 31.36（RSA 的正確性）</div><p>RSA 式 (31.37) 與 (31.38) 定義了 $\mathbb{Z}_n$ 上互為反函數的轉換，滿足式 (31.35) 與 (31.36)。</p></div>
+<div class="thm-box"><div class="thm-label">COROLLARY 31.29（只陳述）</div><p>若 $n_1,n_2,\ldots,n_k$ 兩兩互質且 $n=n_1n_2\cdots n_k$，則對所有整數 $x$ 與 $a$，$x\equiv a\pmod{n_i}$ 對 $i=1,2,\ldots,k$ 都成立，若且唯若 $x\equiv a\pmod n$。</p></div>
+<div class="thm-box proof"><div class="thm-label">PROOF（梗概）</div><p>對任意 $M\in\mathbb{Z}_n$，$P(S(M))=S(P(M))=M^{ed}\pmod n$。$e$ 與 $d$ 互為模 $\phi(n)=(p-1)(q-1)$ 的反元素，所以 $ed=1+k(p-1)(q-1)$，$k$ 是某個整數。若 $M\not\equiv0\pmod p$，由 Fermat 定理（Theorem 31.31）$M^{p-1}\equiv1$，</p><div class="x-scroll">$$M^{ed}=M\bigl(M^{p-1}\bigr)^{k(q-1)}\equiv M\cdot1^{k(q-1)}=M\pmod p;$$</div><p>若 $M\equiv0\pmod p$，兩邊都是 0，也成立。所以 $M^{ed}\equiv M\pmod p$ 對所有 $M$ 成立，同理 $M^{ed}\equiv M\pmod q$。$p$、$q$ 是不同的質數、互質，由 Corollary 31.29 得 $M^{ed}\equiv M\pmod n$。</p></div>
+<h3>安全性</h3>
+<p>RSA 的安全性主要建立在分解大整數的困難上。若對手能分解公鑰中的模數 $n$，就能用 $p$、$q$ 照建立金鑰的方式算出私鑰；所以分解容易，RSA 就容易破解。反過來「分解困難則破解 RSA 困難」並沒有被證明，只是幾十年來沒有人找到比分解 $n$ 更容易的破解方法。本模組只陳述這一點，不證明。實務上模數要超過 1000 位元，2021 年常用 2048 到 4096 位元；要產生這麼大的質數，需要 31.8 節的有效率質數測試（不在本模組範圍）。</p>
+<h3>小例子：Exercise 31.7-1</h3>
+<p>取 $p=11$、$q=29$、$e=3$。依步驟計算：</p>
+<div class="x-scroll"><table class="cmp-table"><tr><th>量</th><th>計算</th><th>值</th></tr><tr><td>$n$</td><td>$11\cdot29$</td><td>319</td></tr><tr><td>$\phi(n)$</td><td>$(11-1)(29-1)=10\cdot28$</td><td>280</td></tr><tr><td>$e$</td><td>$\gcd(3,280)=1$（5、7 都整除 280，不能用）</td><td>3</td></tr><tr><td>$d$</td><td>EXTENDED-EUCLID(3, 280) = $(1,-93,1)$，$-93\bmod280$</td><td>187</td></tr><tr><td>檢查</td><td>$3\cdot187=561=2\cdot280+1$</td><td>$ed\equiv1\pmod{280}$</td></tr><tr><td>公鑰、私鑰</td><td>$P=(e,n)$、$S=(d,n)$</td><td>(3, 319)、(187, 319)</td></tr><tr><td>密文</td><td>$C=100^3\bmod319$：$100^2\bmod319=111$，$100\cdot111\bmod319$</td><td>254</td></tr><tr><td>解密</td><td>$254^{187}\bmod319$</td><td>100</td></tr></table></div>
+<p>解回的 100 正是原訊息。程式另外窮舉 $\mathbb{Z}_{319}$ 的全部 319 個訊息，確認 $S(P(M))=P(S(M))=M$（包括 11 或 29 的倍數），並示範簽章 $M'=42$ 的 $\sigma=42^{187}\bmod319=180$，驗證 $180^3\bmod319=42$。</p>
+<h3>動畫：RSA 小例子</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div class="x-scroll" id="rsView"></div><div class="legend anim-legend nt-legend"><span class="legend-item"><span class="lg-swatch" style="background:#aed6f1;border-color:#2874a6"></span>這一步算出的量</span><span class="legend-item"><span class="lg-swatch" style="background:#fdebd0;border-color:#c39b77"></span>公開</span><span class="legend-item"><span class="lg-swatch" style="background:#f5b7b1;border-color:#c0392b"></span>保密</span></div><div class="status-banner" id="rsStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="rsPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="rsPlayer.step()">單步</button><button class="btn btn-reset" onclick="rsPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="rsCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">RSA 金鑰、加密、解密、簽章</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">選兩個不同的質數 p、q（步驟 1）</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">n = pq（步驟 2）</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">選小的奇數 e，gcd(e, φ(n)) = 1（步驟 3）</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">d = e⁻¹ mod φ(n)（步驟 4）</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">公開 P = (e, n)（步驟 5）</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">保密 S = (d, n)（步驟 6）</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">加密 C = P(M) = Mᵉ mod n　(31.37)</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:0ch;">解密 S(C) = Cᵈ mod n　(31.38)</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:0ch;">簽章 σ = S(M′)</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">驗證 P(σ) == M′</span></span></div><div class="nt-card" id="rsInfo"></div></div></div>
+<p>右側的步驟清單對應 RSA 建立金鑰的步驟 1–6、式 (31.37)(31.38) 的加密與解密，以及圖 31.6 的簽章與驗證。每一步的數值都由頁面上的 EXTENDED-EUCLID 與 MODULAR-EXPONENTIATION 實際算出。</p>
+<div class="code-tabs" id="ctRsa"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctRsa','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctRsa','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctRsa','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">EXTENDED-EUCLID(a, b)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a, 1, 0)</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else (d′, x′, y′) = EXTENDED-EUCLID(b, a mod b)</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    (d, x, y) = (d′, y′, x′ − ⌊a/b⌋ y′)</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d, x, y)</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MODULAR-EXPONENTIATION(a, b, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">elseif b mod 2 == 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    d = MODULAR-EXPONENTIATION(a, b/2, n)    // b is even</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d · d) mod n</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">else d = MODULAR-EXPONENTIATION(a, b − 1, n)    // b is odd</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a · d) mod n</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 31.7: RSA with the small key set of Exercise 31.7-1 (p = 11, q = 29, e = 3).</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">euclid</span>(a, b):</span>
+<span class="line">    <span class="kw">return</span> a <span class="kw">if</span> b == <span class="num">0</span> <span class="kw">else</span> euclid(b, a % b)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">extended_euclid</span>(a, b):</span>
+<span class="line">    <span class="kw">if</span> b == <span class="num">0</span>:</span>
+<span class="line">        <span class="kw">return</span> a, <span class="num">1</span>, <span class="num">0</span></span>
+<span class="line">    d1, x1, y1 = extended_euclid(b, a % b)</span>
+<span class="line">    <span class="kw">return</span> d1, y1, x1 - (a // b) * y1</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">modular_exponentiation</span>(a, b, n):</span>
+<span class="line">    <span class="kw">if</span> b == <span class="num">0</span>:</span>
+<span class="line">        <span class="kw">return</span> <span class="num">1</span></span>
+<span class="line">    <span class="kw">elif</span> b % <span class="num">2</span> == <span class="num">0</span>:</span>
+<span class="line">        d = modular_exponentiation(a, b // <span class="num">2</span>, n)</span>
+<span class="line">        <span class="kw">return</span> (d * d) % n</span>
+<span class="line">    <span class="kw">else</span>:</span>
+<span class="line">        d = modular_exponentiation(a, b - <span class="num">1</span>, n)</span>
+<span class="line">        <span class="kw">return</span> (a * d) % n</span>
+<span class="line"> </span>
+<span class="line">p, q = <span class="num">11</span>, <span class="num">29</span>                          <span class="com"># step 1: two distinct primes</span></span>
+<span class="line">n = p * q                              <span class="com"># step 2</span></span>
+<span class="line">phi = (p - <span class="num">1</span>) * (q - <span class="num">1</span>)                <span class="com"># phi(n) = (p - 1)(q - 1), equation (31.21)</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">n =</span><span class="str">"</span>, n, <span class="str">"</span><span class="str"> phi(n) =</span><span class="str">"</span>, phi)</span>
+<span class="line"><span class="kw">for</span> e in (<span class="num">5</span>, <span class="num">7</span>):</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">e = </span><span class="str">{</span>e<span class="str">}</span><span class="str">: gcd(e, phi(n)) = </span><span class="str">{</span>euclid(e, phi)<span class="str">}</span><span class="str">, no inverse</span><span class="str">"</span>)</span>
+<span class="line">e = <span class="num">3</span>                                  <span class="com"># step 3: small odd e with gcd(e, phi(n)) = 1</span></span>
+<span class="line">g, x, y = extended_euclid(e, phi)      <span class="com"># step 4: d = e^{-1} mod phi(n)</span></span>
+<span class="line">d = x % phi</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">e = </span><span class="str">{</span>e<span class="str">}</span><span class="str">: EXTENDED-EUCLID(</span><span class="str">{</span>e<span class="str">}</span><span class="str">, </span><span class="str">{</span>phi<span class="str">}</span><span class="str">) = </span><span class="str">{</span>(g, x, y)<span class="str">}</span><span class="str">, d = </span><span class="str">{</span>x<span class="str">}</span><span class="str"> mod </span><span class="str">{</span>phi<span class="str">}</span><span class="str"> = </span><span class="str">{</span>d<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">assert</span> g == <span class="num">1</span> and e * d % phi == <span class="num">1</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">public key P = (e, n) =</span><span class="str">"</span>, (e, n), <span class="str">"</span><span class="str"> secret key S = (d, n) =</span><span class="str">"</span>, (d, n))   <span class="com"># steps 5, 6</span></span>
+<span class="line"> </span>
+<span class="line">M = <span class="num">100</span></span>
+<span class="line">C = modular_exponentiation(M, e, n)    <span class="com"># P(M) = M^e mod n, equation (31.37)</span></span>
+<span class="line">back = modular_exponentiation(C, d, n) <span class="com"># S(C) = C^d mod n, equation (31.38)</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">encrypt M = </span><span class="str">{</span>M<span class="str">}</span><span class="str">: C = </span><span class="str">{</span>M<span class="str">}</span><span class="str">^</span><span class="str">{</span>e<span class="str">}</span><span class="str"> mod </span><span class="str">{</span>n<span class="str">}</span><span class="str"> = </span><span class="str">{</span>C<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">decrypt: </span><span class="str">{</span>C<span class="str">}</span><span class="str">^</span><span class="str">{</span>d<span class="str">}</span><span class="str"> mod </span><span class="str">{</span>n<span class="str">}</span><span class="str"> = </span><span class="str">{</span>back<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">assert</span> back == M</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Theorem 31.36: S(P(M)) = P(S(M)) = M for every M in Z_n, including multiples of p or q</span></span>
+<span class="line"><span class="kw">assert</span> <span class="fn">all</span>(modular_exponentiation(modular_exponentiation(m, e, n), d, n) == m and</span>
+<span class="line">           modular_exponentiation(modular_exponentiation(m, d, n), e, n) == m <span class="kw">for</span> m in <span class="fn">range</span>(n))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">all</span><span class="str">"</span>, n, <span class="str">"</span><span class="str">messages decrypt correctly</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Digital signature: sigma = S_A(M'), Bob checks P_A(sigma) == M'</span></span>
+<span class="line">M2 = <span class="num">42</span></span>
+<span class="line">sigma = modular_exponentiation(M2, d, n)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">sign M</span><span class="str">'</span><span class="str"> = </span><span class="str">{</span>M2<span class="str">}</span><span class="str">: sigma = </span><span class="str">{</span>sigma<span class="str">}</span><span class="str">, verify P(sigma) = </span><span class="str">{</span>modular_exponentiation(sigma, e, n)<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">forged sigma + 1 verifies to</span><span class="str">"</span>, modular_exponentiation(sigma + <span class="num">1</span>, e, n))</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>rsa.py）</span><pre>n = 319  phi(n) = 280
+e = 5: gcd(e, phi(n)) = 5, no inverse
+e = 7: gcd(e, phi(n)) = 7, no inverse
+e = 3: EXTENDED-EUCLID(3, 280) = (1, -93, 1), d = -93 mod 280 = 187
+public key P = (e, n) = (3, 319)  secret key S = (d, n) = (187, 319)
+encrypt M = 100: C = 100^3 mod 319 = 254
+decrypt: 254^187 mod 319 = 100
+all 319 messages decrypt correctly
+sign M&#x27; = 42: sigma = 180, verify P(sigma) = 42
+forged sigma + 1 verifies to 169</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 31.7: RSA with the small key set of Exercise 31.7-1 (p = 11, q = 29, e = 3).</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cstdio&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;initializer_list&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;tuple&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">typedef</span> <span class="kw">long</span> <span class="kw">long</span> ll;</span>
+<span class="line"> </span>
+<span class="line">ll <span class="fn">euclid</span>(ll a, ll b) { <span class="kw">return</span> b == <span class="num">0</span> ? a : euclid(b, a % b); }</span>
+<span class="line"> </span>
+<span class="line">tuple&lt;ll, ll, ll&gt; extended_euclid(ll a, ll b) {</span>
+<span class="line">    <span class="kw">if</span> (b == <span class="num">0</span>) <span class="kw">return</span> {a, <span class="num">1</span>, <span class="num">0</span>};</span>
+<span class="line">    <span class="kw">auto</span> [d1, x1, y1] = extended_euclid(b, a % b);</span>
+<span class="line">    <span class="kw">return</span> {d1, y1, x1 - (a / b) * y1};</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line">ll modular_exponentiation(ll a, ll b, ll n) {     <span class="com">// n is small: products fit in ll</span></span>
+<span class="line">    <span class="kw">if</span> (b == <span class="num">0</span>) <span class="kw">return</span> <span class="num">1</span>;</span>
+<span class="line">    <span class="kw">if</span> (b % <span class="num">2</span> == <span class="num">0</span>) { ll d = modular_exponentiation(a, b / <span class="num">2</span>, n); <span class="kw">return</span> (d * d) % n; }</span>
+<span class="line">    ll d = modular_exponentiation(a, b - <span class="num">1</span>, n);</span>
+<span class="line">    <span class="kw">return</span> (a * d) % n;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> main() {</span>
+<span class="line">    ll p = <span class="num">11</span>, q = <span class="num">29</span>;                    <span class="com">// step 1</span></span>
+<span class="line">    ll n = p * q;                         <span class="com">// step 2</span></span>
+<span class="line">    ll phi = (p - <span class="num">1</span>) * (q - <span class="num">1</span>);           <span class="com">// equation (31.21)</span></span>
+<span class="line">    printf(<span class="str">"</span><span class="str">n = %lld  phi(n) = %lld</span><span class="str">\n</span><span class="str">"</span>, n, phi);</span>
+<span class="line">    <span class="kw">for</span> (ll e : {<span class="num">5</span>, <span class="num">7</span>}) printf(<span class="str">"</span><span class="str">e = %lld: gcd(e, phi(n)) = %lld, no inverse</span><span class="str">\n</span><span class="str">"</span>, e, euclid(e, phi));</span>
+<span class="line">    ll e = <span class="num">3</span>;                             <span class="com">// step 3</span></span>
+<span class="line">    <span class="kw">auto</span> [g, x, y] = extended_euclid(e, phi);</span>
+<span class="line">    ll d = ((x % phi) + phi) % phi;       <span class="com">// step 4: x may be negative</span></span>
+<span class="line">    printf(<span class="str">"</span><span class="str">e = 3: EXTENDED-EUCLID(3, %lld) = (%lld, %lld, %lld), d = %lld</span><span class="str">\n</span><span class="str">"</span>, phi, g, x, y, d);</span>
+<span class="line">    <span class="kw">if</span> (g != <span class="num">1</span> || e * d % phi != <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">P = (%lld, %lld)  S = (%lld, %lld)</span><span class="str">\n</span><span class="str">"</span>, e, n, d, n);   <span class="com">// steps 5, 6</span></span>
+<span class="line"> </span>
+<span class="line">    ll M = <span class="num">100</span>;</span>
+<span class="line">    ll C = modular_exponentiation(M, e, n);        <span class="com">// (31.37)</span></span>
+<span class="line">    ll back = modular_exponentiation(C, d, n);     <span class="com">// (31.38)</span></span>
+<span class="line">    printf(<span class="str">"</span><span class="str">encrypt M = %lld: C = %lld</span><span class="str">\n</span><span class="str">decrypt: %lld^%lld mod %lld = %lld</span><span class="str">\n</span><span class="str">"</span>, M, C, C, d, n, back);</span>
+<span class="line">    <span class="kw">for</span> (ll m = <span class="num">0</span>; m &lt; n; m++)                     <span class="com">// Theorem 31.36 for every M in Z_n</span></span>
+<span class="line">        <span class="kw">if</span> (modular_exponentiation(modular_exponentiation(m, e, n), d, n) != m ||</span>
+<span class="line">            modular_exponentiation(modular_exponentiation(m, d, n), e, n) != m) <span class="kw">return</span> <span class="num">1</span>;</span>
+<span class="line">    printf(<span class="str">"</span><span class="str">all %lld messages decrypt correctly</span><span class="str">\n</span><span class="str">"</span>, n);</span>
+<span class="line">    ll sigma = modular_exponentiation(<span class="num">42</span>, d, n);   <span class="com">// digital signature of M' = 42</span></span>
+<span class="line">    printf(<span class="str">"</span><span class="str">sign M' = 42: sigma = %lld, verify P(sigma) = %lld</span><span class="str">\n</span><span class="str">"</span>, sigma,</span>
+<span class="line">           modular_exponentiation(sigma, e, n));</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>rsa.cpp）</span><pre>n = 319  phi(n) = 280
+e = 5: gcd(e, phi(n)) = 5, no inverse
+e = 7: gcd(e, phi(n)) = 7, no inverse
+e = 3: EXTENDED-EUCLID(3, 280) = (1, -93, 1), d = 187
+P = (3, 319)  S = (187, 319)
+encrypt M = 100: C = 254
+decrypt: 254^187 mod 319 = 100
+all 319 messages decrypt correctly
+sign M&#x27; = 42: sigma = 180, verify P(sigma) = 42</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>RSA 取 $p=5$、$q=11$、$e=3$。私鑰的 $d$ 是多少？</p><div class="quiz-options" id="rs1Options"><div class="quiz-opt" data-correct="false" data-fb="3·3 = 9，模 φ(n) = 40 不是 1。" onclick="quizCheck('rs1',this)"><span class="opt-letter">(A)</span><span class="opt-text">3</span></div><div class="quiz-opt" data-correct="true" data-fb="φ(55) = 4·10 = 40，3·27 = 81 = 2·40 + 1，所以 d = 3⁻¹ mod 40 = 27。" onclick="quizCheck('rs1',this)"><span class="opt-letter">(B)</span><span class="opt-text">27</span></div><div class="quiz-opt" data-correct="false" data-fb="37 是 3 模 n = 55 的反元素（3·37 = 111 = 2·55 + 1）；d 要模 φ(n)，不是模 n。" onclick="quizCheck('rs1',this)"><span class="opt-letter">(C)</span><span class="opt-text">37</span></div></div><div class="quiz-feedback" id="rs1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Alice 要寄一份簽了名的訊息給 Bob。下列哪一個做法正確？</p><div class="quiz-options" id="rs2Options"><div class="quiz-opt" data-correct="false" data-fb="這是加密給 Bob 的流程，任何人都能用 Bob 的公鑰算出這種 σ，證明不了是 Alice 寄的。" onclick="quizCheck('rs2',this)"><span class="opt-letter">(A)</span><span class="opt-text">Alice 用 Bob 的公鑰算 σ，Bob 用自己的私鑰驗證</span></div><div class="quiz-opt" data-correct="true" data-fb="只有 Alice 能用自己的私鑰算出簽章，而任何人都能用她的公鑰驗證（圖 31.6）。" onclick="quizCheck('rs2',this)"><span class="opt-letter">(B)</span><span class="opt-text">Alice 用自己的私鑰算 $\sigma=S_A(M')$，Bob 用 Alice 的公鑰檢查 $P_A(\sigma)=M'$</span></div><div class="quiz-opt" data-correct="false" data-fb="Bob 沒有 Alice 的私鑰；私鑰只有 Alice 自己有。" onclick="quizCheck('rs2',this)"><span class="opt-letter">(C)</span><span class="opt-text">Alice 用自己的公鑰算 σ，Bob 用 Alice 的私鑰驗證</span></div></div><div class="quiz-feedback" id="rs2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Theorem 31.36 的證明對 $M\equiv0\pmod p$ 另外處理，原因是什麼？</p><div class="quiz-options" id="rs3Options"><div class="quiz-opt" data-correct="false" data-fb="p 的倍數（如 M = 11）仍在 ℤ₃₁₉ 中，也要能正確解密。" onclick="quizCheck('rs3',this)"><span class="opt-letter">(A)</span><span class="opt-text">因為此時 $M$ 不在 $\mathbb{Z}_n$ 中</span></div><div class="quiz-opt" data-correct="true" data-fb="M ≡ 0 (mod p) 時 M^(p−1) ≢ 1，不能套 Fermat；直接看出兩邊都是 0。" onclick="quizCheck('rs3',this)"><span class="opt-letter">(B)</span><span class="opt-text">因為 Fermat 定理只適用於 $\mathbb{Z}_p^*$，$M\equiv0$ 時不能用；但此時 $M^{ed}$ 與 $M$ 都 ≡ 0 (mod p)</span></div><div class="quiz-opt" data-correct="false" data-fb="e 與 φ(n) 互質是金鑰本身的性質，和訊息 M 無關。" onclick="quizCheck('rs3',this)"><span class="opt-letter">(C)</span><span class="opt-text">因為此時 $e$ 與 $\phi(n)$ 不互質</span></div></div><div class="quiz-feedback" id="rs3Feedback"></div></div>
+</section>
+
+<section id="pitfalls"><h2>常見錯誤與反例 <span class="sec-badge">§CLRS 31.1–31.7</span></h2>
+<h3>1. 把數值大小當成輸入大小</h3>
+<p>判斷 $n$ 是否為質數，最直接的做法是試除 $2,3,\ldots,\lfloor\sqrt n\rfloor$，做 $\Theta(\sqrt n)$ 次除法。看起來比線性還快，但輸入大小是 $n$ 的位元數 β，而 $\sqrt n\approx2^{\beta/2}$，所以試除法是 β 的<strong>指數</strong>時間。同樣地，「$O(b)$ 次運算」對 β 位元的 $b$ 也是指數；MODULAR-EXPONENTIATION 只做 $O(\beta)$ 次乘法，EUCLID 只做 $O(\lg b)$ 次遞迴，這才是多項式。下面程式的第一段：32 位元的質數 4294967291 就要試除 65534 次，位元數每加 8，次數乘以 16。</p>
+<h3>2. 先算 $a^b$ 再取模</h3>
+<p>直接算 $7^{560}$ 再 $\bmod561$，答案對，但 $7^{560}$ 有 1573 個位元；指數若是 β 位元，$a^b$ 本身的位元數是 $b\lg a$，大約 $2^{\beta}$ 量級，寫都寫不下。若用固定寬度的整數（例如 64 位元）累乘，還會悄悄溢位得到錯的結果。MODULAR-EXPONENTIATION 每一步都取 $\bmod n$，中間值永遠小於 $n$。</p>
+<h3>3. $e$ 與 $\phi(n)$ 不互質，就沒有 $d$</h3>
+<p>以 $p=11$、$q=29$ 為例，$\phi(n)=280=2^3\cdot5\cdot7$。若選 $e=5$，$\gcd(5,280)=5$，由 Corollary 31.26，$5x\equiv1\pmod{280}$ 無解，根本找不到私鑰；$e=7$ 也一樣。步驟 3 要求 $e$ 與 $\phi(n)$ 互質，正是為了讓步驟 4 有解。注意要互質的是 $\phi(n)$，不是 $n$：$\gcd(5,319)=1$，但 5 仍然不能用。</p>
+<h3>4. 模數太小，直接被分解</h3>
+<p>公鑰 $(e,n)=(3,319)$ 是公開的。319 只要試除 10 次就分解成 $11\cdot29$，對手接著照步驟 3–4 算出 $\phi(n)=280$、$d=187$，就能解開所有密文。RSA 的安全性要求 $n$ 大到現有方法無法分解（實務上 2048 位元以上），小例子只用來理解運算。</p>
+<div class="code-tabs" id="ctPit"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctPit','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctPit','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctPit','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MODULAR-EXPONENTIATION(a, b, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if b == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">elseif b mod 2 == 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    d = MODULAR-EXPONENTIATION(a, b/2, n)    // b is even</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (d · d) mod n</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">else d = MODULAR-EXPONENTIATION(a, b − 1, n)    // b is odd</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    return (a · d) mod n</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># Common mistakes: trial division is exponential in beta, computing a^b before</span></span>
+<span class="line"><span class="com"># reducing mod n, and RSA with a modulus small enough to factor.</span></span>
+<span class="line"><span class="kw">from</span> math <span class="kw">import</span> isqrt</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">trial_division</span>(n):</span>
+<span class="line">    <span class="str">"""Smallest divisor d of n with 2 &lt;= d &lt;= sqrt(n) (None if n is prime) and the count of tries."""</span></span>
+<span class="line">    tries = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> d in <span class="fn">range</span>(<span class="num">2</span>, isqrt(n) + <span class="num">1</span>):</span>
+<span class="line">        tries += <span class="num">1</span></span>
+<span class="line">        <span class="kw">if</span> n % d == <span class="num">0</span>:</span>
+<span class="line">            <span class="kw">return</span> d, tries</span>
+<span class="line">    <span class="kw">return</span> <span class="kw">None</span>, tries</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># 1. For a beta-bit prime n, trial division tries about sqrt(n) ~ 2^(beta/2) divisors.</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">beta  largest prime &lt; 2^beta  divisions</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> beta in (<span class="num">8</span>, <span class="num">16</span>, <span class="num">24</span>, <span class="num">32</span>):</span>
+<span class="line">    n = <span class="num">2</span>**beta - <span class="num">1</span></span>
+<span class="line">    <span class="kw">while</span> trial_division(n)[<span class="num">0</span>] is not <span class="kw">None</span>:</span>
+<span class="line">        n -= <span class="num">2</span></span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>beta<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>n<span class="str">:</span><span class="str">23</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>trial_division(n)[<span class="num">1</span>]<span class="str">:</span><span class="str">10</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># 2. 7^560 has 1573 bits before the final "mod 561"; repeated squaring keeps</span></span>
+<span class="line"><span class="com">#    every intermediate value below 561, so no product exceeds 560 * 560.</span></span>
+<span class="line">big = <span class="num">7</span>**<span class="num">560</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">bits of 7^560:</span><span class="str">"</span>, big.bit_length(), <span class="str">"</span><span class="str"> 7^560 mod 561 =</span><span class="str">"</span>, big % <span class="num">561</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">bits of 560 * 560:</span><span class="str">"</span>, (<span class="num">560</span> * <span class="num">560</span>).bit_length())</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># 3. A public key (e, n) = (3, 319) with a tiny n: factor n and rebuild d.</span></span>
+<span class="line">e, n = <span class="num">3</span>, <span class="num">319</span></span>
+<span class="line">p, tries = trial_division(n)</span>
+<span class="line">q = n // p</span>
+<span class="line">phi = (p - <span class="num">1</span>) * (q - <span class="num">1</span>)</span>
+<span class="line">d = <span class="fn">pow</span>(e, -<span class="num">1</span>, phi)                    <span class="com"># the attacker repeats steps 3-4 of RSA</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">319 = </span><span class="str">{</span>p<span class="str">}</span><span class="str"> * </span><span class="str">{</span>q<span class="str">}</span><span class="str"> after </span><span class="str">{</span>tries<span class="str">}</span><span class="str"> divisions, phi = </span><span class="str">{</span>phi<span class="str">}</span><span class="str">, d = </span><span class="str">{</span>d<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">decrypt C = 254:</span><span class="str">"</span>, <span class="fn">pow</span>(<span class="num">254</span>, d, n))</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>pitfalls.py）</span><pre>beta  largest prime &lt; 2^beta  divisions
+   8                     251         14
+  16                   65521        254
+  24                16777213       4094
+  32              4294967291      65534
+bits of 7^560: 1573  7^560 mod 561 = 1
+bits of 560 * 560: 19
+319 = 11 * 29 after 10 divisions, phi = 280, d = 187
+decrypt C = 254: 100</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// Common mistakes: trial division is exponential in beta, computing a^b before</span></span>
+<span class="line"><span class="com">// reducing mod n, and RSA with a modulus small enough to factor.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cmath&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cstdio&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;initializer_list&gt;</span></span>
+<span class="line"><span class="kw">typedef</span> <span class="kw">unsigned</span> <span class="kw">long</span> <span class="kw">long</span> ull;</span>
+<span class="line"> </span>
+<span class="line">ull tries;                               <span class="com">// divisions made by the last call</span></span>
+<span class="line">ull <span class="fn">trial_division</span>(ull n) {              <span class="com">// smallest divisor in [2, sqrt(n)], or 0 if prime</span></span>
+<span class="line">    tries = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (ull d = <span class="num">2</span>; d * d &lt;= n; d++) {</span>
+<span class="line">        tries++;</span>
+<span class="line">        <span class="kw">if</span> (n % d == <span class="num">0</span>) <span class="kw">return</span> d;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="com">// 1. A beta-bit prime needs about 2^(beta/2) trial divisions.</span></span>
+<span class="line">    printf(<span class="str">"</span><span class="str">beta  largest prime &lt; 2^beta  divisions</span><span class="str">\n</span><span class="str">"</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> beta : {<span class="num">8</span>, <span class="num">16</span>, <span class="num">24</span>, <span class="num">32</span>}) {</span>
+<span class="line">        ull n = (<span class="num">1ULL</span> &lt;&lt; beta) - <span class="num">1</span>;</span>
+<span class="line">        <span class="kw">while</span> (trial_division(n) != <span class="num">0</span>) n -= <span class="num">2</span>;</span>
+<span class="line">        printf(<span class="str">"</span><span class="str">%4d %23llu %10llu</span><span class="str">\n</span><span class="str">"</span>, beta, n, tries);</span>
+<span class="line">    }</span>
+<span class="line">    <span class="com">// 2. 7^560 needs about 560 lg 7 bits; a 64-bit variable silently wraps around.</span></span>
+<span class="line">    printf(<span class="str">"</span><span class="str">bits of 7^560: about %.0f</span><span class="str">\n</span><span class="str">"</span>, std::floor(<span class="num">560</span> * std::log2(<span class="num">7.0</span>)) + <span class="num">1</span>);</span>
+<span class="line">    ull naive = <span class="num">1</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">560</span>; i++) naive *= <span class="num">7</span>;          <span class="com">// wraps modulo 2^64</span></span>
+<span class="line">    printf(<span class="str">"</span><span class="str">(7^560 computed in 64 bits) mod 561 = %llu, but the true value is 1</span><span class="str">\n</span><span class="str">"</span>, naive % <span class="num">561</span>);</span>
+<span class="line">    <span class="com">// 3. Factor the tiny modulus of the public key (3, 319) and rebuild d.</span></span>
+<span class="line">    ull n = <span class="num">319</span>, p = trial_division(n), q = n / p, phi = (p - <span class="num">1</span>) * (q - <span class="num">1</span>), d = <span class="num">1</span>;</span>
+<span class="line">    <span class="kw">while</span> (<span class="num">3</span> * d % phi != <span class="num">1</span>) d++;                      <span class="com">// fine for a toy phi</span></span>
+<span class="line">    printf(<span class="str">"</span><span class="str">319 = %llu * %llu after %llu divisions, phi = %llu, d = %llu</span><span class="str">\n</span><span class="str">"</span>, p, q, tries, phi, d);</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>number_theory/<wbr>pitfalls.cpp）</span><pre>beta  largest prime &lt; 2^beta  divisions
+   8                     251         14
+  16                   65521        254
+  24                16777213       4094
+  32              4294967291      65534
+bits of 7^560: about 1573
+(7^560 computed in 64 bits) mod 561 = 548, but the true value is 1
+319 = 11 * 29 after 10 divisions, phi = 280, d = 187</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>有人說：「試除到 $\sqrt n$ 只要 $\Theta(\sqrt n)$ 次除法，比線性還快，所以判斷質數有多項式時間演算法。」錯在哪裡？</p><div class="quiz-options" id="pf1Options"><div class="quiz-opt" data-correct="false" data-fb="試到 ⌊√n⌋ 就夠了：合成數一定有不超過 √n 的因數。" onclick="quizCheck('pf1',this)"><span class="opt-letter">(A)</span><span class="opt-text">試除其實要試到 $n-1$</span></div><div class="quiz-opt" data-correct="true" data-fb="時間要用輸入長度 β ≈ lg n 衡量；Θ(√n) = Θ(2^(β/2)) 是指數。" onclick="quizCheck('pf1',this)"><span class="opt-letter">(B)</span><span class="opt-text">輸入大小是位元數 β，而 $\sqrt n\approx2^{\beta/2}$，對 β 是指數</span></div><div class="quiz-opt" data-correct="false" data-fb="β 位元的除法只要 Θ(β²) 次位元運算；問題出在除法的次數。" onclick="quizCheck('pf1',this)"><span class="opt-letter">(C)</span><span class="opt-text">每次除法要 $\Theta(n)$ 時間</span></div></div><div class="quiz-feedback" id="pf1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>取 $p=11$、$q=29$，下列哪一個 $e$ 可以當 RSA 的公開指數？</p><div class="quiz-options" id="pf2Options"><div class="quiz-opt" data-correct="false" data-fb="gcd(5, 280) = 5，5x ≡ 1 (mod 280) 無解，沒有 d。" onclick="quizCheck('pf2',this)"><span class="opt-letter">(A)</span><span class="opt-text">5</span></div><div class="quiz-opt" data-correct="false" data-fb="gcd(7, 280) = 7，同樣沒有 d。" onclick="quizCheck('pf2',this)"><span class="opt-letter">(B)</span><span class="opt-text">7</span></div><div class="quiz-opt" data-correct="true" data-fb="gcd(3, 280) = 1，d = 3⁻¹ mod 280 = 187。" onclick="quizCheck('pf2',this)"><span class="opt-letter">(C)</span><span class="opt-text">3</span></div><div class="quiz-opt" data-correct="false" data-fb="gcd(15, 280) = 5，15 雖然和 n = 319 互質，仍然沒有 d；要互質的是 φ(n)。" onclick="quizCheck('pf2',this)"><span class="opt-letter">(D)</span><span class="opt-text">15</span></div></div><div class="quiz-feedback" id="pf2Feedback"></div></div>
+</section>
+
+<section id="reference"><h2>本章速查表 <span class="sec-badge">§CLRS 31</span></h2>
+<div class="x-scroll"><table class="cmp-table"><tr><th>主題</th><th>重點</th><th>例子</th></tr><tr><td>輸入大小</td><td>整數 $a$ 有 $\lfloor\lg a\rfloor+1$ 個位元；多項式時間指 $\lg a$ 的多項式</td><td>1000 有 10 個位元</td></tr><tr><td>除法定理 31.1</td><td>$a=qn+r$，$0\le r&lt;n$，$q=\lfloor a/n\rfloor$，$r=a\bmod n$</td><td>$-11\bmod7=3$</td></tr><tr><td>Theorem 31.2</td><td>$\gcd(a,b)$ = 最小的正線性組合 $ax+by$</td><td>$3=99\cdot(-11)+78\cdot14$</td></tr><tr><td>Theorem 31.9</td><td>$\gcd(a,b)=\gcd(b,a\bmod b)$</td><td>EUCLID(30, 21) = 3，3 次遞迴</td></tr><tr><td>Lamé 定理 31.11</td><td>$a>b\ge1$、$b&lt;F_{k+1}$ ⇒ 少於 $k$ 次遞迴；$O(\lg b)$</td><td>最差情況 (F<sub>k+1</sub>, F<sub>k</sub>)</td></tr><tr><td>EXTENDED-EUCLID</td><td>$(d,x,y)=(d',y',x'-\lfloor a/b\rfloor y')$</td><td>(99, 78) → (3, −11, 14)</td></tr><tr><td>φ 函數</td><td>(31.21)；$\phi(p)=p-1$ (31.22)；$\phi(pq)=(p-1)(q-1)$</td><td>$\phi(319)=280$</td></tr><tr><td>模反元素</td><td>存在若且唯若 $\gcd(a,n)=1$（Cor. 31.26）；由 EXTENDED-EUCLID 的 $x$ 得到</td><td>$5^{-1}\bmod11=9$</td></tr><tr><td>Euler／Fermat</td><td>$a^{\phi(n)}\equiv1$；$a^{p-1}\equiv1\pmod p$</td><td>$3^6\equiv1\pmod7$</td></tr><tr><td>MODULAR-EXPONENTIATION</td><td>(31.34)；β 到 $2\beta-1$ 次遞迴，$O(\beta)$ 次算術、$O(\beta^3)$ 位元運算</td><td>$7^{560}\bmod561=1$</td></tr><tr><td>RSA</td><td>$n=pq$，$ed\equiv1\pmod{\phi(n)}$；$P(M)=M^e\bmod n$，$S(C)=C^d\bmod n$</td><td>(3, 319)、(187, 319)：100 ↔ 254</td></tr></table></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪一組演算法對 β 位元的輸入都只做 $O(\beta)$ 次算術運算？</p><div class="quiz-options" id="ref1Options"><div class="quiz-opt" data-correct="true" data-fb="EUCLID 系列 O(lg b) 次遞迴，MODULAR-EXPONENTIATION β 到 2β − 1 次遞迴，每層常數次運算。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(A)</span><span class="opt-text">EUCLID、EXTENDED-EUCLID、MODULAR-EXPONENTIATION</span></div><div class="quiz-opt" data-correct="false" data-fb="試除法要約 2^(β/2) 次除法。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(B)</span><span class="opt-text">EUCLID 與試除法</span></div><div class="quiz-opt" data-correct="false" data-fb="先算 a^b 要 b − 1 次乘法，對 β 是指數，數字本身也大到寫不下。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(C)</span><span class="opt-text">先算 $a^b$ 再取模，與 MODULAR-EXPONENTIATION</span></div></div><div class="quiz-feedback" id="ref1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>下列哪一個敘述是<strong>錯</strong>的？</p><div class="quiz-options" id="ref2Options"><div class="quiz-opt" data-correct="false" data-fb="這是對的，就是 Theorem 31.9。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(A)</span><span class="opt-text">對任意非負 $a$ 與正整數 $b$，$\gcd(a,b)=\gcd(b,a\bmod b)$</span></div><div class="quiz-opt" data-correct="true" data-fb="這是錯的：需要 gcd(a, n) = 1，例如 6 在模 15 下沒有反元素。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(B)</span><span class="opt-text">只要 $a\ne0$，$a$ 在模 $n$ 下就有乘法反元素</span></div><div class="quiz-opt" data-correct="false" data-fb="這是對的：知道 p、q 就能算 φ(n) 與 d = e⁻¹ mod φ(n)。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(C)</span><span class="opt-text">RSA 中只要能分解 $n$，就能由公鑰算出私鑰</span></div></div><div class="quiz-feedback" id="ref2Feedback"></div></div>
+</section>
+
+<section id="cards"><h2>關鍵詞彙卡 <span class="sec-badge">§CLRS 31</span></h2>
+<div class="fc-controls"><button id="fcShuffle">洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>EXTENDED-EUCLID 第 2 行為什麼回傳 $(a,1,0)$？</p><div class="quiz-options" id="card1Options"><div class="quiz-opt" data-correct="true" data-fb="基本情況直接寫出滿足 (31.16) 的係數 x = 1、y = 0。" onclick="quizCheck('card1',this)"><span class="opt-letter">(A)</span><span class="opt-text">因為 $b=0$ 時 $\gcd(a,0)=a=a\cdot1+b\cdot0$</span></div><div class="quiz-opt" data-correct="false" data-fb="0 不是任何非零數的因數；這裡的 1、0 是線性組合的係數。" onclick="quizCheck('card1',this)"><span class="opt-letter">(B)</span><span class="opt-text">因為 1 與 0 是任何數的公因數</span></div></div><div class="quiz-feedback" id="card1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>RSA 中，下列哪一個量可以公開？</p><div class="quiz-options" id="card2Options"><div class="quiz-opt" data-correct="false" data-fb="d 是私鑰 S = (d, n) 的一部分，公開了任何人都能解密。" onclick="quizCheck('card2',this)"><span class="opt-letter">(A)</span><span class="opt-text">$d$</span></div><div class="quiz-opt" data-correct="false" data-fb="知道 φ(n) 就能用 EXTENDED-EUCLID 算出 d。" onclick="quizCheck('card2',this)"><span class="opt-letter">(B)</span><span class="opt-text">$\phi(n)$</span></div><div class="quiz-opt" data-correct="true" data-fb="n 是公鑰 P = (e, n) 的一部分；安全性靠的是從 n 分解出 p、q 很難。" onclick="quizCheck('card2',this)"><span class="opt-letter">(C)</span><span class="opt-text">$n$</span></div></div><div class="quiz-feedback" id="card2Feedback"></div></div>
+</section>
+<div class="chapter-nav"><a class="prev" href="np_approx.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">NP 完備與近似演算法</div></a><a class="home" href="index.html"><div class="nav-title">章節總覽</div></a><a class="next" href="strings.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">字串比對</div></a></div></div>
+<script>
+const FLASHCARDS = [
+  {"front": "輸入大小與多項式時間（Ch 31 引言）", "back": "整數 a 有 ⌊lg a⌋ + 1 個位元。輸入為 a₁, …, aₖ 的演算法是多項式時間，指時間是 lg a₁, …, lg aₖ 的多項式。和數值 a 成正比的時間是位元數的指數。"},
+  {"front": "除法定理（Theorem 31.1）", "back": "對任意整數 a 與正整數 n，存在唯一的 q、r 使 a = qn + r、0 ≤ r < n。q = ⌊a/n⌋，r = a mod n；例如 −11 mod 7 = 3。"},
+  {"front": "同餘類與 ℤₙ（31.1）", "back": "[a]ₙ = {a + kn : k ∈ ℤ}；a ≡ b (mod n) 表示 a ∈ [b]ₙ。ℤₙ = {[a]ₙ : 0 ≤ a ≤ n − 1}，常寫成 {0, 1, …, n − 1}。"},
+  {"front": "最大公因數與 Theorem 31.2", "back": "gcd(a, b) 是 a、b 公因數中最大的一個，gcd(0, 0) = 0。Theorem 31.2：a、b 不全為 0 時，gcd(a, b) 是 {ax + by} 中最小的正元素。"},
+  {"front": "互質", "back": "gcd(a, b) = 1，即唯一的公因數是 1。等價於存在整數 x、y 使 ax + by = 1。例：8 與 15 互質。"},
+  {"front": "GCD 遞迴定理（Theorem 31.9）", "back": "對非負整數 a 與正整數 b，gcd(a, b) = gcd(b, a mod b)。證明：兩邊互相整除（式 (31.14)、(31.15)），再用 (31.5)。"},
+  {"front": "EUCLID(a, b)", "back": "if b == 0 return a，else return EUCLID(b, a mod b)。EUCLID(30, 21) = EUCLID(21, 9) = EUCLID(9, 3) = EUCLID(3, 0) = 3。"},
+  {"front": "Lamé 定理（Theorem 31.11）", "back": "若 a > b ≥ 1 且 b < F₍ₖ₊₁₎，EUCLID(a, b) 的遞迴呼叫少於 k 次。相鄰 Fibonacci 數 (F₍ₖ₊₁₎, Fₖ) 是最差情況，恰好 k − 1 次。所以是 O(lg b) 次，β 位元輸入 O(β) 次算術、O(β³) 位元運算。"},
+  {"front": "擴展歐幾里得演算法 EXTENDED-EUCLID", "back": "回傳 (d, x, y) 使 d = gcd(a, b) = ax + by (31.16)。b = 0 回傳 (a, 1, 0)；否則遞迴得 (d′, x′, y′)，回傳 (d′, y′, x′ − ⌊a/b⌋ y′)。圖 31.1：(99, 78) → (3, −11, 14)。"},
+  {"front": "ℤₙ* 與 Euler 的 φ 函數", "back": "ℤₙ* 是與 n 互質的同餘類，在模 n 乘法下成有限交換群。φ(n) = |ℤₙ*| = n·∏(1 − 1/p) (31.21)；φ(p) = p − 1 (31.22)；φ(pq) = (p − 1)(q − 1)。"},
+  {"front": "模反元素（Corollary 31.26）", "back": "n > 1 時，ax ≡ 1 (mod n) 有唯一解若且唯若 gcd(a, n) = 1。EXTENDED-EUCLID(a, n) 給出 ax + ny = 1 (31.20)，a⁻¹ mod n = x mod n。例：5⁻¹ mod 11 = 9。"},
+  {"front": "Euler 定理與 Fermat 定理（31.30、31.31）", "back": "Euler：n > 1 時 a^φ(n) ≡ 1 (mod n) 對所有 a ∈ ℤₙ* 成立。Fermat：p 為質數時 a^(p−1) ≡ 1 (mod p) 對所有 a ∈ ℤₚ* 成立。"},
+  {"front": "模冪運算 MODULAR-EXPONENTIATION", "back": "用重複平方法算 a^b mod n（式 (31.34)）：b 偶數算 d = a^(b/2) 再回傳 d·d mod n，b 奇數回傳 a·a^(b−1) mod n。β 位元的 b 做 β 到 2β − 1 次遞迴，O(β) 次算術、O(β³) 位元運算。圖 31.4：7⁵⁶⁰ mod 561 = 1。"},
+  {"front": "公鑰／私鑰與數位簽章（31.7）", "back": "P_A 公開、S_A 保密，M = S_A(P_A(M)) = P_A(S_A(M))。加密：Bob 送 C = P_A(M)，Alice 算 S_A(C)。簽章：Alice 送 (M′, σ = S_A(M′))，Bob 檢查 P_A(σ) = M′。"},
+  {"front": "RSA", "back": "選不同質數 p、q，n = pq，小的奇數 e 與 φ(n) 互質，d = e⁻¹ mod φ(n)；公鑰 (e, n)、私鑰 (d, n)。P(M) = M^e mod n (31.37)，S(C) = C^d mod n (31.38)。例：p = 11、q = 29、e = 3 → d = 187，100 加密成 254。"},
+  {"front": "RSA 的正確性與安全性", "back": "Theorem 31.36：ed = 1 + k(p − 1)(q − 1)，由 Fermat 定理得 M^ed ≡ M (mod p) 與 (mod q)，再由 Corollary 31.29 得 (mod n)。安全性靠分解大整數困難：能分解 n 就能算出 d。"}
+];
+function hlLines(id, arr){
+ const r=$(id); if(!r) return;
+ r.querySelectorAll('.line').forEach(l=>l.classList.remove('active'));
+ (arr||[]).forEach(n=>{const l=r.querySelector('.line[data-l="'+n+'"]'); if(l) l.classList.add('active');});
+}
+const NEG=x=>x<0?'−'+(-x):String(x);
+const PAR=x=>x<0?'('+NEG(x)+')':String(x);
+const SUP=t=>'<sup>'+t+'</sup>';
+const SB=t=>'<sub>'+t+'</sub>';
+const MODP=(x,m)=>((x%m)+m)%m;
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+function extEuclid(a,b){
+ if(b===0) return [a,1,0];
+ const [d1,x1,y1]=extEuclid(b,a%b);
+ return [d1,y1,x1-Math.floor(a/b)*y1];
+}
+function modExp(a,b,n){                       // values here stay below 2^26, so products fit in a double
+ if(b===0) return 1;
+ if(b%2===0){const d=modExp(a,b/2,n);return (d*d)%n;}
+ const d=modExp(a,b-1,n); return (a*d)%n;
+}
+function meCalls(b){let c=0;while(b>0){b=b%2===0?b/2:b-1;c++;}return c;}
+
+/* ===== EXTENDED-EUCLID（31.2，圖 31.1） ===== */
+const EE_PRESETS={fig:[99,78],inv:[5,11],rsa:[3,280],fib:[34,21]};
+function eeFrames(key){
+ const [A,B]=EE_PRESETS[key], F=[], rows=[];
+ const snap=o=>F.push(Object.assign({A,B,key,cur:null,line:[],fresh:[],stack:0,
+   rows:rows.map(r=>Object.assign({},r))},o));
+ snap({msg:'呼叫 EXTENDED-EUCLID('+A+', '+B+')。表格每一列是一層遞迴：往下時填 a、b、⌊a/b⌋，回傳時由下往上填 d、x、y（圖 31.1 的格式）。'});
+ let a=A,b=B,k=0;
+ for(;;){
+  rows.push({a,b,q:null,d:null,x:null,y:null});
+  if(b===0){
+   snap({cur:k,line:[1],fresh:['a','b'],stack:k+1,msg:'第 '+(k+1)+' 層 EXTENDED-EUCLID('+a+', 0)：第 1 行 b == 0 成立，這是基本情況。'});
+   Object.assign(rows[k],{d:a,x:1,y:0});
+   snap({cur:k,line:[2],fresh:['d','x','y'],stack:k+1,msg:'第 2 行回傳 (a, 1, 0) = ('+a+', 1, 0)：'+a+' = '+a+'·1 + 0·0。'});
+   break;
+  }
+  const q=Math.floor(a/b), r=a%b;
+  snap({cur:k,line:[1],fresh:['a','b'],stack:k+1,msg:'第 '+(k+1)+' 層 EXTENDED-EUCLID('+a+', '+b+')：第 1 行 b = '+b+' ≠ 0，走第 3 行的 else。'});
+  rows[k].q=q;
+  snap({cur:k,line:[3],fresh:['q'],stack:k+1,msg:'第 3 行遞迴呼叫 EXTENDED-EUCLID(b, a mod b) = EXTENDED-EUCLID('+b+', '+r+')；'+a+' = '+q+'·'+b+' + '+r+'，所以 ⌊a/b⌋ = '+q+'。'});
+  a=b; b=r; k++;
+ }
+ for(let j=k-1;j>=0;j--){
+  const R=rows[j], S=rows[j+1], d=S.d, x=S.y, y=S.x-R.q*S.y;
+  Object.assign(R,{d,x,y});
+  snap({cur:j,line:[4],fresh:['d','x','y'],stack:j+1,msg:'回到第 '+(j+1)+' 層（a = '+R.a+'，b = '+R.b+'）：下一層回傳 (d′, x′, y′) = ('+S.d+', '+NEG(S.x)+', '+NEG(S.y)+')。第 4 行 (d, x, y) = (d′, y′, x′ − ⌊a/b⌋ y′) = ('+d+', '+NEG(x)+', '+NEG(S.x)+' − '+R.q+'·'+PAR(S.y)+') = ('+d+', '+NEG(x)+', '+NEG(y)+')。'});
+  snap({cur:j,line:[5],stack:j+1,msg:'第 5 行回傳 ('+d+', '+NEG(x)+', '+NEG(y)+')。檢查：'+R.a+'·'+PAR(x)+' + '+R.b+'·'+PAR(y)+' = '+(R.a*x+R.b*y)+' = d。'});
+ }
+ const T=rows[0];
+ let fin='EXTENDED-EUCLID('+A+', '+B+') 回傳 ('+T.d+', '+NEG(T.x)+', '+NEG(T.y)+')：gcd('+A+', '+B+') = '+T.d+' = '+A+'·'+PAR(T.x)+' + '+B+'·'+PAR(T.y)+'，共 '+k+' 次遞迴呼叫。';
+ if(key==='inv'||key==='rsa') fin+=' gcd = 1，所以 '+A+'·'+PAR(T.x)+' ≡ 1 (mod '+B+')，'+A+SUP('−1')+' mod '+B+' = '+NEG(T.x)+' mod '+B+' = '+MODP(T.x,B)+'（Corollary 31.26）。';
+ if(key==='fib') fin+=' (34, 21) = (F'+SB(9)+', F'+SB(8)+')，k = 8：恰好 k − 1 = 7 次，達到 Lamé 定理的上界；每一層的輸入都是相鄰的 Fibonacci 數。';
+ snap({line:[],msg:fin});
+ return F;
+}
+function eeApply(f){
+ const cols=['a','b','q','d','x','y'];
+ let t='<table class="nt-tab"><tr><th>層</th><th>a</th><th>b</th><th>⌊a/b⌋</th><th>d</th><th>x</th><th>y</th></tr>';
+ const n=f.rows.length;
+ for(let r=0;r<n;r++){
+  const R=f.rows[r];
+  t+='<tr'+(r===f.cur?' class="nt-cur"':'')+'><th>'+(r+1)+'</th>';
+  cols.forEach(c=>{
+   let v=R[c];
+   if(c==='q'&&R.b===0) v='—';
+   const cls=[]; if(r===f.cur&&f.fresh.includes(c)) cls.push('nt-new'); if('dxy'.includes(c)&&v!==null) cls.push('nt-ret');
+   t+='<td'+(cls.length?' class="'+cls.join(' ')+'"':'')+'>'+(v===null?'':(typeof v==='number'?NEG(v):v))+'</td>';
+  });
+  t+='</tr>';
+ }
+ $('eeView').innerHTML=t+'</table>';
+ let h='<div>呼叫堆疊（上層在上）：</div>';
+ if(f.stack===0) h+='<div>（空）</div>';
+ for(let r=0;r<f.stack;r++){
+  const R=f.rows[r];
+  h+='<div>'+'&nbsp;'.repeat(r)+'EXTENDED-EUCLID('+R.a+', '+R.b+')'+(R.d!==null&&r===f.cur?' → ('+R.d+', '+NEG(R.x)+', '+NEG(R.y)+')':'')+'</div>';
+ }
+ h+='<div class="sep">遞迴呼叫次數：'+Math.max(0,f.rows.length-1)+'</div>';
+ $('eeInfo').innerHTML=h;
+ hlLines('eeCode',f.line); setStatus('eeStatus',f.msg);
+}
+const eePlayer=new Player({frames:eeFrames('fig'),apply:eeApply});
+$('eePreset').onchange=()=>{eePlayer.stop();eePlayer.frames=eeFrames($('eePreset').value);eePlayer.reset();};
+
+/* ===== MODULAR-EXPONENTIATION（31.6，圖 31.4） ===== */
+const ME_PRESETS={fig:[7,560,561],enc:[100,3,319],dec:[254,187,319]};
+function meFrames(key){
+ const [a,B,n]=ME_PRESETS[key], F=[], chain=[];
+ for(let b=B;;b=(b%2===0?b/2:b-1)){chain.push(b); if(b===0) break;}
+ const L=chain.length, rows=chain.map(b=>({b,d:null,ret:null,shown:false}));
+ const snap=o=>F.push(Object.assign({a,B,n,cur:null,line:[],fresh:[],rows:rows.map(r=>Object.assign({},r))},o));
+ snap({msg:'呼叫 MODULAR-EXPONENTIATION('+a+', '+B+', '+n+')。表格每一列是一層遞迴（圖 31.4 的一欄）；往下時填 b，回傳時由下往上填 d 與回傳值。'});
+ for(let k=0;k<L-1;k++){
+  const b=chain[k]; rows[k].shown=true;
+  if(b%2===0) snap({cur:k,line:[4],fresh:['b'],msg:'第 '+(k+1)+' 層 b = '+b+'：第 1 行 b ≠ 0；第 3 行 b mod 2 == 0 成立，第 4 行呼叫 MODULAR-EXPONENTIATION('+a+', '+(b/2)+', '+n+')。'});
+  else snap({cur:k,line:[6],fresh:['b'],msg:'第 '+(k+1)+' 層 b = '+b+'：b 是奇數，第 1、3 行都不成立，第 6 行呼叫 MODULAR-EXPONENTIATION('+a+', '+(b-1)+', '+n+')。'});
+ }
+ rows[L-1].shown=true; rows[L-1].ret=1;
+ snap({cur:L-1,line:[1,2],fresh:['b','ret'],msg:'第 '+L+' 層 b = 0：第 1 行成立，第 2 行回傳 1（a'+SUP(0)+' = 1）。'});
+ for(let k=L-2;k>=0;k--){
+  const R=rows[k], d=rows[k+1].ret; R.d=d;
+  if(R.b%2===0){R.ret=(d*d)%n;
+   snap({cur:k,line:[5],fresh:['d','ret'],msg:'回到 b = '+R.b+'：第 4 行得到 d = '+d+'（= '+a+SUP(R.b/2)+' mod '+n+'），第 5 行回傳 (d · d) mod n = '+(d*d)+' mod '+n+' = '+R.ret+'。'});}
+  else{R.ret=(a*d)%n;
+   snap({cur:k,line:[7],fresh:['d','ret'],msg:'回到 b = '+R.b+'：第 6 行得到 d = '+d+'（= '+a+SUP(R.b-1)+' mod '+n+'），第 7 行回傳 (a · d) mod n = '+(a*d)+' mod '+n+' = '+R.ret+'。'});}
+ }
+ const ones=B.toString(2).split('').filter(c=>c==='1').length, beta=B.toString(2).length;
+ snap({line:[],msg:'MODULAR-EXPONENTIATION('+a+', '+B+', '+n+') = '+rows[0].ret+'，即 '+a+SUP(B)+' ≡ '+rows[0].ret+' (mod '+n+')。b = '+B.toString(2)+SB(2)+' 有 β = '+beta+' 個位元、'+ones+' 個 1，遞迴呼叫 β + '+ones+' − 1 = '+(L-1)+' 次；中間值都小於 n = '+n+'。'});
+ return F;
+}
+function meApply(f){
+ let t='<table class="nt-tab"><tr><th>層</th><th>b</th><th>b（二進位）</th><th>d</th><th>回傳值</th></tr>';
+ f.rows.forEach((R,r)=>{
+  const nw=c=>r===f.cur&&f.fresh.includes(c)?' nt-new':'';
+  t+='<tr'+(r===f.cur?' class="nt-cur"':'')+'><th>'+(r+1)+'</th>';
+  t+='<td class="'+nw('b')+'">'+(R.shown?R.b:'')+'</td><td>'+(R.shown?R.b.toString(2):'')+'</td>';
+  t+='<td class="nt-ret'+nw('d')+'">'+(R.d===null?(R.shown&&R.b===0&&R.ret!==null?'–':''):R.d)+'</td>';
+  t+='<td class="nt-ret'+nw('ret')+'">'+(R.ret===null?'':R.ret)+'</td></tr>';
+ });
+ $('meView').innerHTML=t+'</table>';
+ let h='<div>a = '+f.a+'，n = '+f.n+'</div><div>b 偶數：回傳 (a'+SUP('b/2')+' mod n)'+SUP(2)+' mod n</div><div>b 奇數：回傳 a · (a'+SUP('b−1')+' mod n) mod n</div>';
+ const done=f.rows.filter(R=>R.ret!==null).length;
+ h+='<div class="sep">已回傳 '+done+' / '+f.rows.length+' 層；遞迴呼叫共 '+(f.rows.length-1)+' 次</div>';
+ $('meInfo').innerHTML=h;
+ hlLines('meCode',f.line); setStatus('meStatus',f.msg);
+}
+const mePlayer=new Player({frames:meFrames('fig'),apply:meApply});
+$('mePreset').onchange=()=>{mePlayer.stop();mePlayer.frames=meFrames($('mePreset').value);mePlayer.reset();};
+
+/* ===== RSA 小例子（31.7，Exercise 31.7-1） ===== */
+const RS_KEYS=[['p','p','priv'],['q','q','priv'],['n','n = pq','pub'],['phi','φ(n)','priv'],['e','e','pub'],['d','d','priv'],
+ ['P','公鑰 P','pub'],['S','私鑰 S','priv'],['M','訊息 M',''],['C','密文 C',''],['SC','S(C)',''],['M2','M′',''],['sig','σ',''],['Psig','P(σ)','']];
+function rsFrames(){
+ const p=11,q=29,e=3,M=100,M2=42, F=[], V={};
+ const snap=(line,fresh,msg)=>F.push({line,fresh,msg,V:Object.assign({},V)});
+ snap([],[],'Exercise 31.7-1：p = 11、q = 29、e = 3，訊息 M = 100。按「單步」依序執行右邊的步驟。');
+ V.p=p; V.q=q;
+ snap([1],['p','q'],'步驟 1：p = 11、q = 29 都是質數而且 p ≠ q。實際使用時 p、q 各約 1024 位元，這裡用小數字方便手算。');
+ const n=p*q, phi=(p-1)*(q-1); V.n=n; V.phi=phi;
+ snap([2],['n','phi'],'步驟 2：n = pq = 11 · 29 = '+n+'。由式 (31.21)，φ(n) = (p − 1)(q − 1) = 10 · 28 = '+phi+'。');
+ V.e=e;
+ snap([3],['e'],'步驟 3：gcd(3, '+phi+') = '+gcd(e,phi)+'，e = 3 可以用。（e = 5、7 不行：gcd(5, '+phi+') = '+gcd(5,phi)+'，gcd(7, '+phi+') = '+gcd(7,phi)+'。）');
+ const [g,x,y]=extEuclid(e,phi), d=MODP(x,phi); V.d=d;
+ snap([4],['d'],'步驟 4：EXTENDED-EUCLID(3, '+phi+') = ('+g+', '+NEG(x)+', '+NEG(y)+')，3·'+PAR(x)+' + '+phi+'·'+PAR(y)+' = 1，所以 d = '+NEG(x)+' mod '+phi+' = '+d+'。檢查：3 · '+d+' = '+(e*d)+' = '+Math.floor(e*d/phi)+' · '+phi+' + 1。');
+ V.P='('+e+', '+n+')';
+ snap([5],['P'],'步驟 5：公開 P = (e, n) = ('+e+', '+n+')。任何人都能用它加密訊息給 Alice，或驗證 Alice 的簽章。');
+ V.S='('+d+', '+n+')';
+ snap([6],['S'],'步驟 6：保密 S = (d, n) = ('+d+', '+n+')。p、q、φ(n) 也不能公開：知道它們就能重算 d。');
+ const sq=modExp(M,2,n), C=modExp(M,e,n); V.M=M; V.C=C;
+ snap([7],['M','C'],'加密 (31.37)：C = 100'+SUP(3)+' mod '+n+'。MODULAR-EXPONENTIATION 依序回傳 100'+SUP(1)+' = 100、100'+SUP(2)+' mod '+n+' = '+sq+'、100 · '+sq+' mod '+n+' = '+C+'，所以 C = '+C+'。');
+ const back=modExp(C,d,n); V.SC=back;
+ snap([8],['SC'],'解密 (31.38)：'+C+SUP(d)+' mod '+n+' = '+back+'，回到原訊息。'+d+' = '+d.toString(2)+SB(2)+'，MODULAR-EXPONENTIATION 做 '+meCalls(d)+' 次遞迴呼叫，不是 '+d+' 次乘法。');
+ const sig=modExp(M2,d,n); V.M2=M2; V.sig=sig;
+ snap([9],['M2','sig'],'簽章：Alice 用私鑰算 σ = S(M′) = '+M2+SUP(d)+' mod '+n+' = '+sig+'，把 ('+M2+', '+sig+') 送給 Bob。');
+ const chk=modExp(sig,e,n); V.Psig=chk;
+ snap([10],['Psig'],'驗證：Bob 用 Alice 的公鑰算 P(σ) = '+sig+SUP(3)+' mod '+n+' = '+chk+' = M′，接受。若 σ 被改成 '+(sig+1)+'，P('+(sig+1)+') = '+modExp(sig+1,e,n)+' ≠ '+M2+'，拒絕。');
+ snap([],[],'完成：公鑰 ('+e+', '+n+')、私鑰 ('+d+', '+n+')；100 加密成 '+C+' 再解回 '+back+'，簽章 '+sig+' 驗證通過。Theorem 31.36 保證每個 M ∈ ℤ'+SB(n)+' 都能這樣還原。');
+ return F;
+}
+function rsApply(f){
+ let t='<table class="nt-tab"><tr><th>量</th><th>值</th><th></th></tr>';
+ RS_KEYS.forEach(([k,lab,kind])=>{
+  const v=f.V[k], cls=f.fresh.includes(k)?' class="nt-new"':'';
+  const tag=v===undefined?'':(kind==='pub'?'<span style="background:#fdebd0;padding:0 .3em;border-radius:3px">公開</span>':kind==='priv'?'<span style="background:#f5b7b1;padding:0 .3em;border-radius:3px">保密</span>':'');
+  t+='<tr><td class="nt-key">'+lab+'</td><td'+cls+'>'+(v===undefined?'':v)+'</td><td>'+tag+'</td></tr>';
+ });
+ $('rsView').innerHTML=t+'</table>';
+ let h='<div>加密、解密、簽章、驗證都是 MODULAR-EXPONENTIATION：</div><div>P(M) = M'+SUP('e')+' mod n，S(C) = C'+SUP('d')+' mod n</div>';
+ h+='<div class="sep">e · d mod φ(n) = '+(f.V.d===undefined?'?':(f.V.e*f.V.d)%f.V.phi)+'</div>';
+ $('rsInfo').innerHTML=h;
+ hlLines('rsCode',f.line); setStatus('rsStatus',f.msg);
+}
+const rsPlayer=new Player({frames:rsFrames(),apply:rsApply});
+eePlayer.reset(); mePlayer.reset(); rsPlayer.reset();
+</script>
