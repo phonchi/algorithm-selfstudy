@@ -23,7 +23,7 @@ for c in text[:m]:
     t = d * t + ord(c)
 print("2. a 20-character window without mod has", t.bit_length(), "bits; with mod 101 it is", t % 101)
 
-# 3. q too small: many spurious hits, each costing a Theta(m) check in line 9.
+# 3. q too small: many spurious hits, each costing up to an O(m) check in line 9.
 T = "".join(str(i * i) for i in range(1, 2001))
 P = "99856"                                 # 316 * 316
 for q in (13, 101, 10007):
