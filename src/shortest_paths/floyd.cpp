@@ -10,7 +10,7 @@ using Pred = vector<vector<int>>;                 // 0 stands for NIL
 
 string fmt(double x) { return x == INF ? "inf" : to_string((long long)x); }
 
-// FLOYD-WARSHALL with the predecessor matrix of (23.7)-(23.8); prints every stage
+// FLOYD-WARSHALL with the predecessor matrix of (23.7)-(23.8); prints D^(0) and D^(n)
 void floydWarshall(Matrix D, Matrix& out, Pred& P, bool show) {
     int n = D.size();
     P.assign(n, vector<int>(n, 0));
