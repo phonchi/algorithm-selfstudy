@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>貪婪演算法 — Greedy Algorithms（CLRS 4e Ch 15；KT 4.1–4.2）</title>
+<script>
+  MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1a2e;--paper:#f7f3eb;--accent:#c0392b;--accent2:#2c3e7a;--accent3:#1a6b4a;
+  --muted:#8a8578;--card:#fffdf7;--card-border:#e8e2d6;--highlight:#fff3cd;
+  --code-bg:#2d2d3f;--code-fg:#e8e6df;
+  --node-white:#ffffff;--node-gray:#bdc3c7;--node-black:#34495e;
+  --node-current:#f39c12;--node-found:#16a085;--node-start:#9b59b6;
+  --edge-default:#95a5a6;--edge-tree:#27ae60;--edge-explore:#f39c12;--edge-mst:#1a6b4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);line-height:1.9;font-size:17px;}
+
+/* Hero */
+.hero{min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden;background:linear-gradient(170deg,#1a1a2e 0%,#2c3e7a 40%,#1a6b4a 100%);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.06) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04) 0%,transparent 40%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;max-width:860px;}
+.hero h1{font-family:'Noto Serif TC',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;letter-spacing:.04em;line-height:1.3;margin-bottom:1rem;}
+.hero h1 .green{color:#2ecc71;}
+.hero h1 .blue{color:#5dade2;}
+.hero h1 .orange{color:#f39c12;}
+.hero h1 .purple{color:#bb8fce;}
+.hero .subtitle{font-size:clamp(.95rem,2.2vw,1.2rem);color:rgba(255,255,255,.65);font-weight:300;margin-bottom:2rem;}
+.hero .big-formula{color:#2ecc71;background:rgba(0,0,0,.3);padding:.8rem 2rem;border-radius:12px;display:inline-block;border:1px solid rgba(255,255,255,.1);margin-bottom:2rem;backdrop-filter:blur(4px);font-size:1.05rem;}
+.scroll-hint{color:rgba(255,255,255,.4);font-size:.9rem;animation:bounce 2s infinite;}
+.scroll-hint span{display:block;font-size:1.4rem;margin-top:.3rem;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+/* Hero mini-graph illustration */
+.hero-graph{position:absolute;right:5%;top:50%;transform:translateY(-50%);opacity:.18;pointer-events:none;}
+@media(max-width:900px){.hero-graph{display:none;}}
+
+/* Layout */
+.container{max-width:1180px;margin:0 auto;padding:3rem 1.5rem;}
+.section-number{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.5rem;}
+h2{font-family:'Noto Serif TC',serif;font-size:1.65rem;font-weight:700;color:var(--ink);margin-bottom:1.2rem;line-height:1.4;}
+h3{font-family:'Noto Serif TC',serif;font-size:1.15rem;font-weight:700;color:var(--accent2);margin:1.4rem 0 .8rem;}
+section{margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--card-border);}
+section:last-of-type{border-bottom:none;}
+p{margin-bottom:1rem;}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em;background:rgba(44,62,122,.08);padding:1px 6px;border-radius:4px;color:var(--accent2);}
+strong{color:var(--ink);}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:1.2rem 1.5rem;margin:1rem 0 2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.toc-title{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.7rem;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem .8rem;}
+.toc-grid a{color:var(--accent2);text-decoration:none;font-size:.9rem;padding:.3rem 0;display:flex;align-items:center;gap:.4rem;transition:color .2s;}
+.toc-grid a:hover{color:var(--accent);}
+.toc-grid a .toc-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);min-width:34px;}
+
+/* Viz layout */
+.viz-layout{display:grid;grid-template-columns:1fr 320px;gap:1.3rem;margin:1.2rem 0;align-items:start;}
+@media(max-width:900px){.viz-layout{grid-template-columns:1fr;}}
+
+.viz-panel{background:linear-gradient(160deg,#fffdf7 0%,#f4efe3 100%);border:1px solid var(--card-border);border-radius:12px;padding:1rem;box-shadow:0 4px 18px rgba(0,0,0,.06);position:relative;}
+
+/* Graph SVG canvas */
+.graph-canvas{position:relative;width:100%;height:380px;background:#fafafa;border-radius:8px;overflow:hidden;border:1px solid #ececec;}
+.graph-canvas svg{width:100%;height:100%;display:block;}
+
+/* SVG elements styles */
+.graph-edge{stroke:var(--edge-default);stroke-width:2;fill:none;transition:stroke .25s, stroke-width .25s;}
+.graph-edge.tree{stroke:var(--edge-tree);stroke-width:3.5;}
+.graph-edge.exploring{stroke:var(--edge-explore);stroke-width:3.5;stroke-dasharray:5 4;animation:dash 1s linear infinite;}
+.graph-edge.mst{stroke:var(--edge-mst);stroke-width:4;}
+.graph-edge.path{stroke:var(--accent);stroke-width:4;}
+.graph-edge.dotted{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;}
+@keyframes dash{to{stroke-dashoffset:-18;}}
+
+.edge-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none;}
+.edge-label-bg{fill:#fafafa;stroke:#ececec;stroke-width:1;}
+
+.graph-node{cursor:pointer;}
+.graph-node circle{fill:var(--node-white);stroke:var(--ink);stroke-width:2;transition:fill .25s, stroke .25s, r .2s;}
+.graph-node.gray circle{fill:var(--node-gray);}
+.graph-node.black circle{fill:var(--node-black);stroke:var(--node-black);}
+.graph-node.current circle{fill:var(--node-current);stroke:#d68910;stroke-width:3;}
+.graph-node.start circle{fill:var(--node-start);stroke:#7d3c98;stroke-width:3;}
+.graph-node.found circle{fill:var(--node-found);stroke:#117a65;stroke-width:3;}
+.graph-node.in-mst circle{fill:#82e0aa;stroke:var(--accent3);stroke-width:3;}
+.graph-node text.node-key{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.graph-node.black text.node-key{fill:#fff;}
+.graph-node.current text.node-key{fill:#fff;}
+.graph-node.start text.node-key{fill:#fff;}
+.graph-node.found text.node-key{fill:#fff;}
+.graph-node text.node-meta{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;fill:var(--accent);text-anchor:middle;pointer-events:none;}
+
+/* Status banner */
+.status-banner{margin-top:.8rem;padding:.7rem 1rem;background:var(--code-bg);color:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.85rem;min-height:42px;display:flex;align-items:center;gap:.6rem;}
+.status-banner .status-icon{color:#2ecc71;font-weight:700;}
+.status-banner .status-text{flex:1;}
+
+/* Controls */
+.controls-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--card-border);}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s;}
+.btn-play{background:var(--accent3);color:#fff;}
+.btn-play:hover{background:#22845c;}
+.btn-play.active{background:var(--accent);}
+.btn-step{background:var(--accent2);color:#fff;}
+.btn-step:hover{background:#1f2e5f;}
+.btn-step:disabled{background:#ccc;cursor:not-allowed;}
+.btn-reset{background:var(--card-border);color:var(--ink);}
+.btn-reset:hover{background:#ccc;}
+.btn-toggle{background:var(--accent2);color:#fff;}
+.btn-toggle:hover{background:#1f2e5f;}
+.btn-toggle.off{background:#bbb;color:#555;}
+.btn-shuffle{background:#8e44ad;color:#fff;}
+.btn-shuffle:hover{background:#6c3485;}
+
+/* Slider row */
+.slider-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:var(--paper);border-radius:8px;margin-bottom:.5rem;}
+.slider-row .slider-label{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent2);font-weight:600;min-width:60px;}
+.slider-row input[type="range"]{flex:1;accent-color:var(--accent3);height:5px;cursor:pointer;}
+.slider-row .slider-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--accent);font-weight:600;min-width:60px;text-align:right;}
+
+/* Side panel */
+.side-panel{display:flex;flex-direction:column;gap:.85rem;}
+.info-card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:.85rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.info-card .ic-title{font-size:.72rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem;border-bottom:1px solid var(--card-border);padding-bottom:.3rem;display:flex;align-items:center;justify-content:space-between;}
+.info-card .ic-title .ic-badge{font-size:.7rem;color:#fff;background:var(--accent3);padding:1px 7px;border-radius:3px;letter-spacing:.05em;font-weight:700;}
+.info-card .ic-row{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.83rem;padding:.2rem 0;}
+.info-card .ic-label{color:var(--muted);}
+.info-card .ic-value{color:var(--ink);font-weight:600;}
+.info-card .ic-value.highlight{color:var(--accent);}
+.info-card .ic-value.big{font-size:1.4rem;color:var(--accent2);}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem;}
+.stat-tile{background:var(--paper);border-radius:8px;padding:.5rem .7rem;text-align:center;}
+.stat-tile .stat-label{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.stat-tile .stat-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent2);}
+
+/* Queue / Stack / PQ visualization */
+.ds-display{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--paper);border-radius:6px;padding:.5rem .7rem;min-height:36px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px dashed var(--card-border);}
+.ds-display .ds-empty{color:var(--muted);font-style:italic;}
+.ds-item{background:var(--accent2);color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;}
+.ds-item.front{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.top{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.pq{background:var(--accent3);}
+.ds-item.pq.min{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-arrow{color:var(--muted);}
+
+/* Pseudo code */
+.pseudo-code{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:.85rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.6;overflow-x:auto;}
+.pseudo-code .line{padding:1px 4px;border-radius:3px;display:block;white-space:pre;}
+.pseudo-code .line.active{background:rgba(243,156,18,.3);color:#fff;border-left:3px solid var(--node-current);padding-left:6px;}
+.pseudo-code .kw{color:#ff79c6;}
+.pseudo-code .fn{color:#50fa7b;}
+.pseudo-code .num{color:#bd93f9;}
+.pseudo-code .com{color:#6272a4;font-style:italic;}
+.pseudo-code .str{color:#f1fa8c;}
+
+/* Adjacency table */
+.adj-display{margin:.5rem 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.adj-matrix{border-collapse:collapse;margin:.5rem auto;}
+.adj-matrix td,.adj-matrix th{border:1px solid var(--card-border);padding:6px 10px;text-align:center;min-width:34px;background:#fff;}
+.adj-matrix th{background:var(--accent2);color:#fff;font-weight:700;}
+.adj-matrix td.zero{color:#ccc;}
+.adj-matrix td.nonzero{background:#eafaf1;color:var(--accent3);font-weight:700;}
+.adj-matrix td.highlight{background:#fff3cd;}
+.adj-list{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:.7rem 1rem;}
+.adj-list .adj-row{padding:3px 0;border-bottom:1px dashed var(--card-border);}
+.adj-list .adj-row:last-child{border-bottom:none;}
+.adj-list .adj-key{color:var(--accent);font-weight:700;display:inline-block;min-width:32px;}
+.adj-list .adj-arrow{color:var(--muted);margin:0 6px;}
+.adj-list .adj-neighbor{background:#eef2ff;color:var(--accent2);padding:1px 8px;border-radius:4px;margin:1px 3px;display:inline-block;font-weight:600;}
+
+/* Chess board for Knight's tour */
+.chess-board{display:grid;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:.5rem auto;width:fit-content;}
+.chess-cell{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:700;position:relative;transition:background .2s;}
+.chess-cell.light{background:#f0d9b5;color:#666;}
+.chess-cell.dark{background:#b58863;color:#fff;}
+.chess-cell.visited{background:#27ae60 !important;color:#fff;}
+.chess-cell.current{background:#f39c12 !important;color:#fff;box-shadow:inset 0 0 0 3px #d68910;}
+.chess-cell.start{background:#9b59b6 !important;color:#fff;}
+.chess-cell .knight{font-size:1.4em;line-height:1;}
+.chess-cell .step-num{font-size:.7em;}
+
+/* Info box */
+.info-box{background:#eef2ff;border:2px solid var(--accent2);border-radius:10px;padding:1.1rem 1.4rem;margin:1.3rem 0;position:relative;}
+.info-box .info-label{position:absolute;top:-11px;left:14px;background:var(--accent2);color:#fff;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:.05em;}
+.info-box.warm{background:#fef5e7;border-color:#d68910;}
+.info-box.warm .info-label{background:#d68910;}
+.info-box.green{background:#eafaf1;border-color:var(--accent3);}
+.info-box.green .info-label{background:var(--accent3);}
+.info-box.purple{background:#f4ecf7;border-color:#8e44ad;}
+.info-box.purple .info-label{background:#8e44ad;}
+
+/* Pill labels */
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:4px;margin:0 .15rem;vertical-align:1px;}
+.pill-blue{background:rgba(41,128,185,.12);color:#2980b9;border:1px solid rgba(41,128,185,.3);}
+.pill-red{background:rgba(192,57,43,.12);color:var(--accent);border:1px solid rgba(192,57,43,.3);}
+.pill-green{background:rgba(39,174,96,.12);color:var(--accent3);border:1px solid rgba(39,174,96,.3);}
+.pill-orange{background:rgba(243,156,18,.12);color:#d68910;border:1px solid rgba(243,156,18,.3);}
+.pill-purple{background:rgba(142,68,173,.12);color:#8e44ad;border:1px solid rgba(142,68,173,.3);}
+.pill-gray{background:rgba(0,0,0,.06);color:var(--muted);border:1px solid rgba(0,0,0,.12);}
+
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.8rem 0;background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.cmp-table th{background:var(--accent2);color:#fff;padding:.6rem .8rem;text-align:center;font-weight:600;font-size:.82rem;}
+.cmp-table td{padding:.6rem .8rem;text-align:center;border-bottom:1px solid var(--card-border);font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.cmp-table td:first-child{font-family:'Noto Sans TC',sans-serif;color:var(--accent2);font-weight:600;text-align:left;}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr:nth-child(even){background:rgba(0,0,0,.015);}
+.cmp-table .best{color:var(--accent3);font-weight:700;}
+.cmp-table .worst{color:var(--accent);font-weight:700;}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;}
+.legend-item{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .5rem;background:var(--paper);border-radius:5px;}
+.legend-item .lg-swatch{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);}
+.legend-item .lg-edge{width:18px;height:3px;border-radius:2px;}
+
+/* Quiz */
+.quiz-box{background:var(--card);border:2px solid var(--accent2);border-radius:12px;padding:1.3rem 1.5rem;margin:1.5rem 0;}
+.quiz-box .quiz-label{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);font-weight:700;letter-spacing:.1em;margin-bottom:.5rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem;margin:.8rem 0;}
+.quiz-opt{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;background:var(--paper);border:2px solid var(--card-border);border-radius:8px;cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;font-size:.86rem;}
+.quiz-opt:hover{border-color:var(--accent2);}
+.quiz-opt .opt-letter{font-weight:700;color:var(--accent2);min-width:22px;}
+.quiz-opt.correct{background:#eafaf1;border-color:var(--accent3);}
+.quiz-opt.correct .opt-letter{color:var(--accent3);}
+.quiz-opt.wrong{background:#fef5e7;border-color:var(--accent);}
+.quiz-opt.wrong .opt-letter{color:var(--accent);}
+.quiz-feedback{margin-top:.7rem;padding:.7rem 1rem;border-radius:8px;font-size:.88rem;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.correct{background:#eafaf1;color:var(--accent3);border-left:4px solid var(--accent3);}
+.quiz-feedback.wrong{background:#fef5e7;color:var(--accent);border-left:4px solid var(--accent);}
+
+/* Floating sidebar navigation */
+.float-nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:2px;background:rgba(255,253,250,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:12px;padding:10px 7px;box-shadow:0 6px 24px rgba(0,0,0,.10);font-family:'JetBrains Mono',monospace;max-height:88vh;overflow-y:auto;transition:padding .25s ease;}
+.float-nav .fn-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.68rem;color:var(--accent2);text-align:center;letter-spacing:1.5px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--card-border);max-width:0;overflow:hidden;transition:max-width .25s ease;}
+.float-nav:hover .fn-title{max-width:220px;}
+.float-nav a{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;color:var(--ink);text-decoration:none;white-space:nowrap;transition:all .2s ease;border-left:3px solid transparent;}
+.float-nav a .fn-num{font-weight:700;font-size:.66rem;color:var(--muted);letter-spacing:.4px;flex-shrink:0;width:30px;text-align:left;}
+.float-nav a .fn-name{font-family:'Noto Sans TC',sans-serif;font-size:.76rem;font-weight:500;max-width:0;overflow:hidden;transition:max-width .25s ease,padding .25s ease;padding:0;}
+.float-nav:hover a .fn-name{max-width:220px;padding-left:2px;}
+.float-nav a:hover{background:var(--card);}
+.float-nav a.active{background:var(--accent2);color:#fff;border-left-color:var(--accent);box-shadow:0 2px 6px rgba(192,57,43,.25);}
+.float-nav a.active .fn-num{color:rgba(255,255,255,.85);}
+.float-nav a.active .fn-name{color:#fff;}
+.float-nav .fn-top{margin-top:6px;padding-top:6px;border-top:1px solid var(--card-border);justify-content:center;}
+.float-nav .fn-top .fn-num{width:auto;color:var(--accent2);font-size:.78rem;}
+@media(max-width:768px){
+  .float-nav{right:8px;top:auto;bottom:14px;transform:none;padding:6px 5px;max-height:70vh;}
+  .float-nav .fn-title{display:none;}
+  .float-nav a{padding:4px 7px;}
+  .float-nav a .fn-num{width:26px;font-size:.62rem;}
+}
+
+footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--card-border);}
+
+/* Distance / table inside graph viz */
+.vert-table{margin-top:.6rem;width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.vert-table th,.vert-table td{padding:4px 6px;text-align:center;border:1px solid var(--card-border);}
+.vert-table th{background:var(--accent2);color:#fff;font-weight:600;font-size:.74rem;}
+.vert-table td.tcell-current{background:#fff3cd;font-weight:700;color:var(--accent);}
+.vert-table td.tcell-done{background:#eafaf1;color:var(--accent3);}
+.vert-table td.tcell-inf{color:#ccc;}
+.sec-badge{font-size:.6em;color:var(--muted);border:1px solid var(--card-border);background:var(--card);padding:2px 10px;border-radius:999px;vertical-align:middle;margin-left:.6rem;font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.02em;white-space:nowrap;}
+
+/* Phase 8 shared widgets */
+.bs-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:180px;justify-content:flex-start;padding:.6rem;}
+.bs-item{width:110px;text-align:center;padding:.4rem .6rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.15);}
+.bs-hl{background:#f39c12;}
+.bs-toplabel,.bq-label{font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.bq-row{display:flex;align-items:center;gap:6px;min-height:64px;flex-wrap:wrap;padding:.4rem;}
+.bq-item{min-width:52px;text-align:center;padding:.45rem .5rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+.char-strip{display:flex;gap:3px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;padding:.4rem 0;}
+.char-cell{min-width:30px;text-align:center;padding:.35rem .25rem;border:1px solid var(--card-border);border-radius:5px;background:var(--card);}
+.char-cur{background:#f39c12;color:#fff;border-color:#f39c12;}
+.char-done{background:#e8f5ec;color:#1a6b4a;border-color:#bfe3cd;}
+.char-bad{background:#c0392b;color:#fff;border-color:#c0392b;}
+.token-out{display:flex;gap:4px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;min-height:40px;padding:.3rem 0;}
+.tok{padding:.3rem .55rem;border-radius:5px;background:#2c3e7a;color:#fff;font-weight:600;}
+.tok-op{background:#8e44ad;}
+.tok-new{outline:3px solid #f39c12;}
+.mono{font-family:'JetBrains Mono',monospace;}
+</style>
+<style>
+/* ===== 網站化附加樣式（study-guide / flashcards / chapter-nav）===== */
+.study-guide{background:var(--card);border:1px solid var(--card-border);border-left:5px solid var(--accent3);border-radius:12px;padding:1.2rem 1.4rem;margin:0 0 2.2rem;}
+.study-guide .sg-title{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;letter-spacing:1.5px;color:var(--accent3);margin-bottom:.5rem;}
+.study-guide p{font-size:.92rem;margin-bottom:.5rem;}
+.study-guide .sg-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem;}
+.study-guide .sg-links a{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--accent2);border:1px solid var(--card-border);border-radius:999px;padding:.3rem .85rem;text-decoration:none;transition:all .2s;}
+.study-guide .sg-links a:hover{background:var(--accent2);color:#fff;}
+.fc-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 1.2rem;}
+.fc-controls button{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:1px solid var(--card-border);cursor:pointer;background:var(--card);color:var(--ink);transition:all .2s;}
+.fc-controls button:hover{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.9rem;}
+.fc-card{perspective:900px;height:170px;cursor:pointer;}
+.fc-card .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-card .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:.9rem;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.08);}
+.fc-card .fc-front{background:linear-gradient(150deg,var(--accent2),var(--ink));color:#fff;font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:700;letter-spacing:.02em;flex-direction:column;gap:.4rem;}
+.fc-card .fc-front .fc-hint{font-size:.62rem;color:rgba(255,255,255,.5);font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.1em;}
+.fc-card .fc-back{background:var(--card);border:2px solid var(--accent3);color:var(--ink);font-size:.78rem;line-height:1.55;transform:rotateY(180deg);overflow-y:auto;}
+.chapter-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:stretch;margin:2.5rem 0 1rem;}
+.chapter-nav a{display:block;border:1px solid var(--card-border);border-radius:12px;padding:.8rem 1.1rem;text-decoration:none;color:var(--ink);background:var(--card);transition:all .2s;}
+.chapter-nav a:hover{border-color:var(--accent2);box-shadow:0 4px 14px rgba(0,0,0,.08);}
+.chapter-nav .nav-dir{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:.2rem;}
+.chapter-nav .nav-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.95rem;color:var(--accent2);}
+.chapter-nav a.next{text-align:right;}
+.chapter-nav a.home{display:flex;flex-direction:column;justify-content:center;text-align:center;}
+@media(max-width:700px){.chapter-nav{grid-template-columns:1fr;}}
+</style>
+<style>
+/* ===== 講義範例卡 ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+.expected-out{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--accent3);border-radius:0 8px 8px 0;padding:.5rem .9rem;margin-top:.5rem;}
+.expected-out .eo-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--accent3);display:block;margin-bottom:.2rem;}
+.expected-out pre{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.55;white-space:pre-wrap;margin:0;}
+.warn-box{background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.25);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:.6rem 1rem;margin:.8rem 0;font-size:.9rem;}
+.warn-box b{color:var(--accent);}
+</style>
+<style>
+/* ===== algorithm-selfstudy 附加樣式（三分頁籤 / CLRS pseudocode / 補充徽章）===== */
+.code-tabs{margin:1rem 0;}
+.code-tabs .ct-bar{display:flex;gap:.35rem;flex-wrap:wrap;}
+.code-tabs .ct-btn{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:.4rem 1rem;border:1px solid var(--card-border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;background:var(--paper);color:var(--muted);transition:all .2s;}
+.code-tabs .ct-btn:hover{color:var(--accent2);}
+.code-tabs .ct-btn.active{background:var(--code-bg);color:#fff;border-color:var(--code-bg);}
+.code-tabs .ct-btn.active.ct-pseudo{background:var(--accent2);border-color:var(--accent2);}
+.code-tabs .ct-panel{display:none;}
+.code-tabs .ct-panel.active{display:block;}
+.code-tabs .ct-panel .pseudo-code{border-radius:0 10px 10px 10px;}
+.code-tabs .ct-note{font-size:.82rem;color:var(--muted);margin-top:.4rem;}
+
+/* CLRS 風格 pseudocode：行號 + 縮排 */
+.clrs-code{background:#fffdf7;border:1px solid var(--card-border);border-left:4px solid var(--accent2);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;}
+.clrs-code .cc-title{font-weight:600;color:var(--ink);margin-bottom:.35rem;white-space:pre;}
+.clrs-code .cc-title .fn{color:var(--accent2);font-weight:700;}
+.clrs-code .line{display:block;white-space:pre;padding:0 4px;border-radius:3px;}
+.clrs-code .line .ln{display:inline-block;min-width:1.6em;color:var(--muted);text-align:right;margin-right:.9em;font-size:.88em;user-select:none;}
+.clrs-code .line.active{background:var(--highlight);}
+.clrs-code .kw{color:#8e44ad;font-weight:600;}
+.clrs-code .fn{color:var(--accent2);font-weight:600;}
+.clrs-code .com{color:var(--accent3);font-style:italic;}
+.clrs-code .attr{color:#b9770e;}
+
+/* 補充徽章（課堂未授內容） */
+.sec-badge.supp{color:#8e44ad;border-color:#d2b4de;background:#f9f4fc;}
+
+/* 定理 / 證明框 */
+.thm-box{background:var(--card);border:1px solid var(--card-border);border-left:5px solid #8e44ad;border-radius:0 10px 10px 0;padding:1rem 1.3rem;margin:1.2rem 0;}
+.thm-box .thm-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:#8e44ad;margin-bottom:.35rem;}
+.thm-box.proof{border-left-color:var(--accent3);}
+.thm-box.proof .thm-label{color:var(--accent3);}
+
+/* ===== 講義範例卡（deck-extra，Phase 14 加深加廣） ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+
+/* Foundations 動畫：可換行的行號欄與高對比高亮。 */
+.foundations-animation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.foundations-animation-layout .side-panel,.foundations-animation-layout .viz-panel{min-width:0;}
+@media(max-width:900px){.foundations-animation-layout{grid-template-columns:minmax(0,1fr);}}
+.foundations-animation-code{min-width:0;}
+.foundations-animation-code .cc-title{white-space:normal;overflow-wrap:anywhere;}
+.foundations-animation-code .line{display:grid;grid-template-columns:2.5ch minmax(0,1fr);column-gap:.7ch;align-items:start;border-left:0;}
+.foundations-animation-code .line .ln{min-width:0;margin-right:0;}
+.foundations-animation-code .foundations-code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--code-indent,0ch);text-indent:calc(-1 * var(--code-indent,0ch));}
+.foundations-animation-code .line.active{color:var(--ink);background:var(--highlight);border-left:0;padding:0 4px;box-shadow:inset 3px 0 var(--accent);}
+
+/* Analysis 程式分頁：長行保留原縮排並可換行。 */
+.analysis-source-code .line{white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--analysis-indent,2ch);text-indent:calc(-1 * var(--analysis-indent,2ch));}
+
+/* Sorting 頁：窄螢幕可橫向捲動的長式子與 ASCII 圖。 */
+.x-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;}
+
+/* Sorting 頁堆積動畫：樹狀（SVG）＋陣列同步、狀態列外的獨立圖例。 */
+.hs-info{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);font-weight:600;line-height:1.6;min-height:3.2em;overflow-wrap:anywhere;}
+.hs-tree svg{display:block;width:100%;max-width:520px;height:auto;margin:.2rem auto 0;}
+.hs-tree .hs-edge{stroke:#8a8578;stroke-width:2;fill:none;}
+.hs-tree .hs-edge.out{stroke:#b9b4a8;stroke-dasharray:4 4;}
+.hs-tree .hs-edge.cmp{stroke:#f39c12;stroke-width:3;}
+.hs-tree .hs-edge.swap{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node rect{fill:#5b7eb8;stroke:#2c3e7a;stroke-width:1.5;}
+.hs-tree .hs-node text{font-family:'JetBrains Mono',monospace;text-anchor:middle;fill:#fff;}
+.hs-tree .hs-node .hs-key{font-size:16px;font-weight:700;}
+.hs-tree .hs-node .hs-ix{font-size:11px;opacity:.9;}
+.hs-tree .hs-node.cur rect{fill:#f39c12;stroke:#b9770e;}
+.hs-tree .hs-node.cmp rect{fill:#f5b7b1;stroke:#c0392b;}
+.hs-tree .hs-node.cmp text{fill:var(--ink);}
+.hs-tree .hs-node.lg rect{fill:#8e44ad;stroke:#5b2c6f;}
+.hs-tree .hs-node.swap rect{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node.sorted rect{fill:#1a6b4a;stroke:#0e3d2a;}
+.hs-tree .hs-role{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;fill:#c0392b;text-anchor:middle;paint-order:stroke;stroke:#fbf7ee;stroke-width:4px;stroke-linejoin:round;}
+.hs-arr{display:flex;align-items:stretch;gap:4px;margin:.5rem 0 .2rem;}
+.hs-cell{flex:1 1 0;min-width:0;max-width:52px;text-align:center;background:#5b7eb8;color:#fff;border:3px solid transparent;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.85rem;padding:.1rem 0 .25rem;}
+.hs-cell .hs-ix{display:block;font-size:.6rem;font-weight:400;opacity:.85;}
+.hs-cell.cur{background:#f39c12;}
+.hs-cell.cmp{background:#f5b7b1;color:var(--ink);}
+.hs-cell.lg{background:#8e44ad;}
+.hs-cell.swap{border-color:#c0392b;}
+.hs-cell.sorted{background:#1a6b4a;}
+.hs-sep{flex:0 0 3px;background:#c0392b;border-radius:2px;}
+.anim-legend{margin:.5rem 0 0;gap:.4rem;font-size:.7rem;}
+.anim-legend .legend-item{padding:.15rem .45rem;}
+.anim-legend .lg-swatch{border-radius:3px;border:1.5px solid transparent;}
+.clrs-code.hs-idle{opacity:.5;}
+.foundations-animation-code .line.hs-caller{background:#efe7d4;box-shadow:inset 3px 0 #8a8578;}
+/* dp.html：DP 表格、候選清單與圖 */
+.dp-wrap{overflow-x:auto;margin:.5rem 0;}
+.dp-table{border-collapse:collapse;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.dp-table th,.dp-table td{border:1px solid var(--card-border);min-width:2.1em;height:2em;padding:.1rem .35rem;text-align:center;line-height:1.3;white-space:nowrap;}
+.dp-table th{background:var(--paper);color:var(--muted);font-weight:600;}
+.dp-table th.hl{background:var(--highlight);color:var(--ink);}
+.dp-table td{background:var(--card);}
+.dp-table td.empty{color:#c9c2b4;}
+.dp-table td.blank{background:transparent;border-color:transparent;}
+.dp-table td.dep{background:#f5b7b1;}
+.dp-table td.path{background:var(--accent3);color:#fff;}
+.dp-table td.cur{background:var(--node-current);color:#fff;font-weight:700;}
+.dp-table td.hit{box-shadow:inset 0 0 0 3px var(--accent);}
+.dp-table .arw{display:inline-block;margin-right:.15em;font-size:.85em;opacity:.8;}
+.dp-cands{font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.6;margin:.4rem 0;padding:.4rem .6rem;background:var(--paper);border-radius:6px;overflow-wrap:anywhere;}
+.dp-cands .best{color:var(--accent3);font-weight:700;}
+.dp-fig svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;}
+.dp-fig-narrow svg{max-width:300px;}
+.dp-fig text{font-family:'JetBrains Mono',monospace;font-size:14px;text-anchor:middle;fill:var(--ink);}
+.dp-fig .dp-subtxt{font-size:10px;}
+.dp-node circle{fill:var(--card);stroke:var(--accent2);stroke-width:1.6;}
+.dp-node.leaf circle{fill:var(--paper);stroke:var(--muted);}
+.dp-leaf rect{fill:var(--paper);stroke:var(--muted);stroke-width:1.4;}
+.dp-edge{stroke:var(--muted);stroke-width:1.4;}
+.dp-arc{stroke:#5b6b8c;stroke-width:1.5;fill:none;}
+@media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
+</style>
+</head>
+<body>
+<script>
+/* ============ shared utilities ============ */
+const $ = id => document.getElementById(id);
+
+function quizCheck(quizId, optEl) {
+  const isCorrect = optEl.dataset.correct === 'true';
+  optEl.parentElement.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct','wrong'));
+  optEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = $(quizId + 'Feedback');
+  fb.classList.remove('correct','wrong');
+  fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '<strong>正確 ✓</strong> ' : '<strong>不對 ✗</strong> ') + (optEl.dataset.fb || '');
+}
+
+function hlLine(rootId, n) {
+  const root = $(rootId);
+  if (!root) return;
+  root.querySelectorAll('.line').forEach(l => l.classList.remove('active'));
+  if (n != null) {
+    const line = root.querySelector(`.line[data-l="${n}"]`);
+    if (line) line.classList.add('active');
+  }
+}
+
+/* step player: frames = [{...}], apply(frame) renders */
+class Player {
+  constructor({frames, apply, delayInput, onDone}) {
+    this.frames = frames; this.apply = apply;
+    this.delayInput = delayInput; this.i = -1; this.timer = null;
+    this.onDone = onDone || (()=>{});
+  }
+  step() {
+    if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+    this.i += 1; this.apply(this.frames[this.i]);
+  }
+  play() {
+    this.stop();
+    const tick = () => {
+      if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+      this.step();
+      this.timer = setTimeout(tick, this.delayInput ? parseInt(this.delayInput.value,10) : 700);
+    };
+    tick();
+  }
+  stop() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
+  reset() { this.stop(); this.i = -1; if (this.frames.length) this.apply(this.frames[0]); }
+}
+
+function setStatus(id, html) {
+  const el = $(id); if (el) el.querySelector('.status-text').innerHTML = html;
+}
+
+/* vertical box stack renderer (DOM) */
+function renderBoxStack(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  const hl = opts.highlight ?? -1;   // index from top (0 = top)
+  el.innerHTML = '';
+  const label = document.createElement('div');
+  label.className = 'bs-toplabel';
+  label.textContent = items.length ? 'top ↓' : '(empty)';
+  el.appendChild(label);
+  items.slice().reverse().forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bs-item' + (idx === hl ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+}
+
+/* horizontal queue renderer: front at left */
+function renderBoxQueue(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  el.innerHTML = '';
+  const front = document.createElement('div');
+  front.className = 'bq-label'; front.textContent = items.length ? 'front →' : '(empty)';
+  el.appendChild(front);
+  items.forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bq-item' + (idx === (opts.highlight ?? -1) ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+  const rear = document.createElement('div');
+  rear.className = 'bq-label'; rear.textContent = items.length ? '← rear' : '';
+  el.appendChild(rear);
+}
+
+/* floating nav scroll spy（共用 JS 先於 body 載入，等 DOM 齊了再抓元素） */
+document.addEventListener('DOMContentLoaded', function setupNav() {
+  const nav = $('floatNav');
+  if (!nav) return;
+  const links = nav.querySelectorAll('a[data-target]');
+  const sections = Array.from(links).map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+  function update() {
+    const y = window.scrollY + window.innerHeight * 0.3;
+    let active = sections[0]?.id;
+    for (const s of sections) if (s.offsetTop <= y) active = s.id;
+    links.forEach(a => a.classList.toggle('active', a.dataset.target === active));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+});
+</script>
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div>
+<a href="#activity" data-target="activity"><span class="fn-num">01</span><span class="fn-name">15.1 活動選擇</span></a>
+<a href="#proof" data-target="proof"><span class="fn-num">02</span><span class="fn-name">證明模式</span></a>
+<a href="#elements" data-target="elements"><span class="fn-num">03</span><span class="fn-name">15.2 貪婪策略的要素</span></a>
+<a href="#huffman" data-target="huffman"><span class="fn-num">04</span><span class="fn-name">15.3 Huffman 編碼</span></a>
+<a href="#reference" data-target="reference"><span class="fn-num">05</span><span class="fn-name">本章速查表</span></a>
+<a href="#cards" data-target="cards"><span class="fn-num">06</span><span class="fn-name">關鍵詞彙卡</span></a>
+</nav><div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="orange">貪婪演算法</span></h1><div class="subtitle">第 6 週 — Greedy Algorithms（CLRS 4e Ch 15；KT 4.1–4.2）</div><div class="big-formula">貪婪選擇性質｜最佳子結構｜交換論證</div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀（D5）</div><p>從活動選擇的動態規劃式出發，證明何時可以直接做出貪婪選擇。再用三種證明模式、背包反例與 Huffman 編碼練習。動畫右側會標示目前執行的行。</p><div class="sg-links">
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/05_Greedy_Algorithms.pdf">講義 PDF</a>
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/05_Greedy_Algorithms.ipynb">講義 notebook</a>
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/Ch5.ipynb">練習 Ch5</a>
+<a href="https://github.com/cormen/clrsPython">clrsPython</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid">
+<a href="#activity"><span class="toc-num">01</span>15.1 活動選擇</a>
+<a href="#proof"><span class="toc-num">02</span>證明模式</a>
+<a href="#elements"><span class="toc-num">03</span>15.2 貪婪策略的要素</a>
+<a href="#huffman"><span class="toc-num">04</span>15.3 Huffman 編碼</a>
+<a href="#reference"><span class="toc-num">05</span>本章速查表</a>
+<a href="#cards"><span class="toc-num">06</span>關鍵詞彙卡</a>
+</div></div>
+<section id="activity"><h2>15.1 活動選擇 <span class="sec-badge">§CLRS 15.1</span></h2>
+<p>活動 $a_i$ 佔用半開區間 $[s_i,f_i)$，其中 $0\le s_i&lt;f_i$。兩個活動相容若且唯若 $s_i\ge f_j$ 或 $s_j\ge f_i$。在單一資源上選出數量最多的相容活動。</p><h3>圖 15.1 的活動</h3>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>i</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th></tr></thead><tbody><tr><td>開始</td><td>1</td><td>3</td><td>0</td><td>5</td><td>3</td><td>5</td><td>6</td><td>7</td><td>8</td><td>2</td><td>12</td></tr><tr><td>結束</td><td>4</td><td>5</td><td>6</td><td>7</td><td>9</td><td>9</td><td>10</td><td>11</td><td>12</td><td>14</td><td>16</td></tr></tbody></table></div>
+<h3>先建立動態規劃式 (15.2)</h3><p>按結束時間排序。令 $S_{ij}$ 為開始不早於 $f_i$、結束不晚於 $s_j$ 的活動集合。選 $a_k\in S_{ij}$ 後，剩下的活動分為 $S_{ik}$ 與 $S_{kj}$。任一側若有更大的相容集合，就可以替換原解的那一側，與原解最佳矛盾。</p><div class="x-scroll">$$c[i,j]=\begin{cases}0&S_{ij}=\varnothing,\\\max_{a_k\in S_{ij}}\{c[i,k]+c[k,j]+1\}&\text{其他情況}.\end{cases}$$</div><h3>Theorem 15.1</h3><div class="info-box green"><p>對任何非空子問題 $S_k=\{a_i:s_i\ge f_k\}$，其中最早結束的活動 $a_m$ 屬於某個最大相容子集。</p></div><p>證明：取最佳解 $A_k$，令 $a_j$ 為其中最早結束的活動。若 $a_j=a_m$ 即得結論。否則以 $a_m$ 替換 $a_j$，其餘活動開始時間至少為 $f_j\ge f_m$，仍然相容，數量也不變。最早結束活動之前不可能再安排其他相容活動，因為所有結束時間至少為 $f_m&gt;s_m$。因此只剩 $S_m$ 一個子問題。</p><h3>逐步選擇活動（圖 15.1 的資料；CLRS 圖 15.2 是遞迴版的追蹤）</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div class="x-scroll" id="actView"></div><div class="legend anim-legend">
+<span class="legend-item"><span class="lg-swatch" style="background:#1a6b4a"></span>已選</span>
+<span class="legend-item"><span class="lg-swatch" style="background:#f39c12"></span>目前檢查</span>
+<span class="legend-item"><span class="lg-swatch" style="background:#b4bac1"></span>略過</span>
+</div><div class="status-banner" id="actStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="actPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="actPlayer.step()">單步</button><button class="btn btn-reset" onclick="actPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="actCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">GREEDY-ACTIVITY-SELECTOR(s, f, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">A = {a₁}</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">k = 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for m = 2 to n</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    if s[m] ≥ f[k] // is aₘ in Sₖ?</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:8ch;">        A = A ∪ {aₘ} // yes, so choose it</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = m // and continue from there</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">return A</span></span></div></div></div>
+<p>結果 $\{a_1,a_4,a_8,a_{11}\}$，另一個最佳解是 $\{a_2,a_4,a_9,a_{11}\}$。已排序時兩種程序皆為 $\Theta(n)$，排序需 $O(n\lg n)$。遞迴版以虛擬活動 $a_0$（$f_0=0$）開始，堆疊最差需 $O(n)$；迭代版額外空間為常數（不含輸出）。Python 使用 0-index，記錄最後結束時間，不需要虛擬活動，空輸入也可處理。</p>
+<div class="code-tabs" id="ctActivity"><div class="ct-bar">
+<button class="ct-btn" onclick="tabShow('ctActivity','pseudo',this)">Pseudocode</button>
+<button class="ct-btn active" onclick="tabShow('ctActivity','py',this)">Python</button>
+<button class="ct-btn" onclick="tabShow('ctActivity','cpp',this)">C++</button>
+</div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">RECURSIVE-ACTIVITY-SELECTOR(s, f, k, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">m = k + 1</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">while m ≤ n and s[m] &lt; f[k] // find the first activity in Sₖ to finish</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    m = m + 1</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">if m ≤ n</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    return {aₘ} ∪ RECURSIVE-ACTIVITY-SELECTOR(s, f, m, n)</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">else return ∅</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">GREEDY-ACTIVITY-SELECTOR(s, f, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">A = {a₁}</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">k = 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for m = 2 to n</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    if s[m] ≥ f[k] // is aₘ in Sₖ?</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:8ch;">        A = A ∪ {aₘ} // yes, so choose it</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = m // and continue from there</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">return A</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">recursive_selector</span>(activities):</span>
+<span class="line">    chosen = []</span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">visit</span>(m, finish):</span>
+<span class="line">        <span class="kw">while</span> m &lt; <span class="fn">len</span>(activities) and activities[m][<span class="num">0</span>] &lt; finish:  <span class="com"># CLRS 2</span></span>
+<span class="line">            m += <span class="num">1</span>  <span class="com"># CLRS 3</span></span>
+<span class="line">        <span class="kw">if</span> m &lt; <span class="fn">len</span>(activities):  <span class="com"># CLRS 4</span></span>
+<span class="line">            chosen.append(m)</span>
+<span class="line">            visit(m+<span class="num">1</span>, activities[m][<span class="num">1</span>])  <span class="com"># CLRS 5</span></span>
+<span class="line"> </span>
+<span class="line">    visit(<span class="num">0</span>, <span class="num">0</span>)</span>
+<span class="line">    <span class="kw">return</span> chosen</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">greedy_selector</span>(activities):</span>
+<span class="line">    chosen, finish = [], <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> i, (s, f) in <span class="fn">enumerate</span>(activities):</span>
+<span class="line">        <span class="kw">if</span> s &gt;= finish:  <span class="com"># CLRS 4</span></span>
+<span class="line">            chosen.append(i)  <span class="com"># CLRS 5</span></span>
+<span class="line">            finish = f  <span class="com"># CLRS 6</span></span>
+<span class="line">    <span class="kw">return</span> chosen</span>
+<span class="line"> </span>
+<span class="line">activities = [(<span class="num">1</span>, <span class="num">4</span>), (<span class="num">3</span>, <span class="num">5</span>), (<span class="num">0</span>, <span class="num">6</span>), (<span class="num">5</span>, <span class="num">7</span>), (<span class="num">3</span>, <span class="num">9</span>),</span>
+<span class="line">              (<span class="num">5</span>, <span class="num">9</span>), (<span class="num">6</span>, <span class="num">10</span>), (<span class="num">7</span>, <span class="num">11</span>), (<span class="num">8</span>, <span class="num">12</span>),</span>
+<span class="line">              (<span class="num">2</span>, <span class="num">14</span>), (<span class="num">12</span>, <span class="num">16</span>)]</span>
+<span class="line">g = greedy_selector(activities)</span>
+<span class="line"><span class="kw">assert</span> g == recursive_selector(activities) == [<span class="num">0</span>, <span class="num">3</span>, <span class="num">7</span>, <span class="num">10</span>]</span>
+<span class="line"><span class="fn">print</span>([<span class="str">f</span><span class="str">"</span><span class="str">a</span><span class="str">{</span>i+<span class="num">1</span><span class="str">}</span><span class="str">"</span> <span class="kw">for</span> i in g])</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">from</span> itertools <span class="kw">import</span> combinations</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">compatible</span>(intervals):</span>
+<span class="line">    ordered = <span class="fn">sorted</span>(intervals)</span>
+<span class="line">    <span class="kw">return</span> <span class="fn">all</span>(a[<span class="num">1</span>] &lt;= b[<span class="num">0</span>]</span>
+<span class="line">               <span class="kw">for</span> a, b in <span class="fn">zip</span>(ordered, ordered[<span class="num">1</span>:]))</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">brute_activity</span>(intervals):</span>
+<span class="line">    <span class="kw">return</span> <span class="fn">max</span>(k <span class="kw">for</span> k in <span class="fn">range</span>(<span class="fn">len</span>(intervals)+<span class="num">1</span>)</span>
+<span class="line">               <span class="kw">for</span> subset in combinations(intervals, k)</span>
+<span class="line">               <span class="kw">if</span> compatible(subset))</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">import</span> random</span>
+<span class="line">random.seed(<span class="num">215</span>)</span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">200</span>):</span>
+<span class="line">    intervals = [<span class="fn">tuple</span>(<span class="fn">sorted</span>(random.sample(<span class="fn">range</span>(<span class="num">15</span>), <span class="num">2</span>)))</span>
+<span class="line">                 <span class="kw">for</span> _ in <span class="fn">range</span>(random.randrange(<span class="num">10</span>))]</span>
+<span class="line">    intervals.sort(key=<span class="kw">lambda</span> a: a[<span class="num">1</span>])</span>
+<span class="line">    <span class="kw">for</span> selector in (greedy_selector, recursive_selector):</span>
+<span class="line">        selected = [intervals[i] <span class="kw">for</span> i in selector(intervals)]</span>
+<span class="line">        <span class="kw">assert</span> compatible(selected)</span>
+<span class="line">        <span class="kw">assert</span> <span class="fn">len</span>(selected) == brute_activity(intervals)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">200 instances, 400 brute-force comparisons passed</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">def</span> <span class="fn">by_rule</span>(intervals, key):</span>
+<span class="line">    chosen = []</span>
+<span class="line">    <span class="kw">for</span> a in <span class="fn">sorted</span>(intervals, key=key):</span>
+<span class="line">        <span class="kw">if</span> compatible(chosen + [a]):</span>
+<span class="line">            chosen.append(a)</span>
+<span class="line">    <span class="kw">return</span> chosen</span>
+<span class="line"> </span>
+<span class="line">start = [(<span class="num">0</span>,<span class="num">10</span>),(<span class="num">1</span>,<span class="num">3</span>),(<span class="num">3</span>,<span class="num">5</span>),(<span class="num">5</span>,<span class="num">7</span>)]</span>
+<span class="line">short = [(<span class="num">0</span>,<span class="num">4</span>),(<span class="num">4</span>,<span class="num">8</span>),(<span class="num">3</span>,<span class="num">5</span>)]</span>
+<span class="line">conflicts = [(<span class="num">0</span>,<span class="num">2</span>),(<span class="num">2</span>,<span class="num">4</span>),(<span class="num">4</span>,<span class="num">6</span>),(<span class="num">6</span>,<span class="num">8</span>),(<span class="num">3</span>,<span class="num">5</span>),</span>
+<span class="line">             (<span class="num">.5</span>,<span class="num">2.5</span>),(<span class="num">1</span>,<span class="num">3</span>),(<span class="num">1.5</span>,<span class="num">2.8</span>),(<span class="num">5.5</span>,<span class="num">7.5</span>),(<span class="num">5</span>,<span class="num">7</span>),(<span class="num">5.2</span>,<span class="num">6.5</span>)]</span>
+<span class="line"><span class="kw">def</span> <span class="fn">degree</span>(a):</span>
+<span class="line">    <span class="kw">return</span> <span class="fn">sum</span>(not compatible([a,b]) <span class="kw">for</span> b in conflicts <span class="kw">if</span> a != b)</span>
+<span class="line"><span class="kw">for</span> name, I, key in [(<span class="str">'</span><span class="str">start</span><span class="str">'</span>,start,<span class="kw">lambda</span> a:a[<span class="num">0</span>]),</span>
+<span class="line">                     (<span class="str">'</span><span class="str">duration</span><span class="str">'</span>,short,<span class="kw">lambda</span> a:a[<span class="num">1</span>]-a[<span class="num">0</span>]),</span>
+<span class="line">                     (<span class="str">'</span><span class="str">conflicts</span><span class="str">'</span>,conflicts,degree)]:</span>
+<span class="line">    got, best = <span class="fn">len</span>(by_rule(I,key)), brute_activity(I)</span>
+<span class="line">    <span class="kw">assert</span> got &lt; best</span>
+<span class="line">    <span class="fn">print</span>(name, got, best)</span>
+<span class="line"><span class="kw">assert</span> brute_activity(activities) == <span class="num">4</span></span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/activity_d5.py）</span><pre>[&#x27;a1&#x27;, &#x27;a4&#x27;, &#x27;a8&#x27;, &#x27;a11&#x27;]
+200 instances, 400 brute-force comparisons passed
+start 1 3
+duration 1 2
+conflicts 3 4</pre></div>
+</div>
+<div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cassert&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">using</span> Interval = pair&lt;<span class="kw">double</span>,<span class="kw">double</span>&gt;;</span>
+<span class="line"><span class="kw">void</span> <span class="fn">visit</span>(<span class="kw">const</span> vector&lt;Interval&gt;&amp; a, <span class="kw">int</span> m, <span class="kw">double</span> finish, vector&lt;<span class="kw">int</span>&gt;&amp; out) {</span>
+<span class="line">    <span class="kw">while</span> (m &lt; <span class="kw">int</span>(a.size()) &amp;&amp; a[m].first &lt; finish) ++m; <span class="com">// CLRS 2–3</span></span>
+<span class="line">    <span class="kw">if</span> (m &lt; <span class="kw">int</span>(a.size())) {</span>
+<span class="line">        out.push_back(m);</span>
+<span class="line">        visit(a, m+<span class="num">1</span>, a[m].second, out); <span class="com">// CLRS 5</span></span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line">vector&lt;<span class="kw">int</span>&gt; greedy(<span class="kw">const</span> vector&lt;Interval&gt;&amp; a) {</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; out;</span>
+<span class="line">    <span class="kw">double</span> finish = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> m=<span class="num">0</span>; m&lt;<span class="kw">int</span>(a.size()); ++m)</span>
+<span class="line">        <span class="kw">if</span> (a[m].first &gt;= finish) { <span class="com">// CLRS 4</span></span>
+<span class="line">            out.push_back(m);</span>
+<span class="line">            finish = a[m].second;</span>
+<span class="line">        }</span>
+<span class="line">    <span class="kw">return</span> out;</span>
+<span class="line">}</span>
+<span class="line"><span class="kw">int</span> main() {</span>
+<span class="line">    vector&lt;Interval&gt; a={{<span class="num">1</span>,<span class="num">4</span>},{<span class="num">3</span>,<span class="num">5</span>},{<span class="num">0</span>,<span class="num">6</span>},{<span class="num">5</span>,<span class="num">7</span>},{<span class="num">3</span>,<span class="num">9</span>},{<span class="num">5</span>,<span class="num">9</span>},</span>
+<span class="line">                        {<span class="num">6</span>,<span class="num">10</span>},{<span class="num">7</span>,<span class="num">11</span>},{<span class="num">8</span>,<span class="num">12</span>},{<span class="num">2</span>,<span class="num">14</span>},{<span class="num">12</span>,<span class="num">16</span>}};</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; r;</span>
+<span class="line">    visit(a,<span class="num">0</span>,<span class="num">0</span>,r);</span>
+<span class="line">    assert(r == greedy(a));</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">int</span> i:r) cout &lt;&lt; <span class="str">"</span><span class="str">a</span><span class="str">"</span> &lt;&lt; i+<span class="num">1</span> &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span>;</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/activity_d5.cpp）</span><pre>a1 a4 a8 a11 </pre></div>
+</div>
+</div>
+<h3>三種錯誤選法</h3><p>依指定準則排序，每次只接受與所有已選活動相容的區間。程式窮舉所有子集確認最佳數量。</p>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>準則</th><th>區間</th><th>貪婪／最佳</th></tr></thead><tbody><tr><td>最早開始</td><td>[0,10), [1,3), [3,5), [5,7)</td><td>1／3</td></tr><tr><td>最短</td><td>[0,4), [4,8), [3,5)</td><td>1／2</td></tr><tr><td>衝突最少</td><td>A=[0,2), B=[2,4), C=[4,6), D=[6,8), X=[3,5)<br>L1=[0.5,2.5), L2=[1,3), L3=[1.5,2.8)<br>R1=[5.5,7.5), R2=[5,7), R3=[5.2,6.5)</td><td>3／4</td></tr></tbody></table></div>
+<p>X 只與 B、C 衝突，其餘各活動至少有三個衝突。先選 X 後左右至多各選一個，最佳解 A、B、C、D 則有四個。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Theorem 15.1 保證什麼？</p><div class="quiz-options" id="a1Options">
+<div class="quiz-opt" data-correct="false" data-fb="最佳解可能有多個。" onclick="quizCheck('a1', this)"><span class="opt-letter">(A)</span> 每個最佳解都含最早結束者</div>
+<div class="quiz-opt" data-correct="true" data-fb="交換第一個活動即可得到這樣的最佳解。" onclick="quizCheck('a1', this)"><span class="opt-letter">(B)</span> 至少一個最佳解含最早結束者</div>
+<div class="quiz-opt" data-correct="false" data-fb="長活動可能擋住多個短活動。" onclick="quizCheck('a1', this)"><span class="opt-letter">(C)</span> 最早開始一定最佳</div>
+</div><div class="quiz-feedback" id="a1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 15.1 選了 a₄ 後，下一個選誰？</p><div class="quiz-options" id="a2Options">
+<div class="quiz-opt" data-correct="false" data-fb="開始 5 小於 7。" onclick="quizCheck('a2', this)"><span class="opt-letter">(A)</span> a₆</div>
+<div class="quiz-opt" data-correct="false" data-fb="開始 6 小於 7。" onclick="quizCheck('a2', this)"><span class="opt-letter">(B)</span> a₇</div>
+<div class="quiz-opt" data-correct="true" data-fb="開始 7 等於前一活動的結束時間。" onclick="quizCheck('a2', this)"><span class="opt-letter">(C)</span> a₈</div>
+</div><div class="quiz-feedback" id="a2Feedback"></div></div>
+</section>
+<section id="proof"><h2>證明模式 <span class="sec-badge">§KT 4.1–4.2</span></h2>
+<h3>領先論證（KT 4.1）</h3><p>令貪婪解依序選 $i_1,\ldots,i_k$，最佳解為 $j_1,\ldots,j_m$。歸納證明 $f(i_r)\le f(j_r)$（$1\le r\le\min(k,m)$）。第一個活動由最早結束性質成立。若前一步成立，則 $s(j_r)\ge f(j_{r-1})\ge f(i_{r-1})$，故 $j_r$ 是可選活動，貪婪選擇的結束時間不晚於它。若 $m&gt;k$，則 $j_{k+1}$ 仍可選，與貪婪法已停止矛盾。因此 $k=m$（空集合情況直接成立）。</p><h3>交換論證：最小化最大延遲（KT 4.2）</h3><p>所有工作在時間 0 可用，不可中斷。工作 $i$ 耗時 $t_i&gt;0$，截止時間 $d_i$，完成時間 $f_i$，延遲 $\ell_i=\max(0,f_i-d_i)$。目標 $L=\max_i\ell_i$ 最小。依截止時間遞增安排工作（EDF）。</p><p>將工作向左移除空閒時間，不增加延遲。若排程中有截止時間逆序，必有一對相鄰工作 $i,j$ 滿足 $d_i&gt;d_j$。設兩工作從 $u$ 開始、最後完成於 $v=u+t_i+t_j$。交換後 $j$ 提早完成，$i$ 的新延遲 $\max(0,v-d_i)\le\max(0,v-d_j)$，其他工作完成時間不變。每次交換消去一個逆序，從最佳排程出發最後得到 EDF，故 EDF 最佳。截止時間平手可任意排列。排序需 $O(n\lg n)$。</p>
+<div class="code-tabs" id="ctLate"><div class="ct-bar">
+<button class="ct-btn" onclick="tabShow('ctLate','pseudo',this)">Pseudocode</button>
+<button class="ct-btn active" onclick="tabShow('ctLate','py',this)">Python</button>
+<button class="ct-btn" onclick="tabShow('ctLate','cpp',this)">C++</button>
+</div><div class="ct-panel" data-lang="pseudo"><p class="ct-note">依 KT 4.2 改寫</p><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MINIMIZE-LATENESS(t, d, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">sort the jobs so that d[1] ≤ d[2] ≤ ⋯ ≤ d[n]</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">time = 0 // the jobs run back to back</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to n</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    s[i] = time</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    f[i] = time + t[i]</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    time = f[i]</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">return s and f</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># Jobs are (duration, deadline) pairs, indexed from 0.</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">minimize_lateness</span>(jobs):</span>
+<span class="line">    order = <span class="fn">sorted</span>(<span class="fn">range</span>(<span class="fn">len</span>(jobs)), key=<span class="kw">lambda</span> i: jobs[i][<span class="num">1</span>])</span>
+<span class="line">    end, L = <span class="num">0</span>, <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> i in order:</span>
+<span class="line">        duration, deadline = jobs[i]</span>
+<span class="line">        end += duration</span>
+<span class="line">        L = <span class="fn">max</span>(L, end - deadline)</span>
+<span class="line">    <span class="kw">return</span> order, L</span>
+<span class="line"> </span>
+<span class="line">jobs = [(<span class="num">3</span>, <span class="num">6</span>), (<span class="num">2</span>, <span class="num">8</span>), (<span class="num">1</span>, <span class="num">9</span>), (<span class="num">4</span>, <span class="num">9</span>), (<span class="num">3</span>, <span class="num">14</span>), (<span class="num">2</span>, <span class="num">15</span>)]</span>
+<span class="line"><span class="fn">print</span>(minimize_lateness(jobs))</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">import</span> random</span>
+<span class="line"><span class="kw">from</span> itertools <span class="kw">import</span> permutations</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">max_lateness</span>(jobs, order):</span>
+<span class="line">    end, L = <span class="num">0</span>, <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> i in order:</span>
+<span class="line">        end += jobs[i][<span class="num">0</span>]</span>
+<span class="line">        L = <span class="fn">max</span>(L, end - jobs[i][<span class="num">1</span>])</span>
+<span class="line">    <span class="kw">return</span> L</span>
+<span class="line"> </span>
+<span class="line">random.seed(<span class="num">42</span>)</span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">100</span>):</span>
+<span class="line">    jobs = [(random.randint(<span class="num">1</span>, <span class="num">5</span>), random.randint(<span class="num">1</span>, <span class="num">15</span>))</span>
+<span class="line">            <span class="kw">for</span> _ in <span class="fn">range</span>(random.randint(<span class="num">1</span>, <span class="num">6</span>))]</span>
+<span class="line">    best = <span class="fn">min</span>(max_lateness(jobs, p)</span>
+<span class="line">               <span class="kw">for</span> p in permutations(<span class="fn">range</span>(<span class="fn">len</span>(jobs))))</span>
+<span class="line">    <span class="kw">assert</span> minimize_lateness(jobs)[<span class="num">1</span>] == best</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">EDF equals the brute-force optimum on 100 instances</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/lateness_d5.py）</span><pre>([0, 1, 2, 3, 4, 5], 1)
+EDF equals the brute-force optimum on 100 instances</pre></div>
+</div>
+<div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;numeric&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    vector&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt; jobs={{<span class="num">3</span>,<span class="num">6</span>},{<span class="num">2</span>,<span class="num">8</span>},{<span class="num">1</span>,<span class="num">9</span>},{<span class="num">4</span>,<span class="num">9</span>},{<span class="num">3</span>,<span class="num">14</span>},{<span class="num">2</span>,<span class="num">15</span>}};</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; order(jobs.size());</span>
+<span class="line">    iota(order.begin(),order.end(),<span class="num">0</span>);</span>
+<span class="line">    stable_sort(order.begin(),order.end(),[&amp;](<span class="kw">int</span> a,<span class="kw">int</span> b){</span>
+<span class="line">        <span class="kw">return</span> jobs[a].second &lt; jobs[b].second;</span>
+<span class="line">    });</span>
+<span class="line">    <span class="kw">int</span> end=<span class="num">0</span>,L=<span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">int</span> i:order){</span>
+<span class="line">        end+=jobs[i].first;</span>
+<span class="line">        L=max(L,end-jobs[i].second);</span>
+<span class="line">        cout &lt;&lt; i &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">L = </span><span class="str">"</span> &lt;&lt; L &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/lateness_d5.cpp）</span><pre>0 1 2 3 4 5 
+L = 1</pre></div>
+</div>
+</div>
+<h3>區間分割（KT 4.1）</h3><p>給定所有區間，要將它們全部安排到最少的教室。深度是任一時間點同時存在的區間數之最大值，因此教室數至少為深度。依開始時間排序，每次用最小優先佇列找最早空出的教室；若其結束時間不晚於目前開始時間便重用，否則開新教室。</p><p>當開第 $d$ 間教室時，其他 $d-1$ 間皆有活動在目前開始時間 $s$ 尚未結束，且已開始。因此 $s$ 同時有至少 $d$ 個活動，深度至少 $d$。教室數既不小於深度也不大於深度，故等於深度，時間 $O(n\lg n)$。</p>
+<div class="code-tabs" id="ctPartition"><div class="ct-bar">
+<button class="ct-btn" onclick="tabShow('ctPartition','pseudo',this)">Pseudocode</button>
+<button class="ct-btn active" onclick="tabShow('ctPartition','py',this)">Python</button>
+<button class="ct-btn" onclick="tabShow('ctPartition','cpp',this)">C++</button>
+</div><div class="ct-panel" data-lang="pseudo"><p class="ct-note">依 KT 4.1 改寫</p><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">INTERVAL-PARTITION(I)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">sort I by nondecreasing start time</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">Q = ∅ // rooms, keyed by the finish time of their last interval</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for each interval i in I</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    if Q is nonempty and minimum finish in Q ≤ sᵢ</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:8ch;">        r = EXTRACT-MIN(Q) // reuse the room that frees first</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    else allocate a new room r</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    assign i to r</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    r.finish = fᵢ</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    INSERT(Q, r)</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">return the room assignments</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">import</span> random</span>
+<span class="line"><span class="kw">import</span> heapq</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Heap entries (finish, room) are comparable; O(n lg n) total.</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">partition</span>(intervals):</span>
+<span class="line">    rooms, assignment = [], [<span class="kw">None</span>]*<span class="fn">len</span>(intervals)</span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">sorted</span>(<span class="fn">range</span>(<span class="fn">len</span>(intervals)),</span>
+<span class="line">                    key=<span class="kw">lambda</span> i: intervals[i][<span class="num">0</span>]):</span>
+<span class="line">        s, f = intervals[i]</span>
+<span class="line">        <span class="kw">if</span> rooms and rooms[<span class="num">0</span>][<span class="num">0</span>] &lt;= s:</span>
+<span class="line">            _, room = heapq.heappop(rooms)</span>
+<span class="line">        <span class="kw">else</span>:</span>
+<span class="line">            room = <span class="fn">len</span>(rooms)</span>
+<span class="line">        assignment[i] = room</span>
+<span class="line">        heapq.heappush(rooms, (f, room))</span>
+<span class="line">    <span class="kw">return</span> assignment, <span class="fn">len</span>(rooms)</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(partition([(<span class="num">0</span>, <span class="num">3</span>), (<span class="num">1</span>, <span class="num">4</span>), (<span class="num">3</span>, <span class="num">5</span>)]))</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">depth</span>(intervals):</span>
+<span class="line">    events = <span class="fn">sorted</span>([(s, <span class="num">1</span>) <span class="kw">for</span> s, f in intervals]</span>
+<span class="line">                    + [(f, -<span class="num">1</span>) <span class="kw">for</span> s, f in intervals])</span>
+<span class="line">    best = cur = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> _, delta in events:     <span class="com"># a finish at t sorts before a start</span></span>
+<span class="line">        cur += delta</span>
+<span class="line">        best = <span class="fn">max</span>(best, cur)</span>
+<span class="line">    <span class="kw">return</span> best</span>
+<span class="line"> </span>
+<span class="line">random.seed(<span class="num">7</span>)</span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">300</span>):</span>
+<span class="line">    I = [<span class="fn">tuple</span>(<span class="fn">sorted</span>(random.sample(<span class="fn">range</span>(<span class="num">20</span>), <span class="num">2</span>)))</span>
+<span class="line">         <span class="kw">for</span> _ in <span class="fn">range</span>(random.randint(<span class="num">1</span>, <span class="num">12</span>))]</span>
+<span class="line">    <span class="kw">assert</span> partition(I)[<span class="num">1</span>] == depth(I)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">rooms used = depth on 300 random instances</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/partition_d5.py）</span><pre>([0, 1, 0], 2)
+rooms used = depth on 300 random instances</pre></div>
+</div>
+<div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>(){</span>
+<span class="line">    vector&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt; intervals={{<span class="num">0</span>,<span class="num">3</span>},{<span class="num">1</span>,<span class="num">4</span>},{<span class="num">3</span>,<span class="num">5</span>}};</span>
+<span class="line">    sort(intervals.begin(),intervals.end());</span>
+<span class="line">    priority_queue&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;,vector&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt;,greater&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt;&gt; Q;</span>
+<span class="line">    <span class="kw">int</span> count=<span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [s,f]:intervals){</span>
+<span class="line">        <span class="kw">int</span> r;</span>
+<span class="line">        <span class="kw">if</span>(!Q.empty() &amp;&amp; Q.top().first&lt;=s){</span>
+<span class="line">            r=Q.top().second;</span>
+<span class="line">            Q.pop();</span>
+<span class="line">        } <span class="kw">else</span> r=count++;</span>
+<span class="line">        Q.push({f,r});</span>
+<span class="line">        cout &lt;&lt; r &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">rooms = </span><span class="str">"</span> &lt;&lt; count &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/partition_d5.cpp）</span><pre>0 1 0 
+rooms = 2</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>領先論證比較哪個量？</p><div class="quiz-options" id="p1Options">
+<div class="quiz-opt" data-correct="false" data-fb="開始更早可能結束更晚。" onclick="quizCheck('p1', this)"><span class="opt-letter">(A)</span> 第 r 個活動的開始時間</div>
+<div class="quiz-opt" data-correct="true" data-fb="這決定下一活動可以何時開始。" onclick="quizCheck('p1', this)"><span class="opt-letter">(B)</span> 第 r 個活動的結束時間</div>
+<div class="quiz-opt" data-correct="false" data-fb="最短活動可能阻擋兩個活動。" onclick="quizCheck('p1', this)"><span class="opt-letter">(C)</span> 活動長度</div>
+</div><div class="quiz-feedback" id="p1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>[0,3)、[1,4)、[3,5) 最少需要幾間教室？</p><div class="quiz-options" id="p2Options">
+<div class="quiz-opt" data-correct="false" data-fb="時間 1 有兩個活動。" onclick="quizCheck('p2', this)"><span class="opt-letter">(A)</span> 1</div>
+<div class="quiz-opt" data-correct="true" data-fb="第三個活動可重用第一間。" onclick="quizCheck('p2', this)"><span class="opt-letter">(B)</span> 2</div>
+<div class="quiz-opt" data-correct="false" data-fb="半開區間在時間 3 可以交接。" onclick="quizCheck('p2', this)"><span class="opt-letter">(C)</span> 3</div>
+</div><div class="quiz-feedback" id="p2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>最小化最大延遲時，選擇何種順序？</p><div class="quiz-options" id="p3Options">
+<div class="quiz-opt" data-correct="false" data-fb="耗時短不代表截止時間早。" onclick="quizCheck('p3', this)"><span class="opt-letter">(A)</span> 最短工作先</div>
+<div class="quiz-opt" data-correct="true" data-fb="交換截止時間逆序不增加最大延遲。" onclick="quizCheck('p3', this)"><span class="opt-letter">(B)</span> 最早截止先</div>
+<div class="quiz-opt" data-correct="false" data-fb="會把急迫工作延後。" onclick="quizCheck('p3', this)"><span class="opt-letter">(C)</span> 最晚截止先</div>
+</div><div class="quiz-feedback" id="p3Feedback"></div></div>
+</section>
+<section id="elements"><h2>15.2 貪婪策略的要素 <span class="sec-badge">§CLRS 15.2</span></h2>
+<p><strong>貪婪選擇性質</strong>指可先做一個局部最佳選擇，仍存在包含此選擇的全域最佳解。<strong>最佳子結構</strong>指最佳解包含子問題的最佳解。動態規劃先求子問題再選擇，貪婪法先做安全選擇再解剩下的單一子問題。</p><div class="info-box green"><p>CLRS 六步驟：找最佳子結構、寫遞迴解、指出貪婪選擇後只剩一個子問題、證明選擇安全、寫遞迴貪婪法、轉成迭代法。實際設計可濃縮為三步：建立單一子問題、證明某最佳解包含貪婪選擇、證明該選擇加上最佳剩餘解仍為最佳。</p></div><h3>圖 15.3：分數背包與 0/1 背包</h3><p>容量 $W=50$。</p>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>物品</th><th>重量</th><th>價值</th><th>單位重量價值</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>60</td><td>6</td></tr><tr><td>2</td><td>20</td><td>100</td><td>5</td></tr><tr><td>3</td><td>30</td><td>120</td><td>4</td></tr></tbody></table></div>
+<p>分數背包按價值密度遞減取物品 1、2 及物品 3 的 $2/3$，得 $60+100+80=240$。若最佳解尚未取盡高密度物品卻拿了低密度物品，可交換等重 $\delta$，價值增加 $\delta(\rho_{high}-\rho_{low})\ge0$。反覆交換得到密度順序的最佳解，排序時間 $O(n\lg n)$。</p><p>0/1 背包不允許切割。密度貪婪拿 1、2 得 160，剩 20 放不下物品 3。拿 1、3 可得 180，最佳是 2、3 得 220。應使用 <a href="dp.html#knapsack">上一章 0/1 背包的動態規劃</a>，比較拿與不拿。</p>
+<div class="code-tabs" id="ctKnapsack"><div class="ct-bar">
+<button class="ct-btn" onclick="tabShow('ctKnapsack','pseudo',this)">Pseudocode</button>
+<button class="ct-btn active" onclick="tabShow('ctKnapsack','py',this)">Python</button>
+<button class="ct-btn" onclick="tabShow('ctKnapsack','cpp',this)">C++</button>
+</div><div class="ct-panel" data-lang="pseudo"><p class="ct-note">依 CLRS 15.2 的策略改寫</p><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">FRACTIONAL-KNAPSACK(items, W)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">sort items by decreasing value / weight</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">value = 0</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for each item (w, v)</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    take = min(W, w)</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    value = value + take · v / w</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    W = W - take</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">return value</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">fractional_knapsack</span>(items, W):</span>
+<span class="line">    value = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> w, v in <span class="fn">sorted</span>(items, key=<span class="kw">lambda</span> x: -x[<span class="num">1</span>]/x[<span class="num">0</span>]):</span>
+<span class="line">        take = <span class="fn">min</span>(W, w)</span>
+<span class="line">        value += take*v/w</span>
+<span class="line">        W -= take</span>
+<span class="line">    <span class="kw">return</span> value</span>
+<span class="line"> </span>
+<span class="line">items = [(<span class="num">10</span>, <span class="num">60</span>), (<span class="num">20</span>, <span class="num">100</span>), (<span class="num">30</span>, <span class="num">120</span>)]</span>
+<span class="line"><span class="kw">assert</span> fractional_knapsack(items, <span class="num">50</span>) == <span class="num">240</span></span>
+<span class="line"><span class="fn">print</span>(fractional_knapsack(items, <span class="num">50</span>))</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Deliberate error: density greedy for indivisible items.</span></span>
+<span class="line">W, wrong = <span class="num">50</span>, <span class="num">0</span></span>
+<span class="line"><span class="kw">for</span> w, v in <span class="fn">sorted</span>(items, key=<span class="kw">lambda</span> x: -x[<span class="num">1</span>]/x[<span class="num">0</span>]):</span>
+<span class="line">    <span class="kw">if</span> w &lt;= W:</span>
+<span class="line">        W -= w</span>
+<span class="line">        wrong += v</span>
+<span class="line">d = [[<span class="num">0</span>]*<span class="num">51</span> <span class="kw">for</span> _ in <span class="fn">range</span>(<span class="fn">len</span>(items)+<span class="num">1</span>)]  <span class="com"># week-5 table DP</span></span>
+<span class="line"><span class="kw">for</span> i, (w, v) in <span class="fn">enumerate</span>(items, <span class="num">1</span>):</span>
+<span class="line">    <span class="kw">for</span> c in <span class="fn">range</span>(<span class="num">51</span>):</span>
+<span class="line">        d[i][c] = d[i-<span class="num">1</span>][c]</span>
+<span class="line">        <span class="kw">if</span> w &lt;= c:</span>
+<span class="line">            d[i][c] = <span class="fn">max</span>(d[i][c], v + d[i-<span class="num">1</span>][c-w])</span>
+<span class="line">best = d[-<span class="num">1</span>][<span class="num">50</span>]</span>
+<span class="line"><span class="fn">print</span>(wrong, best)</span>
+<span class="line"><span class="kw">assert</span> wrong == <span class="num">160</span> and best == <span class="num">220</span></span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/knapsack_d5.py）</span><pre>240.0
+160 220</pre></div>
+</div>
+<div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>(){</span>
+<span class="line">    vector&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt; items={{<span class="num">10</span>,<span class="num">60</span>},{<span class="num">20</span>,<span class="num">100</span>},{<span class="num">30</span>,<span class="num">120</span>}};</span>
+<span class="line">    sort(items.begin(),items.end(),[](<span class="kw">auto</span> a,<span class="kw">auto</span> b){</span>
+<span class="line">        <span class="kw">return</span> a.second*b.first &gt; b.second*a.first;</span>
+<span class="line">    });</span>
+<span class="line">    <span class="kw">int</span> W=<span class="num">50</span>, remaining=W, wrong=<span class="num">0</span>;</span>
+<span class="line">    <span class="kw">double</span> fractional=<span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [w,v]:items){</span>
+<span class="line">        <span class="kw">int</span> take=min(remaining,w);</span>
+<span class="line">        fractional+=<span class="kw">double</span>(take)*v/w;</span>
+<span class="line">        remaining-=take;</span>
+<span class="line">    }</span>
+<span class="line">    remaining=W;</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; dp(W+<span class="num">1</span>);</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [w,v]:items){</span>
+<span class="line">        <span class="kw">if</span>(w&lt;=remaining){wrong+=v;remaining-=w;}</span>
+<span class="line">        <span class="kw">for</span>(<span class="kw">int</span> c=W;c&gt;=w;--c) dp[c]=max(dp[c],v+dp[c-w]);</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; fractional &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span> &lt;&lt; wrong &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span> &lt;&lt; dp[W] &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/knapsack_d5.cpp）</span><pre>240
+160 220</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>容量 50 的 0/1 背包最佳價值？</p><div class="quiz-options" id="k1Options">
+<div class="quiz-opt" data-correct="false" data-fb="這是密度貪婪值。" onclick="quizCheck('k1', this)"><span class="opt-letter">(A)</span> 160</div>
+<div class="quiz-opt" data-correct="true" data-fb="物品 2 與 3 恰好裝滿。" onclick="quizCheck('k1', this)"><span class="opt-letter">(B)</span> 220</div>
+<div class="quiz-opt" data-correct="false" data-fb="需切割物品 3。" onclick="quizCheck('k1', this)"><span class="opt-letter">(C)</span> 240</div>
+</div><div class="quiz-feedback" id="k1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>分數背包交換論證的關鍵？</p><div class="quiz-options" id="k2Options">
+<div class="quiz-opt" data-correct="true" data-fb="重量不變且價值不減。" onclick="quizCheck('k2', this)"><span class="opt-letter">(A)</span> 交換等重的高低密度物品</div>
+<div class="quiz-opt" data-correct="false" data-fb="重量大不代表密度高。" onclick="quizCheck('k2', this)"><span class="opt-letter">(B)</span> 每次都拿最重的</div>
+<div class="quiz-opt" data-correct="false" data-fb="密度平手可能有多解。" onclick="quizCheck('k2', this)"><span class="opt-letter">(C)</span> 每個最佳解必唯一</div>
+</div><div class="quiz-feedback" id="k2Feedback"></div></div>
+</section>
+<section id="huffman"><h2>15.3 Huffman 編碼 <span class="sec-badge">§CLRS 15.3</span></h2>
+<p>已知字元頻率，求最少總位元的編碼。前綴碼中任何碼字都不是另一碼字的前綴，因此可從左到右唯一解碼。編碼樹的葉為字元，左邊 0、右邊 1。正頻率字元的最佳樹是滿二元樹：若內部節點只有一個子節點，縮短該邊會減少成本。因此 $n$ 個葉有 $n-1$ 個內部節點。</p><h3>圖 15.4–15.5</h3>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>字元</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th></tr></thead><tbody><tr><td>頻率（千次）</td><td>45</td><td>13</td><td>12</td><td>16</td><td>9</td><td>5</td></tr><tr><td>固定長度</td><td>000</td><td>001</td><td>010</td><td>011</td><td>100</td><td>101</td></tr><tr><td>Huffman</td><td>0</td><td>101</td><td>100</td><td>111</td><td>1101</td><td>1100</td></tr></tbody></table></div>
+<p>固定長度需 $100,000\cdot3=300,000$ 位元，Huffman 需 224,000 位元，節省約 25%：</p><div class="x-scroll">$$(45\cdot1+13\cdot3+12\cdot3+16\cdot3+9\cdot4+5\cdot4)\cdot1000=224{,}000.$$</div><p>例如 face 編為 1100 · 0 · 100 · 1101 = 110001001101；100011001101 解成 cafe。</p><div class="x-scroll">$$B(T)=\sum_{c\in C}c.\mathrm{freq}\cdot d_T(c)\qquad(15.4)$$</div><p>$d_T(c)$ 是字元葉的深度，即碼字長度。成本亦等於各內部節點頻率的總和，因為每次合併讓子樹內的每個葉深度增加一。</p><h3>圖 15.6：由下而上建樹</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div class="x-scroll" id="hufView"></div><div class="legend anim-legend">
+<span class="legend-item"><span class="lg-swatch" style="background:#f39c12"></span>抽出的節點</span>
+<span class="legend-item"><span class="lg-swatch" style="background:#1a6b4a"></span>新合併節點</span>
+</div><div class="status-banner" id="hufStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="hufPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="hufPlayer.step()">單步</button><button class="btn btn-reset" onclick="hufPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="hufCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">HUFFMAN(C)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">n = |C|</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">Q = C</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to n - 1</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate a new node z</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    x = EXTRACT-MIN(Q)</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    y = EXTRACT-MIN(Q)</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.left = x</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.right = y</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.freq = x.freq + y.freq</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:4ch;">    INSERT(Q, z)</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">return EXTRACT-MIN(Q) // the root of the tree is the only node left</span></span></div></div></div>
+<p>最小優先佇列以頻率為鍵，建堆積 $O(n)$，每次兩次抽取、一次插入，各 $O(\lg n)$，共 $n-1$ 次合併，建樹時間 $O(n\lg n)$、空間 $O(n)$。輸出所有碼字另需與碼字總長度相稱的時間。Python 用 heapq 的 (frequency, counter, node)，C++ 用 priority_queue。</p>
+<div class="code-tabs" id="ctHuffman"><div class="ct-bar">
+<button class="ct-btn" onclick="tabShow('ctHuffman','pseudo',this)">Pseudocode</button>
+<button class="ct-btn active" onclick="tabShow('ctHuffman','py',this)">Python</button>
+<button class="ct-btn" onclick="tabShow('ctHuffman','cpp',this)">C++</button>
+</div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">HUFFMAN(C)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">n = |C|</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">Q = C</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to n - 1</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate a new node z</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    x = EXTRACT-MIN(Q)</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    y = EXTRACT-MIN(Q)</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.left = x</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.right = y</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.freq = x.freq + y.freq</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:4ch;">    INSERT(Q, z)</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">return EXTRACT-MIN(Q) // the root of the tree is the only node left</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">import</span> heapq</span>
+<span class="line"><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass</span>
+<span class="line"><span class="kw">from</span> itertools <span class="kw">import</span> count</span>
+<span class="line"> </span>
+<span class="line">@dataclass</span>
+<span class="line"><span class="kw">class</span> Node:</span>
+<span class="line">    char: <span class="fn">str</span> = <span class="str">"</span><span class="str">"</span></span>
+<span class="line">    left: <span class="fn">object</span> = <span class="kw">None</span></span>
+<span class="line">    right: <span class="fn">object</span> = <span class="kw">None</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">huffman</span>(freq):</span>
+<span class="line">    serial = count()</span>
+<span class="line">    Q = [(f, <span class="fn">next</span>(serial), Node(c)) <span class="kw">for</span> c, f in freq.items()]</span>
+<span class="line">    heapq.heapify(Q)  <span class="com"># CLRS 2</span></span>
+<span class="line">    <span class="kw">while</span> <span class="fn">len</span>(Q) &gt; <span class="num">1</span>:  <span class="com"># CLRS 3</span></span>
+<span class="line">        fx, _, x = heapq.heappop(Q)  <span class="com"># CLRS 5</span></span>
+<span class="line">        fy, _, y = heapq.heappop(Q)  <span class="com"># CLRS 6</span></span>
+<span class="line">        z = Node(left=x, right=y)  <span class="com"># CLRS 4, 7–8</span></span>
+<span class="line">        heapq.heappush(Q, (fx+fy, <span class="fn">next</span>(serial), z))  <span class="com"># CLRS 9–10</span></span>
+<span class="line">    <span class="kw">return</span> Q[<span class="num">0</span>][<span class="num">2</span>]  <span class="com"># CLRS 11</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">codewords</span>(node, prefix=<span class="str">"</span><span class="str">"</span>):</span>
+<span class="line">    <span class="kw">if</span> node.char:</span>
+<span class="line">        <span class="kw">return</span> {node.char: prefix}</span>
+<span class="line">    <span class="kw">return</span> (codewords(node.left, prefix+<span class="str">"</span><span class="str">0</span><span class="str">"</span>)</span>
+<span class="line">            | codewords(node.right, prefix+<span class="str">"</span><span class="str">1</span><span class="str">"</span>))</span>
+<span class="line"> </span>
+<span class="line">freq = <span class="fn">dict</span>(<span class="fn">zip</span>(<span class="str">"</span><span class="str">abcdef</span><span class="str">"</span>, [<span class="num">45000</span>, <span class="num">13000</span>, <span class="num">12000</span>,</span>
+<span class="line">                          <span class="num">16000</span>, <span class="num">9000</span>, <span class="num">5000</span>]))</span>
+<span class="line">tree = huffman(freq)</span>
+<span class="line">words = codewords(tree)</span>
+<span class="line"><span class="kw">assert</span> words == <span class="fn">dict</span>(<span class="fn">zip</span>(<span class="str">"</span><span class="str">abcdef</span><span class="str">"</span>, [<span class="str">"</span><span class="str">0</span><span class="str">"</span>, <span class="str">"</span><span class="str">101</span><span class="str">"</span>, <span class="str">"</span><span class="str">100</span><span class="str">"</span>, <span class="str">"</span><span class="str">111</span><span class="str">"</span>,</span>
+<span class="line">                                    <span class="str">"</span><span class="str">1101</span><span class="str">"</span>, <span class="str">"</span><span class="str">1100</span><span class="str">"</span>]))</span>
+<span class="line"><span class="kw">for</span> c in freq:</span>
+<span class="line">    <span class="fn">print</span>(c, words[c], <span class="fn">len</span>(words[c]))</span>
+<span class="line">cost = <span class="fn">sum</span>(freq[c]*<span class="fn">len</span>(words[c]) <span class="kw">for</span> c in freq)</span>
+<span class="line"><span class="kw">assert</span> cost == <span class="num">224000</span> and <span class="fn">sum</span>(freq.values())*<span class="num">3</span> == <span class="num">300000</span></span>
+<span class="line"><span class="fn">print</span>(cost, <span class="str">"</span><span class="str">bits</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">encode</span>(text, words):</span>
+<span class="line">    <span class="kw">return</span> <span class="str">"</span><span class="str">"</span>.join(words[c] <span class="kw">for</span> c in text)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">decode</span>(bits, root):</span>
+<span class="line">    node, result = root, []</span>
+<span class="line">    <span class="kw">for</span> bit in bits:</span>
+<span class="line">        node = node.left <span class="kw">if</span> bit == <span class="str">"</span><span class="str">0</span><span class="str">"</span> <span class="kw">else</span> node.right</span>
+<span class="line">        <span class="kw">if</span> node.char:</span>
+<span class="line">            result.append(node.char)</span>
+<span class="line">            node = root</span>
+<span class="line">    <span class="kw">if</span> node is not root:</span>
+<span class="line">        <span class="kw">raise</span> ValueError(<span class="str">"</span><span class="str">incomplete codeword</span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">return</span> <span class="str">"</span><span class="str">"</span>.join(result)</span>
+<span class="line"> </span>
+<span class="line">bits = encode(<span class="str">"</span><span class="str">face</span><span class="str">"</span>, words)</span>
+<span class="line"><span class="kw">assert</span> bits == <span class="str">"</span><span class="str">110001001101</span><span class="str">"</span></span>
+<span class="line"><span class="kw">assert</span> decode(bits, tree) == <span class="str">"</span><span class="str">face</span><span class="str">"</span></span>
+<span class="line"><span class="fn">print</span>(bits, decode(bits, tree))</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/huffman_d5.py）</span><pre>a 0 1
+b 101 3
+c 100 3
+d 111 3
+e 1101 4
+f 1100 4
+224000 bits
+110001001101 face</pre></div>
+</div>
+<div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;memory&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">struct</span> Node {<span class="kw">int</span> freq, serial; <span class="kw">char</span> ch; Node *left, *right;};</span>
+<span class="line"><span class="kw">struct</span> Compare {</span>
+<span class="line">    <span class="kw">bool</span> <span class="fn">operator</span>()(Node* a,Node* b) <span class="kw">const</span> {</span>
+<span class="line">        <span class="kw">return</span> pair{a-&gt;freq,a-&gt;serial}&gt;pair{b-&gt;freq,b-&gt;serial};</span>
+<span class="line">    }</span>
+<span class="line">};</span>
+<span class="line"><span class="kw">int</span> <span class="fn">walk</span>(Node* x,string code){</span>
+<span class="line">    <span class="kw">if</span>(!x-&gt;left){</span>
+<span class="line">        cout &lt;&lt; x-&gt;ch &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span> &lt;&lt; code &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">        <span class="kw">return</span> x-&gt;freq*<span class="kw">int</span>(code.size());</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> walk(x-&gt;left,code+<span class="str">"</span><span class="str">0</span><span class="str">"</span>)+walk(x-&gt;right,code+<span class="str">"</span><span class="str">1</span><span class="str">"</span>);</span>
+<span class="line">}</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>(){</span>
+<span class="line">    vector&lt;unique_ptr&lt;Node&gt;&gt; nodes;</span>
+<span class="line">    priority_queue&lt;Node*,vector&lt;Node*&gt;,Compare&gt; Q;</span>
+<span class="line">    <span class="kw">auto</span> add=[&amp;](<span class="kw">int</span> f,<span class="kw">char</span> c,Node* x=<span class="kw">nullptr</span>,Node* y=<span class="kw">nullptr</span>){</span>
+<span class="line">        nodes.push_back(make_unique&lt;Node&gt;(Node{f,<span class="kw">int</span>(nodes.size()),c,x,y}));</span>
+<span class="line">        Q.push(nodes.back().get());</span>
+<span class="line">    };</span>
+<span class="line">    <span class="kw">int</span> freq[]={<span class="num">45000</span>,<span class="num">13000</span>,<span class="num">12000</span>,<span class="num">16000</span>,<span class="num">9000</span>,<span class="num">5000</span>};</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">int</span> i=<span class="num">0</span>;i&lt;<span class="num">6</span>;++i) add(freq[i],<span class="str">'</span><span class="str">a</span><span class="str">'</span>+i);</span>
+<span class="line">    <span class="kw">while</span>(Q.size()&gt;<span class="num">1</span>){ <span class="com">// CLRS 3–10</span></span>
+<span class="line">        Node* x=Q.top();Q.pop(); <span class="com">// 5</span></span>
+<span class="line">        Node* y=Q.top();Q.pop(); <span class="com">// 6</span></span>
+<span class="line">        add(x-&gt;freq+y-&gt;freq,<span class="str">'</span><span class="str">*</span><span class="str">'</span>,x,y); <span class="com">// 7–10</span></span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">int</span> cost=walk(Q.top(),<span class="str">"</span><span class="str">"</span>);</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">cost = </span><span class="str">"</span> &lt;&lt; cost &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/huffman_d5.cpp）</span><pre>a 0
+c 100
+b 101
+f 1100
+e 1101
+d 111
+cost = 224000</pre></div>
+</div>
+</div>
+<h3>Lemma 15.2：貪婪選擇性質</h3><p>對字母表 $C$ 中頻率最低的兩個字元 $x,y$，存在一個最佳前綴碼，使兩者碼字等長且只在最後一個位元不同。</p><div class="info-box"><span class="sec-badge supp">講義補充</span><p>證明：在任意最佳樹 $T$ 中選最深的一對兄弟葉 $a,b$，令 $a.freq\le b.freq$、$x.freq\le y.freq$。則 $x.freq\le a.freq$、$y.freq\le b.freq$。若 $x.freq=b.freq$，四者頻率相等，可任意置換這些葉而保持成本；否則 $x\ne b$。先交換 $a,x$ 得 $T'$，成本差為</p><div class="x-scroll">$$B(T)-B(T')=(a.freq-x.freq)(d_T(a)-d_T(x))\ge0.$$</div><p>再交換 $b,y$ 得 $T''$，同理成本不增（若 $y=a$，第一次交換後其位置仍不深於 $b$）。所以 $B(T'')\le B(T)$，由最佳性必相等，且 $x,y$ 成為最深的兄弟葉。</p></div><h3>Lemma 15.3：最佳子結構</h3><p>合併最低頻率字元 $x,y$ 成 $z$，令 $C'=(C-\{x,y\})\cup\{z\}$，$z.freq=x.freq+y.freq$。若 $T'$ 是 $C'$ 任一最佳前綴碼樹，把 $z$ 展開為子葉 $x,y$ 得 $T$，則 $T$ 是 $C$ 的最佳樹。</p><div class="info-box"><span class="sec-badge supp">講義補充</span><p>證明：其他葉深度不變，$x,y$ 比原 $z$ 深一層，因此</p><div class="x-scroll">$$B(T)=B(T')+x.freq+y.freq.$$</div><p>假如存在更佳的樹 $T''$，依 Lemma 15.2 可取其中 $x,y$ 為兄弟葉。將其縮為 $z$ 得 $T'''$，則</p><div class="x-scroll">$$B(T''')=B(T'')-x.freq-y.freq&lt;B(T'),$$</div><p>與 $T'$ 最佳矛盾。</p></div><h3>Theorem 15.4</h3><p>HUFFMAN 產生最佳前綴碼。對字母表大小歸納，單一字元的樹只有一個葉。Lemma 15.2 保證第一次合併安全，Lemma 15.3 保證較小字母表的最佳樹展開後仍最佳。</p><div class="info-box"><span class="sec-badge supp">講義補充</span><p>平手時不同合併順序或左右子樹交換可能得到不同的最佳碼。Python 若只存 (freq, node)，頻率相同時 heapq 會比較不可排序的 Node 而引發 TypeError；序號可避免此問題。程式假設至少兩個字元；空字母表沒有樹，單一字元理論上可用空碼字（需另知字元數），實務常用 0。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>第一個合併的頻率為何？</p><div class="quiz-options" id="h1Options">
+<div class="quiz-opt" data-correct="false" data-fb="還有更小的 5、9。" onclick="quizCheck('h1', this)"><span class="opt-letter">(A)</span> 12+13</div>
+<div class="quiz-opt" data-correct="true" data-fb="取兩個最小值。" onclick="quizCheck('h1', this)"><span class="opt-letter">(B)</span> 5+9</div>
+<div class="quiz-opt" data-correct="false" data-fb="應取兩個最小值。" onclick="quizCheck('h1', this)"><span class="opt-letter">(C)</span> 45+5</div>
+</div><div class="quiz-feedback" id="h1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖中的 Huffman 總位元數？</p><div class="quiz-options" id="h2Options">
+<div class="quiz-opt" data-correct="false" data-fb="這是固定長度。" onclick="quizCheck('h2', this)"><span class="opt-letter">(A)</span> 300,000</div>
+<div class="quiz-opt" data-correct="true" data-fb="合併成本 (14+25+30+55+100)×1000。" onclick="quizCheck('h2', this)"><span class="opt-letter">(B)</span> 224,000</div>
+<div class="quiz-opt" data-correct="false" data-fb="字元數不等於位元數。" onclick="quizCheck('h2', this)"><span class="opt-letter">(C)</span> 100,000</div>
+</div><div class="quiz-feedback" id="h2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>前綴碼為何可以直接解碼？</p><div class="quiz-options" id="h3Options">
+<div class="quiz-opt" data-correct="false" data-fb="Huffman 碼字可變長。" onclick="quizCheck('h3', this)"><span class="opt-letter">(A)</span> 所有碼字等長</div>
+<div class="quiz-opt" data-correct="true" data-fb="走到葉就確定一個字元。" onclick="quizCheck('h3', this)"><span class="opt-letter">(B)</span> 任何碼字皆非另一碼字的前綴</div>
+<div class="quiz-opt" data-correct="false" data-fb="不同碼字可用不同首位元。" onclick="quizCheck('h3', this)"><span class="opt-letter">(C)</span> 碼字都以 0 開頭</div>
+</div><div class="quiz-feedback" id="h3Feedback"></div></div>
+</section>
+<section id="reference"><h2>本章速查表 <span class="sec-badge">§CLRS 15；KT 4</span></h2>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>問題</th><th>貪婪選擇</th><th>證法</th><th>時間</th></tr></thead><tbody><tr><td>活動選擇</td><td>最早結束</td><td>交換／領先</td><td>Θ(n)（已排序）</td></tr><tr><td>最小化最大延遲</td><td>最早截止</td><td>交換</td><td>O(n lg n)</td></tr><tr><td>區間分割</td><td>最早開始、重用最早空出教室</td><td>深度下界</td><td>O(n lg n)</td></tr><tr><td>分數背包</td><td>最高價值密度</td><td>交換</td><td>O(n lg n)</td></tr><tr><td>Huffman</td><td>合併最低頻率兩節點</td><td>交換及最佳子結構</td><td>O(n lg n)</td></tr></tbody></table></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪個問題用深度下界？</p><div class="quiz-options" id="r1Options">
+<div class="quiz-opt" data-correct="true" data-fb="同時活動必須各有教室。" onclick="quizCheck('r1', this)"><span class="opt-letter">(A)</span> 區間分割</div>
+<div class="quiz-opt" data-correct="false" data-fb="使用兩個最低頻率的交換。" onclick="quizCheck('r1', this)"><span class="opt-letter">(B)</span> Huffman</div>
+</div><div class="quiz-feedback" id="r1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>活動選擇已排序後時間？</p><div class="quiz-options" id="r2Options">
+<div class="quiz-opt" data-correct="true" data-fb="每個活動只檢查一次。" onclick="quizCheck('r2', this)"><span class="opt-letter">(A)</span> Θ(n)</div>
+<div class="quiz-opt" data-correct="false" data-fb="只需比較最後選中的活動。" onclick="quizCheck('r2', this)"><span class="opt-letter">(B)</span> Θ(n²)</div>
+</div><div class="quiz-feedback" id="r2Feedback"></div></div>
+</section>
+<section id="cards"><h2>關鍵詞彙卡 <span class="sec-badge">16 張</span></h2>
+<p>先回想定義再翻面，詞條依講義 ch5.json 整理。</p><div class="fc-controls"><button id="fcShuffle">洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>貪婪選擇性質要求什麼？</p><div class="quiz-options" id="c1Options">
+<div class="quiz-opt" data-correct="true" data-fb="可安全地先做選擇。" onclick="quizCheck('c1', this)"><span class="opt-letter">(A)</span> 存在包含貪婪選擇的最佳解</div>
+<div class="quiz-opt" data-correct="false" data-fb="允許多個最佳解。" onclick="quizCheck('c1', this)"><span class="opt-letter">(B)</span> 所有最佳解完全相同</div>
+</div><div class="quiz-feedback" id="c1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Huffman 平手時會怎樣？</p><div class="quiz-options" id="c2Options">
+<div class="quiz-opt" data-correct="true" data-fb="成本仍相同。" onclick="quizCheck('c2', this)"><span class="opt-letter">(A)</span> 可能有不同的最佳碼</div>
+<div class="quiz-opt" data-correct="false" data-fb="任一最低頻率平手選擇皆安全。" onclick="quizCheck('c2', this)"><span class="opt-letter">(B)</span> 一定失去最佳性</div>
+</div><div class="quiz-feedback" id="c2Feedback"></div></div>
+</section>
+<div class="chapter-nav"><a class="prev" href="dp.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">動態規劃</div></a><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="next" href="graphs1.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">圖的走訪</div></a></div></div>
+<script>
+const FLASHCARDS = [
+  {
+    "front": "貪婪選擇性質",
+    "back": "可先做局部最佳選擇，仍存在包含該選擇的全域最佳解。"
+  },
+  {
+    "front": "最佳子結構",
+    "back": "貪婪選擇加上剩餘單一子問題的最佳解，可構成原問題最佳解。"
+  },
+  {
+    "front": "貪婪法與動態規劃",
+    "back": "兩者需要最佳子結構。DP 先解子問題再選擇，貪婪先選擇再解剩餘問題。"
+  },
+  {
+    "front": "活動選擇",
+    "back": "半開區間 [sᵢ,fᵢ) 中選最多相容活動，相容若且唯若 sᵢ ≥ fⱼ 或 sⱼ ≥ fᵢ。"
+  },
+  {
+    "front": "最早結束選擇（Theorem 15.1）",
+    "back": "某個最佳解包含最早結束活動，替換原解第一個活動保持相容及數量。"
+  },
+  {
+    "front": "RECURSIVE-ACTIVITY-SELECTOR 與 GREEDY-ACTIVITY-SELECTOR",
+    "back": "依結束時間排序，檢查 s[m] ≥ f[k]。已排序 Θ(n)，含排序 O(n lg n)。"
+  },
+  {
+    "front": "領先論證（KT 4.1）",
+    "back": "歸納比較每一步的進度：活動選擇第 r 個貪婪活動結束時間不晚於最佳解第 r 個活動。"
+  },
+  {
+    "front": "交換論證（KT 4.2）",
+    "back": "將最佳解逐步交換成貪婪解且不惡化目標值，例如交換截止時間逆序。"
+  },
+  {
+    "front": "分數背包與 0/1 背包",
+    "back": "兩者有最佳子結構，密度貪婪適用於分數背包，0/1 背包可能因剩餘容量而失敗。"
+  },
+  {
+    "front": "前綴碼",
+    "back": "任何碼字皆非其他碼字的前綴，字元位在葉節點，可由左往右唯一解碼。"
+  },
+  {
+    "front": "最佳碼的滿二元樹性質",
+    "back": "正頻率字元的最佳前綴碼樹每個內部節點有兩個子節點，n 個葉與 n−1 個內部節點。"
+  },
+  {
+    "front": "編碼樹成本 B(T)",
+    "back": "字元頻率乘以葉深度再加總，也等於所有內部節點頻率總和。"
+  },
+  {
+    "front": "HUFFMAN(C) 與時間",
+    "back": "以最小優先佇列做 n−1 次最低頻率合併，建樹 O(n lg n)。"
+  },
+  {
+    "front": "Huffman 貪婪選擇性質（Lemma 15.2）",
+    "back": "某最佳樹中最低頻率兩字元為最深兄弟葉，交換至最深處不增加成本。"
+  },
+  {
+    "front": "Huffman 最佳子結構（Lemma 15.3）",
+    "back": "合併 x、y 成 z，展開較小字母表的最佳樹，成本增加 x.freq+y.freq，所得仍最佳。"
+  },
+  {
+    "front": "Huffman 碼的非唯一性",
+    "back": "交換左右子樹或改變頻率平手的選擇，可得到不同但成本相同的最佳碼。"
+  }
+];
+
+const actS=[0,1,3,0,5,3,5,6,7,8,2,12], actF=[0,4,5,6,7,9,9,10,11,12,14,16];
+function actFrames(){
+    const F=[], chosen=[], rejected=[];
+    let k=0;
+    const snap=(line,m,msg)=>F.push({line,m,k,msg,chosen:[...chosen],rejected:[...rejected]});
+    snap(null,0,'依結束時間排序，準備選擇第一個活動。');
+    chosen.push(1); snap(1,1,'選最早結束的 a₁。'); k=1; snap(2,1,'k = 1，結束時間 4。');
+    for(let m=2;m<=11;m++){
+        snap(3,m,'檢查活動 a'+m+'。');
+        const ok=actS[m]>=actF[k];
+        snap(4,m,'s['+m+'] = '+actS[m]+(ok?' ≥ ':' &lt; ')+'f['+k+'] = '+actF[k]+'，'+(ok?'相容。':'略過。'));
+        if(ok){chosen.push(m);snap(5,m,'加入 a'+m+'。');k=m;snap(6,m,'更新 k = '+k+'。');}
+        else {rejected.push(m);snap(4,m,'略過 a'+m+'，k 不變。');}
+    }
+    snap(7,0,'回傳 {a₁, a₄, a₈, a₁₁}，共四個活動。');return F;
+}
+function actApply(f){
+    let svg='<svg viewBox="0 0 410 310" width="100%" role="img" aria-label="活動時間軸">';
+    const x=t=>75+t*19;
+    for(let t=0;t<=16;t++){
+        svg+= '<line x1="'+x(t)+'" y1="10" x2="'+x(t)+'" y2="280" stroke="#ddd"/><text x="'+x(t)+'" y="296" text-anchor="middle" font-size="11">'+t+'</text>';
+    }
+    for(let i=1;i<=11;i++){
+        const y=12+(i-1)*24;
+        const fill=f.chosen.includes(i)?'#1a6b4a':f.rejected.includes(i)?'#b4bac1':f.m===i?'#f39c12':'#e8e2d6';
+        svg+='<text x="2" y="'+(y+13)+'" font-size="11">a'+i+' ['+actS[i]+','+actF[i]+')</text><rect x="'+x(actS[i])+'" y="'+y+'" width="'+(19*(actF[i]-actS[i]))+'" height="17" rx="3" fill="'+fill+'"/>';
+    }
+    if(f.k)svg+='<line x1="'+x(actF[f.k])+'" y1="5" x2="'+x(actF[f.k])+'" y2="280" stroke="#b53b31" stroke-width="2" stroke-dasharray="4 3"/>';
+    $('actView').innerHTML=svg+'</svg>';hlLine('actCode',f.line);setStatus('actStatus',f.msg);
+}
+var actPlayer=new Player({frames:actFrames(),apply:actApply});actPlayer.reset();
+
+function hufFrames(){
+    const Q=[{name:'f',v:5},{name:'e',v:9},{name:'c',v:12},{name:'b',v:13},{name:'d',v:16},{name:'a',v:45}], F=[];
+    let x=null,y=null,z=null,cost=0;
+    const snap=(line,msg,qs)=>F.push({line,msg,Q:[...Q],qs:qs===undefined?[...Q]:qs,x,y,z,cost});
+    snap(1,'n = 6，頻率單位為千次。',[]);snap(2,'建立最小優先佇列。');
+    for(let i=1;i<=5;i++){
+        x=y=z=null;snap(3,'第 '+i+' 次合併。');snap(4,'配置新節點 z。');
+        x=Q.shift();snap(5,'抽取 x = '+x.v+'。');y=Q.shift();snap(6,'抽取 y = '+y.v+'。');
+        snap(7,'z.left = x。');snap(8,'z.right = y。');
+        z={name:'',v:x.v+y.v,left:x,right:y};cost+=z.v;snap(9,x.v+' + '+y.v+' = '+z.v+'。');
+        Q.push(z);Q.sort((a,b)=>a.v-b.v);x=y=null;snap(10,'插入 '+z.v+'，累計合併成本 '+cost+' 千位元。');
+    }
+    z=null;snap(11,'EXTRACT-MIN 取出唯一的根 100 並回傳，Q 變空；總成本 224,000 位元。',[]);return F;
+}
+function hufApply(f){
+    const roots=[...f.Q];
+    if(f.x)roots.push(f.x);
+    if(f.y)roots.push(f.y);
+    if(f.z&&!roots.includes(f.z))roots.push(f.z);
+    // 合併已建立時，以新樹取代其子樹。
+    const visible=f.z?roots.filter(n=>n!==f.x&&n!==f.y):roots;
+    let svg='<svg viewBox="0 0 400 250" width="100%" role="img" aria-label="Huffman 森林">';
+    
+    let cursor=0;
+    function draw(n,depth){
+
+        let x, children=[];
+        if(n.left){children=[draw(n.left,depth+1),draw(n.right,depth+1)];x=(children[0].x+children[1].x)/2;}
+        else{x=33+cursor*66;cursor++;}
+        const y=25+depth*48;
+        children.forEach((c,i)=>{svg+='<line x1="'+x+'" y1="'+y+'" x2="'+c.x+'" y2="'+c.y+'" stroke="#777"/><text x="'+((x+c.x)/2+5)+'" y="'+((y+c.y)/2)+'" font-size="11">'+i+'</text>';});
+        const color=n===f.z?'#1a6b4a':n===f.x||n===f.y?'#f39c12':'#e8e2d6';
+        svg+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+color+'" stroke="#a99"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" fill="'+(n===f.z?'white':'#222')+'">'+(n.name?n.name+':':'')+n.v+'</text>';
+        return {x,y};
+    }
+    visible.forEach(n=>draw(n,0));
+    $('hufView').innerHTML='<div class="hs-info">Q（千次）：'+(f.qs.length?f.qs.map(n=>n.v).join('、'):'∅')+'</div>'+svg+'</svg>';
+    hlLine('hufCode',f.line);setStatus('hufStatus',f.msg);
+}
+var hufPlayer=new Player({frames:hufFrames(),apply:hufApply});hufPlayer.reset();
+</script>
+<script>
+/* ===== code tabs（pseudocode / C++ / Python 切換）===== */
+function tabShow(groupId, lang, btn) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.ct-btn').forEach(b => b.classList.remove('active'));
+  group.querySelectorAll('.ct-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = group.querySelector(`.ct-panel[data-lang="${lang}"]`);
+  if (panel) panel.classList.add('active');
+}
+
+/* ===== Flashcards engine ===== */
+(function(){
+  if (typeof FLASHCARDS === 'undefined') return;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const grid = document.getElementById('fcGrid');
+  if (!grid) return;
+  const render = cards => {
+    grid.innerHTML = cards.map(c =>
+      `<div class="fc-card"><div class="fc-inner">
+         <div class="fc-face fc-front"><div>${esc(c.front)}</div><div class="fc-hint">CLICK TO FLIP</div></div>
+         <div class="fc-face fc-back">${esc(c.back)}</div>
+       </div></div>`).join('');
+  };
+  render(FLASHCARDS);
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.fc-card');
+    if (card) card.classList.toggle('flipped');
+  });
+  document.getElementById('fcShuffle').addEventListener('click', () => render([...FLASHCARDS].sort(() => Math.random() - .5)));
+  document.getElementById('fcUnflip').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.remove('flipped')));
+  document.getElementById('fcFlipAll').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.add('flipped')));
+})();
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ declare -A TITLES=(
   [sorting]="堆積排序、快速排序與線性時間排序 — Sorting（CLRS 4e Ch 5–9）"
   [structures]="Hash 深化、BST 與紅黑樹 — Structures（CLRS Ch11–13）"
   [dp]="動態規劃 — Dynamic Programming（CLRS 4e Ch 14；KT Ch 6）"
+  [greedy]="貪婪演算法 — Greedy Algorithms（CLRS 4e Ch 15；KT 4.1–4.2）"
   [greedy_amortized]="貪婪演算法與攤還分析 — Greedy \\& Amortized（CLRS Ch15–16）"
   [graphs1]="Disjoint Set 與圖的走訪深化 — Graphs I（CLRS Ch19–20）"
   [graphs2]="MST 與最短路徑 — Graphs II（CLRS Ch21–24）"
@@ -18,7 +19,7 @@ declare -A TITLES=(
 )
 
 pages=("$@")
-[ ${#pages[@]} -eq 0 ] && pages=(foundations analysis sorting structures dp greedy_amortized graphs1 graphs2 np_approx modern advanced)
+[ ${#pages[@]} -eq 0 ] && pages=(foundations analysis sorting structures dp greedy greedy_amortized graphs1 graphs2 np_approx modern advanced)
 
 for p in "${pages[@]}"; do
   tools/build_page.sh "$p.html" "${TITLES[$p]}" "tools/body_$p.html"

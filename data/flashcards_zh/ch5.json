@@ -1,70 +1,66 @@
 [
  {
-  "front": "動態規劃（Dynamic Programming）",
-  "back": "把問題拆成重疊的子問題，每個子問題只解一次並存表，用空間換掉指數級的重複計算。適用條件：最佳子結構＋重疊子問題。"
+  "front": "貪婪選擇性質",
+  "back": "可先做局部最佳選擇，仍存在包含該選擇的全域最佳解。"
  },
  {
-  "front": "最佳子結構（Optimal Substructure）",
-  "back": "問題的最佳解包含其子問題的最佳解。用「剪下貼上」論證：若子解非最佳，替換之會得到更好的總解，矛盾。"
+  "front": "最佳子結構",
+  "back": "貪婪選擇加上剩餘單一子問題的最佳解，可構成原問題最佳解。"
  },
  {
-  "front": "重疊子問題（Overlapping Subproblems）",
-  "back": "naive 遞迴會重複解到同一批子問題：相異子問題總數是多項式，但遞迴樹是指數。DP 的加速空間全在這裡。"
+  "front": "貪婪法與動態規劃",
+  "back": "兩者需要最佳子結構。DP 先解子問題再選擇，貪婪先選擇再解剩餘問題。"
  },
  {
-  "front": "記憶化（Memoization）",
-  "back": "top-down：保留原本的遞迴結構，第一次算完就把答案存進表，之後直接查。只計算真正用到的子問題。"
+  "front": "活動選擇",
+  "back": "半開區間 [sᵢ,fᵢ) 中選最多相容活動，相容若且唯若 sᵢ ≥ fⱼ 或 sⱼ ≥ fᵢ。"
  },
  {
-  "front": "bottom-up 填表",
-  "back": "把子問題按依賴順序（小 → 大）逐一算完存表。無遞迴開銷、順序明確、方便回溯重建解。與 memoization 漸近成本相同。"
+  "front": "最早結束選擇（Theorem 15.1）",
+  "back": "某個最佳解包含最早結束活動，替換原解第一個活動保持相容及數量。"
  },
  {
-  "front": "切桿問題（Rod Cutting）",
-  "back": "rₙ = max(pᵢ + r₍ₙ₋ᵢ₎)。naive 遞迴 2ⁿ 次呼叫；相異子問題僅 n+1 個 → bottom-up Θ(n²)。DP 入門的一維範例。"
+  "front": "RECURSIVE-ACTIVITY-SELECTOR 與 GREEDY-ACTIVITY-SELECTOR",
+  "back": "依結束時間排序，檢查 s[m] ≥ f[k]。已排序 Θ(n)，含排序 O(n lg n)。"
  },
  {
-  "front": "最長共同子序列（LCS）",
-  "back": "c[i][j]：xᵢ=yⱼ 時 ↖+1，否則 max(↑,←)。Θ(mn) 填表；從 c[m][n] 反向回溯重建字串。二維前綴 DP 的招牌。"
+  "front": "領先論證（KT 4.1）",
+  "back": "歸納比較每一步的進度：活動選擇第 r 個貪婪活動結束時間不晚於最佳解第 r 個活動。"
  },
  {
-  "front": "0/1 背包（0/1 Knapsack）",
-  "back": "dp[i][c] = max(不拿 dp[i−1][c]，拿 dp[i−1][c−wᵢ]+vᵢ)。Θ(nW) 為擬多項式：W 是數值，位元長度意義下仍指數。"
+  "front": "交換論證（KT 4.2）",
+  "back": "將最佳解逐步交換成貪婪解且不惡化目標值，例如交換截止時間逆序。"
  },
  {
-  "front": "擬多項式時間（Pseudo-polynomial）",
-  "back": "執行時間對輸入的「數值大小」是多項式，但對「輸入位元長度」是指數。0/1 背包的 Θ(nW) 是典型；與 NP-completeness 的弱 NP-hard 概念相關。"
+  "front": "分數背包與 0/1 背包",
+  "back": "兩者有最佳子結構，密度貪婪適用於分數背包，0/1 背包可能因剩餘容量而失敗。"
  },
  {
-  "front": "區間 DP（Interval DP）",
-  "back": "狀態是連續區間 [i, j]，轉移枚舉分割點；填表按區間長度由小到大。matrix chain（Θ(n³)）與 optimal BST 都是此型。"
+  "front": "前綴碼",
+  "back": "任何碼字皆非其他碼字的前綴，字元位在葉節點，可由左往右唯一解碼。"
  },
  {
-  "front": "矩陣鏈乘法（Matrix-Chain Multiplication）",
-  "back": "m[i][j] = min over k of m[i][k] + m[k+1][j] + p₍ᵢ₋₁₎pₖpⱼ：括號化順序使乘法次數最少。Θ(n³) 區間 DP。"
+  "front": "最佳碼的滿二元樹性質",
+  "back": "正頻率字元的最佳前綴碼樹每個內部節點有兩個子節點，n 個葉與 n−1 個內部節點。"
  },
  {
-  "front": "回溯重建（Solution Reconstruction）",
-  "back": "DP 表存的是最佳「值」；重建解要嘛額外存決策表（s、b 表），要嘛從終點反推「這格是哪個選擇轉移來的」。"
+  "front": "編碼樹成本 B(T)",
+  "back": "字元頻率乘以葉深度再加總，也等於所有內部節點頻率總和。"
  },
  {
-  "front": "剪貼論證（Cut-and-Paste）",
-  "back": "證最佳子結構的標準四步：假設子解非最佳→剪下→貼上更好的→總解變好，矛盾。隱藏前提在「貼上」：子問題彼此獨立、替換後仍合法。"
+  "front": "HUFFMAN(C) 與時間",
+  "back": "以最小優先佇列做 n−1 次最低頻率合併，建樹 O(n lg n)。"
  },
  {
-  "front": "子問題圖（Subproblem Graph）",
-  "back": "子問題當頂點、轉移依賴畫邊。DP 成本 = 頂點數×平均出邊數；bottom-up 填表順序 = 反向拓撲序。判斷複雜度的視覺工具。"
+  "front": "Huffman 貪婪選擇性質（Lemma 15.2）",
+  "back": "某最佳樹中最低頻率兩字元為最深兄弟葉，交換至最深處不增加成本。"
  },
  {
-  "front": "MEMOIZED-CUT-ROD（top-down）",
-  "back": "保留遞迴原形＋查表：r[n] 算過直接回，否則算完存表。每個子問題恰實算一次，Θ(n²) 與 bottom-up 同帳；只算真正用到的格子。"
+  "front": "Huffman 最佳子結構（Lemma 15.3）",
+  "back": "合併 x、y 成 z，展開較小字母表的最佳樹，成本增加 x.freq+y.freq，所得仍最佳。"
  },
  {
-  "front": "Catalan 數與括號化",
-  "back": "n 個矩陣的括號化方式 P(n) = C(n−1) = Ω(4ⁿ/n^1.5)——暴力枚舉指數爆炸，這是 matrix chain 需要 DP 的理由。"
- },
- {
-  "front": "OBST 的 w(i,j)",
-  "back": "w(i,j) = Σp + Σq：把子樹掛到某根下，整棵子樹每個節點深度 +1，期望成本恰增加 w(i,j)。遞迴式 e[i][j] = min(e[i][r−1]+e[r+1][j]) + w(i,j)。"
+  "front": "Huffman 碼的非唯一性",
+  "back": "交換左右子樹或改變頻率平手的選擇，可得到不同但成本相同的最佳碼。"
  }
 ]
