@@ -18,7 +18,7 @@ declare -A TITLES=(
   [greedy_amortized]="貪婪演算法與攤還分析 — Greedy \\& Amortized（CLRS Ch15–16）"
   [graphs1]="Disjoint Set 與圖的走訪深化 — Graphs I（CLRS Ch19–20）"
   [graphs2]="MST 與最短路徑 — Graphs II（CLRS Ch21–24）"
-  [np_approx]="NP-Completeness 與近似演算法 — NP \\& Approximation（CLRS Ch34–35）"
+  [np_approx]="NP 完備與近似演算法 — NP-Completeness \\& Approximation（CLRS 4e Ch 34, 35.1–35.2；KT 8.1–8.3）"
   [modern]="現代主題概覽：ML 演算法與 Metaheuristics — Modern Topics（CLRS Ch33）"
   [advanced]="進階主題（補充）：Augmenting、B-Trees、Fib Heaps、LP、KMP — Advanced（CLRS Ch17–18、29、32）"
 )
