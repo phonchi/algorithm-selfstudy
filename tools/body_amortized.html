@@ -1,0 +1,1097 @@
+<style>
+.am-fig162{font-family:'JetBrains Mono',monospace;font-size:.78rem;width:auto;margin:0 auto;}
+.am-fig162 td,.am-fig162 th{text-align:center;padding:.15rem .45rem;}
+.am-flip{background:#aed6f1;}
+.am-ctab{font-family:'JetBrains Mono',monospace;font-size:.68rem;border-collapse:collapse;margin:.2rem auto;}
+.am-ctab td,.am-ctab th{padding:0 .3rem;line-height:1.25;min-width:1.4em;text-align:center;border:1px solid #e3ddd0;}
+.am-ctab th{background:#f6f1e7;font-weight:600;}
+.am-ctab tr.am-cur td,.am-ctab tr.am-cur th{background:#f9e79f;}
+.am-ctab tr.am-cur td.am-flip{background:#aed6f1;}
+.am-ctab td.am-zero{color:#9a9488;}
+.am-strip{display:flex;justify-content:center;gap:3px;font-family:'JetBrains Mono',monospace;margin:.3rem 0;}
+.am-strip .am-bit{display:flex;flex-direction:column;align-items:center;width:30px;}
+.am-strip .am-box{width:28px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid #c9c2b3;border-radius:4px;background:#fff;}
+.am-strip .am-box.on{background:#aed6f1;border-color:#2874a6;}
+.am-strip .am-lab{font-size:.62rem;color:var(--muted);height:1.3em;}
+.am-strip .am-lab.ptr{color:var(--accent);font-weight:700;}
+.am-card{font-family:'JetBrains Mono',monospace;font-size:.74rem;line-height:1.5;background:#fffdf7;border:1px solid #e3ddd0;border-radius:6px;padding:.35rem .55rem;margin-top:.5rem;overflow-wrap:anywhere;}
+.am-card .sep{border-top:1px solid #e3ddd0;margin-top:.2rem;padding-top:.15rem;}
+.quiz-opt .opt-letter{flex-shrink:0;}
+.am-preset{font-size:.8rem;margin-bottom:.3rem;display:block;}
+.am-legend .lg-swatch{border-radius:3px;}
+.am-legend .lg-line{display:inline-block;width:18px;height:0;border-top:3px solid;}
+.am-legend .lg-line.dash{border-top-style:dashed;}
+</style>
+<nav class="float-nav" id="floatNav"><div class="fn-title">章節導覽</div><a href="#aggregate" data-target="aggregate"><span class="fn-num">01</span><span class="fn-name">16.1 聚集分析</span></a><a href="#accounting" data-target="accounting"><span class="fn-num">02</span><span class="fn-name">16.2 記帳法</span></a><a href="#potential" data-target="potential"><span class="fn-num">03</span><span class="fn-name">16.3 位能法</span></a><a href="#tables" data-target="tables"><span class="fn-num">04</span><span class="fn-name">16.4 動態表格</span></a><a href="#reference" data-target="reference"><span class="fn-num">05</span><span class="fn-name">本章速查表</span></a><a href="#cards" data-target="cards"><span class="fn-num">06</span><span class="fn-name">關鍵詞彙卡</span></a></nav><div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="orange">攤還分析</span></h1><div class="subtitle">第 12 週 — Amortized Analysis（CLRS 4e Ch 16）</div><div class="big-formula">聚集分析｜記帳法｜位能法｜動態表格</div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀（D9）</div><p>一次操作可能很貴，但一整串操作的總成本常常比逐一估計小得多。本頁用堆疊的 MULTIPOP 與二進位計數器練習三種攤還分析方法，再分析會自動擴張的動態表格。動畫右側會標示目前執行的行。</p><div class="sg-links">
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/09_Amortized_Analysis.pdf">講義 PDF</a>
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/09_Amortized_Analysis.ipynb">講義 notebook</a>
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/Ch9.ipynb">練習 Ch9</a>
+<a href="https://github.com/cormen/clrsPython">clrsPython</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#aggregate"><span class="toc-num">01</span>16.1 聚集分析</a><a href="#accounting"><span class="toc-num">02</span>16.2 記帳法</a><a href="#potential"><span class="toc-num">03</span>16.3 位能法</a><a href="#tables"><span class="toc-num">04</span>16.4 動態表格</a><a href="#reference"><span class="toc-num">05</span>本章速查表</a><a href="#cards"><span class="toc-num">06</span>關鍵詞彙卡</a></div></div>
+
+<section id="aggregate"><h2>16.1 聚集分析 <span class="sec-badge">§CLRS 16.1</span></h2>
+<p>單一操作可能很貴，但一整串 $n$ 個操作總共有多貴？攤還分析（amortized analysis）對最差情況的操作序列求每個操作的平均成本，過程不涉及機率。平均情況分析則是對假設的輸入分布取期望值，兩者不同。Python 的 <code>list.append</code> 給的就是攤還意義下的 $O(1)$ 保證。</p>
+<p>聚集分析（aggregate analysis）證明：對所有 $n$，任何 $n$ 個操作的序列在最差情況下總共花 $T(n)$ 時間，因此每個操作的攤還成本是 $T(n)/n$。即使序列中有好幾種操作，它們的攤還成本都一樣；後面的記帳法與位能法則可以給不同操作不同的攤還成本。</p>
+<h3>堆疊操作與圖 16.1</h3>
+<p>10.1.3 節的 PUSH(S, x) 與 POP(S) 都是 $O(1)$，成本各記為 1。新增的 MULTIPOP(S, k) 從頂端移除 $k$ 個物件，堆疊不到 $k$ 個物件時就全部彈出。對有 $s$ 個物件的堆疊，while 迴圈執行 $\min\{s,k\}$ 次，每次在第 2 行呼叫一次 POP，總成本為 $\min\{s,k\}$。</p>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><p>圖 16.1</p><svg viewBox="0 0 360 190" width="100%" style="max-width:420px;display:block;margin:0 auto" role="img" aria-label="圖 16.1"><rect x="40" y="138" width="50" height="22" fill="#fdebd0" stroke="#c39b77"/><text x="65" y="153" text-anchor="middle" font-size="12">47</text><rect x="40" y="116" width="50" height="22" fill="#fdebd0" stroke="#c39b77"/><text x="65" y="131" text-anchor="middle" font-size="12">10</text><rect x="40" y="94" width="50" height="22" fill="#fdebd0" stroke="#c39b77"/><text x="65" y="109" text-anchor="middle" font-size="12">39</text><rect x="40" y="72" width="50" height="22" fill="#fdebd0" stroke="#c39b77"/><text x="65" y="87" text-anchor="middle" font-size="12">6</text><rect x="40" y="50" width="50" height="22" fill="#fdebd0" stroke="#c39b77"/><text x="65" y="65" text-anchor="middle" font-size="12">17</text><rect x="40" y="28" width="50" height="22" fill="#fdebd0" stroke="#c39b77"/><text x="65" y="43" text-anchor="middle" font-size="12">23</text><text x="34" y="43" text-anchor="end" font-size="11" fill="#555">top</text><line x1="36" y1="160" x2="94" y2="160" stroke="#555"/><text x="65" y="182" text-anchor="middle" font-size="12">(a)</text><rect x="155" y="138" width="50" height="22" fill="#fdebd0" stroke="#c39b77"/><text x="180" y="153" text-anchor="middle" font-size="12">47</text><rect x="155" y="116" width="50" height="22" fill="#fdebd0" stroke="#c39b77"/><text x="180" y="131" text-anchor="middle" font-size="12">10</text><text x="149" y="131" text-anchor="end" font-size="11" fill="#555">top</text><line x1="151" y1="160" x2="209" y2="160" stroke="#555"/><text x="180" y="182" text-anchor="middle" font-size="12">(b)</text><line x1="266" y1="160" x2="324" y2="160" stroke="#555"/><text x="295" y="182" text-anchor="middle" font-size="12">(c)</text></svg></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MULTIPOP(S, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">while not STACK-EMPTY(S) and k &gt; 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    POP(S)</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k − 1</span></span></div></div></div>
+<p>(a) 頂端是 23。MULTIPOP(S, 4) 彈出 4 個物件得到 (b)；接著 MULTIPOP(S, 7) 只剩 2 個物件可彈，堆疊清空，得到 (c)。兩次呼叫的成本分別是 4 與 2。</p>
+<h3>粗略的界與聚集分析</h3>
+<p>從空堆疊開始做 $n$ 個 PUSH、POP、MULTIPOP。堆疊最多 $n$ 個物件，一次 MULTIPOP 最差 $O(n)$，逐一估計得到 $O(n^2)$：正確，但不緊。物件必須先被 push 才能被 pop，所以在非空堆疊上呼叫 POP 的次數（包括 MULTIPOP 內的呼叫）不超過 PUSH 的次數，也就不超過 $n$。因此任何 $n$ 個操作的總成本至多 $2n=O(n)$，三種操作的攤還成本都是 $O(n)/n=O(1)$。</p>
+<p>CLRS 的堆疊是 1 起算、容量固定的陣列加上 S.top；Python 用 0 起算的 list，最後一個元素就是頂端，以 <code>append()</code>、<code>pop()</code> 與 list 的真值（空 list 為假）實作。程式只計邏輯上的 push 與 pop，不計 list 本身擴張的成本。最後一段每 4 個操作做一次 MULTIPOP(S, 5)，並逐步檢查累計成本不超過 $2n$。</p>
+<div class="code-tabs" id="ctStack"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctStack','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctStack','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctStack','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">STACK-EMPTY(S)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if S.top == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    return TRUE</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else return FALSE</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">PUSH(S, x)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if S.top == S.size</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    error “overflow”</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else S.top = S.top + 1</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    S[S.top] = x</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">POP(S)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if STACK-EMPTY(S)</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    error “underflow”</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">else S.top = S.top − 1</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    return S[S.top + 1]</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MULTIPOP(S, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">while not STACK-EMPTY(S) and k &gt; 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    POP(S)</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k − 1</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 16.1: stack with MULTIPOP; one unit per elementary push or pop.</span></span>
+<span class="line"><span class="kw">class</span> Stack:</span>
+<span class="line">    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="fn">self</span>):</span>
+<span class="line">        <span class="fn">self</span>.items = []          <span class="com"># top of stack = last item (0-indexed list)</span></span>
+<span class="line">        <span class="fn">self</span>.cost = <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">push</span>(<span class="fn">self</span>, x):           <span class="com"># PUSH(S, x)</span></span>
+<span class="line">        <span class="fn">self</span>.items.append(x)</span>
+<span class="line">        <span class="fn">self</span>.cost += <span class="num">1</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">pop</span>(<span class="fn">self</span>):               <span class="com"># POP(S)</span></span>
+<span class="line">        x = <span class="fn">self</span>.items.pop()</span>
+<span class="line">        <span class="fn">self</span>.cost += <span class="num">1</span></span>
+<span class="line">        <span class="kw">return</span> x</span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">multipop</span>(<span class="fn">self</span>, k):       <span class="com"># MULTIPOP(S, k)</span></span>
+<span class="line">        <span class="kw">while</span> <span class="fn">self</span>.items and k &gt; <span class="num">0</span>:   <span class="com"># line 1: not STACK-EMPTY(S) and k &gt; 0</span></span>
+<span class="line">            <span class="fn">self</span>.pop()                <span class="com"># line 2</span></span>
+<span class="line">            k -= <span class="num">1</span>                    <span class="com"># line 3</span></span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 16.1: (a) top 23, 17, 6, 39, 10, 47 (bottom)</span></span>
+<span class="line">S = Stack()</span>
+<span class="line"><span class="kw">for</span> x in [<span class="num">47</span>, <span class="num">10</span>, <span class="num">39</span>, <span class="num">6</span>, <span class="num">17</span>, <span class="num">23</span>]:</span>
+<span class="line">    S.push(x)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">(a)</span><span class="str">"</span>, S.items[::-<span class="num">1</span>])</span>
+<span class="line">before = S.cost</span>
+<span class="line">S.multipop(<span class="num">4</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">(b)</span><span class="str">"</span>, S.items[::-<span class="num">1</span>], <span class="str">"</span><span class="str">cost</span><span class="str">"</span>, S.cost - before)</span>
+<span class="line">before = S.cost</span>
+<span class="line">S.multipop(<span class="num">7</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">(c)</span><span class="str">"</span>, S.items[::-<span class="num">1</span>], <span class="str">"</span><span class="str">cost</span><span class="str">"</span>, S.cost - before)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># n operations on an empty stack never cost more than 2n</span></span>
+<span class="line">s = Stack()</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> n  total |  n  total</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">17</span>):</span>
+<span class="line">    <span class="kw">if</span> n % <span class="num">4</span>:</span>
+<span class="line">        s.push(n)</span>
+<span class="line">    <span class="kw">else</span>:</span>
+<span class="line">        s.multipop(<span class="num">5</span>)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>n<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>s.cost<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">"</span>, end=<span class="str">"</span><span class="str">\n</span><span class="str">"</span> <span class="kw">if</span> n % <span class="num">2</span> == <span class="num">0</span> <span class="kw">else</span> <span class="str">"</span><span class="str"> | </span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">assert</span> s.cost &lt;= <span class="num">2</span> * n</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>stack.py）</span><pre>(a) [23, 17, 6, 39, 10, 47]
+(b) [10, 47] cost 4
+(c) [] cost 2
+ n  total |  n  total
+ 1      1 |  2      2
+ 3      3 |  4      6
+ 5      7 |  6      8
+ 7      9 |  8     12
+ 9     13 | 10     14
+11     15 | 12     18
+13     19 | 14     20
+15     21 | 16     24</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 16.1: stack with MULTIPOP; one unit per elementary push or pop.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">struct</span> Stack {</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; items;          <span class="com">// top of stack = back()</span></span>
+<span class="line">    <span class="kw">long</span> cost = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">void</span> <span class="fn">push</span>(<span class="kw">int</span> x) { items.push_back(x); cost++; }</span>
+<span class="line">    <span class="kw">int</span> <span class="fn">pop</span>() { <span class="kw">int</span> x = items.back(); items.pop_back(); cost++; <span class="kw">return</span> x; }</span>
+<span class="line">    <span class="kw">void</span> <span class="fn">multipop</span>(<span class="kw">int</span> k) {      <span class="com">// MULTIPOP(S, k)</span></span>
+<span class="line">        <span class="kw">while</span> (!items.empty() &amp;&amp; k &gt; <span class="num">0</span>) {   <span class="com">// line 1</span></span>
+<span class="line">            pop();                          <span class="com">// line 2</span></span>
+<span class="line">            k--;                            <span class="com">// line 3</span></span>
+<span class="line">        }</span>
+<span class="line">    }</span>
+<span class="line">};</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">void</span> <span class="fn">show</span>(<span class="kw">const</span> <span class="kw">char</span>* tag, <span class="kw">const</span> Stack&amp; s) {</span>
+<span class="line">    cout &lt;&lt; tag &lt;&lt; <span class="str">"</span><span class="str"> [</span><span class="str">"</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> j = (<span class="kw">int</span>)s.items.size() - <span class="num">1</span>; j &gt;= <span class="num">0</span>; j--)</span>
+<span class="line">        cout &lt;&lt; s.items[j] &lt;&lt; (j ? <span class="str">"</span><span class="str">, </span><span class="str">"</span> : <span class="str">"</span><span class="str">"</span>);</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">]</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    Stack S;                    <span class="com">// Figure 16.1(a): top 23 ... bottom 47</span></span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> x : {<span class="num">47</span>, <span class="num">10</span>, <span class="num">39</span>, <span class="num">6</span>, <span class="num">17</span>, <span class="num">23</span>}) S.push(x);</span>
+<span class="line">    show(<span class="str">"</span><span class="str">(a)</span><span class="str">"</span>, S); cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    <span class="kw">long</span> before = S.cost;</span>
+<span class="line">    S.multipop(<span class="num">4</span>);</span>
+<span class="line">    show(<span class="str">"</span><span class="str">(b)</span><span class="str">"</span>, S); cout &lt;&lt; <span class="str">"</span><span class="str"> cost </span><span class="str">"</span> &lt;&lt; S.cost - before &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    before = S.cost;</span>
+<span class="line">    S.multipop(<span class="num">7</span>);</span>
+<span class="line">    show(<span class="str">"</span><span class="str">(c)</span><span class="str">"</span>, S); cout &lt;&lt; <span class="str">"</span><span class="str"> cost </span><span class="str">"</span> &lt;&lt; S.cost - before &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line"> </span>
+<span class="line">    Stack s;                    <span class="com">// n operations cost at most 2n</span></span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> n = <span class="num">1</span>; n &lt;= <span class="num">16</span>; n++) {</span>
+<span class="line">        <span class="kw">if</span> (n % <span class="num">4</span>) s.push(n); <span class="kw">else</span> s.multipop(<span class="num">5</span>);</span>
+<span class="line">        <span class="kw">if</span> (s.cost &gt; <span class="num">2</span> * n) { cout &lt;&lt; <span class="str">"</span><span class="str">bound violated</span><span class="str">\n</span><span class="str">"</span>; <span class="kw">return</span> <span class="num">1</span>; }</span>
+<span class="line">        <span class="kw">if</span> (n % <span class="num">4</span> == <span class="num">0</span>) cout &lt;&lt; <span class="str">"</span><span class="str">n = </span><span class="str">"</span> &lt;&lt; n &lt;&lt; <span class="str">"</span><span class="str">: total </span><span class="str">"</span> &lt;&lt; s.cost &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>stack.cpp）</span><pre>(a) [23, 17, 6, 39, 10, 47]
+(b) [10, 47] cost 4
+(c) [] cost 2
+n = 4: total 6
+n = 8: total 12
+n = 12: total 18
+n = 16: total 24</pre></div>
+</div>
+</div>
+<h3>二進位計數器</h3>
+<p>$k$ 位元計數器以陣列 A[0 : k − 1] 表示，A[0] 是最低位，A[k − 1] 是最高位，存放的數為 $x=\sum_{i=0}^{k-1}A[i]\cdot 2^i$，初值為 0。INCREMENT(A, k) 把計數器加 1（模 $2^k$），每翻轉一個位元成本 1。</p>
+<p>第 2–4 行的迴圈每次把位置 $i$ 的 1 變成 0，進位到 $i+1$。迴圈結束時若 $i&lt;k$，A[i] 必為 0，第 6 行把它設成 1；若迴圈以 $i=k$ 結束，代表 $k$ 個位元全由 1 變成 0。單次 INCREMENT 的成本和翻轉的位元數成線性。CLRS 的計數器本來就從 0 起算索引，Python 版本直接傳入位元 list，用 <code>len(A)</code> 取得 $k$，並回傳翻轉次數以便量測。</p>
+<h3>圖 16.2</h3>
+<div class="x-scroll"><table class="cmp-table am-fig162"><tr><th>計數值</th><th>A[7]</th><th>A[6]</th><th>A[5]</th><th>A[4]</th><th>A[3]</th><th>A[2]</th><th>A[1]</th><th>A[0]</th><th>總成本</th></tr><tr><th>0</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="am-flip">0</td><td>0</td></tr><tr><th>1</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="am-flip">0</td><td class="am-flip">1</td><td>1</td></tr><tr><th>2</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="am-flip">0</td><td>3</td></tr><tr><th>3</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="am-flip">0</td><td class="am-flip">1</td><td class="am-flip">1</td><td>4</td></tr><tr><th>4</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td class="am-flip">0</td><td>7</td></tr><tr><th>5</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="am-flip">0</td><td class="am-flip">1</td><td>8</td></tr><tr><th>6</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td class="am-flip">0</td><td>10</td></tr><tr><th>7</th><td>0</td><td>0</td><td>0</td><td>0</td><td class="am-flip">0</td><td class="am-flip">1</td><td class="am-flip">1</td><td class="am-flip">1</td><td>11</td></tr><tr><th>8</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="am-flip">0</td><td>15</td></tr><tr><th>9</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td class="am-flip">0</td><td class="am-flip">1</td><td>16</td></tr><tr><th>10</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td class="am-flip">0</td><td>18</td></tr><tr><th>11</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="am-flip">0</td><td class="am-flip">1</td><td class="am-flip">1</td><td>19</td></tr><tr><th>12</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td class="am-flip">0</td><td>22</td></tr><tr><th>13</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td class="am-flip">0</td><td class="am-flip">1</td><td>23</td></tr><tr><th>14</th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td class="am-flip">0</td><td>25</td></tr><tr><th>15</th><td>0</td><td>0</td><td>0</td><td class="am-flip">0</td><td class="am-flip">1</td><td class="am-flip">1</td><td class="am-flip">1</td><td class="am-flip">1</td><td>26</td></tr><tr><th>16</th><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td class="am-flip">0</td><td>31</td></tr></table></div>
+<p>8 位元計數器由 0 加到 16。藍底是「為了得到下一個值而翻轉」的位元（例如 7 那一列的 A[3..0] 全部翻轉才變成 8），右欄是累計成本：1, 3, 4, 7, 8, 10, 11, 15, 16, 18, 19, 22, 23, 25, 26, 31，始終小於 INCREMENT 次數的兩倍。</p>
+<h3>逐位計算翻轉次數</h3>
+<p>所有位元都是 1 時，單次 INCREMENT 要 $\Theta(k)$，所以粗略估計 $n$ 次為 $O(nk)$。但並非每次都翻轉很多位元：A[0] 每次都翻轉，A[1] 每兩次翻轉一次，A[2] 每四次一次。一般而言，從 0 開始做 $n$ 次 INCREMENT，A[i] 翻轉 $\lfloor n/2^i\rfloor$ 次（$i\ge k$ 的位元不存在，不會翻轉）。</p>
+<div class="x-scroll">$$\sum_{i=0}^{k-1}\left\lfloor\frac{n}{2^i}\right\rfloor<n\sum_{i=0}^{\infty}\frac{1}{2^i}=2n.$$</div>
+<p>所以從 0 開始的 $n$ 次 INCREMENT 最差為 $O(n)$，每次的攤還成本為 $O(1)$。$n=16$ 時 A[0]、A[1]、A[2]、A[3]、A[4] 各翻轉 16、8、4、2、1 次，合計 31。</p>
+<h3>動畫：INCREMENT 與位能</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label class="am-preset">起始值 <select id="cntPreset"><option value="zero">圖 16.2：0 → 16</option><option value="nz">從 10110111 開始</option><option value="wrap">從 11111010 開始（溢位）</option></select></label><div id="cntStrip"></div><div class="x-scroll" id="cntView"></div><div class="legend anim-legend am-legend"><span class="legend-item"><span class="lg-swatch" style="background:#aed6f1;border-color:#2874a6"></span>翻轉的位元（表中：翻轉以到達下一個值）</span><span class="legend-item"><span class="lg-swatch" style="background:#f9e79f;border-color:#d4ac0d"></span>目前這一列</span></div><div class="status-banner" id="cntStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="cntPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="cntPlayer.step()">單步</button><button class="btn btn-reset" onclick="cntPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="cntCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">INCREMENT(A, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">i = 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; k and A[i] == 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    i = i + 1</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">if i &lt; k</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 1</span></span></div><div class="am-card" id="cntInfo"></div></div></div>
+<p>三種起點：圖 16.2 的 0 → 16；從 10110111 開始（$b_0=6$，見 16.3 節的非零起點）；從 11111010 開始，第 6 次呼叫時 11111111 溢位成 00000000，迴圈以 $i=k$ 結束，第 6 行不執行。表中的 Φ 與 $\hat c_i$ 是 16.3 節位能法的記帳，Φ 取 1 的個數。</p>
+<p>程式重算圖 16.2 的累計成本，並逐步檢查總成本等於 $2n$ 減去 $n$ 的二進位中 1 的個數，因而小於 $2n$；最後示範 11111111 加 1 的溢位。</p>
+<div class="code-tabs" id="ctCounter"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctCounter','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctCounter','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctCounter','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">INCREMENT(A, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">i = 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; k and A[i] == 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    i = i + 1</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">if i &lt; k</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 1</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 16.1: INCREMENT on a k-bit counter A[0 : k-1], A[0] = lowest bit.</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">increment</span>(A):</span>
+<span class="line">    <span class="str">"""Add 1 modulo 2**k; return the number of bits flipped."""</span></span>
+<span class="line">    k = <span class="fn">len</span>(A)</span>
+<span class="line">    i = <span class="num">0</span>                            <span class="com"># line 1</span></span>
+<span class="line">    <span class="kw">while</span> i &lt; k and A[i] == <span class="num">1</span>:       <span class="com"># line 2</span></span>
+<span class="line">        A[i] = <span class="num">0</span>                     <span class="com"># line 3</span></span>
+<span class="line">        i += <span class="num">1</span>                       <span class="com"># line 4</span></span>
+<span class="line">    <span class="kw">if</span> i &lt; k:                        <span class="com"># line 5</span></span>
+<span class="line">        A[i] = <span class="num">1</span>                     <span class="com"># line 6</span></span>
+<span class="line">        <span class="kw">return</span> i + <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> i                         <span class="com"># i == k: all k bits were reset</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">bits</span>(A):                         <span class="com"># print A[k-1] ... A[0], like Figure 16.2</span></span>
+<span class="line">    <span class="kw">return</span> <span class="str">"</span><span class="str">"</span>.join(<span class="fn">map</span>(<span class="fn">str</span>, <span class="fn">reversed</span>(A)))</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 16.2: 8-bit counter from 0 to 16, running total cost</span></span>
+<span class="line">A = [<span class="num">0</span>] * <span class="num">8</span></span>
+<span class="line">total = <span class="num">0</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> value  A[7..0]   total</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span><span class="num">0</span><span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">  </span><span class="str">{</span>bits(A)<span class="str">}</span><span class="str">  </span><span class="str">{</span>total<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">17</span>):</span>
+<span class="line">    total += increment(A)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>n<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">  </span><span class="str">{</span>bits(A)<span class="str">}</span><span class="str">  </span><span class="str">{</span>total<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">assert</span> total == <span class="num">2</span> * n - n.bit_count() &lt; <span class="num">2</span> * n</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># bit A[i] flips floor(n / 2^i) times</span></span>
+<span class="line">n = <span class="num">16</span></span>
+<span class="line"><span class="fn">print</span>([n // <span class="num">2</span>**i <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">8</span>)], <span class="str">"</span><span class="str">sum =</span><span class="str">"</span>, <span class="fn">sum</span>(n // <span class="num">2</span>**i <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">8</span>)))</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Overflow: 11111111 + 1 resets all k bits and line 6 is skipped</span></span>
+<span class="line">A = [<span class="num">1</span>] * <span class="num">8</span></span>
+<span class="line"><span class="fn">print</span>(bits(A), <span class="str">"</span><span class="str">-&gt;</span><span class="str">"</span>, end=<span class="str">"</span><span class="str"> </span><span class="str">"</span>)</span>
+<span class="line">c = increment(A)</span>
+<span class="line"><span class="fn">print</span>(bits(A), <span class="str">"</span><span class="str">flips</span><span class="str">"</span>, c)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>counter.py）</span><pre> value  A[7..0]   total
+     0  00000000       0
+     1  00000001       1
+     2  00000010       3
+     3  00000011       4
+     4  00000100       7
+     5  00000101       8
+     6  00000110      10
+     7  00000111      11
+     8  00001000      15
+     9  00001001      16
+    10  00001010      18
+    11  00001011      19
+    12  00001100      22
+    13  00001101      23
+    14  00001110      25
+    15  00001111      26
+    16  00010000      31
+[16, 8, 4, 2, 1, 0, 0, 0] sum = 31
+11111111 -&gt; 00000000 flips 8</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 16.1: INCREMENT on a k-bit counter A[0 : k-1], A[0] = lowest bit.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">increment</span>(vector&lt;<span class="kw">int</span>&gt;&amp; A) {      <span class="com">// returns the number of bits flipped</span></span>
+<span class="line">    <span class="kw">int</span> k = A.size();</span>
+<span class="line">    <span class="kw">int</span> i = <span class="num">0</span>;                       <span class="com">// line 1</span></span>
+<span class="line">    <span class="kw">while</span> (i &lt; k &amp;&amp; A[i] == <span class="num">1</span>) {     <span class="com">// line 2</span></span>
+<span class="line">        A[i] = <span class="num">0</span>;                    <span class="com">// line 3</span></span>
+<span class="line">        i++;                         <span class="com">// line 4</span></span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">if</span> (i &lt; k) {                     <span class="com">// line 5</span></span>
+<span class="line">        A[i] = <span class="num">1</span>;                    <span class="com">// line 6</span></span>
+<span class="line">        <span class="kw">return</span> i + <span class="num">1</span>;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> i;                        <span class="com">// i == k: all bits reset</span></span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">void</span> <span class="fn">bits</span>(<span class="kw">const</span> vector&lt;<span class="kw">int</span>&gt;&amp; A) {</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> j = A.size() - <span class="num">1</span>; j &gt;= <span class="num">0</span>; j--) cout &lt;&lt; A[j];</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; A(<span class="num">8</span>, <span class="num">0</span>);             <span class="com">// Figure 16.2</span></span>
+<span class="line">    <span class="kw">int</span> total = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> n = <span class="num">0</span>; n &lt;= <span class="num">16</span>; n++) {</span>
+<span class="line">        <span class="kw">if</span> (n) total += increment(A);</span>
+<span class="line">        cout &lt;&lt; (n &lt; <span class="num">10</span> ? <span class="str">"</span><span class="str"> </span><span class="str">"</span> : <span class="str">"</span><span class="str">"</span>) &lt;&lt; n &lt;&lt; <span class="str">"</span><span class="str">  </span><span class="str">"</span>;</span>
+<span class="line">        bits(A);</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">  </span><span class="str">"</span> &lt;&lt; total &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">        <span class="kw">if</span> (n &amp;&amp; total &gt;= <span class="num">2</span> * n) { cout &lt;&lt; <span class="str">"</span><span class="str">bound violated</span><span class="str">\n</span><span class="str">"</span>; <span class="kw">return</span> <span class="num">1</span>; }</span>
+<span class="line">    }</span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; F(<span class="num">8</span>, <span class="num">1</span>);             <span class="com">// 11111111 -&gt; 00000000</span></span>
+<span class="line">    <span class="kw">int</span> c = increment(F);</span>
+<span class="line">    bits(F); cout &lt;&lt; <span class="str">"</span><span class="str"> after overflow, flips </span><span class="str">"</span> &lt;&lt; c &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>counter.cpp）</span><pre> 0  00000000  0
+ 1  00000001  1
+ 2  00000010  3
+ 3  00000011  4
+ 4  00000100  7
+ 5  00000101  8
+ 6  00000110  10
+ 7  00000111  11
+ 8  00001000  15
+ 9  00001001  16
+10  00001010  18
+11  00001011  19
+12  00001100  22
+13  00001101  23
+14  00001110  25
+15  00001111  26
+16  00010000  31
+00000000 after overflow, flips 8</pre></div>
+</div>
+</div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p>Exercise 16.1-2：若計數器也支援 DECREMENT，攤還的 $O(1)$ 就不成立。計數器在 $2^{k-1}-1$（011…1）與 $2^{k-1}$（100…0）之間來回時，每次 INCREMENT 或 DECREMENT 都翻轉全部 $k$ 個位元。先用 $2^{k-1}-1$ 次 INCREMENT 走到這個邊界，之後一長串交替的操作每次都要 $\Theta(k)$，$n$ 個操作可以花到 $\Theta(nk)$。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>有人說：「<code>list.append</code> 的攤還成本是 $O(1)$，表示在隨機輸入下平均 $O(1)$，但最差的操作序列仍可能花 $\Theta(n^2)$。」錯在哪裡？</p><div class="quiz-options" id="ag1Options"><div class="quiz-opt" data-correct="false" data-fb="擴張的那一次仍要 Θ(n)；攤還分析界定的是整串操作的平均，不是每一次。" onclick="quizCheck('ag1',this)"><span class="opt-letter">(A)</span><span class="opt-text">攤還分析保證每一次 append 都是最差 $O(1)$</span></div><div class="quiz-opt" data-correct="true" data-fb="攤還分析不用機率：任何 n 次 append 的序列總共 O(n)，平均每次 O(1)。" onclick="quizCheck('ag1',this)"><span class="opt-letter">(B)</span><span class="opt-text">攤還分析不涉及機率，它界定任何最差序列中每個操作的平均成本，所以 $n$ 次 append 總共 $O(n)$</span></div><div class="quiz-opt" data-correct="false" data-fb="幾何擴張很少搬移，搬移的工作分攤到許多次插入。" onclick="quizCheck('ag1',this)"><span class="opt-letter">(C)</span><span class="opt-text">append 的攤還成本其實是 $\Theta(n)$，因為每次擴張都要複製全部元素</span></div></div><div class="quiz-feedback" id="ag1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>8 位元計數器從 0 開始呼叫 INCREMENT 16 次，總共翻轉幾個位元？</p><div class="quiz-options" id="ag2Options"><div class="quiz-opt" data-correct="false" data-fb="光是 A[0] 就翻轉 16 次，較高位元還要再加 15 次。" onclick="quizCheck('ag2',this)"><span class="opt-letter">(A)</span><span class="opt-text">16</span></div><div class="quiz-opt" data-correct="true" data-fb="A[i] 翻轉 ⌊16/2ⁱ⌋ 次：16 + 8 + 4 + 2 + 1 = 31，對應圖 16.2 最後一列。" onclick="quizCheck('ag2',this)"><span class="opt-letter">(B)</span><span class="opt-text">31</span></div><div class="quiz-opt" data-correct="false" data-fb="總數嚴格小於 2n = 32。" onclick="quizCheck('ag2',this)"><span class="opt-letter">(C)</span><span class="opt-text">32</span></div><div class="quiz-opt" data-correct="false" data-fb="128 = 16 · 8 是 O(nk) 的粗略上界，不是實際值。" onclick="quizCheck('ag2',this)"><span class="opt-letter">(D)</span><span class="opt-text">128</span></div></div><div class="quiz-feedback" id="ag2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>從空堆疊開始做 $n$ 個 PUSH、POP、MULTIPOP。為什麼總成本是 $O(n)$ 而不是 $O(n^2)$？</p><div class="quiz-options" id="ag3Options"><div class="quiz-opt" data-correct="false" data-fb="一次 MULTIPOP 可以彈出 Θ(n) 個物件，單次成本並非常數。" onclick="quizCheck('ag3',this)"><span class="opt-letter">(A)</span><span class="opt-text">每次 MULTIPOP 至多彈出常數個物件</span></div><div class="quiz-opt" data-correct="true" data-fb="每個物件至多被 pop 一次，pop 總數 ≤ push 總數 ≤ n，總成本 ≤ 2n。" onclick="quizCheck('ag3',this)"><span class="opt-letter">(B)</span><span class="opt-text">物件要先 push 才能 pop，所有 POP（含 MULTIPOP 內的）次數不超過 PUSH 次數</span></div><div class="quiz-opt" data-correct="false" data-fb="序列可以有很多次 MULTIPOP，只是它們加起來彈不了太多物件。" onclick="quizCheck('ag3',this)"><span class="opt-letter">(C)</span><span class="opt-text">序列中至多只能有一次 MULTIPOP</span></div></div><div class="quiz-feedback" id="ag3Feedback"></div></div>
+</section>
+
+<section id="accounting"><h2>16.2 記帳法 <span class="sec-badge">§CLRS 16.2</span></h2>
+<p>記帳法（accounting method）給每個操作一個收費，就是它的攤還成本 $\hat c_i$，可以比實際成本 $c_i$ 多或少。收費超過實際成本的部分，以信用（credit）存放在資料結構中特定的物件上，之後用來支付收費低於實際成本的操作。不同操作可以有不同的攤還成本，這是記帳法和聚集分析不同的地方。</p>
+<p>要用攤還成本證明平均成本小，總攤還成本必須是總實際成本的上界，而且對所有操作序列都成立：</p>
+<div class="x-scroll">$$\sum_{i=1}^{n}\hat c_i\;\ge\;\sum_{i=1}^{n}c_i\tag{16.1}$$</div>
+<p>資料結構中的總信用是總攤還成本減去總實際成本，即 $\sum\hat c_i-\sum c_i$，由 (16.1)，它在任何時刻都不可為負。若允許信用變成負的（早先少收、答應以後補），那一刻為止的總攤還成本就不再是總實際成本的上界。收費只是分析工具，不必、也不應該出現在程式碼裡。</p>
+<h3>堆疊：先付 pop 的錢</h3>
+<div class="x-scroll"><table class="cmp-table"><tr><th>操作</th><th>實際成本</th><th>攤還成本</th></tr><tr><td>PUSH</td><td>1</td><td>2</td></tr><tr><td>POP</td><td>1</td><td>0</td></tr><tr><td>MULTIPOP</td><td>$\min\{s,k\}$</td><td>0</td></tr></table></div>
+<p>以 1 元代表一單位成本。每 push 一個物件收 2 元：1 元支付這次 push，另 1 元放在該物件上當信用，所以任何時刻堆疊中的每個物件都帶著 1 元。POP 不收費，用被彈出物件上的 1 元支付；MULTIPOP 只是重複的 POP，彈出 $k'$ 個物件就由這 $k'$ 個物件上的錢支付。物件數不會是負的，信用也就永遠不為負。因此任何 $n$ 個操作的總攤還成本是總實際成本的上界，前者為 $O(n)$，後者也是。</p>
+<h3>計數器：先付歸零的錢</h3>
+<p>把一個 0 位元設成 1 收 2 元：1 元支付這次設定，1 元留在該位元上，等它日後被歸零時使用。任何時刻每個 1 位元都帶有 1 元，所以歸零可以看成不花錢。INCREMENT 在 while 迴圈中的歸零由各位元上的錢支付，第 6 行至多設定一個位元，所以每次 INCREMENT 的攤還成本至多 2 元。1 位元的個數不會為負，信用一直不為負，$n$ 次 INCREMENT 的總攤還成本 $O(n)$ 是總實際成本的上界。</p>
+<p>程式逐步檢查兩個不變式：堆疊的信用恰等於物件數，計數器的信用恰等於 1 的個數。4 位元計數器做 16 次會繞回 0000，溢位那次沒有設定任何位元，收費為 0。</p>
+<div class="code-tabs" id="ctAccount"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctAccount','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctAccount','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctAccount','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MULTIPOP(S, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">while not STACK-EMPTY(S) and k &gt; 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    POP(S)</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k − 1</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">INCREMENT(A, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">i = 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; k and A[i] == 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    i = i + 1</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">if i &lt; k</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 1</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 16.2: accounting method. Credit = total charge - total actual cost.</span></span>
+<span class="line"><span class="kw">class</span> Stack:</span>
+<span class="line">    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="fn">self</span>):</span>
+<span class="line">        <span class="fn">self</span>.items, <span class="fn">self</span>.cost = [], <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">push</span>(<span class="fn">self</span>, x):</span>
+<span class="line">        <span class="fn">self</span>.items.append(x)</span>
+<span class="line">        <span class="fn">self</span>.cost += <span class="num">1</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">pop</span>(<span class="fn">self</span>):</span>
+<span class="line">        <span class="fn">self</span>.cost += <span class="num">1</span></span>
+<span class="line">        <span class="kw">return</span> <span class="fn">self</span>.items.pop()</span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">multipop</span>(<span class="fn">self</span>, k):</span>
+<span class="line">        <span class="kw">while</span> <span class="fn">self</span>.items and k &gt; <span class="num">0</span>:</span>
+<span class="line">            <span class="fn">self</span>.pop()</span>
+<span class="line">            k -= <span class="num">1</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">increment</span>(A):</span>
+<span class="line">    i = <span class="num">0</span></span>
+<span class="line">    <span class="kw">while</span> i &lt; <span class="fn">len</span>(A) and A[i] == <span class="num">1</span>:</span>
+<span class="line">        A[i] = <span class="num">0</span></span>
+<span class="line">        i += <span class="num">1</span></span>
+<span class="line">    <span class="kw">if</span> i &lt; <span class="fn">len</span>(A):</span>
+<span class="line">        A[i] = <span class="num">1</span></span>
+<span class="line">        <span class="kw">return</span> i + <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> i</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Stack: charge PUSH 2, POP 0, MULTIPOP 0; every object carries 1 credit.</span></span>
+<span class="line">s = Stack()</span>
+<span class="line">credit = <span class="num">0</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> n  op         cost  credit  objects</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">13</span>):</span>
+<span class="line">    before = s.cost</span>
+<span class="line">    <span class="kw">if</span> n % <span class="num">4</span>:</span>
+<span class="line">        s.push(n)</span>
+<span class="line">        op, charge = <span class="str">"</span><span class="str">PUSH</span><span class="str">"</span>, <span class="num">2</span></span>
+<span class="line">    <span class="kw">else</span>:</span>
+<span class="line">        s.multipop(<span class="num">5</span>)</span>
+<span class="line">        op, charge = <span class="str">"</span><span class="str">MULTIPOP(5)</span><span class="str">"</span>, <span class="num">0</span></span>
+<span class="line">    credit += charge - (s.cost - before)</span>
+<span class="line">    <span class="kw">assert</span> credit == <span class="fn">len</span>(s.items) &gt;= <span class="num">0</span>          <span class="com"># inequality (16.1)</span></span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>n<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str">  </span><span class="str">{</span>op<span class="str">:</span><span class="str">11</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>s.cost - before<span class="str">:</span><span class="str">3</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>credit<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="fn">len</span>(s.items)<span class="str">:</span><span class="str">7</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Counter: charge 2 when a 0-bit is set to 1; every 1-bit carries 1 credit.</span></span>
+<span class="line">A = [<span class="num">0</span>] * <span class="num">4</span></span>
+<span class="line">credit = <span class="num">0</span></span>
+<span class="line"><span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">17</span>):                          <span class="com"># 16 calls: wraps to 0000</span></span>
+<span class="line">    cost = increment(A)</span>
+<span class="line">    charge = <span class="num">2</span> <span class="kw">if</span> <span class="fn">any</span>(A) <span class="kw">else</span> <span class="num">0</span>                 <span class="com"># no bit is set on overflow</span></span>
+<span class="line">    credit += charge - cost</span>
+<span class="line">    <span class="kw">assert</span> credit == <span class="fn">sum</span>(A) &gt;= <span class="num">0</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">credit after 16 increments of a 4-bit counter:</span><span class="str">"</span>, credit)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>accounting.py）</span><pre> n  op         cost  credit  objects
+ 1  PUSH          1      1       1
+ 2  PUSH          1      2       2
+ 3  PUSH          1      3       3
+ 4  MULTIPOP(5)   3      0       0
+ 5  PUSH          1      1       1
+ 6  PUSH          1      2       2
+ 7  PUSH          1      3       3
+ 8  MULTIPOP(5)   3      0       0
+ 9  PUSH          1      1       1
+10  PUSH          1      2       2
+11  PUSH          1      3       3
+12  MULTIPOP(5)   3      0       0
+credit after 16 increments of a 4-bit counter: 0</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 16.2: accounting method; credit = total charge - total actual cost.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">increment</span>(vector&lt;<span class="kw">int</span>&gt;&amp; A) {</span>
+<span class="line">    <span class="kw">int</span> k = A.size(), i = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">while</span> (i &lt; k &amp;&amp; A[i] == <span class="num">1</span>) { A[i] = <span class="num">0</span>; i++; }</span>
+<span class="line">    <span class="kw">if</span> (i &lt; k) { A[i] = <span class="num">1</span>; <span class="kw">return</span> i + <span class="num">1</span>; }</span>
+<span class="line">    <span class="kw">return</span> i;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="com">// Stack: PUSH charged 2, MULTIPOP charged 0</span></span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; S;</span>
+<span class="line">    <span class="kw">int</span> credit = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> n = <span class="num">1</span>; n &lt;= <span class="num">12</span>; n++) {</span>
+<span class="line">        <span class="kw">int</span> cost, charge;</span>
+<span class="line">        <span class="kw">if</span> (n % <span class="num">4</span>) { S.push_back(n); cost = <span class="num">1</span>; charge = <span class="num">2</span>; }</span>
+<span class="line">        <span class="kw">else</span> {</span>
+<span class="line">            cost = <span class="num">0</span>;</span>
+<span class="line">            <span class="kw">for</span> (<span class="kw">int</span> k = <span class="num">5</span>; !S.empty() &amp;&amp; k &gt; <span class="num">0</span>; k--) { S.pop_back(); cost++; }</span>
+<span class="line">            charge = <span class="num">0</span>;</span>
+<span class="line">        }</span>
+<span class="line">        credit += charge - cost;</span>
+<span class="line">        <span class="kw">if</span> (credit != (<span class="kw">int</span>)S.size()) { cout &lt;&lt; <span class="str">"</span><span class="str">mismatch</span><span class="str">\n</span><span class="str">"</span>; <span class="kw">return</span> <span class="num">1</span>; }</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">n = </span><span class="str">"</span> &lt;&lt; n &lt;&lt; (n % <span class="num">4</span> ? <span class="str">"</span><span class="str">  PUSH        </span><span class="str">"</span> : <span class="str">"</span><span class="str">  MULTIPOP(5) </span><span class="str">"</span>)</span>
+<span class="line">             &lt;&lt; <span class="str">"</span><span class="str">cost </span><span class="str">"</span> &lt;&lt; cost &lt;&lt; <span class="str">"</span><span class="str">  credit </span><span class="str">"</span> &lt;&lt; credit &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="com">// Counter: charge 2 when a bit is set to 1</span></span>
+<span class="line">    vector&lt;<span class="kw">int</span>&gt; A(<span class="num">4</span>, <span class="num">0</span>);</span>
+<span class="line">    credit = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> n = <span class="num">1</span>; n &lt;= <span class="num">16</span>; n++) {</span>
+<span class="line">        <span class="kw">int</span> cost = increment(A), ones = <span class="num">0</span>;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> b : A) ones += b;</span>
+<span class="line">        credit += (ones ? <span class="num">2</span> : <span class="num">0</span>) - cost;</span>
+<span class="line">        <span class="kw">if</span> (credit != ones || credit &lt; <span class="num">0</span>) { cout &lt;&lt; <span class="str">"</span><span class="str">mismatch</span><span class="str">\n</span><span class="str">"</span>; <span class="kw">return</span> <span class="num">1</span>; }</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">credit after 16 increments of a 4-bit counter: </span><span class="str">"</span> &lt;&lt; credit &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>accounting.cpp）</span><pre>n = 1  PUSH        cost 1  credit 1
+n = 2  PUSH        cost 1  credit 2
+n = 3  PUSH        cost 1  credit 3
+n = 4  MULTIPOP(5) cost 3  credit 0
+n = 5  PUSH        cost 1  credit 1
+n = 6  PUSH        cost 1  credit 2
+n = 7  PUSH        cost 1  credit 3
+n = 8  MULTIPOP(5) cost 3  credit 0
+n = 9  PUSH        cost 1  credit 1
+n = 10  PUSH        cost 1  credit 2
+n = 11  PUSH        cost 1  credit 3
+n = 12  MULTIPOP(5) cost 3  credit 0
+credit after 16 increments of a 4-bit counter: 0</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>有人對堆疊收費：PUSH 收 1、POP 收 1、MULTIPOP 收 0。這個記帳論證錯在哪裡？</p><div class="quiz-options" id="ac1Options"><div class="quiz-opt" data-correct="false" data-fb="記帳法允許不同操作收不同的費用；要求一律相同的是聚集分析。" onclick="quizCheck('ac1',this)"><span class="opt-letter">(A)</span><span class="opt-text">記帳法要求每種操作的攤還成本相同</span></div><div class="quiz-opt" data-correct="true" data-fb="PUSH 收 1 沒有留下信用，接著 MULTIPOP(S, 1) 實際成本 1、收費 0，總信用變成 −1，違反 (16.1)。" onclick="quizCheck('ac1',this)"><span class="opt-letter">(B)</span><span class="opt-text">PUSH 之後做 MULTIPOP(S, 1)，總信用會變成負的</span></div><div class="quiz-opt" data-correct="false" data-fb="CLRS 的合法收費正是 PUSH 2、POP 0、MULTIPOP 0。" onclick="quizCheck('ac1',this)"><span class="opt-letter">(C)</span><span class="opt-text">MULTIPOP 在任何合法的記帳中都不能收 0</span></div></div><div class="quiz-feedback" id="ac1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>計數器的記帳中，為什麼每次 INCREMENT 的攤還成本至多 2 元？</p><div class="quiz-options" id="ac2Options"><div class="quiz-opt" data-correct="true" data-fb="歸零由 1 位元上的信用支付，只有第 6 行的設定要付 2 元，而它至多執行一次。" onclick="quizCheck('ac2',this)"><span class="opt-letter">(A)</span><span class="opt-text">歸零已由位元上的信用預付，而每次至多設定一個位元</span></div><div class="quiz-opt" data-correct="false" data-fb="INCREMENT 可以把很多位元歸零，例如 0111 → 1000。" onclick="quizCheck('ac2',this)"><span class="opt-letter">(B)</span><span class="opt-text">每次 INCREMENT 至多翻轉兩個位元</span></div><div class="quiz-opt" data-correct="false" data-fb="信用存在每個 1 位元上，和最高位無關。" onclick="quizCheck('ac2',this)"><span class="opt-letter">(C)</span><span class="opt-text">只有最高位元需要信用</span></div></div><div class="quiz-feedback" id="ac2Feedback"></div></div>
+</section>
+
+<section id="potential"><h2>16.3 位能法 <span class="sec-badge">§CLRS 16.3</span></h2>
+<p>位能法（potential method）不把預付的工作存在個別物件上，而是看成整個資料結構的「位能」，可以釋放出來支付之後的操作。從初始資料結構 $D_0$ 開始做 $n$ 個操作：$c_i$ 是第 $i$ 個操作的實際成本，$D_i$ 是對 $D_{i-1}$ 做第 $i$ 個操作後得到的資料結構。位能函數 Φ 把每個 $D_i$ 對應到一個實數 $\Phi(D_i)$。第 $i$ 個操作相對於 Φ 的攤還成本定義為</p>
+<div class="x-scroll">$$\hat c_i=c_i+\Phi(D_i)-\Phi(D_{i-1})\tag{16.2}$$</div>
+<p>也就是實際成本加上位能的變化。位能增加代表這次多收費、把錢存起來；位能減少代表少收費，由釋出的位能支付實際成本。$n$ 個操作的總攤還成本中，中間的位能項兩兩抵消（望遠鏡和）：</p>
+<div class="x-scroll">$$\begin{aligned}\sum_{i=1}^{n}\hat c_i&=\sum_{i=1}^{n}\bigl(c_i+\Phi(D_i)-\Phi(D_{i-1})\bigr)\\&=\sum_{i=1}^{n}c_i+\Phi(D_n)-\Phi(D_0)\end{aligned}\tag{16.3}$$</div>
+<p>若 $\Phi(D_n)\ge\Phi(D_0)$，總攤還成本就是總實際成本的上界。實務上不知道會做幾個操作，所以要求對所有 $i$ 都有 $\Phi(D_i)\ge\Phi(D_0)$，就像記帳法一樣保證已經預付。最簡單的做法是令 $\Phi(D_0)=0$，再證明 $\Phi(D_i)\ge 0$。不同的位能函數可能給出不同的攤還成本，只要滿足這個條件都是合法的上界。</p>
+<h3>堆疊：Φ = 物件數</h3>
+<p>空堆疊的 $\Phi(D_0)=0$，物件數不會是負的，所以 $\Phi(D_i)\ge 0=\Phi(D_0)$。對有 $s$ 個物件的堆疊，令 $k'=\min\{s,k\}$：</p>
+<div class="x-scroll"><table class="cmp-table"><tr><th>操作</th><th>$c_i$</th><th>$\Phi(D_i)-\Phi(D_{i-1})$</th><th>$\hat c_i$</th></tr><tr><td>PUSH</td><td>1</td><td>$(s+1)-s=1$</td><td>2</td></tr><tr><td>POP</td><td>1</td><td>$-1$</td><td>0</td></tr><tr><td>MULTIPOP(S, k)</td><td>$k'$</td><td>$-k'$</td><td>0</td></tr></table></div>
+<p>三種操作的攤還成本都是 $O(1)$，又 $\Phi(D_i)\ge\Phi(D_0)$，所以 $n$ 個操作的總實際成本最差為 $O(n)$。</p>
+<h3>計數器：Φ = 1 的個數</h3>
+<p>令 $b_i$ 為第 $i$ 次 INCREMENT 之後 1 位元的個數，取 $\Phi(D_i)=b_i$。設第 $i$ 次操作把 $t_i$ 個位元歸零，它至多再設定一個位元，所以 $c_i\le t_i+1$。若 $b_i=0$，這次把 $k$ 個位元全部歸零，$b_{i-1}=t_i=k$；若 $b_i&gt;0$，則 $b_i=b_{i-1}-t_i+1$。兩種情況都有 $b_i\le b_{i-1}-t_i+1$，因此</p>
+<div class="x-scroll">$$\hat c_i=c_i+\Phi(D_i)-\Phi(D_{i-1})\le(t_i+1)+(1-t_i)=2.$$</div>
+<p>計數器從 0 開始時 $\Phi(D_0)=0$，而 $\Phi(D_i)\ge 0$，所以 $n$ 次 INCREMENT 的總實際成本最差為 $O(n)$。</p>
+<h3>從非零值開始</h3>
+<p>位能法也能處理不從 0 開始的計數器。設一開始有 $b_0$ 個 1，$n$ 次之後有 $b_n$ 個 1，$0\le b_0,b_n\le k$。把 (16.3) 改寫成 $\sum_{i=1}^{n}c_i=\sum_{i=1}^{n}\hat c_i-\Phi(D_n)+\Phi(D_0)$，再用 $\hat c_i\le 2$：</p>
+<div class="x-scroll">$$\sum_{i=1}^{n}c_i\le\sum_{i=1}^{n}2-b_n+b_0=2n-b_n+b_0.$$</div>
+<p>因為 $b_0\le k$，只要 $k=O(n)$，也就是至少做 $n=\Omega(k)$ 次 INCREMENT，不論初值為何，總實際成本都是 $O(n)$。16.1 節動畫的「從 10110111 開始」：$b_0=6$，16 次後是 11000111，$b_{16}=5$，$\sum c_i=33=2\cdot 16-5+6$，比 $2n=32$ 多出的部分來自初始位能。「從 11111010 開始」在溢位那次 $\hat c_i=8-8=0$，最後是 00001010，$\sum c_i=34&lt;2\cdot 16-2+6=36$。</p>
+<p>程式先對一串堆疊操作列出 $c_i$、Φ 與 $\hat c_i$，驗證 (16.3)；再對計數器的三個起點檢查 $\hat c_i\le 2$ 與上面的界。</p>
+<div class="code-tabs" id="ctPotential"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctPotential','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctPotential','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctPotential','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">MULTIPOP(S, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">while not STACK-EMPTY(S) and k &gt; 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    POP(S)</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k − 1</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">INCREMENT(A, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">i = 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; k and A[i] == 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    i = i + 1</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">if i &lt; k</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 1</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 16.3: potential method, c_hat_i = c_i + Phi(D_i) - Phi(D_{i-1})  (16.2)</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">increment</span>(A):</span>
+<span class="line">    i = <span class="num">0</span></span>
+<span class="line">    <span class="kw">while</span> i &lt; <span class="fn">len</span>(A) and A[i] == <span class="num">1</span>:</span>
+<span class="line">        A[i] = <span class="num">0</span></span>
+<span class="line">        i += <span class="num">1</span></span>
+<span class="line">    <span class="kw">if</span> i &lt; <span class="fn">len</span>(A):</span>
+<span class="line">        A[i] = <span class="num">1</span></span>
+<span class="line">        <span class="kw">return</span> i + <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> i</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Stack: Phi = number of objects</span></span>
+<span class="line">stack = []</span>
+<span class="line">ops = [(<span class="str">"</span><span class="str">PUSH</span><span class="str">"</span>, <span class="num">1</span>), (<span class="str">"</span><span class="str">PUSH</span><span class="str">"</span>, <span class="num">1</span>), (<span class="str">"</span><span class="str">PUSH</span><span class="str">"</span>, <span class="num">1</span>), (<span class="str">"</span><span class="str">POP</span><span class="str">"</span>, <span class="num">1</span>),</span>
+<span class="line">       (<span class="str">"</span><span class="str">PUSH</span><span class="str">"</span>, <span class="num">1</span>), (<span class="str">"</span><span class="str">MULTIPOP</span><span class="str">"</span>, <span class="num">4</span>), (<span class="str">"</span><span class="str">PUSH</span><span class="str">"</span>, <span class="num">1</span>)]</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> i  op           c  Phi  c_hat</span><span class="str">"</span>)</span>
+<span class="line">total_c = total_hat = <span class="num">0</span></span>
+<span class="line"><span class="kw">for</span> i, (op, k) in <span class="fn">enumerate</span>(ops, <span class="num">1</span>):</span>
+<span class="line">    phi_old = <span class="fn">len</span>(stack)</span>
+<span class="line">    <span class="kw">if</span> op == <span class="str">"</span><span class="str">PUSH</span><span class="str">"</span>:</span>
+<span class="line">        stack.append(i)</span>
+<span class="line">        c = <span class="num">1</span></span>
+<span class="line">    <span class="kw">else</span>:                                  <span class="com"># POP is MULTIPOP(S, 1)</span></span>
+<span class="line">        c = <span class="fn">min</span>(<span class="fn">len</span>(stack), k)</span>
+<span class="line">        <span class="kw">del</span> stack[<span class="fn">len</span>(stack) - c:]</span>
+<span class="line">    phi = <span class="fn">len</span>(stack)</span>
+<span class="line">    c_hat = c + phi - phi_old</span>
+<span class="line">    total_c, total_hat = total_c + c, total_hat + c_hat</span>
+<span class="line">    name = op <span class="kw">if</span> op != <span class="str">"</span><span class="str">MULTIPOP</span><span class="str">"</span> <span class="kw">else</span> <span class="str">f</span><span class="str">"</span><span class="str">MULTIPOP(</span><span class="str">{</span>k<span class="str">}</span><span class="str">)</span><span class="str">"</span></span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>i<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str">  </span><span class="str">{</span>name<span class="str">:</span><span class="str">11</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>c<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>phi<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>c_hat<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">assert</span> total_hat == total_c + <span class="fn">len</span>(stack) - <span class="num">0</span>          <span class="com"># (16.3)</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">sum c_hat =</span><span class="str">"</span>, total_hat, <span class="str">"</span><span class="str">= sum c + Phi(D_n) - Phi(D_0) =</span><span class="str">"</span>,</span>
+<span class="line">      total_c, <span class="str">"</span><span class="str">+</span><span class="str">"</span>, <span class="fn">len</span>(stack), <span class="str">"</span><span class="str">- 0</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Counter: Phi = b_i = number of 1-bits; c_hat_i &lt;= 2</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">run</span>(start, n, k=<span class="num">8</span>):</span>
+<span class="line">    A = [(start &gt;&gt; j) &amp; <span class="num">1</span> <span class="kw">for</span> j in <span class="fn">range</span>(k)]</span>
+<span class="line">    b0 = <span class="fn">sum</span>(A)</span>
+<span class="line">    total = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> _ in <span class="fn">range</span>(n):</span>
+<span class="line">        before = <span class="fn">sum</span>(A)</span>
+<span class="line">        c = increment(A)</span>
+<span class="line">        <span class="kw">assert</span> c + <span class="fn">sum</span>(A) - before &lt;= <span class="num">2</span></span>
+<span class="line">        total += c</span>
+<span class="line">    bn = <span class="fn">sum</span>(A)</span>
+<span class="line">    <span class="kw">return</span> total, b0, bn</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> start in (<span class="num">0b00000000</span>, <span class="num">0b10110111</span>, <span class="num">0b11111010</span>):</span>
+<span class="line">    total, b0, bn = run(start, <span class="num">16</span>)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">start </span><span class="str">{</span>start<span class="str">:</span><span class="str">08b</span><span class="str">}</span><span class="str">: sum c = </span><span class="str">{</span>total<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str">, b0 = </span><span class="str">{</span>b0<span class="str">}</span><span class="str">, bn = </span><span class="str">{</span>bn<span class="str">}</span><span class="str">,</span><span class="str">"</span></span>
+<span class="line">          <span class="str">f</span><span class="str">"</span><span class="str"> 2n - bn + b0 = </span><span class="str">{</span><span class="num">32</span> - bn + b0<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">assert</span> total &lt;= <span class="num">2</span> * <span class="num">16</span> - bn + b0</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>potential.py）</span><pre> i  op           c  Phi  c_hat
+ 1  PUSH         1    1      2
+ 2  PUSH         1    2      2
+ 3  PUSH         1    3      2
+ 4  POP          1    2      0
+ 5  PUSH         1    3      2
+ 6  MULTIPOP(4)  3    0      0
+ 7  PUSH         1    1      2
+sum c_hat = 10 = sum c + Phi(D_n) - Phi(D_0) = 9 + 1 - 0
+start 00000000: sum c = 31, b0 = 0, bn = 1, 2n - bn + b0 = 31
+start 10110111: sum c = 33, b0 = 6, bn = 5, 2n - bn + b0 = 33
+start 11111010: sum c = 34, b0 = 6, bn = 2, 2n - bn + b0 = 36</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 16.3: potential method for the binary counter, Phi = number of 1s.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">increment</span>(vector&lt;<span class="kw">int</span>&gt;&amp; A) {</span>
+<span class="line">    <span class="kw">int</span> k = A.size(), i = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">while</span> (i &lt; k &amp;&amp; A[i] == <span class="num">1</span>) { A[i] = <span class="num">0</span>; i++; }</span>
+<span class="line">    <span class="kw">if</span> (i &lt; k) { A[i] = <span class="num">1</span>; <span class="kw">return</span> i + <span class="num">1</span>; }</span>
+<span class="line">    <span class="kw">return</span> i;</span>
+<span class="line">}</span>
+<span class="line"><span class="kw">int</span> <span class="fn">ones</span>(<span class="kw">const</span> vector&lt;<span class="kw">int</span>&gt;&amp; A) { <span class="kw">int</span> b = <span class="num">0</span>; <span class="kw">for</span> (<span class="kw">int</span> x : A) b += x; <span class="kw">return</span> b; }</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> start : {<span class="num">0b00000000</span>, <span class="num">0b10110111</span>, <span class="num">0b11111010</span>}) {</span>
+<span class="line">        vector&lt;<span class="kw">int</span>&gt; A(<span class="num">8</span>);</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; <span class="num">8</span>; j++) A[j] = (start &gt;&gt; j) &amp; <span class="num">1</span>;</span>
+<span class="line">        <span class="kw">int</span> b0 = ones(A), total = <span class="num">0</span>, n = <span class="num">16</span>;</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {</span>
+<span class="line">            <span class="kw">int</span> before = ones(A), c = increment(A);</span>
+<span class="line">            <span class="kw">int</span> chat = c + ones(A) - before;          <span class="com">// (16.2)</span></span>
+<span class="line">            <span class="kw">if</span> (chat &gt; <span class="num">2</span>) { cout &lt;&lt; <span class="str">"</span><span class="str">c_hat &gt; 2</span><span class="str">\n</span><span class="str">"</span>; <span class="kw">return</span> <span class="num">1</span>; }</span>
+<span class="line">            total += c;</span>
+<span class="line">        }</span>
+<span class="line">        <span class="kw">int</span> bn = ones(A);</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">start </span><span class="str">"</span> &lt;&lt; start &lt;&lt; <span class="str">"</span><span class="str">: sum c = </span><span class="str">"</span> &lt;&lt; total &lt;&lt; <span class="str">"</span><span class="str">, 2n - bn + b0 = </span><span class="str">"</span></span>
+<span class="line">             &lt;&lt; <span class="num">2</span> * n - bn + b0 &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>potential.cpp）</span><pre>start 0: sum c = 31, 2n - bn + b0 = 31
+start 183: sum c = 33, 2n - bn + b0 = 33
+start 250: sum c = 34, 2n - bn + b0 = 36</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>位能法為什麼要檢查對所有 $i$ 都有 $\Phi(D_i)\ge\Phi(D_0)$？</p><div class="quiz-options" id="po1Options"><div class="quiz-opt" data-correct="false" data-fb="(16.3) 是代數恆等式，對任何實數值的 Φ 都成立。" onclick="quizCheck('po1',this)"><span class="opt-letter">(A)</span><span class="opt-text">否則望遠鏡和 (16.3) 不成立</span></div><div class="quiz-opt" data-correct="true" data-fb="Σcᵢ = Σĉᵢ − (Φ(Dᵢ) − Φ(D₀))；位能不低於初值，每個前綴的總攤還成本才是總實際成本的上界。" onclick="quizCheck('po1',this)"><span class="opt-letter">(B)</span><span class="opt-text">否則 $\Phi(D_n)-\Phi(D_0)$ 可能為負，總攤還成本就不再是總實際成本的上界</span></div><div class="quiz-opt" data-correct="false" data-fb="單一操作的攤還成本可以是 0 甚至負的，例如 POP 的 ĉ = 0。" onclick="quizCheck('po1',this)"><span class="opt-letter">(C)</span><span class="opt-text">否則某個操作的攤還成本可能是 0</span></div></div><div class="quiz-feedback" id="po1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>以 Φ = 物件數分析堆疊，在有 5 個物件的堆疊上做 MULTIPOP(S, 3)，$\hat c_i$ 是多少？</p><div class="quiz-options" id="po2Options"><div class="quiz-opt" data-correct="true" data-fb="k′ = min(5, 3) = 3，cᵢ = 3，ΔΦ = −3，ĉᵢ = 0。" onclick="quizCheck('po2',this)"><span class="opt-letter">(A)</span><span class="opt-text">0</span></div><div class="quiz-opt" data-correct="false" data-fb="3 是實際成本；位能同時下降 3。" onclick="quizCheck('po2',this)"><span class="opt-letter">(B)</span><span class="opt-text">3</span></div><div class="quiz-opt" data-correct="false" data-fb="只彈出 3 個物件，與堆疊原有的 5 個無關。" onclick="quizCheck('po2',this)"><span class="opt-letter">(C)</span><span class="opt-text">5</span></div></div><div class="quiz-feedback" id="po2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>8 位元計數器從 10110111 開始做 16 次 INCREMENT（不會溢位），總共翻轉幾個位元？</p><div class="quiz-options" id="po3Options"><div class="quiz-opt" data-correct="false" data-fb="31 是從 0 開始的結果；初值帶有位能 b₀ = 6。" onclick="quizCheck('po3',this)"><span class="opt-letter">(A)</span><span class="opt-text">31</span></div><div class="quiz-opt" data-correct="false" data-fb="從非零值開始時可以超過 2n。" onclick="quizCheck('po3',this)"><span class="opt-letter">(B)</span><span class="opt-text">32</span></div><div class="quiz-opt" data-correct="true" data-fb="沒有溢位時每次 ĉᵢ = 2，Σcᵢ = 2n − bₙ + b₀ = 32 − 5 + 6 = 33（結果 11000111）。" onclick="quizCheck('po3',this)"><span class="opt-letter">(C)</span><span class="opt-text">33</span></div></div><div class="quiz-feedback" id="po3Feedback"></div></div>
+</section>
+
+<section id="tables"><h2>16.4 動態表格 <span class="sec-badge">§CLRS 16.4</span></h2>
+<p>事先不知道表格要放多少項目時，可以在空間不夠時配置更大的表格，再把舊表格的項目全部複製過去；刪除很多項目之後，也可以換成較小的表格。表格本身如何組織（堆疊、堆積、雜湊表或其他）不影響分析。下面會看到插入與刪除的攤還成本都只有 $O(1)$，而且未使用的空間不超過總空間的固定比例。</p>
+<p>非空表格 $T$ 的載入因子 $\alpha(T)$ 是表格中的項目數除以槽數。沒有槽的空表格大小為 0，載入因子定義為 1。若載入因子有正的常數下界，表格中未使用的空間就不會超過總空間的固定比例。</p>
+<h3>16.4.1 表格擴張</h3>
+<p>表格存放在一塊連續的槽陣列裡。插入時若表格已滿，就配置槽數加倍的新表格，把舊項目複製過去。若只有插入，載入因子永遠至少 1/2，浪費的空間不超過一半。T.table 指向儲存區塊，T.num 是項目數，T.size 是槽數，一開始 T.num = T.size = 0。</p>
+<p>TABLE-INSERT 有兩種「插入」：程序本身，以及第 6 行與第 10 行的基本插入，每次基本插入成本為 1。第 2 行配置初始表格的負擔是常數，第 5、7 行配置與釋放的負擔由第 6 行的搬移主導，所以 TABLE-INSERT 的實際執行時間和基本插入次數成線性。第 5–9 行執行時就是一次擴張。Python 版本用固定長度的 list 代表已配置的槽，下一個空槽的索引是 num（0 起算），擴張時把舊項目逐一複製到新 list，並記錄搬移次數。</p>
+<h3>實際成本與聚集分析</h3>
+<p>表格還有空位（或是第一次插入）時 $c_i=1$，只有第 10 行的一次基本插入。表格已滿時發生擴張，$c_i=i$：第 10 行 1 次，加上第 6 行複製 $i-1$ 個舊項目。逐一估計會得到 $O(n^2)$，但擴張很少發生：第 $i$ 次操作只有在 $i-1$ 恰為 2 的冪時才擴張。</p>
+<div class="x-scroll">$$c_i=\begin{cases}i, & i-1\text{ 恰為 2 的冪},\\ 1, & \text{其他情況},\end{cases}\qquad \sum_{i=1}^{n}c_i\le n+\sum_{j=0}^{\lfloor\lg n\rfloor}2^j<n+2n=3n.$$</div>
+<p>所以每次 TABLE-INSERT 的攤還成本至多 3。例如 17 次插入在 $i=2,3,5,9,17$ 擴張，總成本 $17+(1+2+4+8+16)=48\le 3\cdot 17=51$。</p>
+<h3>記帳法：每次收 3 元</h3>
+<p>可以想成每個項目支付三次基本插入：把自己插入目前的表格、下次擴張時搬自己、下次擴張時搬一個原本就在表格裡的項目。設剛擴張完表格有 $m$ 個槽、$m/2$ 個項目，沒有任何信用（圖 16.3 取 $m=8$）。每次 TABLE-INSERT 收 3 元：1 元支付這次的基本插入，1 元放在新項目上，1 元放在擴張時就已存在的 $m/2$ 個項目之一。再插入 $m/2$ 個項目後表格才會再滿，那時每個項目都有 1 元，剛好支付下一次擴張時搬移全部項目的費用。</p>
+<h3>位能法</h3>
+<p>剛擴張完（T.num = T.size/2）時位能應為 0。再經過 T.size/2 次插入表格才會填滿，下一次插入要搬移 T.size 個項目，所以這段期間位能要從 0 增加到 T.size，每次插入增加 $T.size/(T.size/2)=2$。取</p>
+<div class="x-scroll">$$\Phi(T)=2\,(T.num-T.size/2)\tag{16.4}$$</div>
+<p>即 Φ(T) = 2·T.num − T.size。剛擴張完它等於 0，每次插入增加 2，表格滿時等於 T.size。初值為 0；只有插入時表格至少半滿，T.num ≥ T.size/2，所以 Φ(T) 永遠不為負，$n$ 次 TABLE-INSERT 的總攤還成本是總實際成本的上界。令 $\Phi_i$ 為第 $i$ 個操作後的位能，把 (16.2) 寫成 $\hat c_i=c_i+\Delta\Phi_i$：</p>
+<div class="x-scroll"><table class="cmp-table"><tr><th>情況</th><th>$c_i$</th><th>$\Delta\Phi_i$</th><th>$\hat c_i$</th></tr><tr><td>第一次插入（num、size 由 0 變 1，$\Phi_1=2\cdot 1-1$）</td><td>1</td><td>1</td><td>2</td></tr><tr><td>不擴張</td><td>1</td><td>2</td><td>3</td></tr><tr><td>擴張（$size_{i-1}=num_{i-1}=i-1$）</td><td>$i$</td><td>$3-i$</td><td>3</td></tr></table></div>
+<p>擴張時 $\Phi_{i-1}=2(size_{i-1}-size_{i-1}/2)=size_{i-1}=i-1$。擴張後位能先降到 0，插入新項目後升到 $\Phi_i=2$，所以 $\Delta\Phi_i=2-(i-1)=3-i$，$\hat c_i=i+(3-i)=3$。也就是 $\hat c_1=2$，其餘每次插入（包括擴張的那次）$\hat c_i=3$。</p>
+<h3>圖 16.4</h3>
+<div class="viz-panel"><svg viewBox="0 0 320 250" width="100%" style="max-width:460px;display:block;margin:0 auto" role="img" aria-label="圖 16.4"><line x1="34.0" y1="222.0" x2="34.0" y2="10.0" stroke="#eee"/><line x1="34.0" y1="222.0" x2="298.0" y2="222.0" stroke="#eee"/><text x="34.0" y="236" text-anchor="middle" font-size="10">0</text><text x="29" y="225.5" text-anchor="end" font-size="10">0</text><line x1="100.0" y1="222.0" x2="100.0" y2="10.0" stroke="#eee"/><line x1="34.0" y1="169.0" x2="298.0" y2="169.0" stroke="#eee"/><text x="100.0" y="236" text-anchor="middle" font-size="10">8</text><text x="29" y="172.5" text-anchor="end" font-size="10">8</text><line x1="166.0" y1="222.0" x2="166.0" y2="10.0" stroke="#eee"/><line x1="34.0" y1="116.0" x2="298.0" y2="116.0" stroke="#eee"/><text x="166.0" y="236" text-anchor="middle" font-size="10">16</text><text x="29" y="119.5" text-anchor="end" font-size="10">16</text><line x1="232.0" y1="222.0" x2="232.0" y2="10.0" stroke="#eee"/><line x1="34.0" y1="63.0" x2="298.0" y2="63.0" stroke="#eee"/><text x="232.0" y="236" text-anchor="middle" font-size="10">24</text><text x="29" y="66.5" text-anchor="end" font-size="10">24</text><line x1="298.0" y1="222.0" x2="298.0" y2="10.0" stroke="#eee"/><line x1="34.0" y1="10.0" x2="298.0" y2="10.0" stroke="#eee"/><text x="298.0" y="236" text-anchor="middle" font-size="10">32</text><text x="29" y="13.5" text-anchor="end" font-size="10">32</text><path d="M34.0,10.0 L34.0,222.0 L298.0,222.0" stroke="#777" fill="none"/><text x="304.0" y="226.0" font-size="11" font-style="italic">i</text><path d="M34.0,222.0 L42.2,215.4 L50.5,208.8 L58.8,195.5 L67.0,195.5 L75.2,169.0 L83.5,169.0 L91.8,169.0 L100.0,169.0 L108.2,116.0 L116.5,116.0 L124.8,116.0 L133.0,116.0 L141.2,116.0 L149.5,116.0 L157.8,116.0 L166.0,116.0 L174.2,10.0 L182.5,10.0 L190.8,10.0 L199.0,10.0 L207.2,10.0 L215.5,10.0 L223.8,10.0 L232.0,10.0 L240.2,10.0 L248.5,10.0 L256.8,10.0 L265.0,10.0 L273.2,10.0 L281.5,10.0 L289.8,10.0 L298.0,10.0" stroke="#2e86c1" stroke-width="2" fill="none"/><text x="116.5" y="102.8" font-size="12" fill="#2e86c1" font-style="italic">size<tspan font-size="9" dy="3">i</tspan></text><path d="M34.0,222.0 L42.2,215.4 L50.5,208.8 L58.8,202.1 L67.0,195.5 L75.2,188.9 L83.5,182.2 L91.8,175.6 L100.0,169.0 L108.2,162.4 L116.5,155.8 L124.8,149.1 L133.0,142.5 L141.2,135.9 L149.5,129.2 L157.8,122.6 L166.0,116.0 L174.2,109.4 L182.5,102.8 L190.8,96.1 L199.0,89.5 L207.2,82.9 L215.5,76.2 L223.8,69.6 L232.0,63.0 L240.2,56.4 L248.5,49.8 L256.8,43.1 L265.0,36.5 L273.2,29.9 L281.5,23.2 L289.8,16.6 L298.0,10.0" stroke="#a0785a" stroke-width="2" fill="none"/><text x="211.4" y="49.8" font-size="12" fill="#a0785a" font-style="italic">num<tspan font-size="9" dy="3">i</tspan></text><path d="M34.0,222.0 L42.2,215.4 L50.5,208.8 L58.8,208.8 L67.0,195.5 L75.2,208.8 L83.5,195.5 L91.8,182.2 L100.0,169.0 L108.2,208.8 L116.5,195.5 L124.8,182.2 L133.0,169.0 L141.2,155.8 L149.5,142.5 L157.8,129.2 L166.0,116.0 L174.2,208.8 L182.5,195.5 L190.8,182.2 L199.0,169.0 L207.2,155.8 L215.5,142.5 L223.8,129.2 L232.0,116.0 L240.2,102.8 L248.5,89.5 L256.8,76.2 L265.0,63.0 L273.2,49.8 L281.5,36.5 L289.8,23.2 L298.0,10.0" stroke="#b03a2e" stroke-width="2" fill="none"/><text x="252.6" y="122.6" font-size="12" fill="#b03a2e" font-style="italic">Φ<tspan font-size="9" dy="3">i</tspan></text></svg></div>
+<p>棕線是 $num_i$、藍線是 $size_i$、紅線是 $\Phi_i=2(num_i-size_i/2)$，都是第 $i$ 個操作之後的值。擴張前位能剛好累積到表格中的項目數，足以支付搬移所有項目；擴張後位能降到 0，又因為引發擴張的那個項目插入而立刻升到 2。$i=0,1,\dots,32$ 時 $\Phi_i$ 依序為 0, 1, 2, 2, 4, 2, 4, 6, 8, 2, 4, …, 16, 2, 4, …, 32。</p>
+<h3>動畫：TABLE-INSERT</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label class="am-preset">預設 <select id="tblPreset"><option value="dbl">倍增（CLRS）：17 次插入</option><option value="add4">不在 CLRS：每次加 4 格，32 次插入</option></select></label><div class="x-scroll" id="tblView"></div><div class="legend anim-legend am-legend" id="tblLegend"></div><div class="status-banner" id="tblStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="tblPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="tblPlayer.step()">單步</button><button class="btn btn-reset" onclick="tblPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="tblCodeA" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">TABLE-INSERT(T, x)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if T.size == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate T.table with 1 slot</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.size = 1</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">if T.num == T.size</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate new-table with 2 · T.size slots</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    insert all items in T.table into new-table</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    free T.table</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.table = new-table</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.size = 2 · T.size</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">insert x into T.table</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">T.num = T.num + 1</span></span></div><div class="clrs-code pseudo-code foundations-animation-code" id="tblCodeB" style="background:#fffdf7;color:var(--ink);display:none;"><div class="cc-title" style="font-variant:small-caps">TABLE-INSERT 變形（不在 CLRS：★ 行改成每次加 4 格）</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if T.size == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate T.table with 4 slots ★</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.size = 4 ★</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">if T.num == T.size</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate new-table with T.size + 4 slots ★</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    insert all items in T.table into new-table</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    free T.table</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.table = new-table</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.size = T.size + 4 ★</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">insert x into T.table</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">T.num = T.num + 1</span></span></div><div class="am-card" id="tblInfo"></div></div></div>
+<p>倍增：17 次插入的 $\sum c_i=48\le 3n=51$，$\hat c_1=2$、其餘 $\hat c_i=3$。左圖的長條是 $c_i$、紅線是 $\Phi_i$；右圖比較累計成本與 $3i$。「每次加 4 格」不在 CLRS：表格從 4 格開始，滿了只多 4 格，在 $i=5,9,\dots,29$ 擴張，共搬移 $4+8+\cdots+28=112$ 個項目，32 次插入總成本 144，超過 $3n=96$。</p>
+<p>程式列出 17 次插入的 $c_i$、$\Phi_i$、$\hat c_i$ 並逐步檢查，再重算圖 16.4 的 $size_i$ 與 $\Phi_i$，最後比較固定增量與倍增。</p>
+<div class="code-tabs" id="ctTable"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctTable','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctTable','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctTable','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">TABLE-INSERT(T, x)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if T.size == 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate T.table with 1 slot</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.size = 1</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">if T.num == T.size</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate new-table with 2 · T.size slots</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    insert all items in T.table into new-table</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    free T.table</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.table = new-table</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    T.size = 2 · T.size</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">insert x into T.table</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">T.num = T.num + 1</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 16.4.1: TABLE-INSERT with doubling; cost 1 per elementary insertion.</span></span>
+<span class="line"><span class="kw">class</span> DynamicTable:</span>
+<span class="line">    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="fn">self</span>):</span>
+<span class="line">        <span class="fn">self</span>.table = []                  <span class="com"># allocated slots: T.size = len(table)</span></span>
+<span class="line">        <span class="fn">self</span>.num = <span class="num">0</span>                     <span class="com"># T.num</span></span>
+<span class="line">        <span class="fn">self</span>.copies = <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">insert</span>(<span class="fn">self</span>, x):</span>
+<span class="line">        size = <span class="fn">len</span>(<span class="fn">self</span>.table)</span>
+<span class="line">        <span class="kw">if</span> <span class="fn">self</span>.num == size:             <span class="com"># lines 1-9 (size 0 -&gt; 1 slot)</span></span>
+<span class="line">            new = [<span class="kw">None</span>] * <span class="fn">max</span>(<span class="num">1</span>, <span class="num">2</span> * size)</span>
+<span class="line">            <span class="kw">for</span> j in <span class="fn">range</span>(<span class="fn">self</span>.num):    <span class="com"># line 6: copy every item</span></span>
+<span class="line">                new[j] = <span class="fn">self</span>.table[j]</span>
+<span class="line">                <span class="fn">self</span>.copies += <span class="num">1</span></span>
+<span class="line">            <span class="fn">self</span>.table = new</span>
+<span class="line">        <span class="fn">self</span>.table[<span class="fn">self</span>.num] = x         <span class="com"># line 10</span></span>
+<span class="line">        <span class="fn">self</span>.num += <span class="num">1</span>                    <span class="com"># line 11</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">potential</span>(<span class="fn">self</span>):                 <span class="com"># (16.4): 2(T.num - T.size/2)</span></span>
+<span class="line">        <span class="kw">return</span> <span class="num">2</span> * <span class="fn">self</span>.num - <span class="fn">len</span>(<span class="fn">self</span>.table)</span>
+<span class="line"> </span>
+<span class="line">T = DynamicTable()</span>
+<span class="line">total = <span class="num">0</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> i  size  c_i  Phi  c_hat</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">18</span>):</span>
+<span class="line">    old, copies = T.potential(), T.copies</span>
+<span class="line">    T.insert(i)</span>
+<span class="line">    c = <span class="num">1</span> + T.copies - copies</span>
+<span class="line">    total += c</span>
+<span class="line">    phi = T.potential()</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>i<span class="str">:</span><span class="str">2</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="fn">len</span>(T.table)<span class="str">:</span><span class="str">5</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>c<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>phi<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>c + phi - old<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">assert</span> c + phi - old == (<span class="num">2</span> <span class="kw">if</span> i == <span class="num">1</span> <span class="kw">else</span> <span class="num">3</span>) and phi &gt;= <span class="num">0</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">17 insertions: sum c =</span><span class="str">"</span>, total, <span class="str">"</span><span class="str">&lt;= 3n =</span><span class="str">"</span>, <span class="num">3</span> * <span class="num">17</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 16.4: num_i, size_i, Phi_i for i = 0..32</span></span>
+<span class="line">T, rows = DynamicTable(), [(<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>)]</span>
+<span class="line"><span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">33</span>):</span>
+<span class="line">    T.insert(i)</span>
+<span class="line">    rows.append((T.num, <span class="fn">len</span>(T.table), T.potential()))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">size:</span><span class="str">"</span>, [s <span class="kw">for</span> _, s, _ in rows])</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">Phi: </span><span class="str">"</span>, [p <span class="kw">for</span> _, _, p in rows])</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Not in CLRS: grow by a constant c slots instead of doubling.</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">fixed_growth</span>(n, c, first):</span>
+<span class="line">    size = num = copies = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> _ in <span class="fn">range</span>(n):</span>
+<span class="line">        <span class="kw">if</span> num == size:</span>
+<span class="line">            <span class="kw">if</span> size:</span>
+<span class="line">                copies += num            <span class="com"># move every item to the new block</span></span>
+<span class="line">            size = size + c <span class="kw">if</span> size <span class="kw">else</span> first</span>
+<span class="line">        num += <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> n + copies                    <span class="com"># total actual cost</span></span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">grow by 4, 32 insertions:</span><span class="str">"</span>, fixed_growth(<span class="num">32</span>, <span class="num">4</span>, <span class="num">4</span>))</span>
+<span class="line"><span class="kw">for</span> n in (<span class="num">100</span>, <span class="num">200</span>, <span class="num">400</span>, <span class="num">800</span>):</span>
+<span class="line">    T = DynamicTable()</span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(n):</span>
+<span class="line">        T.insert(i)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">n = </span><span class="str">{</span>n<span class="str">:</span><span class="str">3</span><span class="str">}</span><span class="str">: grow by 10 costs </span><span class="str">{</span>fixed_growth(n, <span class="num">10</span>, <span class="num">10</span>)<span class="str">:</span><span class="str">5</span><span class="str">}</span><span class="str">,</span><span class="str">"</span></span>
+<span class="line">          <span class="str">f</span><span class="str">"</span><span class="str"> doubling costs </span><span class="str">{</span>n + T.copies<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>dynamic_table.py）</span><pre> i  size  c_i  Phi  c_hat
+ 1     1    1    1      2
+ 2     2    2    2      3
+ 3     4    3    2      3
+ 4     4    1    4      3
+ 5     8    5    2      3
+ 6     8    1    4      3
+ 7     8    1    6      3
+ 8     8    1    8      3
+ 9    16    9    2      3
+10    16    1    4      3
+11    16    1    6      3
+12    16    1    8      3
+13    16    1   10      3
+14    16    1   12      3
+15    16    1   14      3
+16    16    1   16      3
+17    32   17    2      3
+17 insertions: sum c = 48 &lt;= 3n = 51
+size: [0, 1, 2, 4, 4, 8, 8, 8, 8, 16, 16, 16, 16, 16, 16, 16, 16, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]
+Phi:  [0, 1, 2, 2, 4, 2, 4, 6, 8, 2, 4, 6, 8, 10, 12, 14, 16, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]
+grow by 4, 32 insertions: 144
+n = 100: grow by 10 costs   550, doubling costs  227
+n = 200: grow by 10 costs  2100, doubling costs  455
+n = 400: grow by 10 costs  8200, doubling costs  911
+n = 800: grow by 10 costs 32400, doubling costs 1823</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 16.4.1: TABLE-INSERT with doubling, Phi(T) = 2(T.num - T.size/2).</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cstdio&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">struct</span> Table {</span>
+<span class="line">    <span class="kw">int</span>* table = <span class="kw">nullptr</span>;</span>
+<span class="line">    <span class="kw">int</span> num = <span class="num">0</span>, size = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">long</span> copies = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">void</span> <span class="fn">insert</span>(<span class="kw">int</span> x) {</span>
+<span class="line">        <span class="kw">if</span> (size == <span class="num">0</span>) { table = <span class="kw">new</span> <span class="kw">int</span>[<span class="num">1</span>]; size = <span class="num">1</span>; }        <span class="com">// lines 1-3</span></span>
+<span class="line">        <span class="kw">if</span> (num == size) {                                      <span class="com">// line 4</span></span>
+<span class="line">            <span class="kw">int</span>* fresh = <span class="kw">new</span> <span class="kw">int</span>[<span class="num">2</span> * size];                     <span class="com">// line 5</span></span>
+<span class="line">            <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; num; j++) { fresh[j] = table[j]; copies++; }</span>
+<span class="line">            <span class="kw">delete</span>[] table;                                     <span class="com">// line 7</span></span>
+<span class="line">            table = fresh;                                      <span class="com">// line 8</span></span>
+<span class="line">            size = <span class="num">2</span> * size;                                    <span class="com">// line 9</span></span>
+<span class="line">        }</span>
+<span class="line">        table[num] = x;                                         <span class="com">// line 10</span></span>
+<span class="line">        num++;                                                  <span class="com">// line 11</span></span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">int</span> <span class="fn">potential</span>() <span class="kw">const</span> { <span class="kw">return</span> <span class="num">2</span> * num - size; }           <span class="com">// (16.4)</span></span>
+<span class="line">    ~Table() { <span class="kw">delete</span>[] table; }</span>
+<span class="line">};</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    Table T;</span>
+<span class="line">    <span class="kw">long</span> total = <span class="num">0</span>;</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str"> i  size  c_i  Phi  c_hat</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">17</span>; i++) {</span>
+<span class="line">        <span class="kw">int</span> old = T.potential();</span>
+<span class="line">        <span class="kw">long</span> before = T.copies;</span>
+<span class="line">        T.insert(i);</span>
+<span class="line">        <span class="kw">long</span> c = <span class="num">1</span> + T.copies - before;</span>
+<span class="line">        total += c;</span>
+<span class="line">        <span class="kw">int</span> phi = T.potential();</span>
+<span class="line">        printf(<span class="str">"</span><span class="str">%2d %5d %4ld %4d %6ld</span><span class="str">\n</span><span class="str">"</span>, i, T.size, c, phi, c + phi - old);</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">17 insertions: sum c = </span><span class="str">"</span> &lt;&lt; total &lt;&lt; <span class="str">"</span><span class="str"> &lt;= 3n = </span><span class="str">"</span> &lt;&lt; <span class="num">3</span> * <span class="num">17</span> &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line"> </span>
+<span class="line">    <span class="com">// not in CLRS: start with 4 slots and grow by 4</span></span>
+<span class="line">    <span class="kw">int</span> size = <span class="num">0</span>, num = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">long</span> cost = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">32</span>; i++) {</span>
+<span class="line">        <span class="kw">if</span> (num == size) { cost += num; size = size ? size + <span class="num">4</span> : <span class="num">4</span>; }</span>
+<span class="line">        num++; cost++;</span>
+<span class="line">    }</span>
+<span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">grow by 4, 32 insertions: </span><span class="str">"</span> &lt;&lt; cost &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>dynamic_table.cpp）</span><pre> i  size  c_i  Phi  c_hat
+ 1     1    1    1      2
+ 2     2    2    2      3
+ 3     4    3    2      3
+ 4     4    1    4      3
+ 5     8    5    2      3
+ 6     8    1    4      3
+ 7     8    1    6      3
+ 8     8    1    8      3
+ 9    16    9    2      3
+10    16    1    4      3
+11    16    1    6      3
+12    16    1    8      3
+13    16    1   10      3
+14    16    1   12      3
+15    16    1   14      3
+16    16    1   16      3
+17    32   17    2      3
+17 insertions: sum c = 48 &lt;= 3n = 51
+grow by 4, 32 insertions: 144</pre></div>
+</div>
+</div>
+<h3>反例：每次只加固定格數（不在 CLRS）</h3>
+<p>若每次擴張只多 $c$ 格，$n=cm$ 次插入的搬移成本為 $c\,(0+1+\cdots+(m-1))=cm(m-1)/2=\Theta(n^2)$，平均每次插入的成本隨 $n$ 線性成長。上面程式取 $c=10$：$n$ 加倍時成本約變成 4 倍，倍增的表格則約 2 倍。動畫的「每次加 4 格」是同一現象的小例子。</p>
+<h3>觀察：Python list 的預留空間</h3>
+<p>CPython 的 list 在空間不夠時會多配置一些槽（over-allocation），之後的幾次 append 就不必搬移。大量連續 append 時成長倍率約 1.125，仍是幾何成長，所以 append 的攤還成本是 $O(1)$。<code>sys.getsizeof</code> 量的是 list 物件的位元組數，包含它配置的指標陣列；程式把位元組數換算成槽數（每個指標 8 位元組）。以下只是這台機器上 Python 3.13 的觀察，數字會隨版本改變。</p>
+<div><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># Observation only: when does this CPython's list grow its pointer array?</span></span>
+<span class="line"><span class="kw">import</span> sys</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">Python</span><span class="str">"</span>, sys.version.split()[<span class="num">0</span>])</span>
+<span class="line">items = []</span>
+<span class="line">size = sys.getsizeof(items)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">length  bytes  slots</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">81</span>):</span>
+<span class="line">    items.append(i)</span>
+<span class="line">    current = sys.getsizeof(items)</span>
+<span class="line">    <span class="kw">if</span> current != size:              <span class="com"># a larger block was allocated</span></span>
+<span class="line">        slots = (current - sys.getsizeof([])) // <span class="num">8</span></span>
+<span class="line">        <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>i<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>current<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>slots<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">        size = current</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>python_list.py）</span><pre>Python 3.13.12
+length  bytes  slots
+     1     88      4
+     5    120      8
+     9    184     16
+    17    248     24
+    25    312     32
+    33    376     40
+    41    472     52
+    53    568     64
+    65    664     76
+    77    792     92</pre></div></div>
+<h3>16.4.2 表格擴張與收縮</h3>
+<p>刪除項目後若載入因子太小，可以配置較小的表格並搬移項目，把舊表格的空間還給記憶體管理系統。插入與刪除程序要同時保持兩件事：載入因子有正的常數下界（上界為 1），以及每個表格操作的攤還成本有常數上界。每個操作的實際成本是基本插入或刪除的次數。</p>
+<p>直覺的做法是「表格滿了就加倍，刪除後不到半滿就減半」。這能保證載入因子不低於 1/2，卻可能讓攤還成本很大。CLRS 的情境：$n$ 是 2 的冪，前 $n/2$ 個操作都是插入，總成本 $\Theta(n)$，之後 T.num = T.size = n/2。接下來的 $n/2$ 個操作依序是：插入、刪除、刪除、插入、插入、刪除、刪除、插入、插入……也就是先插入一次，再重複「刪兩次、插兩次」。第一次插入讓表格擴張到 $n$，接著兩次刪除讓它收縮回 $n/2$，再兩次插入又擴張，如此反覆。每次擴張或收縮的成本是 $\Theta(n)$，共有 $\Theta(n)$ 次，總成本 $\Theta(n^2)$，攤還成本 $\Theta(n)$。問題在於擴張之後沒有足夠的刪除來支付收縮，收縮之後也沒有足夠的插入來支付擴張。</p>
+<p>解法是允許載入因子降到 1/2 以下：仍然在表格滿時加倍，但刪除後表格不到 1/4 滿才減半。載入因子因此有下界 1/4，收縮之後立刻回到 1/2，下次擴張或收縮之前至少要經過 T.size/4 次操作累積位能，每個操作的攤還成本為 $O(1)$。表格項目數降到 0 時，不佔用任何儲存空間（T.size = 0）。</p>
+<p><span class="sec-badge supp">講義補充</span> 下面的程式用 CLRS 的序列實測兩種門檻：門檻 1/2 的成本約為 $n^2/8$，門檻 1/4 的成本小於 $2n$。</p>
+<div class="code-tabs" id="ctContract"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctContract','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctContract','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctContract','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><p>CLRS 沒有列出 TABLE-DELETE 的程式碼，只說它和 TABLE-INSERT 類似：刪除項目後，若載入因子低於門檻，就配置一半大小的新表並搬移剩下的項目；T.num 變成 0 時釋放儲存空間。</p></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># CLRS 16.4.2: double a full table; halve after a deletion leaves</span></span>
+<span class="line"><span class="com"># alpha &lt; limit. Cost = elementary insertions/deletions + items copied.</span></span>
+<span class="line"><span class="kw">from</span> fractions <span class="kw">import</span> Fraction</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">run</span>(ops, limit):</span>
+<span class="line">    size = num = cost = resizes = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> op in ops:</span>
+<span class="line">        <span class="kw">if</span> op == <span class="str">"</span><span class="str">I</span><span class="str">"</span>:</span>
+<span class="line">            <span class="kw">if</span> num == size:              <span class="com"># expand: copy num items</span></span>
+<span class="line">                cost += num</span>
+<span class="line">                resizes += size &gt; <span class="num">0</span></span>
+<span class="line">                size = <span class="fn">max</span>(<span class="num">1</span>, <span class="num">2</span> * size)</span>
+<span class="line">            num += <span class="num">1</span></span>
+<span class="line">        <span class="kw">else</span>:</span>
+<span class="line">            num -= <span class="num">1</span></span>
+<span class="line">            <span class="kw">if</span> num == <span class="num">0</span>:                 <span class="com"># empty table occupies no storage</span></span>
+<span class="line">                size = <span class="num">0</span></span>
+<span class="line">            <span class="kw">elif</span> Fraction(num, size) &lt; limit:</span>
+<span class="line">                size //= <span class="num">2</span>               <span class="com"># contract: copy num items</span></span>
+<span class="line">                cost += num</span>
+<span class="line">                resizes += <span class="num">1</span></span>
+<span class="line">        cost += <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> cost, resizes</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">thrash</span>(n):                           <span class="com"># n a power of 2</span></span>
+<span class="line">    tail = [<span class="str">"</span><span class="str">I</span><span class="str">"</span>] + [<span class="str">"</span><span class="str">D</span><span class="str">"</span>, <span class="str">"</span><span class="str">D</span><span class="str">"</span>, <span class="str">"</span><span class="str">I</span><span class="str">"</span>, <span class="str">"</span><span class="str">I</span><span class="str">"</span>] * (n // <span class="num">8</span>)</span>
+<span class="line">    <span class="kw">return</span> [<span class="str">"</span><span class="str">I</span><span class="str">"</span>] * (n // <span class="num">2</span>) + tail[: n // <span class="num">2</span>]</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(thrash(<span class="num">16</span>))</span>
+<span class="line"><span class="kw">for</span> n in (<span class="num">16</span>, <span class="num">64</span>, <span class="num">256</span>, <span class="num">1024</span>):</span>
+<span class="line">    c2, r2 = run(thrash(n), Fraction(<span class="num">1</span>, <span class="num">2</span>))</span>
+<span class="line">    c4, r4 = run(thrash(n), Fraction(<span class="num">1</span>, <span class="num">4</span>))</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">n = </span><span class="str">{</span>n<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str">: halve at 1/2 costs </span><span class="str">{</span>c2<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str"> (</span><span class="str">{</span>r2<span class="str">:</span><span class="str">3</span><span class="str">}</span><span class="str"> resizes),</span><span class="str">"</span></span>
+<span class="line">          <span class="str">f</span><span class="str">"</span><span class="str"> halve at 1/4 costs </span><span class="str">{</span>c4<span class="str">:</span><span class="str">4</span><span class="str">}</span><span class="str"> (</span><span class="str">{</span>r4<span class="str">}</span><span class="str"> resizes)</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>contraction.py）</span><pre>[&#x27;I&#x27;, &#x27;I&#x27;, &#x27;I&#x27;, &#x27;I&#x27;, &#x27;I&#x27;, &#x27;I&#x27;, &#x27;I&#x27;, &#x27;I&#x27;, &#x27;I&#x27;, &#x27;D&#x27;, &#x27;D&#x27;, &#x27;I&#x27;, &#x27;I&#x27;, &#x27;D&#x27;, &#x27;D&#x27;, &#x27;I&#x27;]
+n =   16: halve at 1/2 costs     53 (  7 resizes), halve at 1/4 costs   31 (4 resizes)
+n =   64: halve at 1/2 costs    599 ( 21 resizes), halve at 1/4 costs  127 (6 resizes)
+n =  256: halve at 1/2 costs   8543 ( 71 resizes), halve at 1/4 costs  511 (8 resizes)
+n = 1024: halve at 1/2 costs 132479 (265 resizes), halve at 1/4 costs 2047 (10 resizes)</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// CLRS 16.4.2: halve at alpha &lt; 1/2 (thrashing) versus alpha &lt; 1/4.</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">long</span> <span class="fn">run</span>(<span class="kw">const</span> string&amp; ops, <span class="kw">int</span> den) {   <span class="com">// contract when num/size &lt; 1/den</span></span>
+<span class="line">    <span class="kw">long</span> size = <span class="num">0</span>, num = <span class="num">0</span>, cost = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">char</span> op : ops) {</span>
+<span class="line">        <span class="kw">if</span> (op == <span class="str">'</span><span class="str">I</span><span class="str">'</span>) {</span>
+<span class="line">            <span class="kw">if</span> (num == size) { cost += num; size = size ? <span class="num">2</span> * size : <span class="num">1</span>; }</span>
+<span class="line">            num++;</span>
+<span class="line">        } <span class="kw">else</span> {</span>
+<span class="line">            num--;</span>
+<span class="line">            <span class="kw">if</span> (num == <span class="num">0</span>) size = <span class="num">0</span>;</span>
+<span class="line">            <span class="kw">else</span> <span class="kw">if</span> (num * den &lt; size) { size /= <span class="num">2</span>; cost += num; }</span>
+<span class="line">        }</span>
+<span class="line">        cost++;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">return</span> cost;</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> n : {<span class="num">16</span>, <span class="num">64</span>, <span class="num">256</span>, <span class="num">1024</span>}) {</span>
+<span class="line">        string ops(n / <span class="num">2</span>, <span class="str">'</span><span class="str">I</span><span class="str">'</span>), tail = <span class="str">"</span><span class="str">I</span><span class="str">"</span>;</span>
+<span class="line">        <span class="kw">while</span> ((<span class="kw">int</span>)tail.size() &lt; n / <span class="num">2</span>) tail += <span class="str">"</span><span class="str">DDII</span><span class="str">"</span>;</span>
+<span class="line">        ops += tail.substr(<span class="num">0</span>, n / <span class="num">2</span>);</span>
+<span class="line">        cout &lt;&lt; <span class="str">"</span><span class="str">n = </span><span class="str">"</span> &lt;&lt; n &lt;&lt; <span class="str">"</span><span class="str">: halve at 1/2 costs </span><span class="str">"</span> &lt;&lt; run(ops, <span class="num">2</span>)</span>
+<span class="line">             &lt;&lt; <span class="str">"</span><span class="str">, halve at 1/4 costs </span><span class="str">"</span> &lt;&lt; run(ops, <span class="num">4</span>) &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>amortized/<wbr>contraction.cpp）</span><pre>n = 16: halve at 1/2 costs 53, halve at 1/4 costs 31
+n = 64: halve at 1/2 costs 599, halve at 1/4 costs 127
+n = 256: halve at 1/2 costs 8543, halve at 1/4 costs 511
+n = 1024: halve at 1/2 costs 132479, halve at 1/4 costs 2047</pre></div>
+</div>
+</div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p>收縮的位能函數。載入因子為 1/2 時位能為 0；載入因子從 1/2 降到 1/4 要經過 T.size/4 次刪除，這段期間位能要從 0 增加到 T.size/4，才能支付收縮時搬移剩下的 T.size/4 個項目，所以每次刪除位能加 1、每次插入減 1。合起來：</p><div class="x-scroll">$$\Phi(T)=\begin{cases}2\,(T.num-T.size/2), & \alpha(T)\ge 1/2,\\ T.size/2-T.num, & \alpha(T)<1/2.\end{cases}\tag{16.5}$$</div><p>空表格的位能為 0，位能永遠不為負。載入因子不低於 1/2 時，插入使位能加 2、刪除減 2；低於 1/2 時，刪除加 1、插入減 1。不擴張、不收縮也不跨越 1/2 的操作實際成本都是 1，攤還成本至多 3；擴張或收縮之前位能恰好累積到表格中的項目數，足以支付搬移。逐一檢查各種情況後，每個操作的攤還成本都有常數上界。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>以倍增與 Φ(T) = 2(T.num − T.size/2) 分析：表格已滿，T.num = T.size = 8，第 9 次插入的 $c_9$、$\Delta\Phi_9$、$\hat c_9$ 是多少？</p><div class="quiz-options" id="tb1Options"><div class="quiz-opt" data-correct="true" data-fb="搬 8 個加插入 1 個，c₉ = 9；Φ 由 2(8 − 4) = 8 降到 2(9 − 8) = 2，ΔΦ₉ = −6，ĉ₉ = 3。" onclick="quizCheck('tb1',this)"><span class="opt-letter">(A)</span><span class="opt-text">$c_9=9$、$\Delta\Phi_9=-6$、$\hat c_9=3$</span></div><div class="quiz-opt" data-correct="false" data-fb="位能在搬完後降到 0，插入第 9 個項目後又升到 2，所以 ΔΦ₉ = 2 − 8 = −6。" onclick="quizCheck('tb1',this)"><span class="opt-letter">(B)</span><span class="opt-text">$c_9=9$、$\Delta\Phi_9=-8$、$\hat c_9=1$</span></div><div class="quiz-opt" data-correct="false" data-fb="成本算的是基本插入次數（8 次搬移加 1 次插入），不是配置的 16 個槽。" onclick="quizCheck('tb1',this)"><span class="opt-letter">(C)</span><span class="opt-text">$c_9=16$、$\Delta\Phi_9=-13$、$\hat c_9=3$</span></div></div><div class="quiz-feedback" id="tb1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>同樣用 (16.4)，為什麼第一次插入的攤還成本是 $\hat c_1=2$ 而不是 3？</p><div class="quiz-options" id="tb2Options"><div class="quiz-opt" data-correct="false" data-fb="第一次插入只在第 10 行做一次基本插入，c₁ = 1。" onclick="quizCheck('tb2',this)"><span class="opt-letter">(A)</span><span class="opt-text">因為第一次插入的實際成本是 0</span></div><div class="quiz-opt" data-correct="true" data-fb="插入前 num = size = 0，Φ₀ = 0；插入後 num = size = 1，Φ₁ = 2·1 − 1 = 1，所以 ĉ₁ = 1 + 1 = 2。" onclick="quizCheck('tb2',this)"><span class="opt-letter">(B)</span><span class="opt-text">因為 size 同時由 0 變成 1，位能只增加 1</span></div><div class="quiz-opt" data-correct="false" data-fb="第一次插入不搬移任何項目，也不觸發第 5–9 行。" onclick="quizCheck('tb2',this)"><span class="opt-letter">(C)</span><span class="opt-text">因為第一次插入會觸發擴張，位能下降</span></div></div><div class="quiz-feedback" id="tb2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>表格滿了加倍，但刪除後只要載入因子低於 1/2 就減半。哪個說法正確？</p><div class="quiz-options" id="tb3Options"><div class="quiz-opt" data-correct="false" data-fb="載入因子確實不低於 1/2，問題出在成本。" onclick="quizCheck('tb3',this)"><span class="opt-letter">(A)</span><span class="opt-text">載入因子可能低於 1/4</span></div><div class="quiz-opt" data-correct="true" data-fb="在 2 的冪邊界上「插、刪、刪、插、插……」會反覆擴張與收縮，每次 Θ(n)，共 Θ(n) 次。" onclick="quizCheck('tb3',this)"><span class="opt-letter">(B)</span><span class="opt-text">$n$ 個操作可能花 $\Theta(n^2)$</span></div><div class="quiz-opt" data-correct="false" data-fb="這正是 CLRS 用來說明會抖動的策略，改成低於 1/4 才減半才能維持 O(1)。" onclick="quizCheck('tb3',this)"><span class="opt-letter">(C)</span><span class="opt-text">每個操作的攤還成本仍是 $O(1)$</span></div></div><div class="quiz-feedback" id="tb3Feedback"></div></div>
+</section>
+
+<section id="reference"><h2>本章速查表 <span class="sec-badge">§CLRS 16</span></h2>
+<div class="x-scroll"><table class="cmp-table"><tr><th>方法</th><th>要界定或維持</th><th>堆疊</th><th>二進位計數器</th><th>動態表格（倍增）</th></tr><tr><td>聚集分析</td><td>總實際成本 $T(n)$，每個操作 $T(n)/n$</td><td>$\le 2n$</td><td>$&lt;2n$（從 0 開始）</td><td>$&lt;3n$</td></tr><tr><td>記帳法</td><td>信用不為負 (16.1)</td><td>PUSH 2、POP 0、MULTIPOP 0</td><td>0 → 1 收 2 元</td><td>每次插入 3 元</td></tr><tr><td>位能法</td><td>$\hat c_i=c_i+\Delta\Phi$ (16.2)，$\Phi(D_i)\ge\Phi(D_0)$</td><td>Φ = 物件數</td><td>Φ = $b_i$，$\hat c_i\le 2$；非零起點 $\sum c_i\le 2n-b_n+b_0$</td><td>(16.4)：$\hat c_1=2$，其餘 $\hat c_i=3$</td></tr></table></div>
+<p>攤還分析的其他應用：不相交集合森林的 union by rank 加路徑壓縮，$m$ 個操作 $O(m\,\alpha(n))$（第 7 章講義；這裡的 α 是反阿克曼函數，和載入因子無關）；Fibonacci 堆積讓 Dijkstra 與 Prim 達到 $O(E+V\lg V)$；Python 的 <code>list.append</code> 與 dict 的雜湊表擴張。收縮時以 1/4 為門檻，避免在 1/2 附近反覆擴張與收縮。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪一種方法讓序列中每個操作都得到相同的攤還成本？</p><div class="quiz-options" id="ref1Options"><div class="quiz-opt" data-correct="true" data-fb="聚集分析把總成本 T(n) 平均分給 n 個操作。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(A)</span><span class="opt-text">聚集分析</span></div><div class="quiz-opt" data-correct="false" data-fb="記帳法可以給 PUSH 2、POP 0 這種不同的收費。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(B)</span><span class="opt-text">記帳法</span></div><div class="quiz-opt" data-correct="false" data-fb="位能法的攤還成本隨 ΔΦ 而不同。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(C)</span><span class="opt-text">位能法</span></div></div><div class="quiz-feedback" id="ref1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>下列哪一個敘述是<strong>錯</strong>的？</p><div class="quiz-options" id="ref2Options"><div class="quiz-opt" data-correct="false" data-fb="這是對的：從 b₀ 個 1 開始，Σcᵢ ≤ 2n − bₙ + b₀ ≤ 2n + k。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(A)</span><span class="opt-text">計數器從任意值開始，只要 $n=\Omega(k)$，$n$ 次 INCREMENT 仍是 $O(n)$</span></div><div class="quiz-opt" data-correct="true" data-fb="這是錯的：每次加 100 格要擴張 Θ(n) 次，搬移 100 + 200 + ⋯，總共 Θ(n²)。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(B)</span><span class="opt-text">表格每次擴張只加 100 格，插入的攤還成本仍是 $O(1)$</span></div><div class="quiz-opt" data-correct="false" data-fb="這是對的：滿了加倍、不到 1/2 就減半，在邊界上會抖動。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(C)</span><span class="opt-text">載入因子低於 1/2 就減半，$n$ 個操作可能花 $\Theta(n^2)$</span></div></div><div class="quiz-feedback" id="ref2Feedback"></div></div>
+</section>
+
+<section id="cards"><h2>關鍵詞彙卡 <span class="sec-badge">§CLRS 16</span></h2>
+<div class="fc-controls"><button id="fcShuffle">洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>倍增的動態表格剛填滿時，(16.4) 的位能等於多少？</p><div class="quiz-options" id="card1Options"><div class="quiz-opt" data-correct="true" data-fb="num = size 時 Φ = 2·size − size = size，正好支付搬移全部項目。" onclick="quizCheck('card1',this)"><span class="opt-letter">(A)</span><span class="opt-text">T.size</span></div><div class="quiz-opt" data-correct="false" data-fb="位能為 0 的是剛擴張完、半滿的時候。" onclick="quizCheck('card1',this)"><span class="opt-letter">(B)</span><span class="opt-text">0</span></div></div><div class="quiz-feedback" id="card1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>記帳法中，總信用什麼時候必須不為負？</p><div class="quiz-options" id="card2Options"><div class="quiz-opt" data-correct="false" data-fb="中途若變負，那個前綴的攤還成本就不是上界。" onclick="quizCheck('card2',this)"><span class="opt-letter">(A)</span><span class="opt-text">只在整串操作結束時</span></div><div class="quiz-opt" data-correct="true" data-fb="(16.1) 要對所有序列（包括每個前綴）成立。" onclick="quizCheck('card2',this)"><span class="opt-letter">(B)</span><span class="opt-text">任何時刻</span></div></div><div class="quiz-feedback" id="card2Feedback"></div></div>
+</section>
+<div class="chapter-nav"><a class="prev" href="shortest_paths.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">最短路徑</div></a><a class="home" href="index.html"><div class="nav-title">章節總覽</div></a><a class="next" href="graphs2.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">Graphs II</div></a></div></div>
+<script>
+const FLASHCARDS = [
+  {"front": "攤還分析與平均情況分析", "back": "攤還分析對最差情況的操作序列平均每個操作的成本，不涉及機率，保證最差情況下的平均效能。平均情況分析則對假設的輸入分布取期望值。"},
+  {"front": "聚集分析（16.1）", "back": "證明任何 n 個操作總共花 T(n)，每個操作（不論種類）的攤還成本都是 T(n)/n。"},
+  {"front": "MULTIPOP(S, k) 堆疊（16.1）", "back": "彈出 min(s, k) 個物件，成本 min(s, k)。物件至多被 pop 一次，從空堆疊開始的 n 個 PUSH／POP／MULTIPOP 總共 O(n)，攤還 O(1)。"},
+  {"front": "計數器 INCREMENT（16.1）", "back": "從 0 開始做 n 次，A[i] 翻轉 ⌊n/2ⁱ⌋ 次，總翻轉次數 < n·Σ2⁻ⁱ = 2n，攤還 O(1)。圖 16.2：16 次共 31。"},
+  {"front": "加入 DECREMENT（Exercise 16.1-2）", "back": "在 2ᵏ⁻¹ − 1（011…1）與 2ᵏ⁻¹（100…0）之間交替 INCREMENT、DECREMENT，每次翻轉全部 k 個位元，n 個操作要 Θ(nk)。"},
+  {"front": "記帳法與信用不變式 (16.1)", "back": "給操作可以不同的攤還成本 ĉᵢ，多收的部分存成特定物件上的信用。總信用 Σĉᵢ − Σcᵢ 任何時刻都不可為負。"},
+  {"front": "記帳收費（16.2）", "back": "堆疊：PUSH 收 2（1 付實際成本、1 存在物件上），POP 與 MULTIPOP 收 0。計數器：0 位元設成 1 收 2（1 付設定、1 留著支付日後歸零）。"},
+  {"front": "位能法與攤還成本 (16.2)", "back": "位能函數 Φ 把資料結構狀態 Dᵢ 對應到實數，代表整個結構預付的工作。第 i 個操作的攤還成本 ĉᵢ = cᵢ + Φ(Dᵢ) − Φ(Dᵢ₋₁)。"},
+  {"front": "望遠鏡和 (16.3)", "back": "Σĉᵢ = Σcᵢ + Φ(Dₙ) − Φ(D₀)。要求所有 i 都有 Φ(Dᵢ) ≥ Φ(D₀)（通常 Φ(D₀) = 0、Φ(Dᵢ) ≥ 0），總攤還成本才是總實際成本的上界。"},
+  {"front": "堆疊與計數器的位能函數（16.3）", "back": "堆疊：Φ = 物件數，PUSH 的 ĉ = 2，POP 與 MULTIPOP 的 ĉ = 0。計數器：Φ = bᵢ（1 的個數），INCREMENT 的 ĉ ≤ 2；非零起點 Σcᵢ ≤ 2n − bₙ + b₀。"},
+  {"front": "載入因子 α(T)（16.4）", "back": "需要時重新配置儲存陣列的表格。α(T) = T.num/T.size；T.size = 0 時定義為 1。α 有正的常數下界，浪費的空間就不超過固定比例。"},
+  {"front": "TABLE-INSERT 倍增的聚集分析（16.4.1）", "back": "T.num = T.size 時加倍，α ≥ 1/2。只有 i − 1 為 2 的冪時才擴張，cᵢ = i；n 次插入成本 ≤ n + Σ2ʲ < 3n，攤還成本 3。17 次共 48。"},
+  {"front": "TABLE-INSERT 的記帳分析（16.4.1）", "back": "每次插入收 3：1 付這次基本插入，1 存在新項目上供下次搬移，1 存在上次擴張時已存在的某個舊項目上。"},
+  {"front": "TABLE-INSERT 的位能函數 (16.4)", "back": "Φ(T) = 2(T.num − T.size/2) = 2·T.num − T.size。剛加倍完（α = 1/2）為 0，表格滿時等於 T.size，永遠 ≥ 0。第一次插入 ĉ₁ = 2，之後每次插入（含擴張）ĉᵢ = 3。"},
+  {"front": "Python list.append 的攤還複雜度", "back": "CPython 的 list 是動態陣列，空間不夠時幾何成長、預留額外的槽（over-allocation）。擴張的那一次要 O(n)，攤還每次 O(1)。"},
+  {"front": "表格收縮與 1/4 門檻（16.4.2, (16.5)）", "back": "α < 1/2 就減半，交替插入與刪除會抖動，n 個操作 Θ(n²)。改成 α < 1/4 才減半，α ≥ 1/4，配合 α < 1/2 時 Φ = T.size/2 − T.num，攤還 O(1)。"}
+];
+function hlLines(id, arr){
+ const r=$(id); if(!r) return;
+ r.querySelectorAll('.line').forEach(l=>l.classList.remove('active'));
+ (arr||[]).forEach(n=>{const l=r.querySelector('.line[data-l="'+n+'"]'); if(l) l.classList.add('active');});
+}
+const SB=t=>'<sub>'+t+'</sub>';
+const NEG=x=>x<0?'−'+(-x):String(x);
+
+/* ===== INCREMENT（16.1、16.3） ===== */
+const CNT_K=8, CNT_N=16, CNT_START={zero:0, nz:0b10110111, wrap:0b11111010};
+function cntFrames(start){
+ const K=CNT_K, n=CNT_N, F=[];
+ let bits=Array.from({length:K},(_,q)=>(start>>q)&1);
+ const ones=a=>a.reduce((s,b)=>s+b,0), val=a=>a.reduce((s,b,q)=>s+(b<<q),0), str=a=>a.slice().reverse().join('');
+ const b0=ones(bits);
+ const rows=[{v:start,A:bits.slice(),c:null,tot:0,phi:b0,ch:null,flip:[]}];
+ let tot=0, am=0, lines=[];
+ const snap=o=>F.push(Object.assign({n,b0,start,j:rows.length-1,bits:bits.slice(),ptr:null,reset:[],set:null,line:lines,tot,cur:null,phase:'init',
+   rows:rows.map(r=>Object.assign({},r,{A:r.A.slice(),flip:r.flip.slice()}))},o));
+ snap({msg: start===0 ? '8 位元計數器 A[0 : 7] 從 0 開始（圖 16.2）。每翻轉一個位元成本 1。位能 Φ = 1 的個數，Φ(D'+SB(0)+') = 0。'
+   : '計數器從 '+str(bits)+' = '+start+' 開始，Φ(D'+SB(0)+') = b'+SB(0)+' = '+b0+' ≠ 0。由 (16.3)：Σc'+SB('i')+' ≤ 2n − b'+SB('n')+' + b'+SB(0)+'。'});
+ for(let j=1;j<=n;j++){
+  const old=bits.slice(), phiOld=ones(old); let i=0; const reset=[];
+  while(i<K&&bits[i]===1){bits[i]=0;reset.push(i);i++;}
+  const t=reset.length;
+  rows[j-1].flip=reset.concat(i<K?[i]:[]);
+  lines=t?[1,2,3,4]:[1,2];
+  snap({j:j-1,ptr:i,reset,phase:'loop',
+   msg:'第 '+j+' 次 INCREMENT，作用在 '+str(old)+'：'+(t
+     ? '第 2–4 行把最低的 '+t+' 個 1 改成 0（t'+SB(j)+' = '+t+'），停在 i = '+i+(i<K?'，此時 A['+i+'] = 0。':' = k。')
+     : 'A[0] = 0，while 條件一開始就不成立，沒有位元歸零（t'+SB(j)+' = 0），i = 0。')});
+  let set=null; if(i<K){bits[i]=1;set=i;}
+  const c=t+(set===null?0:1), phi=ones(bits), d=phi-phiOld, ch=c+d; tot+=c; am+=ch;
+  rows.push({v:val(bits),A:bits.slice(),c,tot,phi,ch,flip:[]});
+  lines=set===null?[5]:[5,6];
+  snap({ptr:i,reset,set,phase:'set',cur:{t,c,phiOld,phi,d,ch},
+   msg:(set===null
+     ? 'i = k：計數器溢位，第 6 行不執行，8 個位元全為 0。c'+SB(j)+' = '+c+'，ΔΦ = '+NEG(d)+'，ĉ'+SB(j)+' = '+ch+'。'
+     : '第 6 行令 A['+i+'] = 1，值變成 '+val(bits)+'。c'+SB(j)+' = '+t+' + 1 = '+c+'，ΔΦ = 1 − '+t+' = '+NEG(d)+'，ĉ'+SB(j)+' = '+ch+' ≤ 2。')
+     +' 累計 Σc = '+tot+'，2n − b'+SB('n')+' + b'+SB(0)+' = '+(2*j-phi+b0)+'。'});
+ }
+ const phin=ones(bits);
+ { let q=0; const fl=[]; while(q<K&&bits[q]===1){fl.push(q);q++;} if(q<K) fl.push(q); rows[n].flip=fl; }  // 圖 16.2 最後一列也標出下一次會翻轉的位元
+ snap({phase:'done',ptr:null,
+  msg:n+' 次 INCREMENT：Σc'+SB('i')+' = '+tot+' = Σĉ'+SB('i')+' − Φ(D'+SB('n')+') + Φ(D'+SB(0)+') = '+am+' − '+phin+' + '+b0
+   +(start===0 ? '，小於 2n = '+2*n+'（圖 16.2）。'
+     : '，不超過 2n − b'+SB('n')+' + b'+SB(0)+' = '+(2*n-phin+b0)+(tot>2*n ? '；比 2n = '+2*n+' 大，因為 Φ(D'+SB(0)+') = '+b0+' &gt; 0。' : '。'))});
+ return F;
+}
+function cntApply(f){
+ const K=CNT_K;
+ let s='<div class="am-strip">';
+ for(let q=K-1;q>=0;q--){
+  const on=f.reset.includes(q)||f.set===q;
+  s+='<div class="am-bit"><div class="am-box'+(on?' on':'')+'">'+f.bits[q]+'</div><div class="am-lab'+(f.ptr===q?' ptr':'')+'">'+(f.ptr===q?'▲ i':'A['+q+']')+'</div></div>';
+ }
+ s+='</div><div class="hs-info" style="min-height:0;text-align:center">'+(f.ptr===null?'':'i = '+f.ptr+(f.ptr===K?' = k':''))+'</div>';
+ $('cntStrip').innerHTML=s;
+ let t='<table class="am-ctab"><tr><th>n</th><th>值</th>';
+ for(let q=K-1;q>=0;q--) t+='<th>A['+q+']</th>';
+ t+='<th>c'+SB('i')+'</th><th>Σc</th><th>Φ</th><th>ĉ'+SB('i')+'</th></tr>';
+ for(let r=0;r<=f.n;r++){
+  const row=f.rows[r], cur=r===f.j&&f.phase!=='done';
+  t+='<tr'+(cur?' class="am-cur"':'')+'><th>'+r+'</th>';
+  if(!row){t+='<td></td>'.repeat(K+5);}
+  else{
+   t+='<td>'+row.v+'</td>';
+   for(let q=K-1;q>=0;q--){const fl=row.flip.includes(q);t+='<td class="'+(fl?'am-flip':row.A[q]?'':'am-zero')+'">'+row.A[q]+'</td>';}
+   [row.c,row.tot,row.phi,row.ch].forEach((v,k)=>{t+='<td>'+(v===null?'':v)+'</td>';});
+  }
+  t+='</tr>';
+ }
+ $('cntView').innerHTML=t+'</table>';
+ const j=f.j, c=f.cur; let h='';
+ if(c) h+='<div>c'+SB(j)+' = t'+SB(j)+(f.set===null?'':' + 1')+' = <b>'+c.c+'</b></div><div>Φ：'+c.phiOld+' → '+c.phi+'，ΔΦ = <b>'+NEG(c.d)+'</b></div><div>ĉ'+SB(j)+' = c'+SB(j)+' + ΔΦ = <b>'+c.ch+'</b> ≤ 2</div>';
+ else if(f.phase==='loop') h+='<div>t'+SB(j+1)+' = '+f.reset.length+' 個位元已歸零</div><div>Φ 目前 = '+f.bits.reduce((a,b)=>a+b,0)+'（原本 '+f.rows[j].phi+'）</div><div>'+(f.ptr<K?'接著執行第 6 行':'i = k：第 6 行不執行')+'</div>';
+ else h+='<div>Φ(D'+SB(0)+') = b'+SB(0)+' = '+f.b0+'</div><div>ĉ'+SB('i')+' = c'+SB('i')+' + Φ(D'+SB('i')+') − Φ(D'+SB('i−1')+')</div>';
+ const bn=f.rows[j].phi;
+ h+='<div class="sep">Σc = '+f.tot+' ≤ 2n − b'+SB('n')+' + b'+SB(0)+' = '+(2*j-bn+f.b0)+'</div>';
+ $('cntInfo').innerHTML=h;
+ hlLines('cntCode',f.line); setStatus('cntStatus',f.msg);
+}
+const cntPlayer=new Player({frames:cntFrames(0),apply:cntApply});
+$('cntPreset').onchange=()=>{cntPlayer.stop();cntPlayer.frames=cntFrames(CNT_START[$('cntPreset').value]);cntPlayer.reset();};
+
+/* ===== TABLE-INSERT（16.4.1） ===== */
+const TBL={dbl:{key:'dbl',n:17,first:1,grow:s=>2*s}, add4:{key:'add4',n:32,first:4,grow:s=>s+4}};
+const BLUE='#aed6f1', TAN='#fdebd0', YEL='#f9e79f';
+function tblFrames(P){
+ const F=[], n=P.n, dbl=P.key==='dbl';
+ let size=0,num=0,items=[],nt=null,tot=0,phiPrev=0,lines=[];
+ const c=[],phi=[],ch=[],tots=[];
+ const snap=o=>F.push(Object.assign({P,n,dbl,size,num,items:items.slice(),nt:nt&&{size:nt.size,items:nt.items.slice()},
+   c:c.slice(),phi:phi.slice(),ch:ch.slice(),tots:tots.slice(),tot,i:c.length,line:lines,copy:false,fresh:null,cur:null},o));
+ snap({msg:dbl?n+' 次 TABLE-INSERT，表格一開始是空的（T.num = T.size = 0）。每次基本插入（第 6、10 行）成本 1。Φ(T) = 2(T.num − T.size/2) 由 0 開始。'
+   :'不在 CLRS：表格從 4 格開始，滿了只多 4 格（★ 行）。共 '+n+' 次插入。'});
+ for(let i=1;i<=n;i++){
+  const x='x'+i; let ci=1, first=false, exp=false;
+  if(size===0){size=P.first;first=true;lines=[1,2,3];
+   snap({i:i-1,msg:'TABLE-INSERT(T, '+x+')：T.size = 0，第 2–3 行配置 '+size+' 個槽的表格。'});}
+  if(num===size){
+   exp=true; const ns=P.grow(size); nt={size:ns,items:[]};
+   lines=[1,4,5];
+   snap({i:i-1,msg:'TABLE-INSERT(T, '+x+')：表格已滿（T.num = T.size = '+size+'），第 5 行配置 '+(dbl?'2 · '+size:size+' + 4')+' = '+ns+' 個槽的 new-table。'});
+   nt.items=items.slice(); lines=[6];
+   snap({i:i-1,copy:true,msg:'第 6 行把 '+num+' 個項目逐一插入 new-table：'+num+' 次基本插入。'+(dbl?'位能已累積到 T.size = '+phiPrev+'，正好支付。':'')});
+   ci+=num; items=nt.items; size=ns; nt=null; lines=[7,8,9];
+   snap({i:i-1,msg:'第 7–9 行釋放舊表格，T.table = new-table，T.size = '+size+'。載入因子變成 '+num+'/'+size+(dbl?' = 1/2，Φ = 0。':'。')});
+  }
+  items.push(x); num++;
+  const ph=2*num-size, d=ph-phiPrev;
+  c.push(ci); phi.push(ph); ch.push(ci+d); tot+=ci; tots.push(tot);
+  lines=first?[4,10,11]:exp?[10,11]:[1,4,10,11];
+  let msg=(first||exp?'':'TABLE-INSERT(T, '+x+')：還有空位（T.num = '+(num-1)+' &lt; T.size = '+size+'），')+'第 10–11 行插入 '+x+'：c'+SB(i)+' = '+ci+(exp?' = 1 + '+(ci-1)+' 次搬移':'')+'。';
+  if(dbl) msg+=' Φ'+SB(i)+' = 2·'+num+' − '+size+' = '+ph+'，ĉ'+SB(i)+' = '+ci+(d<0?' − ':' + ')+Math.abs(d)+' = '+(ci+d)+(i===1?'（第一次插入：Φ 只由 0 升到 1）':'')+'。';
+  msg+=' Σc = '+tot+(tot<=3*i?' ≤ ':' &gt; ')+'3i = '+3*i+'。';
+  snap({fresh:x,cur:{ci,ph,d},msg});
+  phiPrev=ph;
+ }
+ snap({done:true,msg:dbl?n+' 次插入：Σc'+SB('i')+' = '+tot+' ≤ n + Σ2'+'<sup>j</sup> &lt; 3n = '+3*n+'。每個 ĉ'+SB('i')+' ≤ 3 且 Φ ≥ 0，所以每次 TABLE-INSERT 的攤還成本是 O(1)。'
+   :n+' 次插入：Σc'+SB('i')+' = '+tot+' &gt; 3n = '+3*n+'，其中搬移 4 + 8 + … + '+(n-4)+' = '+(tot-n)+' 次。固定增量讓總成本成為 Θ(n²)。'});
+ return F;
+}
+function tblSlots(f){
+ const W=340, PER=16, CW=18, GAP=2, X0=(W-(PER*(CW+GAP)-GAP))/2;
+ let s='<svg viewBox="0 0 '+W+' 122" width="100%" role="img" aria-label="表格的槽">';
+ const table=(y0,size,items,label,mode)=>{
+  s+='<text x="'+X0+'" y="'+(y0-4)+'" font-size="10" font-weight="700" fill="#5a4a3a">'+label+'</text>';
+  for(let k=0;k<size;k++){
+   const x=X0+(k%PER)*(CW+GAP), y=y0+Math.floor(k/PER)*(CH()+GAP), it=items[k];
+   let fill='#fff', stroke='#c9c2b3';
+   if(it){fill=TAN;stroke='#c39b77';}
+   if(it&&(mode==='copy'||mode==='src')){fill=YEL;stroke='#d4ac0d';}
+   if(it&&it===f.fresh){fill=BLUE;stroke='#2874a6';}
+   s+='<rect x="'+x+'" y="'+y+'" width="'+CW+'" height="'+CH()+'" rx="3" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.3"/>';
+   if(it) s+='<text x="'+(x+CW/2)+'" y="'+(y+12.5)+'" font-size="9" text-anchor="middle">'+it.slice(1)+'</text>';
+  }
+ };
+ const CH=()=>18;
+ if(!f.size){ s+='<text x="'+W/2+'" y="40" font-size="11" text-anchor="middle" fill="#777">T.size = 0：尚未配置表格</text>'; return s+'</svg>'; }
+ table(14,f.size,f.items,'T.table（size '+f.size+'，num '+f.num+'）',f.copy?'src':'');
+ if(f.nt){const y1=14+Math.ceil(f.size/PER)*20+16; table(y1,f.nt.size,f.nt.items,'new-table（size '+f.nt.size+'）'+(f.copy?' ← 搬移':''),f.copy?'copy':'');}
+ return s+'</svg>';
+}
+function tblCharts(f,fin){
+ const W=340, H=150, n=f.n, pad={l:26,r:8,t:20,b:18}, gap=24, cw=(W-gap)/2;
+ const ymaxL=Math.max(...fin.c,...(f.dbl?fin.phi:[0])), ymaxR=Math.max(fin.tot,3*n);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="成本圖">';
+ const axes=(x0,title,ymax)=>{
+  const x1=x0+cw, y0=H-pad.b, yt=pad.t;
+  s+='<path d="M'+(x0+pad.l)+','+yt+' L'+(x0+pad.l)+','+y0+' L'+(x1-pad.r)+','+y0+'" stroke="#9a9488" fill="none"/>';
+  s+='<text x="'+(x0+2)+'" y="'+(yt-8)+'" font-size="9.5" font-weight="700" fill="#5a4a3a">'+title+'</text>';
+  s+='<text x="'+(x0+pad.l-3)+'" y="'+(yt+3)+'" font-size="8" text-anchor="end" fill="#777">'+ymax+'</text>';
+  s+='<text x="'+(x0+pad.l-3)+'" y="'+(y0+3)+'" font-size="8" text-anchor="end" fill="#777">0</text>';
+  s+='<text x="'+(x1-pad.r)+'" y="'+(y0+12)+'" font-size="8" text-anchor="end" fill="#777">i = '+n+'</text>';
+  const X=i=>x0+pad.l+i*(cw-pad.l-pad.r)/n, Y=v=>y0-v*(y0-yt)/ymax;
+  return {X,Y};
+ };
+ const L=axes(0,f.dbl?'cᵢ（長條）與 Φᵢ（紅線）':'cᵢ（長條）',ymaxL);
+ f.c.forEach((v,k)=>{const i=k+1, cur=i===f.i&&f.cur, x=L.X(k), w=L.X(i)-L.X(k);
+  s+='<rect x="'+(x+w*0.12)+'" y="'+L.Y(v)+'" width="'+(w*0.76)+'" height="'+(L.Y(0)-L.Y(v))+'" fill="'+(cur?BLUE:v>1?'#f5b7b1':'#d6dbdf')+'" stroke="'+(cur?'#2874a6':v>1?'#c0392b':'#aab2b9')+'"/>';});
+ if(f.dbl&&f.phi.length){
+  const pts=[[0,0]].concat(f.phi.map((v,k)=>[k+1,v]));
+  s+='<path d="'+pts.map(([i,v],q)=>(q?'L':'M')+L.X(i)+','+L.Y(v)).join(' ')+'" stroke="#b03a2e" stroke-width="1.6" fill="none"/>';
+ }
+ const R=axes(cw+gap,'Σcᵢ（藍）與 3i（綠虛線）',ymaxR);
+ s+='<path d="M'+R.X(0)+','+R.Y(0)+' L'+R.X(n)+','+R.Y(3*n)+'" stroke="#1a6b4a" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>';
+ if(f.tots.length){
+  const pts=[[0,0]].concat(f.tots.map((v,k)=>[k+1,v]));
+  s+='<path d="'+pts.map(([i,v],q)=>(q?'L':'M')+R.X(i)+','+R.Y(v)).join(' ')+'" stroke="#2874a6" stroke-width="2" fill="none"/>';
+  s+='<circle cx="'+R.X(f.tots.length)+'" cy="'+R.Y(f.tots.at(-1))+'" r="2.6" fill="#2874a6"/>';
+ }
+ return s+'</svg>';
+}
+function tblLegend(dbl){
+ const sw=(bg,bd,t)=>'<span class="legend-item"><span class="lg-swatch" style="background:'+bg+';border-color:'+bd+'"></span>'+t+'</span>';
+ const ln=(col,t,dash)=>'<span class="legend-item"><span class="lg-line'+(dash?' dash':'')+'" style="border-top-color:'+col+'"></span>'+t+'</span>';
+ return sw(TAN,'#c39b77','項目')+sw(BLUE,'#2874a6','剛插入／目前的 cᵢ')+sw(YEL,'#d4ac0d','搬移中')+sw('#d6dbdf','#aab2b9','cᵢ = 1')+sw('#f5b7b1','#c0392b','cᵢ &gt; 1')
+  +(dbl?ln('#b03a2e','Φᵢ'):'')+ln('#2874a6','Σcᵢ')+ln('#1a6b4a','3i',true);
+}
+let tblFinal=null;
+function tblApply(f){
+ if(!tblFinal||tblFinal.P!==f.P) tblFinal=tblFrames(f.P).at(-1);
+ $('tblView').innerHTML=tblSlots(f)+tblCharts(f,tblFinal);
+ const i=f.i, cu=f.cur; let h='';
+ if(f.dbl){
+  const php=i>1?f.phi[i-2]:0;
+  if(cu) h+='<div>c'+SB(i)+' = <b>'+cu.ci+'</b>'+(cu.ci>1?'（'+(cu.ci-1)+' 次搬移 + 1）':'')+'</div><div>Φ'+SB(i)+' = 2·'+f.num+' − '+f.size+' = <b>'+cu.ph+'</b>（原本 '+php+'）</div><div>ĉ'+SB(i)+' = c'+SB(i)+' + ΔΦ = '+cu.ci+(cu.d<0?' − ':' + ')+Math.abs(cu.d)+' = <b>'+(cu.ci+cu.d)+'</b></div>';
+  else h+='<div>Φ = '+(f.num?'2·T.num − T.size = <b>'+(2*f.num-f.size)+'</b>':'<b>0</b>（還沒有項目）')+'</div><div>'+(f.size&&f.num===f.size?'表格已滿：Φ = T.size，足以支付 T.size 次搬移':'ĉ = c + ΔΦ')+'</div>';
+ } else {
+  if(cu) h+='<div>c'+SB(i)+' = <b>'+cu.ci+'</b>'+(cu.ci>1?'（'+(cu.ci-1)+' 次搬移 + 1）':'')+'</div>';
+  else h+='<div>'+(f.size&&f.num===f.size?'表格已滿：每個項目都要搬移':'每 4 次插入擴張一次')+'</div>';
+  h+='<div>平均 Σc/i = <b>'+(i?(f.tot/i).toFixed(2):'–')+'</b></div>';
+ }
+ h+='<div class="sep">Σc = '+f.tot+(f.tot<=3*i?' ≤ ':' &gt; ')+'3i = '+3*i+'</div>';
+ $('tblInfo').innerHTML=h;
+ $('tblLegend').innerHTML=tblLegend(f.dbl);
+ $('tblCodeA').style.display=f.dbl?'':'none'; $('tblCodeB').style.display=f.dbl?'none':'';
+ hlLines('tblCodeA',f.dbl?f.line:[]); hlLines('tblCodeB',f.dbl?[]:f.line);
+ setStatus('tblStatus',f.msg);
+}
+const tblPlayer=new Player({frames:tblFrames(TBL.dbl),apply:tblApply});
+$('tblPreset').onchange=()=>{tblPlayer.stop();tblPlayer.frames=tblFrames(TBL[$('tblPreset').value]);tblPlayer.reset();};
+cntPlayer.reset(); tblPlayer.reset();
+</script>
