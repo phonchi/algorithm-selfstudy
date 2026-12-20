@@ -1,0 +1,1003 @@
+<nav class="float-nav" id="floatNav"><div class="fn-title">章節導覽</div><a href="#representation" data-target="representation"><span class="fn-num">01</span><span class="fn-name">20.1 圖的表示</span></a><a href="#bfs" data-target="bfs"><span class="fn-num">02</span><span class="fn-name">20.2 廣度優先搜尋</span></a><a href="#dfs" data-target="dfs"><span class="fn-num">03</span><span class="fn-name">20.3 深度優先搜尋</span></a><a href="#topological" data-target="topological"><span class="fn-num">04</span><span class="fn-name">20.4 拓撲排序</span></a><a href="#scc" data-target="scc"><span class="fn-num">05</span><span class="fn-name">20.5 強連通元件</span></a><a href="#reference" data-target="reference"><span class="fn-num">06</span><span class="fn-name">本章速查表</span></a><a href="#cards" data-target="cards"><span class="fn-num">07</span><span class="fn-name">關鍵詞彙卡</span></a></nav><div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="orange">圖的基本演算法</span></h1><div class="subtitle">第 9 週 — Elementary Graph Algorithms（CLRS 4e Ch 20；KT Ch 3）</div><div class="big-formula">BFS｜DFS｜拓撲排序｜強連通元件</div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀（D6）</div><p>從圖的表示開始，追蹤 BFS 的距離與 DFS 的時間戳，再利用完成時間排序與分解圖。</p><div class="sg-links">
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/06_Graph_Traversal.pdf">講義 PDF</a>
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/06_Graph_Traversal.ipynb">講義 notebook</a>
+<a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/Ch6.ipynb">練習 Ch6</a>
+<a href="https://github.com/cormen/clrsPython">clrsPython</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#representation"><span class="toc-num">01</span>20.1 圖的表示</a><a href="#bfs"><span class="toc-num">02</span>20.2 廣度優先搜尋</a><a href="#dfs"><span class="toc-num">03</span>20.3 深度優先搜尋</a><a href="#topological"><span class="toc-num">04</span>20.4 拓撲排序</a><a href="#scc"><span class="toc-num">05</span>20.5 強連通元件</a><a href="#reference"><span class="toc-num">06</span>本章速查表</a><a href="#cards"><span class="toc-num">07</span>關鍵詞彙卡</a></div></div>
+
+<section id="representation"><h2>20.1 圖的表示 <span class="sec-badge">§CLRS 20.1</span></h2>
+<p>圖 $G=(V,E)$ 由頂點與邊組成。相鄰串列以 Python dict of lists 表示，每個頂點皆有鍵。無向邊存兩次，有向邊存一次。相鄰矩陣的元素為 1 若且唯若有該邊，無向圖矩陣對稱。</p><h3>圖 20.1 與 20.2</h3><div class="viz-layout"><div class="viz-panel"><p>圖 20.1 無向圖</p><svg viewBox="0 0 440 230" width="100%" role="img" aria-label="rep1"><defs><marker id="rep1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#777"/></marker></defs><line x1="89.0" y1="60.0" x2="201.0" y2="60.0" stroke="#777"/><line x1="79.09819048293089" y1="76.68001588537331" x2="120.90180951706911" y2="153.3199841146267" stroke="#777"/><line x1="207.96848198511202" y1="74.7051886848631" x2="142.03151801488798" y2="155.2948113151369" stroke="#777"/><line x1="239.0" y1="60.0" x2="351.0" y2="60.0" stroke="#777"/><line x1="232.03151801488798" y1="74.7051886848631" x2="297.968481985112" y2="155.2948113151369" stroke="#777"/><line x1="360.9018095170691" y1="76.68001588537331" x2="319.0981904829309" y2="153.3199841146267" stroke="#777"/><line x1="291.0" y1="170.0" x2="149.0" y2="170.0" stroke="#777"/><circle cx="70" cy="60" r="19" fill="#fffdf7" stroke="#555"/><text x="70" y="65" text-anchor="middle" font-size="12">1</text><circle cx="220" cy="60" r="19" fill="#fffdf7" stroke="#555"/><text x="220" y="65" text-anchor="middle" font-size="12">2</text><circle cx="370" cy="60" r="19" fill="#fffdf7" stroke="#555"/><text x="370" y="65" text-anchor="middle" font-size="12">3</text><circle cx="310" cy="170" r="19" fill="#fffdf7" stroke="#555"/><text x="310" y="175" text-anchor="middle" font-size="12">4</text><circle cx="130" cy="170" r="19" fill="#fffdf7" stroke="#555"/><text x="130" y="175" text-anchor="middle" font-size="12">5</text></svg></div><div class="viz-panel"><p>圖 20.2 有向圖</p><svg viewBox="0 0 440 230" width="100%" role="img" aria-label="rep2"><defs><marker id="rep2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#777"/></marker></defs><line x1="89.0" y1="60.0" x2="201.0" y2="60.0" stroke="#777" marker-end="url(#rep2)"/><line x1="70.0" y1="79.0" x2="70.0" y2="151.0" stroke="#777" marker-end="url(#rep2)"/><line x1="220.0" y1="79.0" x2="220.0" y2="151.0" stroke="#777" marker-end="url(#rep2)"/><line x1="370.0" y1="79.0" x2="370.0" y2="151.0" stroke="#777" marker-end="url(#rep2)"/><line x1="354.6783050787416" y1="71.23590960892282" x2="235.3216949212584" y2="158.76409039107716" stroke="#777" marker-end="url(#rep2)"/><line x1="85.3216949212584" y1="158.76409039107716" x2="204.6783050787416" y2="71.23590960892282" stroke="#777" marker-end="url(#rep2)"/><line x1="201.0" y1="170.0" x2="89.0" y2="170.0" stroke="#777" marker-end="url(#rep2)"/><path d="M358 156 C322 115 418 115 382 156" stroke="#777" fill="none" marker-end="url(#rep2)"/><circle cx="70" cy="60" r="19" fill="#fffdf7" stroke="#555"/><text x="70" y="65" text-anchor="middle" font-size="12">1</text><circle cx="220" cy="60" r="19" fill="#fffdf7" stroke="#555"/><text x="220" y="65" text-anchor="middle" font-size="12">2</text><circle cx="370" cy="60" r="19" fill="#fffdf7" stroke="#555"/><text x="370" y="65" text-anchor="middle" font-size="12">3</text><circle cx="70" cy="170" r="19" fill="#fffdf7" stroke="#555"/><text x="70" y="175" text-anchor="middle" font-size="12">4</text><circle cx="220" cy="170" r="19" fill="#fffdf7" stroke="#555"/><text x="220" y="175" text-anchor="middle" font-size="12">5</text><circle cx="370" cy="170" r="19" fill="#fffdf7" stroke="#555"/><text x="370" y="175" text-anchor="middle" font-size="12">6</text></svg></div></div><p>圖 20.1 有 5 頂點、7 無向邊。圖 20.2 有 6 頂點、8 有向邊，6 有自環。下列程式列出串列及矩陣。帶權圖可以存 (頂點, 權重)。</p><div class="x-scroll"><table class="cmp-table"><tr><th>操作</th><th>相鄰串列</th><th>相鄰矩陣</th></tr><tr><td>空間／掃描</td><td>Θ(V+E)</td><td>Θ(V²)</td></tr><tr><td>查邊</td><td>O(出度)</td><td>O(1)</td></tr></table></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p>[[0]*m]*m 重複引用同一列，修改一列會改到所有列。應使用 comprehension。圖 20.2 入度、出度及轉置可透過一次掃描求出。</p></div>
+<div class="code-tabs" id="ctrepresentation"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctrepresentation','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctrepresentation','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctrepresentation','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><p>逐一掃描每條邊，填入兩種表示。</p></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># Figure 20.1(a): undirected, so each edge is stored twice.</span></span>
+<span class="line">edges = [(<span class="num">1</span>, <span class="num">2</span>), (<span class="num">1</span>, <span class="num">5</span>), (<span class="num">2</span>, <span class="num">5</span>), (<span class="num">2</span>, <span class="num">3</span>), (<span class="num">2</span>, <span class="num">4</span>), (<span class="num">3</span>, <span class="num">4</span>), (<span class="num">4</span>, <span class="num">5</span>)]</span>
+<span class="line">adj = {u: [] <span class="kw">for</span> u in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>)}</span>
+<span class="line"><span class="kw">for</span> u, v in edges:</span>
+<span class="line">    adj[u].append(v)</span>
+<span class="line">    adj[v].append(u)</span>
+<span class="line"><span class="fn">print</span>(adj)</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">sum</span>(<span class="fn">len</span>(adj[u]) <span class="kw">for</span> u in adj), <span class="str">"</span><span class="str">==</span><span class="str">"</span>, <span class="num">2</span> * <span class="fn">len</span>(edges))</span>
+<span class="line"> </span>
+<span class="line">n = <span class="fn">len</span>(adj)</span>
+<span class="line">A = [[<span class="num">0</span>] * (n + <span class="num">1</span>) <span class="kw">for</span> _ in <span class="fn">range</span>(n + <span class="num">1</span>)]   <span class="com"># row/column 0 unused</span></span>
+<span class="line"><span class="kw">for</span> u in adj:</span>
+<span class="line">    <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">        A[u][v] = <span class="num">1</span></span>
+<span class="line"><span class="kw">for</span> u in <span class="fn">range</span>(<span class="num">1</span>, n + <span class="num">1</span>):</span>
+<span class="line">    <span class="fn">print</span>(u, A[u][<span class="num">1</span>:])</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">all</span>(A[i][j] == A[j][i] <span class="kw">for</span> i in adj <span class="kw">for</span> j in adj)  <span class="com"># A = A^T</span></span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Deliberate error: [[0] * m] * m repeats ONE row object m times.</span></span>
+<span class="line">B = [[<span class="num">0</span>] * (n + <span class="num">1</span>)] * (n + <span class="num">1</span>)</span>
+<span class="line"><span class="kw">for</span> u in adj:</span>
+<span class="line">    <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">        B[u][v] = <span class="num">1</span></span>
+<span class="line"><span class="fn">print</span>(B[<span class="num">1</span>][<span class="num">1</span>:], B[<span class="num">3</span>][<span class="num">1</span>:])        <span class="com"># every row is the same list</span></span>
+<span class="line"><span class="kw">assert</span> B[<span class="num">1</span>] is B[<span class="num">3</span>] and B[<span class="num">1</span>][<span class="num">1</span>:] != A[<span class="num">1</span>][<span class="num">1</span>:]</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 20.2(a): out-degrees, in-degrees and the transpose</span></span>
+<span class="line">G = {<span class="num">1</span>: [<span class="num">2</span>, <span class="num">4</span>], <span class="num">2</span>: [<span class="num">5</span>], <span class="num">3</span>: [<span class="num">6</span>, <span class="num">5</span>], <span class="num">4</span>: [<span class="num">2</span>], <span class="num">5</span>: [<span class="num">4</span>], <span class="num">6</span>: [<span class="num">6</span>]}</span>
+<span class="line">out_deg = {u: <span class="fn">len</span>(G[u]) <span class="kw">for</span> u in G}</span>
+<span class="line">in_deg = {u: <span class="num">0</span> <span class="kw">for</span> u in G}</span>
+<span class="line">GT = {u: [] <span class="kw">for</span> u in G}          <span class="com"># transpose G^T: every edge reversed</span></span>
+<span class="line"><span class="kw">for</span> u in G:                      <span class="com"># one pass: Theta(V + E)</span></span>
+<span class="line">    <span class="kw">for</span> v in G[u]:</span>
+<span class="line">        in_deg[v] += <span class="num">1</span></span>
+<span class="line">        GT[v].append(u)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">out</span><span class="str">"</span>, out_deg)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">in </span><span class="str">"</span>, in_deg)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">GT </span><span class="str">"</span>, GT)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>representation.py）</span><pre>{1: [2, 5], 2: [1, 5, 3, 4], 3: [2, 4], 4: [2, 3, 5], 5: [1, 2, 4]}
+14 == 14
+1 [0, 1, 0, 0, 1]
+2 [1, 0, 1, 1, 1]
+3 [0, 1, 0, 1, 0]
+4 [0, 1, 1, 0, 1]
+5 [1, 1, 0, 1, 0]
+[1, 1, 1, 1, 1] [1, 1, 1, 1, 1]
+out {1: 2, 2: 1, 3: 2, 4: 1, 5: 1, 6: 1}
+in  {1: 0, 2: 2, 3: 0, 4: 2, 5: 2, 6: 2}
+GT  {1: [], 2: [1, 4], 3: [], 4: [1, 5], 5: [2, 3], 6: [3, 6]}</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">using</span> Graph = map&lt;<span class="kw">char</span>, vector&lt;<span class="kw">char</span>&gt;&gt;;</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>(){</span>
+<span class="line">    vector&lt;vector&lt;<span class="kw">int</span>&gt;&gt; adj(<span class="num">6</span>), A(<span class="num">6</span>,vector&lt;<span class="kw">int</span>&gt;(<span class="num">6</span>));</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [u,v]:vector&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt;{{<span class="num">1</span>,<span class="num">2</span>},{<span class="num">1</span>,<span class="num">5</span>},{<span class="num">2</span>,<span class="num">5</span>},{<span class="num">2</span>,<span class="num">3</span>},{<span class="num">2</span>,<span class="num">4</span>},{<span class="num">3</span>,<span class="num">4</span>},{<span class="num">4</span>,<span class="num">5</span>}}){</span>
+<span class="line">        adj[u].push_back(v); adj[v].push_back(u);</span>
+<span class="line">        A[u][v]=A[v][u]=<span class="num">1</span>;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">int</span> u=<span class="num">1</span>;u&lt;=<span class="num">5</span>;u++){</span>
+<span class="line">        cout&lt;&lt;u&lt;&lt;<span class="str">"</span><span class="str">: </span><span class="str">"</span>; <span class="kw">for</span>(<span class="kw">int</span> v:adj[u]) cout&lt;&lt;v&lt;&lt;<span class="str">"</span><span class="str"> </span><span class="str">"</span>;</span>
+<span class="line">        cout&lt;&lt;<span class="str">"</span><span class="str">| </span><span class="str">"</span>; <span class="kw">for</span>(<span class="kw">int</span> v=<span class="num">1</span>;v&lt;=<span class="num">5</span>;v++) cout&lt;&lt;A[u][v]&lt;&lt;<span class="str">"</span><span class="str"> </span><span class="str">"</span>;</span>
+<span class="line">        cout&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>representation.cpp）</span><pre>1: 2 5 | 0 1 0 0 1 
+2: 1 5 3 4 | 1 0 1 1 1 
+3: 2 4 | 0 1 0 1 0 
+4: 2 3 5 | 0 1 1 0 1 
+5: 1 2 4 | 1 1 0 1 0 </pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>無向圖 7 條邊，串列總長？</p><div class="quiz-options" id="r1Options"><div class="quiz-opt" data-correct="true" data-fb="每條邊存兩次。" onclick="quizCheck('r1',this)"><span class="opt-letter">(A)</span> 14</div><div class="quiz-opt" data-correct="false" data-fb="無向邊兩端都要存。" onclick="quizCheck('r1',this)"><span class="opt-letter">(B)</span> 7</div></div><div class="quiz-feedback" id="r1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>密集圖需常查邊，用何表示？</p><div class="quiz-options" id="r2Options"><div class="quiz-opt" data-correct="false" data-fb="需掃描串列。" onclick="quizCheck('r2',this)"><span class="opt-letter">(A)</span> 相鄰串列</div><div class="quiz-opt" data-correct="true" data-fb="直接索引 O(1)。" onclick="quizCheck('r2',this)"><span class="opt-letter">(B)</span> 相鄰矩陣</div></div><div class="quiz-feedback" id="r2Feedback"></div></div>
+</section>
+<section id="bfs"><h2>20.2 廣度優先搜尋 <span class="sec-badge">§CLRS 20.2</span></h2>
+<p>由源點 s 向外逐層探索無權圖，白色表示未發現、灰色表示已發現但尚未完成、黑色表示所有出邊已探索。d 是距離，π 是前驅。第 10 行測試時佇列恰包含所有灰色頂點。deque.popleft 為 O(1)，list.pop(0) 需移動元素。每個頂點最多入列一次，各串列最多掃描一次，故 O(V+E)。</p><h3>圖 20.3</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div class="x-scroll" id="bfsView"></div><div class="legend anim-legend">白：未發現　灰：處理中　黑：完成　綠：樹邊　紅：回邊　藍：前向邊　棕：交叉邊</div><div class="status-banner" id="bfsStatus"><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="bfsPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="bfsPlayer.step()">單步</button><button class="btn btn-reset" onclick="bfsPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="bfsCode0" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">BFS(G, s)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for each vertex u ∈ G.V − {s}</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.color = white</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.d = ∞</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.π = nil</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">s.color = gray</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">s.d = 0</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">s.π = nil</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:0ch;">Q = ∅</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:0ch;">ENQUEUE(Q, s)</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">while Q ≠ ∅</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:4ch;">    u = DEQUEUE(Q)</span></span><span class="line" data-l="12"><span class="ln">12</span><span class="foundations-code-text" style="--code-indent:4ch;">    for each vertex v in G.Adj[u] // search the neighbors of u</span></span><span class="line" data-l="13"><span class="ln">13</span><span class="foundations-code-text" style="--code-indent:8ch;">        if v.color == white // is v being discovered now?</span></span><span class="line" data-l="14"><span class="ln">14</span><span class="foundations-code-text" style="--code-indent:12ch;">            v.color = gray</span></span><span class="line" data-l="15"><span class="ln">15</span><span class="foundations-code-text" style="--code-indent:12ch;">            v.d = u.d + 1</span></span><span class="line" data-l="16"><span class="ln">16</span><span class="foundations-code-text" style="--code-indent:12ch;">            v.π = u</span></span><span class="line" data-l="17"><span class="ln">17</span><span class="foundations-code-text" style="--code-indent:12ch;">            ENQUEUE(Q, v) // v is now on the frontier</span></span><span class="line" data-l="18"><span class="ln">18</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.color = black // u is now behind the frontier</span></span></div></div></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p>第 10 行各次佇列：s → r u v → u v t w → v t w y → t w y → w y → y x z → x z → z → ∅。距離單調非遞減，首尾相差最多 1（Lemma 20.3、Corollary 20.4）。</p></div>
+<div class="x-scroll"><table class="cmp-table"><tr><th>頂點</th><td>r</td><td>s</td><td>t</td><td>u</td><td>v</td><td>w</td><td>x</td><td>y</td><td>z</td></tr><tr><th>d</th><td>1</td><td>0</td><td>2</td><td>1</td><td>1</td><td>2</td><td>3</td><td>2</td><td>3</td></tr><tr><th>π</th><td>s</td><td>―</td><td>r</td><td>s</td><td>s</td><td>r</td><td>w</td><td>u</td><td>w</td></tr></table></div><h3>Lemma 20.1 與 Theorem 20.5</h3><p>任一邊 (u,v) 都有 δ(s,v) ≤ δ(s,u)+1，因為可以把到 u 的最短路徑延長一條邊。BFS 發現所有可達頂點，終止時 v.d=δ(s,v)，每個可達非源點的最短路徑可由到其前驅的最短路徑延長。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p>證明：每個有限 d 都對應一條路徑，故 d≥δ（Lemma 20.2）。假設有錯，取 δ 最小的錯誤頂點 v，其最短路徑前驅 u 有 u.d=δ(s,u)，故 v.d>u.d+1。u 出列時若 v 白，便設 d=u.d+1；若黑，較早出列故 d≤u.d；若灰，由較早出列的 w 發現，故 d=w.d+1≤u.d+1。皆矛盾。程式另以 300 個隨機有向圖和反覆鬆弛驗證距離。</p></div>
+<p>廣度優先樹由可達頂點及前驅邊構成（Lemma 20.6），樹中從 s 出發的路徑都是最短路徑。PRINT-PATH 遞迴沿前驅回到源點再輸出。</p>
+<div class="code-tabs" id="ctbfs"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctbfs','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctbfs','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctbfs','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">BFS(G, s)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for each vertex u ∈ G.V − {s}</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.color = white</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.d = ∞</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.π = nil</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">s.color = gray</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">s.d = 0</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">s.π = nil</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:0ch;">Q = ∅</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:0ch;">ENQUEUE(Q, s)</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">while Q ≠ ∅</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:4ch;">    u = DEQUEUE(Q)</span></span><span class="line" data-l="12"><span class="ln">12</span><span class="foundations-code-text" style="--code-indent:4ch;">    for each vertex v in G.Adj[u] // search the neighbors of u</span></span><span class="line" data-l="13"><span class="ln">13</span><span class="foundations-code-text" style="--code-indent:8ch;">        if v.color == white // is v being discovered now?</span></span><span class="line" data-l="14"><span class="ln">14</span><span class="foundations-code-text" style="--code-indent:12ch;">            v.color = gray</span></span><span class="line" data-l="15"><span class="ln">15</span><span class="foundations-code-text" style="--code-indent:12ch;">            v.d = u.d + 1</span></span><span class="line" data-l="16"><span class="ln">16</span><span class="foundations-code-text" style="--code-indent:12ch;">            v.π = u</span></span><span class="line" data-l="17"><span class="ln">17</span><span class="foundations-code-text" style="--code-indent:12ch;">            ENQUEUE(Q, v) // v is now on the frontier</span></span><span class="line" data-l="18"><span class="ln">18</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.color = black // u is now behind the frontier</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">PRINT-PATH(G, s, v)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">if v == s</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    print s</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">elseif v.π == nil</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    print “no path from” s “to” v “exists”</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">else PRINT-PATH(G, s, v.π)</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    print v</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> collections <span class="kw">import</span> deque</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">bfs</span>(adj, s):</span>
+<span class="line">    color = {u: <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    d = {u: <span class="fn">float</span>(<span class="str">"</span><span class="str">inf</span><span class="str">"</span>) <span class="kw">for</span> u in adj}</span>
+<span class="line">    pi = {u: <span class="kw">None</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    color[s], d[s] = <span class="str">"</span><span class="str">GRAY</span><span class="str">"</span>, <span class="num">0</span></span>
+<span class="line">    Q = deque([s])</span>
+<span class="line">    <span class="kw">while</span> Q:</span>
+<span class="line">        u = Q.popleft()</span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">            <span class="kw">if</span> color[v] == <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span>:</span>
+<span class="line">                color[v] = <span class="str">"</span><span class="str">GRAY</span><span class="str">"</span></span>
+<span class="line">                d[v] = d[u] + <span class="num">1</span></span>
+<span class="line">                pi[v] = u</span>
+<span class="line">                Q.append(v)</span>
+<span class="line">        color[u] = <span class="str">"</span><span class="str">BLACK</span><span class="str">"</span></span>
+<span class="line">    <span class="kw">return</span> d, pi</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 20.3: 9 vertices, 13 undirected edges</span></span>
+<span class="line">E3 = [<span class="str">"</span><span class="str">rs</span><span class="str">"</span>, <span class="str">"</span><span class="str">rt</span><span class="str">"</span>, <span class="str">"</span><span class="str">rw</span><span class="str">"</span>, <span class="str">"</span><span class="str">su</span><span class="str">"</span>, <span class="str">"</span><span class="str">sv</span><span class="str">"</span>, <span class="str">"</span><span class="str">tu</span><span class="str">"</span>, <span class="str">"</span><span class="str">uy</span><span class="str">"</span>, <span class="str">"</span><span class="str">vw</span><span class="str">"</span>, <span class="str">"</span><span class="str">vy</span><span class="str">"</span>,</span>
+<span class="line">      <span class="str">"</span><span class="str">wx</span><span class="str">"</span>, <span class="str">"</span><span class="str">wz</span><span class="str">"</span>, <span class="str">"</span><span class="str">xy</span><span class="str">"</span>, <span class="str">"</span><span class="str">xz</span><span class="str">"</span>]</span>
+<span class="line">G3 = {c: [] <span class="kw">for</span> c in <span class="str">"</span><span class="str">rstuvwxyz</span><span class="str">"</span>}</span>
+<span class="line"><span class="kw">for</span> a, b in E3:</span>
+<span class="line">    G3[a].append(b)</span>
+<span class="line">    G3[b].append(a)</span>
+<span class="line">d, pi = bfs(G3, <span class="str">"</span><span class="str">s</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">v </span><span class="str">"</span>, *G3)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">d </span><span class="str">"</span>, *(d[v] <span class="kw">for</span> v in G3))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">pi</span><span class="str">"</span>, *(pi[v] or <span class="str">"</span><span class="str">-</span><span class="str">"</span> <span class="kw">for</span> v in G3))</span>
+<span class="line"><span class="kw">assert</span> d == <span class="fn">dict</span>(r=<span class="num">1</span>, s=<span class="num">0</span>, t=<span class="num">2</span>, u=<span class="num">1</span>, v=<span class="num">1</span>, w=<span class="num">2</span>, x=<span class="num">3</span>, y=<span class="num">2</span>, z=<span class="num">3</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">bfs_trace</span>(adj, s):            <span class="com"># print Q at each test of line 10</span></span>
+<span class="line">    d, Q = {s: <span class="num">0</span>}, deque([s])</span>
+<span class="line">    <span class="kw">while</span> Q:</span>
+<span class="line">        <span class="fn">print</span>(<span class="str">"</span><span class="str"> </span><span class="str">"</span>.join(<span class="str">f</span><span class="str">"</span><span class="str">{</span>v<span class="str">}</span><span class="str">:</span><span class="str">{</span>d[v]<span class="str">}</span><span class="str">"</span> <span class="kw">for</span> v in Q))</span>
+<span class="line">        u = Q.popleft()</span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">            <span class="kw">if</span> v not in d:        <span class="com"># white = not yet in d</span></span>
+<span class="line">                d[v] = d[u] + <span class="num">1</span></span>
+<span class="line">                Q.append(v)</span>
+<span class="line"> </span>
+<span class="line">bfs_trace(G3, <span class="str">"</span><span class="str">s</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">import</span> random</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">bellman_distances</span>(adj, s):    <span class="com"># brute force: relax |V| times</span></span>
+<span class="line">    dist = {u: <span class="fn">float</span>(<span class="str">"</span><span class="str">inf</span><span class="str">"</span>) <span class="kw">for</span> u in adj}</span>
+<span class="line">    dist[s] = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> _ in adj:</span>
+<span class="line">        <span class="kw">for</span> u in adj:</span>
+<span class="line">            <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">                dist[v] = <span class="fn">min</span>(dist[v], dist[u] + <span class="num">1</span>)</span>
+<span class="line">    <span class="kw">return</span> dist</span>
+<span class="line"> </span>
+<span class="line">random.seed(<span class="num">206</span>)</span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">300</span>):</span>
+<span class="line">    n = random.randint(<span class="num">1</span>, <span class="num">9</span>)</span>
+<span class="line">    R = {u: [v <span class="kw">for</span> v in <span class="fn">range</span>(n) <span class="kw">if</span> random.random() &lt; <span class="num">.25</span>]</span>
+<span class="line">         <span class="kw">for</span> u in <span class="fn">range</span>(n)}</span>
+<span class="line">    d, _ = bfs(R, <span class="num">0</span>)</span>
+<span class="line">    <span class="kw">assert</span> d == bellman_distances(R, <span class="num">0</span>)</span>
+<span class="line">    <span class="kw">assert</span> <span class="fn">all</span>(d[v] &lt;= d[u] + <span class="num">1</span> <span class="kw">for</span> u in R <span class="kw">for</span> v in R[u])  <span class="com"># 20.1</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">BFS distances = brute force on 300 random digraphs</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">print_path</span>(pi, s, v):</span>
+<span class="line">    <span class="kw">if</span> v == s:</span>
+<span class="line">        <span class="fn">print</span>(s, end=<span class="str">"</span><span class="str"> </span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">elif</span> pi[v] is <span class="kw">None</span>:</span>
+<span class="line">        <span class="fn">print</span>(<span class="str">"</span><span class="str">no path from</span><span class="str">"</span>, s, <span class="str">"</span><span class="str">to</span><span class="str">"</span>, v, <span class="str">"</span><span class="str">exists</span><span class="str">"</span>, end=<span class="str">"</span><span class="str"> </span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">else</span>:</span>
+<span class="line">        print_path(pi, s, pi[v])</span>
+<span class="line">        <span class="fn">print</span>(v, end=<span class="str">"</span><span class="str"> </span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line">d, pi = bfs(G3, <span class="str">"</span><span class="str">s</span><span class="str">"</span>)</span>
+<span class="line">print_path(pi, <span class="str">"</span><span class="str">s</span><span class="str">"</span>, <span class="str">"</span><span class="str">z</span><span class="str">"</span>); <span class="fn">print</span>()</span>
+<span class="line">d, pi = bfs(<span class="fn">dict</span>(G3, q=[]), <span class="str">"</span><span class="str">s</span><span class="str">"</span>)       <span class="com"># add an isolated vertex q</span></span>
+<span class="line">print_path(pi, <span class="str">"</span><span class="str">s</span><span class="str">"</span>, <span class="str">"</span><span class="str">q</span><span class="str">"</span>); <span class="fn">print</span>()</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>bfs.py）</span><pre>v  r s t u v w x y z
+d  1 0 2 1 1 2 3 2 3
+pi s - r s s r w u w
+s:0
+r:1 u:1 v:1
+u:1 v:1 t:2 w:2
+v:1 t:2 w:2 y:2
+t:2 w:2 y:2
+w:2 y:2
+y:2 x:3 z:3
+x:3 z:3
+z:3
+BFS distances = brute force on 300 random digraphs
+s r w z 
+no path from s to q exists </pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">using</span> Graph = map&lt;<span class="kw">char</span>, vector&lt;<span class="kw">char</span>&gt;&gt;;</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>(){</span>
+<span class="line">    Graph g; <span class="kw">for</span>(<span class="kw">char</span> u:string(<span class="str">"</span><span class="str">rstuvwxyz</span><span class="str">"</span>)) g[u]={};</span>
+<span class="line">    <span class="kw">for</span>(string edge:{<span class="str">"</span><span class="str">rs</span><span class="str">"</span>,<span class="str">"</span><span class="str">rt</span><span class="str">"</span>,<span class="str">"</span><span class="str">rw</span><span class="str">"</span>,<span class="str">"</span><span class="str">su</span><span class="str">"</span>,<span class="str">"</span><span class="str">sv</span><span class="str">"</span>,<span class="str">"</span><span class="str">tu</span><span class="str">"</span>,<span class="str">"</span><span class="str">uy</span><span class="str">"</span>,<span class="str">"</span><span class="str">vw</span><span class="str">"</span>,<span class="str">"</span><span class="str">vy</span><span class="str">"</span>,<span class="str">"</span><span class="str">wx</span><span class="str">"</span>,<span class="str">"</span><span class="str">wz</span><span class="str">"</span>,<span class="str">"</span><span class="str">xy</span><span class="str">"</span>,<span class="str">"</span><span class="str">xz</span><span class="str">"</span>}){</span>
+<span class="line">        <span class="kw">char</span> u=edge[<span class="num">0</span>],v=edge[<span class="num">1</span>]; g[u].push_back(v);g[v].push_back(u);</span>
+<span class="line">    }</span>
+<span class="line">    map&lt;<span class="kw">char</span>,<span class="kw">int</span>&gt; d; map&lt;<span class="kw">char</span>,<span class="kw">char</span>&gt; pi;</span>
+<span class="line">    queue&lt;<span class="kw">char</span>&gt; q; q.push(<span class="str">'</span><span class="str">s</span><span class="str">'</span>);d[<span class="str">'</span><span class="str">s</span><span class="str">'</span>]=<span class="num">0</span>;</span>
+<span class="line">    <span class="kw">while</span>(!q.empty()){</span>
+<span class="line">        <span class="kw">char</span> u=q.front();q.pop();</span>
+<span class="line">        <span class="kw">for</span>(<span class="kw">char</span> v:g[u]) <span class="kw">if</span>(!d.count(v)){d[v]=d[u]+<span class="num">1</span>;pi[v]=u;q.push(v);}</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [u,vs]:g) cout&lt;&lt;u&lt;&lt;<span class="str">"</span><span class="str">: </span><span class="str">"</span>&lt;&lt;d[u]&lt;&lt;<span class="str">"</span><span class="str"> </span><span class="str">"</span>&lt;&lt;(pi.count(u)?pi[u]:<span class="str">'</span><span class="str">-</span><span class="str">'</span>)&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>bfs.cpp）</span><pre>r: 1 s
+s: 0 -
+t: 2 r
+u: 1 s
+v: 1 s
+w: 2 r
+x: 3 w
+y: 2 u
+z: 3 w</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>改變串列順序，何者可能改變？</p><div class="quiz-options" id="b1Options"><div class="quiz-opt" data-correct="true" data-fb="平手路徑可選不同前驅。" onclick="quizCheck('b1',this)"><span class="opt-letter">(A)</span> π</div><div class="quiz-opt" data-correct="false" data-fb="距離由圖決定。" onclick="quizCheck('b1',this)"><span class="opt-letter">(B)</span> 最短距離</div></div><div class="quiz-feedback" id="b1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 20.3 的 z 距離？</p><div class="quiz-options" id="b2Options"><div class="quiz-opt" data-correct="false" data-fb="第二層尚未到 z。" onclick="quizCheck('b2',this)"><span class="opt-letter">(A)</span> 2</div><div class="quiz-opt" data-correct="true" data-fb="s-r-w-z 三條邊。" onclick="quizCheck('b2',this)"><span class="opt-letter">(B)</span> 3</div></div><div class="quiz-feedback" id="b2Feedback"></div></div>
+</section>
+<section id="dfs"><h2>20.3 深度優先搜尋 <span class="sec-badge">§CLRS 20.3</span></h2>
+<p>DFS 優先探索最近發現且尚有出邊的頂點，回溯後繼續；仍有白點就建立新樹。全域 time 在發現及完成時各加 1，形成 1 到 2|V| 的時間戳。每頂點一次 DFS-VISIT，各邊掃描一次，Θ(V+E)。</p>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label>預設圖 <select id="dfsPreset"><option value="0">圖 20.4</option><option value="1">圖 20.5</option></select></label><div class="x-scroll" id="dfsView"></div><div class="legend anim-legend">白：未發現　灰：處理中　黑：完成　綠：樹邊　紅：回邊　藍：前向邊　棕：交叉邊</div><div class="status-banner" id="dfsStatus"><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="dfsPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="dfsPlayer.step()">單步</button><button class="btn btn-reset" onclick="dfsPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="dfsCode0" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">DFS(G)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for each vertex u ∈ G.V</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.color = white</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.π = nil</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">time = 0</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">for each vertex u ∈ G.V</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    if u.color == white</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        DFS-VISIT(G, u)</span></span></div><div class="clrs-code pseudo-code foundations-animation-code" id="dfsCode1" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">DFS-VISIT(G, u)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">time = time + 1 // white vertex u has just been discovered</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">u.d = time</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">u.color = gray</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for each vertex v in G.Adj[u] // explore each edge (u, v)</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    if v.color == white</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        v.π = u</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        DFS-VISIT(G, v)</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:0ch;">time = time + 1</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:0ch;">u.f = time</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">u.color = black // blacken u; it is finished</span></span></div></div></div>
+<div class="x-scroll"><table class="cmp-table"><tr><th>圖</th><th>發現／完成時間</th><th>樹邊 T</th><th>回邊 B</th><th>前向邊 F</th><th>交叉邊 C</th></tr><tr><td>20.4</td><td>u 1/8, v 2/7, w 9/12, x 4/5, y 3/6, z 10/11</td><td>uv, vy, yx, wz</td><td>xv, zz</td><td>ux</td><td>wy</td></tr><tr><td>20.5</td><td>s 1/10, t 11/16, u 14/15, v 12/13, w 7/8, x 4/5, y 3/6, z 2/9</td><td>sz, tu, tv, yx, zw, zy</td><td>ut, xz</td><td>sw</td><td>uv, vs, vw, wx</td></tr></table></div><h3>括號定理 Theorem 20.7</h3><p>任兩個不同頂點的 [d,f] 區間完全分離，或其中一個完全包含另一個；包含區間恰對應祖先關係。Corollary 20.8：v 是 u 的真後代若且唯若 u.d &lt; v.d &lt; v.f &lt; u.f。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p>證明：設 u.d&lt;v.d。若 v 在 u 完成前發現，則 u 仍灰，v 是其後代，v 先完成；否則 u.f&lt;v.d，區間分離。程式逐對檢查圖 20.4 的區間。</p></div>
+<h3>白路徑定理 Theorem 20.9</h3><p>v 是 u 的後代若且唯若發現 u 時存在由 u 到 v 的全白路徑（以染灰前為準）。樹路徑在發現 u 時尚白；反之若白路徑上第一個非後代 v 存在，其前驅 w 是後代，v 必在 w 完成前被發現，依括號定理仍為後代，矛盾。</p><h3>邊分類</h3><p>第一次探索 (u,v) 時，v 白為樹邊 T，灰為回邊 B（含自環），黑且 u.d&lt;v.d 為前向邊 F，否則交叉邊 C。Theorem 20.10：無向圖只有樹邊與回邊。若 u 先發現，從 u 首次探索時 v 白，或由 v 首次探索時 u 灰。</p><p>Python 遞迴深度受 sys.getrecursionlimit() 限制，長鏈可能觸發 RecursionError。迭代版以堆疊保存頂點與相鄰串列迭代器，保留原本的發現與完成順序。</p>
+<div class="code-tabs" id="ctdfs"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctdfs','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctdfs','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctdfs','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">DFS(G)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for each vertex u ∈ G.V</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.color = white</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    u.π = nil</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">time = 0</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">for each vertex u ∈ G.V</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    if u.color == white</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        DFS-VISIT(G, u)</span></span></div><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">DFS-VISIT(G, u)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">time = time + 1 // white vertex u has just been discovered</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">u.d = time</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">u.color = gray</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for each vertex v in G.Adj[u] // explore each edge (u, v)</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    if v.color == white</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        v.π = u</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        DFS-VISIT(G, v)</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:0ch;">time = time + 1</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:0ch;">u.f = time</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">u.color = black // blacken u; it is finished</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># Figure 20.3: 9 vertices, 13 undirected edges</span></span>
+<span class="line">E3 = [<span class="str">"</span><span class="str">rs</span><span class="str">"</span>, <span class="str">"</span><span class="str">rt</span><span class="str">"</span>, <span class="str">"</span><span class="str">rw</span><span class="str">"</span>, <span class="str">"</span><span class="str">su</span><span class="str">"</span>, <span class="str">"</span><span class="str">sv</span><span class="str">"</span>, <span class="str">"</span><span class="str">tu</span><span class="str">"</span>, <span class="str">"</span><span class="str">uy</span><span class="str">"</span>, <span class="str">"</span><span class="str">vw</span><span class="str">"</span>, <span class="str">"</span><span class="str">vy</span><span class="str">"</span>,</span>
+<span class="line">      <span class="str">"</span><span class="str">wx</span><span class="str">"</span>, <span class="str">"</span><span class="str">wz</span><span class="str">"</span>, <span class="str">"</span><span class="str">xy</span><span class="str">"</span>, <span class="str">"</span><span class="str">xz</span><span class="str">"</span>]</span>
+<span class="line">G3 = {c: [] <span class="kw">for</span> c in <span class="str">"</span><span class="str">rstuvwxyz</span><span class="str">"</span>}</span>
+<span class="line"><span class="kw">for</span> a, b in E3:</span>
+<span class="line">    G3[a].append(b)</span>
+<span class="line">    G3[b].append(a)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">dfs</span>(adj, order=<span class="kw">None</span>):</span>
+<span class="line">    color = {u: <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    pi = {u: <span class="kw">None</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    d, f = {}, {}</span>
+<span class="line">    time = <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">visit</span>(u):</span>
+<span class="line">        <span class="kw">nonlocal</span> time</span>
+<span class="line">        time += <span class="num">1</span>                  <span class="com"># white vertex u just discovered</span></span>
+<span class="line">        d[u] = time</span>
+<span class="line">        color[u] = <span class="str">"</span><span class="str">GRAY</span><span class="str">"</span></span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:           <span class="com"># explore each edge (u, v)</span></span>
+<span class="line">            <span class="kw">if</span> color[v] == <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span>:</span>
+<span class="line">                pi[v] = u</span>
+<span class="line">                visit(v)</span>
+<span class="line">        time += <span class="num">1</span></span>
+<span class="line">        f[u] = time</span>
+<span class="line">        color[u] = <span class="str">"</span><span class="str">BLACK</span><span class="str">"</span>         <span class="com"># u is finished</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">for</span> u in order or adj:</span>
+<span class="line">        <span class="kw">if</span> color[u] == <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span>:</span>
+<span class="line">            visit(u)</span>
+<span class="line">    <span class="kw">return</span> d, f, pi</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 20.4 (= Figure 20.2 with vertices u, v, w, x, y, z)</span></span>
+<span class="line">G4 = {<span class="str">"</span><span class="str">u</span><span class="str">"</span>: [<span class="str">"</span><span class="str">v</span><span class="str">"</span>, <span class="str">"</span><span class="str">x</span><span class="str">"</span>], <span class="str">"</span><span class="str">v</span><span class="str">"</span>: [<span class="str">"</span><span class="str">y</span><span class="str">"</span>], <span class="str">"</span><span class="str">w</span><span class="str">"</span>: [<span class="str">"</span><span class="str">y</span><span class="str">"</span>, <span class="str">"</span><span class="str">z</span><span class="str">"</span>],</span>
+<span class="line">      <span class="str">"</span><span class="str">x</span><span class="str">"</span>: [<span class="str">"</span><span class="str">v</span><span class="str">"</span>], <span class="str">"</span><span class="str">y</span><span class="str">"</span>: [<span class="str">"</span><span class="str">x</span><span class="str">"</span>], <span class="str">"</span><span class="str">z</span><span class="str">"</span>: [<span class="str">"</span><span class="str">z</span><span class="str">"</span>]}</span>
+<span class="line">d, f, pi = dfs(G4)</span>
+<span class="line"><span class="kw">for</span> u in G4:</span>
+<span class="line">    <span class="fn">print</span>(u, <span class="str">f</span><span class="str">"</span><span class="str">{</span>d[u]<span class="str">}</span><span class="str">/</span><span class="str">{</span>f[u]<span class="str">}</span><span class="str">"</span>, <span class="str">"</span><span class="str">pi =</span><span class="str">"</span>, pi[u])</span>
+<span class="line"><span class="kw">assert</span> {u: (d[u], f[u]) <span class="kw">for</span> u in G4} == <span class="fn">dict</span>(</span>
+<span class="line">    u=(<span class="num">1</span>, <span class="num">8</span>), v=(<span class="num">2</span>, <span class="num">7</span>), w=(<span class="num">9</span>, <span class="num">12</span>), x=(<span class="num">4</span>, <span class="num">5</span>), y=(<span class="num">3</span>, <span class="num">6</span>), z=(<span class="num">10</span>, <span class="num">11</span>))</span>
+<span class="line">events = <span class="fn">sorted</span>([(d[u], <span class="str">"</span><span class="str">(</span><span class="str">"</span> + u) <span class="kw">for</span> u in G4]</span>
+<span class="line">                + [(f[u], u + <span class="str">"</span><span class="str">)</span><span class="str">"</span>) <span class="kw">for</span> u in G4])</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> </span><span class="str">"</span>.join(e <span class="kw">for</span> _, e in events))     <span class="com"># parenthesis structure</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">nested_or_disjoint</span>(a, b):     <span class="com"># Theorem 20.7 for one pair</span></span>
+<span class="line">    (p, q), (r, s) = (d[a], f[a]), (d[b], f[b])</span>
+<span class="line">    <span class="kw">return</span> q &lt; r or s &lt; p or p &lt; r &lt; s &lt; q or r &lt; p &lt; q &lt; s</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">assert</span> <span class="fn">all</span>(nested_or_disjoint(a, b) <span class="kw">for</span> a in G4 <span class="kw">for</span> b in G4</span>
+<span class="line">           <span class="kw">if</span> a != b)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">classify</span>(adj, order=<span class="kw">None</span>):</span>
+<span class="line">    d, f, kind = {}, {}, {}</span>
+<span class="line">    time = <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">visit</span>(u):</span>
+<span class="line">        <span class="kw">nonlocal</span> time</span>
+<span class="line">        time += <span class="num">1</span></span>
+<span class="line">        d[u] = time                  <span class="com"># gray: in d, not yet in f</span></span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">            <span class="kw">if</span> v not in d:</span>
+<span class="line">                kind[u, v] = <span class="str">"</span><span class="str">T</span><span class="str">"</span>     <span class="com"># v white: tree edge</span></span>
+<span class="line">                visit(v)</span>
+<span class="line">            <span class="kw">elif</span> v not in f:</span>
+<span class="line">                kind[u, v] = <span class="str">"</span><span class="str">B</span><span class="str">"</span>     <span class="com"># v gray: back edge</span></span>
+<span class="line">            <span class="kw">else</span>:                    <span class="com"># v black: compare d values</span></span>
+<span class="line">                kind[u, v] = <span class="str">"</span><span class="str">F</span><span class="str">"</span> <span class="kw">if</span> d[u] &lt; d[v] <span class="kw">else</span> <span class="str">"</span><span class="str">C</span><span class="str">"</span></span>
+<span class="line">        time += <span class="num">1</span></span>
+<span class="line">        f[u] = time</span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">for</span> u in order or adj:</span>
+<span class="line">        <span class="kw">if</span> u not in d:</span>
+<span class="line">            visit(u)</span>
+<span class="line">    <span class="kw">return</span> kind</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 20.5(a); the main loop meets s before t.</span></span>
+<span class="line">G5 = {<span class="str">"</span><span class="str">s</span><span class="str">"</span>: [<span class="str">"</span><span class="str">z</span><span class="str">"</span>, <span class="str">"</span><span class="str">w</span><span class="str">"</span>], <span class="str">"</span><span class="str">t</span><span class="str">"</span>: [<span class="str">"</span><span class="str">v</span><span class="str">"</span>, <span class="str">"</span><span class="str">u</span><span class="str">"</span>], <span class="str">"</span><span class="str">u</span><span class="str">"</span>: [<span class="str">"</span><span class="str">t</span><span class="str">"</span>, <span class="str">"</span><span class="str">v</span><span class="str">"</span>],</span>
+<span class="line">      <span class="str">"</span><span class="str">v</span><span class="str">"</span>: [<span class="str">"</span><span class="str">s</span><span class="str">"</span>, <span class="str">"</span><span class="str">w</span><span class="str">"</span>], <span class="str">"</span><span class="str">w</span><span class="str">"</span>: [<span class="str">"</span><span class="str">x</span><span class="str">"</span>], <span class="str">"</span><span class="str">x</span><span class="str">"</span>: [<span class="str">"</span><span class="str">z</span><span class="str">"</span>], <span class="str">"</span><span class="str">y</span><span class="str">"</span>: [<span class="str">"</span><span class="str">x</span><span class="str">"</span>],</span>
+<span class="line">      <span class="str">"</span><span class="str">z</span><span class="str">"</span>: [<span class="str">"</span><span class="str">y</span><span class="str">"</span>, <span class="str">"</span><span class="str">w</span><span class="str">"</span>]}</span>
+<span class="line">kind = classify(G5)</span>
+<span class="line"><span class="kw">for</span> k in <span class="str">"</span><span class="str">TBFC</span><span class="str">"</span>:</span>
+<span class="line">    <span class="fn">print</span>(k, <span class="fn">sorted</span>(a + b <span class="kw">for</span> (a, b), c in kind.items() <span class="kw">if</span> c == k))</span>
+<span class="line"><span class="kw">assert</span> kind == {(<span class="str">"</span><span class="str">s</span><span class="str">"</span>, <span class="str">"</span><span class="str">z</span><span class="str">"</span>): <span class="str">"</span><span class="str">T</span><span class="str">"</span>, (<span class="str">"</span><span class="str">z</span><span class="str">"</span>, <span class="str">"</span><span class="str">y</span><span class="str">"</span>): <span class="str">"</span><span class="str">T</span><span class="str">"</span>, (<span class="str">"</span><span class="str">y</span><span class="str">"</span>, <span class="str">"</span><span class="str">x</span><span class="str">"</span>): <span class="str">"</span><span class="str">T</span><span class="str">"</span>,</span>
+<span class="line">                (<span class="str">"</span><span class="str">x</span><span class="str">"</span>, <span class="str">"</span><span class="str">z</span><span class="str">"</span>): <span class="str">"</span><span class="str">B</span><span class="str">"</span>, (<span class="str">"</span><span class="str">z</span><span class="str">"</span>, <span class="str">"</span><span class="str">w</span><span class="str">"</span>): <span class="str">"</span><span class="str">T</span><span class="str">"</span>, (<span class="str">"</span><span class="str">w</span><span class="str">"</span>, <span class="str">"</span><span class="str">x</span><span class="str">"</span>): <span class="str">"</span><span class="str">C</span><span class="str">"</span>,</span>
+<span class="line">                (<span class="str">"</span><span class="str">s</span><span class="str">"</span>, <span class="str">"</span><span class="str">w</span><span class="str">"</span>): <span class="str">"</span><span class="str">F</span><span class="str">"</span>, (<span class="str">"</span><span class="str">t</span><span class="str">"</span>, <span class="str">"</span><span class="str">v</span><span class="str">"</span>): <span class="str">"</span><span class="str">T</span><span class="str">"</span>, (<span class="str">"</span><span class="str">v</span><span class="str">"</span>, <span class="str">"</span><span class="str">s</span><span class="str">"</span>): <span class="str">"</span><span class="str">C</span><span class="str">"</span>,</span>
+<span class="line">                (<span class="str">"</span><span class="str">v</span><span class="str">"</span>, <span class="str">"</span><span class="str">w</span><span class="str">"</span>): <span class="str">"</span><span class="str">C</span><span class="str">"</span>, (<span class="str">"</span><span class="str">t</span><span class="str">"</span>, <span class="str">"</span><span class="str">u</span><span class="str">"</span>): <span class="str">"</span><span class="str">T</span><span class="str">"</span>, (<span class="str">"</span><span class="str">u</span><span class="str">"</span>, <span class="str">"</span><span class="str">t</span><span class="str">"</span>): <span class="str">"</span><span class="str">B</span><span class="str">"</span>,</span>
+<span class="line">                (<span class="str">"</span><span class="str">u</span><span class="str">"</span>, <span class="str">"</span><span class="str">v</span><span class="str">"</span>): <span class="str">"</span><span class="str">C</span><span class="str">"</span>}</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Theorem 20.10 on the undirected graph of Figure 20.3</span></span>
+<span class="line">first = {}</span>
+<span class="line"><span class="kw">for</span> (u, v), k in classify(G3).items():     <span class="com"># in exploration order</span></span>
+<span class="line">    first.setdefault(<span class="fn">frozenset</span>((u, v)), k)</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">len</span>(first), <span class="str">"</span><span class="str">edges:</span><span class="str">"</span>, <span class="fn">sorted</span>(<span class="fn">set</span>(first.values())))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">tree edges:</span><span class="str">"</span>, <span class="fn">list</span>(first.values()).count(<span class="str">"</span><span class="str">T</span><span class="str">"</span>),</span>
+<span class="line">      <span class="str">"</span><span class="str">= |V| - 1 =</span><span class="str">"</span>, <span class="fn">len</span>(G3) - <span class="num">1</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Each DFS-VISIT call is a Python frame; Python stops at</span></span>
+<span class="line"><span class="com"># sys.getrecursionlimit() frames (1000 in CPython, 3000 in IPython).</span></span>
+<span class="line"><span class="com"># sys.setrecursionlimit only moves the check: the C stack can</span></span>
+<span class="line"><span class="com"># overflow and crash the kernel. The fix is an explicit stack.</span></span>
+<span class="line"><span class="kw">import</span> sys</span>
+<span class="line"> </span>
+<span class="line">n = <span class="num">3</span> * sys.getrecursionlimit()</span>
+<span class="line">path = {i: [i + <span class="num">1</span>] <span class="kw">for</span> i in <span class="fn">range</span>(n - <span class="num">1</span>)}   <span class="com"># 0 -&gt; 1 -&gt; ... -&gt; n-1</span></span>
+<span class="line">path[n - <span class="num">1</span>] = []</span>
+<span class="line"><span class="kw">try</span>:</span>
+<span class="line">    dfs(path)</span>
+<span class="line"><span class="kw">except</span> RecursionError:</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">"</span><span class="str">RecursionError</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">dfs_iter</span>(adj, order=<span class="kw">None</span>):     <span class="com"># explicit stack of iterators</span></span>
+<span class="line">    d, f, pi, time = {}, {}, {}, <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> s in order or adj:</span>
+<span class="line">        <span class="kw">if</span> s in d:</span>
+<span class="line">            <span class="kw">continue</span></span>
+<span class="line">        time += <span class="num">1</span></span>
+<span class="line">        d[s], pi[s] = time, <span class="kw">None</span></span>
+<span class="line">        stack = [(s, <span class="fn">iter</span>(adj[s]))]</span>
+<span class="line">        <span class="kw">while</span> stack:</span>
+<span class="line">            u, it = stack[-<span class="num">1</span>]</span>
+<span class="line">            v = <span class="fn">next</span>(it, <span class="kw">None</span>)</span>
+<span class="line">            <span class="kw">if</span> v is <span class="kw">None</span>:            <span class="com"># Adj[u] exhausted: finish u</span></span>
+<span class="line">                stack.pop()</span>
+<span class="line">                time += <span class="num">1</span></span>
+<span class="line">                f[u] = time</span>
+<span class="line">            <span class="kw">elif</span> v not in d:         <span class="com"># white: discover v, go deeper</span></span>
+<span class="line">                time += <span class="num">1</span></span>
+<span class="line">                d[v], pi[v] = time, u</span>
+<span class="line">                stack.append((v, <span class="fn">iter</span>(adj[v])))</span>
+<span class="line">    <span class="kw">return</span> d, f, pi</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">assert</span> dfs_iter(G4) == dfs(G4)          <span class="com"># same timestamps as before</span></span>
+<span class="line">d, f, _ = dfs_iter(path)</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">len</span>(d), <span class="str">"</span><span class="str">vertices; root finishes at</span><span class="str">"</span>, f[<span class="num">0</span>], <span class="str">"</span><span class="str">= 2|V|</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> u in G5:</span>
+<span class="line">    <span class="fn">print</span>(u, *[t[u] <span class="kw">for</span> t in dfs(G5)[:<span class="num">2</span>]])</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>dfs.py）</span><pre>u 1/8 pi = None
+v 2/7 pi = u
+w 9/12 pi = None
+x 4/5 pi = y
+y 3/6 pi = v
+z 10/11 pi = w
+(u (v (y (x x) y) v) u) (w (z z) w)
+T [&#x27;sz&#x27;, &#x27;tu&#x27;, &#x27;tv&#x27;, &#x27;yx&#x27;, &#x27;zw&#x27;, &#x27;zy&#x27;]
+B [&#x27;ut&#x27;, &#x27;xz&#x27;]
+F [&#x27;sw&#x27;]
+C [&#x27;uv&#x27;, &#x27;vs&#x27;, &#x27;vw&#x27;, &#x27;wx&#x27;]
+13 edges: [&#x27;B&#x27;, &#x27;T&#x27;]
+tree edges: 8 = |V| - 1 = 8
+RecursionError
+3000 vertices; root finishes at 6000 = 2|V|
+s 1 10
+t 11 16
+u 14 15
+v 12 13
+w 7 8
+x 4 5
+y 3 6
+z 2 9</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">using</span> Graph = map&lt;<span class="kw">char</span>, vector&lt;<span class="kw">char</span>&gt;&gt;;</span>
+<span class="line">map&lt;<span class="kw">char</span>,<span class="kw">int</span>&gt; d,f;</span>
+<span class="line">map&lt;<span class="kw">char</span>,<span class="kw">char</span>&gt; pi;</span>
+<span class="line">vector&lt;<span class="kw">char</span>&gt; finished;</span>
+<span class="line"><span class="kw">int</span> timer=<span class="num">0</span>;</span>
+<span class="line"><span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">const</span> Graph&amp; g, string order) {</span>
+<span class="line">    d.clear(); f.clear(); pi.clear(); finished.clear(); timer=<span class="num">0</span>;</span>
+<span class="line">    function&lt;<span class="kw">void</span>(<span class="kw">char</span>)&gt; visit = [&amp;](<span class="kw">char</span> u) {</span>
+<span class="line">        d[u]=++timer;</span>
+<span class="line">        <span class="kw">for</span>(<span class="kw">char</span> v:g.at(u)) {</span>
+<span class="line">            <span class="kw">char</span> kind = !d.count(v)?<span class="str">'</span><span class="str">T</span><span class="str">'</span>:!f.count(v)?<span class="str">'</span><span class="str">B</span><span class="str">'</span>:d[u]&lt;d[v]?<span class="str">'</span><span class="str">F</span><span class="str">'</span>:<span class="str">'</span><span class="str">C</span><span class="str">'</span>;</span>
+<span class="line">            cout&lt;&lt;u&lt;&lt;v&lt;&lt;<span class="str">"</span><span class="str">: </span><span class="str">"</span>&lt;&lt;kind&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">            <span class="kw">if</span>(kind==<span class="str">'</span><span class="str">T</span><span class="str">'</span>) { pi[v]=u; visit(v); }</span>
+<span class="line">        }</span>
+<span class="line">        f[u]=++timer;</span>
+<span class="line">        finished.push_back(u);</span>
+<span class="line">    };</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">char</span> u:order) <span class="kw">if</span>(!d.count(u)) visit(u);</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [u,vs]:g) cout&lt;&lt;u&lt;&lt;<span class="str">"</span><span class="str">: </span><span class="str">"</span>&lt;&lt;d[u]&lt;&lt;<span class="str">"</span><span class="str">/</span><span class="str">"</span>&lt;&lt;f[u]&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>(){</span>
+<span class="line">    dfs({{<span class="str">'</span><span class="str">u</span><span class="str">'</span>,{<span class="str">'</span><span class="str">v</span><span class="str">'</span>,<span class="str">'</span><span class="str">x</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">v</span><span class="str">'</span>,{<span class="str">'</span><span class="str">y</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">w</span><span class="str">'</span>,{<span class="str">'</span><span class="str">y</span><span class="str">'</span>,<span class="str">'</span><span class="str">z</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">x</span><span class="str">'</span>,{<span class="str">'</span><span class="str">v</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">y</span><span class="str">'</span>,{<span class="str">'</span><span class="str">x</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">z</span><span class="str">'</span>,{<span class="str">'</span><span class="str">z</span><span class="str">'</span>}}},<span class="str">"</span><span class="str">uvwxyz</span><span class="str">"</span>);</span>
+<span class="line">    dfs({{<span class="str">'</span><span class="str">s</span><span class="str">'</span>,{<span class="str">'</span><span class="str">z</span><span class="str">'</span>,<span class="str">'</span><span class="str">w</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">t</span><span class="str">'</span>,{<span class="str">'</span><span class="str">v</span><span class="str">'</span>,<span class="str">'</span><span class="str">u</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">u</span><span class="str">'</span>,{<span class="str">'</span><span class="str">t</span><span class="str">'</span>,<span class="str">'</span><span class="str">v</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">v</span><span class="str">'</span>,{<span class="str">'</span><span class="str">s</span><span class="str">'</span>,<span class="str">'</span><span class="str">w</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">w</span><span class="str">'</span>,{<span class="str">'</span><span class="str">x</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">x</span><span class="str">'</span>,{<span class="str">'</span><span class="str">z</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">y</span><span class="str">'</span>,{<span class="str">'</span><span class="str">x</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">z</span><span class="str">'</span>,{<span class="str">'</span><span class="str">y</span><span class="str">'</span>,<span class="str">'</span><span class="str">w</span><span class="str">'</span>}}},<span class="str">"</span><span class="str">stuvwxyz</span><span class="str">"</span>);</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>dfs.cpp）</span><pre>uv: T
+vy: T
+yx: T
+xv: B
+ux: F
+wy: C
+wz: T
+zz: B
+u: 1/8
+v: 2/7
+w: 9/12
+x: 4/5
+y: 3/6
+z: 10/11
+sz: T
+zy: T
+yx: T
+xz: B
+zw: T
+wx: C
+sw: F
+tv: T
+vs: C
+vw: C
+tu: T
+ut: B
+uv: C
+s: 1/10
+t: 11/16
+u: 14/15
+v: 12/13
+w: 7/8
+x: 4/5
+y: 3/6
+z: 2/9</pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 20.5 的 (w,x) 為何？</p><div class="quiz-options" id="d1Options"><div class="quiz-opt" data-correct="true" data-fb="x 已完成且早於 w 發現。" onclick="quizCheck('d1',this)"><span class="opt-letter">(A)</span> 交叉邊</div><div class="quiz-opt" data-correct="false" data-fb="x 已被 y 發現。" onclick="quizCheck('d1',this)"><span class="opt-letter">(B)</span> 樹邊</div></div><div class="quiz-feedback" id="d1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>區間 [1,5] 與 [3,7] 能同時出現？</p><div class="quiz-options" id="d2Options"><div class="quiz-opt" data-correct="false" data-fb="兩區間必包含或分離。" onclick="quizCheck('d2',this)"><span class="opt-letter">(A)</span> 能</div><div class="quiz-opt" data-correct="true" data-fb="括號定理禁止部分交疊。" onclick="quizCheck('d2',this)"><span class="opt-letter">(B)</span> 不能</div></div><div class="quiz-feedback" id="d2Feedback"></div></div>
+</section>
+<section id="topological"><h2>20.4 拓撲排序 <span class="sec-badge">§CLRS 20.4</span></h2>
+<p>DAG 是有向無環圖。拓撲排序將所有頂點排成線性序列，每條邊由前指向後。圖 20.7 穿衣服例：襯衫先於領帶與皮帶，領帶及皮帶先於外套，內褲先於褲子與鞋，褲子先於皮帶與鞋，襪子先於鞋。手錶無限制。</p><div class="viz-panel"><svg viewBox="0 0 440 230" width="100%" role="img" aria-label="dress"><defs><marker id="dress" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#777"/></marker></defs><line x1="69.0" y1="45.0" x2="121.0" y2="45.0" stroke="#777" marker-end="url(#dress)"/><line x1="64.9976921301502" y1="56.66487165678349" x2="125.0023078698498" y2="103.33512834321651" stroke="#777" marker-end="url(#dress)"/><line x1="158.1986994192019" y1="50.459609825760566" x2="221.8013005807981" y2="69.54039017423943" stroke="#777" marker-end="url(#dress)"/><line x1="157.64105712681993" y1="107.94357714927203" x2="222.35894287318007" y2="82.05642285072797" stroke="#777" marker-end="url(#dress)"/><line x1="69.0" y1="185.0" x2="121.0" y2="185.0" stroke="#777" marker-end="url(#dress)"/><line x1="69.0" y1="185.0" x2="241.0" y2="185.0" stroke="#777" marker-end="url(#dress)"/><line x1="140.0" y1="166.0" x2="140.0" y2="134.0" stroke="#777" marker-end="url(#dress)"/><line x1="159.0" y1="185.0" x2="241.0" y2="185.0" stroke="#777" marker-end="url(#dress)"/><line x1="366.0" y1="185.0" x2="279.0" y2="185.0" stroke="#777" marker-end="url(#dress)"/><circle cx="50" cy="45" r="19" fill="#fffdf7" stroke="#555"/><text x="50" y="50" text-anchor="middle" font-size="12">襯衫</text><circle cx="140" cy="45" r="19" fill="#fffdf7" stroke="#555"/><text x="140" y="50" text-anchor="middle" font-size="12">領帶</text><circle cx="140" cy="115" r="19" fill="#fffdf7" stroke="#555"/><text x="140" y="120" text-anchor="middle" font-size="12">皮帶</text><circle cx="240" cy="75" r="19" fill="#fffdf7" stroke="#555"/><text x="240" y="80" text-anchor="middle" font-size="12">外套</text><circle cx="385" cy="45" r="19" fill="#fffdf7" stroke="#555"/><text x="385" y="50" text-anchor="middle" font-size="12">手錶</text><circle cx="50" cy="185" r="19" fill="#fffdf7" stroke="#555"/><text x="50" y="190" text-anchor="middle" font-size="12">內褲</text><circle cx="140" cy="185" r="19" fill="#fffdf7" stroke="#555"/><text x="140" y="190" text-anchor="middle" font-size="12">褲子</text><circle cx="385" cy="185" r="19" fill="#fffdf7" stroke="#555"/><text x="385" y="190" text-anchor="middle" font-size="12">襪子</text><circle cx="260" cy="185" r="19" fill="#fffdf7" stroke="#555"/><text x="260" y="190" text-anchor="middle" font-size="12">鞋</text></svg></div><p>Lemma 20.11：有向圖無環若且唯若 DFS 沒有回邊。回邊與樹路徑構成環；反之取環中最先發現的頂點，白路徑定理保證環上其餘頂點為後代，回到該頂點即回邊。</p><p>Theorem 20.12：TOPOLOGICAL-SORT 對 DAG 產生拓撲序。探索 (u,v) 時 v 不可能灰；若白，v 成為後代先完成；若黑，v 已完成。故每條邊皆有 u.f&gt;v.f，遞減完成時間即所求。用 deque.appendleft 在完成時插入前端，Θ(V+E)。</p><p>圖 20.7 排序結果：襪子、內褲、褲子、鞋、手錶、襯衫、皮帶、領帶、外套。</p><h3>Kahn 演算法（不在 CLRS 正文，Exercise 20.4-5）</h3><p>維護入度與零入度佇列，逐次輸出零入度頂點並刪其出邊。每條邊只處理一次，O(V+E)。若輸出不足 |V|，圖有環。</p>
+<div class="code-tabs" id="cttopological"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('cttopological','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('cttopological','py',this)">Python</button><button class="ct-btn " onclick="tabShow('cttopological','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">TOPOLOGICAL-SORT(G)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">call DFS(G) to compute finish times v.f for each vertex v</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">as each vertex is finished, insert it onto the front of a linked list</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">return the linked list of vertices</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> collections <span class="kw">import</span> deque</span>
+<span class="line"><span class="kw">def</span> <span class="fn">dfs</span>(adj, order=<span class="kw">None</span>):</span>
+<span class="line">    color = {u: <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    pi = {u: <span class="kw">None</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    d, f = {}, {}</span>
+<span class="line">    time = <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">visit</span>(u):</span>
+<span class="line">        <span class="kw">nonlocal</span> time</span>
+<span class="line">        time += <span class="num">1</span>                  <span class="com"># white vertex u just discovered</span></span>
+<span class="line">        d[u] = time</span>
+<span class="line">        color[u] = <span class="str">"</span><span class="str">GRAY</span><span class="str">"</span></span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:           <span class="com"># explore each edge (u, v)</span></span>
+<span class="line">            <span class="kw">if</span> color[v] == <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span>:</span>
+<span class="line">                pi[v] = u</span>
+<span class="line">                visit(v)</span>
+<span class="line">        time += <span class="num">1</span></span>
+<span class="line">        f[u] = time</span>
+<span class="line">        color[u] = <span class="str">"</span><span class="str">BLACK</span><span class="str">"</span>         <span class="com"># u is finished</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">for</span> u in order or adj:</span>
+<span class="line">        <span class="kw">if</span> color[u] == <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span>:</span>
+<span class="line">            visit(u)</span>
+<span class="line">    <span class="kw">return</span> d, f, pi</span>
+<span class="line"><span class="kw">def</span> <span class="fn">classify</span>(adj, order=<span class="kw">None</span>):</span>
+<span class="line">    d, f, kind = {}, {}, {}</span>
+<span class="line">    time = <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">visit</span>(u):</span>
+<span class="line">        <span class="kw">nonlocal</span> time</span>
+<span class="line">        time += <span class="num">1</span></span>
+<span class="line">        d[u] = time                  <span class="com"># gray: in d, not yet in f</span></span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">            <span class="kw">if</span> v not in d:</span>
+<span class="line">                kind[u, v] = <span class="str">"</span><span class="str">T</span><span class="str">"</span>     <span class="com"># v white: tree edge</span></span>
+<span class="line">                visit(v)</span>
+<span class="line">            <span class="kw">elif</span> v not in f:</span>
+<span class="line">                kind[u, v] = <span class="str">"</span><span class="str">B</span><span class="str">"</span>     <span class="com"># v gray: back edge</span></span>
+<span class="line">            <span class="kw">else</span>:                    <span class="com"># v black: compare d values</span></span>
+<span class="line">                kind[u, v] = <span class="str">"</span><span class="str">F</span><span class="str">"</span> <span class="kw">if</span> d[u] &lt; d[v] <span class="kw">else</span> <span class="str">"</span><span class="str">C</span><span class="str">"</span></span>
+<span class="line">        time += <span class="num">1</span></span>
+<span class="line">        f[u] = time</span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">for</span> u in order or adj:</span>
+<span class="line">        <span class="kw">if</span> u not in d:</span>
+<span class="line">            visit(u)</span>
+<span class="line">    <span class="kw">return</span> kind</span>
+<span class="line"><span class="kw">def</span> <span class="fn">topological_sort</span>(adj, order=<span class="kw">None</span>):</span>
+<span class="line">    seen, L = <span class="fn">set</span>(), deque()           <span class="com"># L: the linked list</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">visit</span>(u):</span>
+<span class="line">        seen.add(u)</span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">            <span class="kw">if</span> v not in seen:</span>
+<span class="line">                visit(v)</span>
+<span class="line">        L.appendleft(u)                <span class="com"># u finished: insert at front</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">for</span> u in order or adj:</span>
+<span class="line">        <span class="kw">if</span> u not in seen:</span>
+<span class="line">            visit(u)</span>
+<span class="line">    <span class="kw">return</span> <span class="fn">list</span>(L)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">is_topological</span>(adj, order):</span>
+<span class="line">    pos = {u: i <span class="kw">for</span> i, u in <span class="fn">enumerate</span>(order)}</span>
+<span class="line">    <span class="kw">return</span> <span class="fn">len</span>(pos) == <span class="fn">len</span>(adj) and <span class="fn">all</span>(</span>
+<span class="line">        pos[u] &lt; pos[v] <span class="kw">for</span> u in adj <span class="kw">for</span> v in adj[u])</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 20.7: main loop meets shirt, watch, undershorts, socks</span></span>
+<span class="line">G7 = {<span class="str">"</span><span class="str">shirt</span><span class="str">"</span>: [<span class="str">"</span><span class="str">tie</span><span class="str">"</span>, <span class="str">"</span><span class="str">belt</span><span class="str">"</span>], <span class="str">"</span><span class="str">tie</span><span class="str">"</span>: [<span class="str">"</span><span class="str">jacket</span><span class="str">"</span>], <span class="str">"</span><span class="str">jacket</span><span class="str">"</span>: [],</span>
+<span class="line">      <span class="str">"</span><span class="str">belt</span><span class="str">"</span>: [<span class="str">"</span><span class="str">jacket</span><span class="str">"</span>], <span class="str">"</span><span class="str">watch</span><span class="str">"</span>: [],</span>
+<span class="line">      <span class="str">"</span><span class="str">undershorts</span><span class="str">"</span>: [<span class="str">"</span><span class="str">pants</span><span class="str">"</span>, <span class="str">"</span><span class="str">shoes</span><span class="str">"</span>],</span>
+<span class="line">      <span class="str">"</span><span class="str">pants</span><span class="str">"</span>: [<span class="str">"</span><span class="str">shoes</span><span class="str">"</span>, <span class="str">"</span><span class="str">belt</span><span class="str">"</span>], <span class="str">"</span><span class="str">shoes</span><span class="str">"</span>: [], <span class="str">"</span><span class="str">socks</span><span class="str">"</span>: [<span class="str">"</span><span class="str">shoes</span><span class="str">"</span>]}</span>
+<span class="line">order = topological_sort(G7)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> </span><span class="str">"</span>.join(order))</span>
+<span class="line"><span class="kw">assert</span> order == [<span class="str">"</span><span class="str">socks</span><span class="str">"</span>, <span class="str">"</span><span class="str">undershorts</span><span class="str">"</span>, <span class="str">"</span><span class="str">pants</span><span class="str">"</span>, <span class="str">"</span><span class="str">shoes</span><span class="str">"</span>, <span class="str">"</span><span class="str">watch</span><span class="str">"</span>,</span>
+<span class="line">                 <span class="str">"</span><span class="str">shirt</span><span class="str">"</span>, <span class="str">"</span><span class="str">belt</span><span class="str">"</span>, <span class="str">"</span><span class="str">tie</span><span class="str">"</span>, <span class="str">"</span><span class="str">jacket</span><span class="str">"</span>]</span>
+<span class="line"><span class="kw">assert</span> is_topological(G7, order)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Deliberate error: increasing finish time or discovery time.</span></span>
+<span class="line">d, f, _ = dfs(G7)</span>
+<span class="line"><span class="kw">for</span> name, t in [(<span class="str">"</span><span class="str">increasing f</span><span class="str">"</span>, f), (<span class="str">"</span><span class="str">increasing d</span><span class="str">"</span>, d)]:</span>
+<span class="line">    L = <span class="fn">sorted</span>(G7, key=t.get)</span>
+<span class="line">    bad = [(u, v) <span class="kw">for</span> u in G7 <span class="kw">for</span> v in G7[u]</span>
+<span class="line">           <span class="kw">if</span> L.index(u) &gt; L.index(v)]</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>name<span class="str">}</span><span class="str">: valid = </span><span class="str">{</span>is_topological(G7, L)<span class="str">}</span><span class="str">,</span><span class="str">"</span>,</span>
+<span class="line">          <span class="str">f</span><span class="str">"</span><span class="str">{</span><span class="fn">len</span>(bad)<span class="str">}</span><span class="str"> backward edges, e.g. </span><span class="str">{</span>bad[<span class="num">0</span>]<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">assert</span> not is_topological(G7, L)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Lemma 20.11: a cycle shows up as a back edge.</span></span>
+<span class="line">cyc = {u: <span class="fn">list</span>(vs) <span class="kw">for</span> u, vs in G7.items()}</span>
+<span class="line">cyc[<span class="str">"</span><span class="str">jacket</span><span class="str">"</span>].append(<span class="str">"</span><span class="str">shirt</span><span class="str">"</span>)            <span class="com"># shirt -&gt; tie -&gt; jacket</span></span>
+<span class="line"><span class="fn">print</span>([e <span class="kw">for</span> e, k in classify(cyc).items() <span class="kw">if</span> k == <span class="str">"</span><span class="str">B</span><span class="str">"</span>])</span>
+<span class="line"><span class="fn">print</span>(is_topological(cyc, topological_sort(cyc)))</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">kahn</span>(adj):</span>
+<span class="line">    indeg = {u: <span class="num">0</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    <span class="kw">for</span> u in adj:</span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">            indeg[v] += <span class="num">1</span></span>
+<span class="line">    Q = deque(u <span class="kw">for</span> u in adj <span class="kw">if</span> indeg[u] == <span class="num">0</span>)</span>
+<span class="line">    out = []</span>
+<span class="line">    <span class="kw">while</span> Q:</span>
+<span class="line">        u = Q.popleft()</span>
+<span class="line">        out.append(u)</span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:              <span class="com"># delete u's outgoing edges</span></span>
+<span class="line">            indeg[v] -= <span class="num">1</span></span>
+<span class="line">            <span class="kw">if</span> indeg[v] == <span class="num">0</span>:</span>
+<span class="line">                Q.append(v)</span>
+<span class="line">    <span class="kw">return</span> out                        <span class="com"># shorter than |V| iff a cycle</span></span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> </span><span class="str">"</span>.join(kahn(G7)))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">len</span>(kahn(cyc)), <span class="str">"</span><span class="str">of</span><span class="str">"</span>, <span class="fn">len</span>(cyc), <span class="str">"</span><span class="str">vertices output: a cycle</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">import</span> random</span>
+<span class="line">random.seed(<span class="num">204</span>)</span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">300</span>):</span>
+<span class="line">    n = random.randint(<span class="num">1</span>, <span class="num">9</span>)</span>
+<span class="line">    rank = random.sample(<span class="fn">range</span>(n), n)       <span class="com"># hidden order: a dag</span></span>
+<span class="line">    D = {u: [v <span class="kw">for</span> v in <span class="fn">range</span>(n)</span>
+<span class="line">             <span class="kw">if</span> rank[u] &lt; rank[v] and random.random() &lt; <span class="num">.3</span>]</span>
+<span class="line">         <span class="kw">for</span> u in <span class="fn">range</span>(n)}</span>
+<span class="line">    <span class="kw">assert</span> is_topological(D, topological_sort(D))</span>
+<span class="line">    <span class="kw">assert</span> is_topological(D, kahn(D))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">both orders valid on 300 random dags</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>topological.py）</span><pre>socks undershorts pants shoes watch shirt belt tie jacket
+increasing f: valid = False, 9 backward edges, e.g. (&#x27;shirt&#x27;, &#x27;tie&#x27;)
+increasing d: valid = False, 3 backward edges, e.g. (&#x27;belt&#x27;, &#x27;jacket&#x27;)
+[(&#x27;jacket&#x27;, &#x27;shirt&#x27;)]
+False
+shirt watch undershorts socks tie pants shoes belt jacket
+5 of 9 vertices output: a cycle
+both orders valid on 300 random dags</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">using</span> Graph = map&lt;<span class="kw">char</span>, vector&lt;<span class="kw">char</span>&gt;&gt;;</span>
+<span class="line">map&lt;<span class="kw">char</span>,<span class="kw">int</span>&gt; d,f;</span>
+<span class="line">map&lt;<span class="kw">char</span>,<span class="kw">char</span>&gt; pi;</span>
+<span class="line">vector&lt;<span class="kw">char</span>&gt; finished;</span>
+<span class="line"><span class="kw">int</span> timer=<span class="num">0</span>;</span>
+<span class="line"><span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">const</span> Graph&amp; g, string order) {</span>
+<span class="line">    d.clear(); f.clear(); pi.clear(); finished.clear(); timer=<span class="num">0</span>;</span>
+<span class="line">    function&lt;<span class="kw">void</span>(<span class="kw">char</span>)&gt; visit = [&amp;](<span class="kw">char</span> u) {</span>
+<span class="line">        d[u]=++timer;</span>
+<span class="line">        <span class="kw">for</span>(<span class="kw">char</span> v:g.at(u)) {</span>
+<span class="line">            <span class="kw">char</span> kind = !d.count(v)?<span class="str">'</span><span class="str">T</span><span class="str">'</span>:!f.count(v)?<span class="str">'</span><span class="str">B</span><span class="str">'</span>:d[u]&lt;d[v]?<span class="str">'</span><span class="str">F</span><span class="str">'</span>:<span class="str">'</span><span class="str">C</span><span class="str">'</span>;</span>
+<span class="line">            cout&lt;&lt;u&lt;&lt;v&lt;&lt;<span class="str">"</span><span class="str">: </span><span class="str">"</span>&lt;&lt;kind&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">            <span class="kw">if</span>(kind==<span class="str">'</span><span class="str">T</span><span class="str">'</span>) { pi[v]=u; visit(v); }</span>
+<span class="line">        }</span>
+<span class="line">        f[u]=++timer;</span>
+<span class="line">        finished.push_back(u);</span>
+<span class="line">    };</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">char</span> u:order) <span class="kw">if</span>(!d.count(u)) visit(u);</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [u,vs]:g) cout&lt;&lt;u&lt;&lt;<span class="str">"</span><span class="str">: </span><span class="str">"</span>&lt;&lt;d[u]&lt;&lt;<span class="str">"</span><span class="str">/</span><span class="str">"</span>&lt;&lt;f[u]&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>(){</span>
+<span class="line">    <span class="com">// s=shirt,t=tie,j=jacket,b=belt,w=watch,u=undershorts,p=pants,h=shoes,k=socks</span></span>
+<span class="line">    Graph g={{<span class="str">'</span><span class="str">s</span><span class="str">'</span>,{<span class="str">'</span><span class="str">t</span><span class="str">'</span>,<span class="str">'</span><span class="str">b</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">t</span><span class="str">'</span>,{<span class="str">'</span><span class="str">j</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">j</span><span class="str">'</span>,{}},{<span class="str">'</span><span class="str">b</span><span class="str">'</span>,{<span class="str">'</span><span class="str">j</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">w</span><span class="str">'</span>,{}},{<span class="str">'</span><span class="str">u</span><span class="str">'</span>,{<span class="str">'</span><span class="str">p</span><span class="str">'</span>,<span class="str">'</span><span class="str">h</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">p</span><span class="str">'</span>,{<span class="str">'</span><span class="str">h</span><span class="str">'</span>,<span class="str">'</span><span class="str">b</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">h</span><span class="str">'</span>,{}},{<span class="str">'</span><span class="str">k</span><span class="str">'</span>,{<span class="str">'</span><span class="str">h</span><span class="str">'</span>}}};</span>
+<span class="line">    dfs(g,<span class="str">"</span><span class="str">stjbwuphk</span><span class="str">"</span>);</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> it=finished.rbegin();it!=finished.rend();++it) cout&lt;&lt;*it&lt;&lt;<span class="str">"</span><span class="str"> </span><span class="str">"</span>;</span>
+<span class="line">    cout&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>topological.cpp）</span><pre>st: T
+tj: T
+sb: T
+bj: C
+up: T
+ph: T
+pb: C
+uh: F
+kh: C
+b: 6/7
+h: 13/14
+j: 3/4
+k: 17/18
+p: 12/15
+s: 1/8
+t: 2/5
+u: 11/16
+w: 9/10
+k u p h w s b t j </pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>有向圖 DFS 出現回邊？</p><div class="quiz-options" id="t1Options"><div class="quiz-opt" data-correct="true" data-fb="回邊加樹路徑構成環。" onclick="quizCheck('t1',this)"><span class="opt-letter">(A)</span> 有環</div><div class="quiz-opt" data-correct="false" data-fb="DAG 無回邊。" onclick="quizCheck('t1',this)"><span class="opt-letter">(B)</span> 仍可能是 DAG</div></div><div class="quiz-feedback" id="t1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Kahn 下一個輸出？</p><div class="quiz-options" id="t2Options"><div class="quiz-opt" data-correct="false" data-fb="出度零通常應較晚。" onclick="quizCheck('t2',this)"><span class="opt-letter">(A)</span> 出度零</div><div class="quiz-opt" data-correct="true" data-fb="沒有尚未處理的前置條件。" onclick="quizCheck('t2',this)"><span class="opt-letter">(B)</span> 入度零</div></div><div class="quiz-feedback" id="t2Feedback"></div></div>
+</section>
+<section id="scc"><h2>20.5 強連通元件 <span class="sec-badge">§CLRS 20.5</span></h2>
+<p>強連通元件是任意兩點互相可達的極大頂點集合。轉置 Gᵀ 反轉全部邊，Θ(V+E)，元件不變。元件圖把每個 SCC 縮成一點，保留跨元件邊。Lemma 20.13：元件圖為 DAG，若有環則環中元件互相可達，違反極大性。</p><h3>圖 20.9</h3>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div class="x-scroll" id="sccView"></div><p>第二次 DFS 以不同底色標記各元件。</p><div class="legend anim-legend">白：未發現　灰：處理中　黑：完成　綠：樹邊　紅：回邊　藍：前向邊　棕：交叉邊</div><div class="status-banner" id="sccStatus"><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="sccPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="sccPlayer.step()">單步</button><button class="btn btn-reset" onclick="sccPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="sccCode0" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">STRONGLY-CONNECTED-COMPONENTS(G)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">call DFS(G) to compute finish times u.f for each vertex u</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">create Gᵀ</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">call DFS(Gᵀ), but in the main loop of DFS, consider the vertices in order of decreasing u.f (as computed in line 1)</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">output the vertices of each tree in the depth-first forest formed in line 3 as a separate strongly connected component</span></span></div></div></div>
+<p>令 f(C)=max u.f，d(C)=min u.d。Lemma 20.14：若不同 SCC C、C′ 有邊 C→C′，則 f(C)&gt;f(C′)。Corollary 20.15：若 f(C)&gt;f(C′)，則 Gᵀ 沒有從 C 到 C′ 的邊。Theorem 20.16：第二次 DFS 的每棵樹恰為一個 SCC。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p>Lemma 20.14 證明：若 d(C)&lt;d(C′)，C 的首個頂點可經白路徑到達兩元件所有頂點，因此最後完成。若 d(C)&gt;d(C′)，C′ 無法到 C（否則同元件），C′ 的首個頂點完成時 C 仍白，故 f(C)&gt;f(C′)。Corollary 20.15 對轉置圖的邊使用原圖引理即可。</p><p>Theorem 20.16 證明：歸納已找到的樹皆為元件。下一個根屬於剩餘 f 最大的 C，由白路徑定理可遍歷整個 C，依推論所有跨元件出邊只能通往已完成元件，故這棵樹恰為 C。</p></div>
+<p>第一次完成時間：a=14、b=16、c=10、d=9、e=15、f=4、g=7、h=6。遞減序為 b,e,a,c,d,g,h,f。元件為 {a,b,e}、{c,d}、{f,g}、{h}。若第二次採遞增完成時間，會錯併 {a,b,c,d,e,f,g}，留下 {h}。字母序在此例剛好正確。可用完成時間索引陣列線性取得順序，總時間 Θ(V+E)。</p>
+<div class="code-tabs" id="ctscc"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctscc','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctscc','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctscc','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">STRONGLY-CONNECTED-COMPONENTS(G)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">call DFS(G) to compute finish times u.f for each vertex u</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">create Gᵀ</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">call DFS(Gᵀ), but in the main loop of DFS, consider the vertices in order of decreasing u.f (as computed in line 1)</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">output the vertices of each tree in the depth-first forest formed in line 3 as a separate strongly connected component</span></span></div></div>
+<div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">import</span> random</span>
+<span class="line"><span class="kw">def</span> <span class="fn">dfs</span>(adj, order=<span class="kw">None</span>):</span>
+<span class="line">    color = {u: <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    pi = {u: <span class="kw">None</span> <span class="kw">for</span> u in adj}</span>
+<span class="line">    d, f = {}, {}</span>
+<span class="line">    time = <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">visit</span>(u):</span>
+<span class="line">        <span class="kw">nonlocal</span> time</span>
+<span class="line">        time += <span class="num">1</span>                  <span class="com"># white vertex u just discovered</span></span>
+<span class="line">        d[u] = time</span>
+<span class="line">        color[u] = <span class="str">"</span><span class="str">GRAY</span><span class="str">"</span></span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:           <span class="com"># explore each edge (u, v)</span></span>
+<span class="line">            <span class="kw">if</span> color[v] == <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span>:</span>
+<span class="line">                pi[v] = u</span>
+<span class="line">                visit(v)</span>
+<span class="line">        time += <span class="num">1</span></span>
+<span class="line">        f[u] = time</span>
+<span class="line">        color[u] = <span class="str">"</span><span class="str">BLACK</span><span class="str">"</span>         <span class="com"># u is finished</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">for</span> u in order or adj:</span>
+<span class="line">        <span class="kw">if</span> color[u] == <span class="str">"</span><span class="str">WHITE</span><span class="str">"</span>:</span>
+<span class="line">            visit(u)</span>
+<span class="line">    <span class="kw">return</span> d, f, pi</span>
+<span class="line"><span class="kw">def</span> <span class="fn">transpose</span>(adj):</span>
+<span class="line">    GT = {u: [] <span class="kw">for</span> u in adj}</span>
+<span class="line">    <span class="kw">for</span> u in adj:</span>
+<span class="line">        <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">            GT[v].append(u)</span>
+<span class="line">    <span class="kw">return</span> GT</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">scc</span>(adj, order=<span class="kw">None</span>):</span>
+<span class="line">    _, f, _ = dfs(adj, order)                  <span class="com"># line 1</span></span>
+<span class="line">    GT = transpose(adj)                        <span class="com"># line 2</span></span>
+<span class="line">    comps, seen = [], <span class="fn">set</span>()</span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">collect</span>(u, comp):                      <span class="com"># DFS-VISIT on G^T</span></span>
+<span class="line">        seen.add(u)</span>
+<span class="line">        comp.append(u)</span>
+<span class="line">        <span class="kw">for</span> v in GT[u]:</span>
+<span class="line">            <span class="kw">if</span> v not in seen:</span>
+<span class="line">                collect(v, comp)</span>
+<span class="line"> </span>
+<span class="line">    finish_order = [<span class="kw">None</span>] * (<span class="num">2</span> * <span class="fn">len</span>(adj) + <span class="num">1</span>)</span>
+<span class="line">    <span class="kw">for</span> u in adj:</span>
+<span class="line">        finish_order[f[u]] = u</span>
+<span class="line">    <span class="kw">for</span> u in <span class="fn">reversed</span>(finish_order):  <span class="com"># line 3</span></span>
+<span class="line">        <span class="kw">if</span> u is <span class="kw">None</span>:</span>
+<span class="line">            <span class="kw">continue</span></span>
+<span class="line">        <span class="kw">if</span> u not in seen:</span>
+<span class="line">            comps.append([])                   <span class="com"># line 4: a new tree</span></span>
+<span class="line">            collect(u, comps[-<span class="num">1</span>])</span>
+<span class="line">    <span class="kw">return</span> comps</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Figure 20.9: the first DFS meets c first, then b.</span></span>
+<span class="line">G9 = {<span class="str">"</span><span class="str">a</span><span class="str">"</span>: [<span class="str">"</span><span class="str">b</span><span class="str">"</span>], <span class="str">"</span><span class="str">b</span><span class="str">"</span>: [<span class="str">"</span><span class="str">c</span><span class="str">"</span>, <span class="str">"</span><span class="str">e</span><span class="str">"</span>, <span class="str">"</span><span class="str">f</span><span class="str">"</span>], <span class="str">"</span><span class="str">c</span><span class="str">"</span>: [<span class="str">"</span><span class="str">g</span><span class="str">"</span>, <span class="str">"</span><span class="str">d</span><span class="str">"</span>],</span>
+<span class="line">      <span class="str">"</span><span class="str">d</span><span class="str">"</span>: [<span class="str">"</span><span class="str">c</span><span class="str">"</span>, <span class="str">"</span><span class="str">h</span><span class="str">"</span>], <span class="str">"</span><span class="str">e</span><span class="str">"</span>: [<span class="str">"</span><span class="str">a</span><span class="str">"</span>, <span class="str">"</span><span class="str">f</span><span class="str">"</span>], <span class="str">"</span><span class="str">f</span><span class="str">"</span>: [<span class="str">"</span><span class="str">g</span><span class="str">"</span>],</span>
+<span class="line">      <span class="str">"</span><span class="str">g</span><span class="str">"</span>: [<span class="str">"</span><span class="str">f</span><span class="str">"</span>, <span class="str">"</span><span class="str">h</span><span class="str">"</span>], <span class="str">"</span><span class="str">h</span><span class="str">"</span>: [<span class="str">"</span><span class="str">h</span><span class="str">"</span>]}</span>
+<span class="line">d, f, _ = dfs(G9, order=<span class="str">"</span><span class="str">cbadefgh</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str"> </span><span class="str">"</span>.join(<span class="str">f</span><span class="str">"</span><span class="str">{</span>u<span class="str">}</span><span class="str">:</span><span class="str">{</span>d[u]<span class="str">}</span><span class="str">/</span><span class="str">{</span>f[u]<span class="str">}</span><span class="str">"</span> <span class="kw">for</span> u in <span class="fn">sorted</span>(G9)))</span>
+<span class="line"><span class="fn">print</span>(scc(G9, order=<span class="str">"</span><span class="str">cbadefgh</span><span class="str">"</span>))</span>
+<span class="line"><span class="fn">print</span>(scc(G9))                     <span class="com"># alphabetical first pass</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">brute_scc</span>(adj):                    <span class="com"># mutual reachability</span></span>
+<span class="line">    R = {u: <span class="fn">set</span>(dfs(adj, [u])[<span class="num">0</span>]) <span class="kw">for</span> u in adj}   <span class="com"># reached from u</span></span>
+<span class="line">    <span class="kw">return</span> {<span class="fn">frozenset</span>(v <span class="kw">for</span> v in adj <span class="kw">if</span> v in R[u] and u in R[v])</span>
+<span class="line">            <span class="kw">for</span> u in adj}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">as_sets</span>(comps):</span>
+<span class="line">    <span class="kw">return</span> {<span class="fn">frozenset</span>(c) <span class="kw">for</span> c in comps}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">assert</span> as_sets(scc(G9, <span class="str">"</span><span class="str">cbadefgh</span><span class="str">"</span>)) == brute_scc(G9)</span>
+<span class="line">random.seed(<span class="num">205</span>)</span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">300</span>):</span>
+<span class="line">    n = random.randint(<span class="num">1</span>, <span class="num">10</span>)</span>
+<span class="line">    R = {u: [v <span class="kw">for</span> v in <span class="fn">range</span>(n) <span class="kw">if</span> random.random() &lt; <span class="num">.2</span>]</span>
+<span class="line">         <span class="kw">for</span> u in <span class="fn">range</span>(n)}</span>
+<span class="line">    <span class="kw">assert</span> as_sets(scc(R)) == brute_scc(R)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">SCC = mutual reachability on 300 random digraphs</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="com"># Deliberate error: second pass in INCREASING order of u.f</span></span>
+<span class="line">_, f, _ = dfs(G9, order=<span class="str">"</span><span class="str">cbadefgh</span><span class="str">"</span>)</span>
+<span class="line">_, _, pi = dfs(transpose(G9), <span class="fn">sorted</span>(G9, key=f.get))</span>
+<span class="line">trees = {}</span>
+<span class="line"><span class="kw">for</span> u in G9:</span>
+<span class="line">    r = u</span>
+<span class="line">    <span class="kw">while</span> pi[r] is not <span class="kw">None</span>:           <span class="com"># climb to the tree's root</span></span>
+<span class="line">        r = pi[r]</span>
+<span class="line">    trees.setdefault(r, []).append(u)</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">list</span>(trees.values()))</span>
+<span class="line"><span class="kw">assert</span> as_sets(trees.values()) != brute_scc(G9)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>scc.py）</span><pre>a:13/14 b:11/16 c:1/10 d:8/9 e:12/15 f:3/4 g:2/7 h:5/6
+[[&#x27;b&#x27;, &#x27;a&#x27;, &#x27;e&#x27;], [&#x27;c&#x27;, &#x27;d&#x27;], [&#x27;g&#x27;, &#x27;f&#x27;], [&#x27;h&#x27;]]
+[[&#x27;a&#x27;, &#x27;e&#x27;, &#x27;b&#x27;], [&#x27;c&#x27;, &#x27;d&#x27;], [&#x27;g&#x27;, &#x27;f&#x27;], [&#x27;h&#x27;]]
+SCC = mutual reachability on 300 random digraphs
+[[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;, &#x27;d&#x27;, &#x27;e&#x27;, &#x27;f&#x27;, &#x27;g&#x27;], [&#x27;h&#x27;]]</pre></div>
+</div>
+<div class="ct-panel " data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">using</span> <span class="kw">namespace</span> std;</span>
+<span class="line"><span class="kw">using</span> Graph = map&lt;<span class="kw">char</span>, vector&lt;<span class="kw">char</span>&gt;&gt;;</span>
+<span class="line">map&lt;<span class="kw">char</span>,<span class="kw">int</span>&gt; d,f;</span>
+<span class="line">map&lt;<span class="kw">char</span>,<span class="kw">char</span>&gt; pi;</span>
+<span class="line">vector&lt;<span class="kw">char</span>&gt; finished;</span>
+<span class="line"><span class="kw">int</span> timer=<span class="num">0</span>;</span>
+<span class="line"><span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">const</span> Graph&amp; g, string order) {</span>
+<span class="line">    d.clear(); f.clear(); pi.clear(); finished.clear(); timer=<span class="num">0</span>;</span>
+<span class="line">    function&lt;<span class="kw">void</span>(<span class="kw">char</span>)&gt; visit = [&amp;](<span class="kw">char</span> u) {</span>
+<span class="line">        d[u]=++timer;</span>
+<span class="line">        <span class="kw">for</span>(<span class="kw">char</span> v:g.at(u)) {</span>
+<span class="line">            <span class="kw">char</span> kind = !d.count(v)?<span class="str">'</span><span class="str">T</span><span class="str">'</span>:!f.count(v)?<span class="str">'</span><span class="str">B</span><span class="str">'</span>:d[u]&lt;d[v]?<span class="str">'</span><span class="str">F</span><span class="str">'</span>:<span class="str">'</span><span class="str">C</span><span class="str">'</span>;</span>
+<span class="line">            cout&lt;&lt;u&lt;&lt;v&lt;&lt;<span class="str">"</span><span class="str">: </span><span class="str">"</span>&lt;&lt;kind&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">            <span class="kw">if</span>(kind==<span class="str">'</span><span class="str">T</span><span class="str">'</span>) { pi[v]=u; visit(v); }</span>
+<span class="line">        }</span>
+<span class="line">        f[u]=++timer;</span>
+<span class="line">        finished.push_back(u);</span>
+<span class="line">    };</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">char</span> u:order) <span class="kw">if</span>(!d.count(u)) visit(u);</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [u,vs]:g) cout&lt;&lt;u&lt;&lt;<span class="str">"</span><span class="str">: </span><span class="str">"</span>&lt;&lt;d[u]&lt;&lt;<span class="str">"</span><span class="str">/</span><span class="str">"</span>&lt;&lt;f[u]&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>(){</span>
+<span class="line">    Graph g={{<span class="str">'</span><span class="str">a</span><span class="str">'</span>,{<span class="str">'</span><span class="str">b</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">b</span><span class="str">'</span>,{<span class="str">'</span><span class="str">c</span><span class="str">'</span>,<span class="str">'</span><span class="str">e</span><span class="str">'</span>,<span class="str">'</span><span class="str">f</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">c</span><span class="str">'</span>,{<span class="str">'</span><span class="str">g</span><span class="str">'</span>,<span class="str">'</span><span class="str">d</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">d</span><span class="str">'</span>,{<span class="str">'</span><span class="str">c</span><span class="str">'</span>,<span class="str">'</span><span class="str">h</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">e</span><span class="str">'</span>,{<span class="str">'</span><span class="str">a</span><span class="str">'</span>,<span class="str">'</span><span class="str">f</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">f</span><span class="str">'</span>,{<span class="str">'</span><span class="str">g</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">g</span><span class="str">'</span>,{<span class="str">'</span><span class="str">f</span><span class="str">'</span>,<span class="str">'</span><span class="str">h</span><span class="str">'</span>}},{<span class="str">'</span><span class="str">h</span><span class="str">'</span>,{<span class="str">'</span><span class="str">h</span><span class="str">'</span>}}}, gt;</span>
+<span class="line">    dfs(g,<span class="str">"</span><span class="str">cbadefgh</span><span class="str">"</span>);</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [u,vs]:g) gt[u]={};</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> [u,vs]:g) <span class="kw">for</span>(<span class="kw">char</span> v:vs) gt[v].push_back(u);</span>
+<span class="line">    map&lt;<span class="kw">char</span>,<span class="kw">bool</span>&gt; seen;</span>
+<span class="line">    function&lt;<span class="kw">void</span>(<span class="kw">char</span>)&gt; visit=[&amp;](<span class="kw">char</span> u){</span>
+<span class="line">        seen[u]=<span class="fn">true</span>;cout&lt;&lt;u&lt;&lt;<span class="str">"</span><span class="str"> </span><span class="str">"</span>;</span>
+<span class="line">        <span class="kw">for</span>(<span class="kw">char</span> v:gt[u]) <span class="kw">if</span>(!seen[v]) visit(v);</span>
+<span class="line">    };</span>
+<span class="line">    <span class="kw">for</span>(<span class="kw">auto</span> it=finished.rbegin();it!=finished.rend();++it) <span class="kw">if</span>(!seen[*it]){</span>
+<span class="line">        visit(*it);cout&lt;&lt;<span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>graph_traversal/<wbr>scc.cpp）</span><pre>cg: T
+gf: T
+fg: B
+gh: T
+hh: B
+cd: T
+dc: B
+dh: C
+bc: C
+be: T
+ea: T
+ab: B
+ef: C
+bf: C
+a: 13/14
+b: 11/16
+c: 1/10
+d: 8/9
+e: 12/15
+f: 3/4
+g: 2/7
+h: 5/6
+b a e 
+c d 
+g f 
+h </pre></div>
+</div>
+</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>轉置後 SCC 是否相同？</p><div class="quiz-options" id="s1Options"><div class="quiz-opt" data-correct="true" data-fb="互相可達的路徑可全部反轉。" onclick="quizCheck('s1',this)"><span class="opt-letter">(A)</span> 相同</div><div class="quiz-opt" data-correct="false" data-fb="方向反轉不影響雙向可達。" onclick="quizCheck('s1',this)"><span class="opt-letter">(B)</span> 不同</div></div><div class="quiz-feedback" id="s1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>第二次 DFS 的根順序？</p><div class="quiz-options" id="s2Options"><div class="quiz-opt" data-correct="false" data-fb="圖 20.9 會錯併。" onclick="quizCheck('s2',this)"><span class="opt-letter">(A)</span> 第一次完成時間遞增</div><div class="quiz-opt" data-correct="true" data-fb="避免進入尚未訪問的其他元件。" onclick="quizCheck('s2',this)"><span class="opt-letter">(B)</span> 第一次完成時間遞減</div></div><div class="quiz-feedback" id="s2Feedback"></div></div>
+</section>
+<section id="reference"><h2>本章速查表 <span class="sec-badge">§CLRS 20</span></h2>
+<div class="x-scroll"><table class="cmp-table"><tr><th>演算法</th><th>結果</th><th>時間</th></tr><tr><td>BFS</td><td>最短距離、前驅樹</td><td>O(V+E)</td></tr><tr><td>DFS</td><td>時間戳、森林、邊分類</td><td>Θ(V+E)</td></tr><tr><td>拓撲排序</td><td>DAG 線性序</td><td>Θ(V+E)</td></tr><tr><td>SCC</td><td>強連通元件</td><td>Θ(V+E)</td></tr></table></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>無權最短路徑？</p><div class="quiz-options" id="ref1Options"><div class="quiz-opt" data-correct="true" data-fb="逐層探索。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(A)</span> BFS</div><div class="quiz-opt" data-correct="false" data-fb="深入探索不保證最短。" onclick="quizCheck('ref1',this)"><span class="opt-letter">(B)</span> DFS</div></div><div class="quiz-feedback" id="ref1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>何者利用轉置？</p><div class="quiz-options" id="ref2Options"><div class="quiz-opt" data-correct="false" data-fb="BFS 直接走原圖。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(A)</span> BFS</div><div class="quiz-opt" data-correct="true" data-fb="第二次 DFS 使用轉置。" onclick="quizCheck('ref2',this)"><span class="opt-letter">(B)</span> SCC</div></div><div class="quiz-feedback" id="ref2Feedback"></div></div>
+</section>
+<section id="cards"><h2>關鍵詞彙卡 <span class="sec-badge">§CLRS 20</span></h2>
+<div class="fc-controls"><button id="fcShuffle">洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>灰色 DFS 頂點？</p><div class="quiz-options" id="card1Options"><div class="quiz-opt" data-correct="true" data-fb="正在探索。" onclick="quizCheck('card1',this)"><span class="opt-letter">(A)</span> 尚在呼叫堆疊</div><div class="quiz-opt" data-correct="false" data-fb="黑色才完成。" onclick="quizCheck('card1',this)"><span class="opt-letter">(B)</span> 已完成</div></div><div class="quiz-feedback" id="card1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>元件圖性質？</p><div class="quiz-options" id="card2Options"><div class="quiz-opt" data-correct="false" data-fb="違反極大性。" onclick="quizCheck('card2',this)"><span class="opt-letter">(A)</span> 必有環</div><div class="quiz-opt" data-correct="true" data-fb="環會合併元件。" onclick="quizCheck('card2',this)"><span class="opt-letter">(B)</span> DAG</div></div><div class="quiz-feedback" id="card2Feedback"></div></div>
+</section>
+<div class="chapter-nav"><a class="prev" href="greedy.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">貪婪演算法</div></a><a class="home" href="index.html"><div class="nav-title">章節總覽</div></a><a class="next" href="graphs2.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">圖的進階演算法</div></a></div></div>
+<script>
+const FLASHCARDS = [
+  {
+    "front": "相鄰串列",
+    "back": "每個頂點存相鄰頂點，空間 Θ(V+E)，查邊 O(出度)。"
+  },
+  {
+    "front": "相鄰矩陣",
+    "back": "V×V 矩陣，查邊 O(1)，空間 Θ(V²)。"
+  },
+  {
+    "front": "廣度優先搜尋 BFS",
+    "back": "FIFO 佇列逐層探索，求無權最短距離與前驅。"
+  },
+  {
+    "front": "BFS 佇列單調性",
+    "back": "距離非遞減，首尾距離差最多 1。"
+  },
+  {
+    "front": "廣度優先樹",
+    "back": "前驅邊構成最短路徑樹。"
+  },
+  {
+    "front": "深度優先搜尋 DFS",
+    "back": "深入後回溯，記錄發現及完成時間，Θ(V+E)。"
+  },
+  {
+    "front": "括號定理",
+    "back": "任兩不同頂點區間互相包含或完全分離。"
+  },
+  {
+    "front": "後代區間",
+    "back": "v 為 u 真後代若且唯若 u.d < v.d < v.f < u.f。"
+  },
+  {
+    "front": "白路徑定理",
+    "back": "發現 u 時到 v 有全白路徑若且唯若 v 為後代。"
+  },
+  {
+    "front": "DFS 邊分類",
+    "back": "白：樹邊；灰：回邊；黑：比較發現時間判斷前向或交叉邊。"
+  },
+  {
+    "front": "無向圖的 DFS 邊",
+    "back": "只有樹邊、回邊。"
+  },
+  {
+    "front": "無環判定",
+    "back": "有向圖無環若且唯若 DFS 無回邊。"
+  },
+  {
+    "front": "拓撲排序",
+    "back": "依完成時間遞減排列 DAG，Θ(V+E)。"
+  },
+  {
+    "front": "強連通元件",
+    "back": "互相可達的極大頂點集合。"
+  },
+  {
+    "front": "轉置圖",
+    "back": "反轉所有邊，元件相同。"
+  },
+  {
+    "front": "元件圖",
+    "back": "縮合每個 SCC 得到 DAG。"
+  },
+  {
+    "front": "元件完成時間",
+    "back": "若 C→C′，則 f(C)>f(C′)。"
+  },
+  {
+    "front": "STRONGLY-CONNECTED-COMPONENTS",
+    "back": "第一次 DFS 求完成時間，第二次在轉置圖依遞減時間搜尋，各樹為元件。"
+  }
+];
+const G3={r:['s','t','w'],s:['r','u','v'],t:['r','u'],u:['s','t','y'],v:['s','w','y'],w:['r','v','x','z'],x:['w','y','z'],y:['u','v','x'],z:['w','x']};
+const G4={u:['v','x'],v:['y'],w:['y','z'],x:['v'],y:['x'],z:['z']};
+const G5={s:['z','w'],t:['v','u'],u:['t','v'],v:['s','w'],w:['x'],x:['z'],y:['x'],z:['y','w']};
+const G9={a:['b'],b:['c','e','f'],c:['g','d'],d:['c','h'],e:['a','f'],f:['g'],g:['f','h'],h:['h']};
+function graphFrames(G,mode,order=Object.keys(G)){
+ const F=[], d={}, f={}, pi={}, kinds={}, q=[], stack=[], comp={}; let time=0;
+ const snap=(line,msg,proc=0)=>F.push({G,line,msg,proc,d:{...d},f:{...f},pi:{...pi},kinds:{...kinds},q:[...q],stack:[...stack],comp:{...comp}});
+ snap(null,'準備開始');
+ if(mode==='bfs'){
+  d.s=0;q.push('s');snap(9,'源點 s 入列');
+  while(q.length){snap(10,'檢查佇列');const u=q.shift();snap(11,'取出 '+u);
+   for(const v of G[u]){snap(13,'檢查 '+u+' → '+v);if(!(v in d)){d[v]=d[u]+1;pi[v]=u;kinds[u+v]='T';q.push(v);snap(17,'發現 '+v+'，入列');}}
+   f[u]=1;snap(18,u+' 完成');
+  }snap(10,'佇列已空');return F;
+ }
+ function visit(u,root){
+  d[u]=++time;stack.push(u);if(mode==='scc2')comp[u]=root;
+  snap(3,'發現 '+u,1);
+  for(const v of G[u]){
+   const k=!(v in d)?'T':!(v in f)?'B':d[u]<d[v]?'F':'C';
+   kinds[u+v]=k;snap(5,'探索 '+u+' → '+v+'：'+k,1);
+   if(k==='T'){pi[v]=u;visit(v,root);}
+  }
+  f[u]=++time;stack.pop();snap(10,u+' 完成',1);
+ }
+ for(const u of order){snap(6,'檢查 '+u);if(!(u in d))visit(u,u);}
+ snap(null,'搜尋完成');return F;
+}
+function graphDraw(id,frame){
+ const {G,d,f,pi,kinds,q,stack,comp}=frame, V=Object.keys(G), pos={};
+ V.forEach((u,i)=>{const a=2*Math.PI*i/V.length-Math.PI/2;pos[u]=[190+135*Math.cos(a),155+112*Math.sin(a)];});
+ let svg='<svg viewBox="0 0 380 310" width="100%" role="img" aria-label="圖的搜尋"><defs><marker id="'+id+'Arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#777"/></marker></defs>';
+ const colors={T:'#1a6b4a',B:'#a23a49',F:'#2769a0',C:'#a97125'};
+ for(const u of V)for(const v of G[u]){
+  if(id==='bfs'&&u>v)continue;
+  const [x,y]=pos[u],[a,b]=pos[v],k=kinds[u+v]|| (id==='bfs'?kinds[v+u]:null), color=colors[k]||'#999';
+  if(u===v){svg+='<path d="M'+(x-10)+' '+(y-16)+' C'+(x-45)+' '+(y-55)+' '+(x+45)+' '+(y-55)+' '+(x+10)+' '+(y-16)+'" fill="none" stroke="'+color+'" marker-end="url(#'+id+'Arrow)"/>';continue;}
+  const dx=a-x,dy=b-y,L=Math.hypot(dx,dy);
+  svg+='<line x1="'+(x+dx/L*22)+'" y1="'+(y+dy/L*22)+'" x2="'+(a-dx/L*22)+'" y2="'+(b-dy/L*22)+'" stroke="'+color+'" stroke-width="'+(k?2.5:1.3)+'" '+(id==='bfs'?'':'marker-end="url(#'+id+'Arrow)"')+'/>';
+  if(k&&id!=='bfs')svg+='<text x="'+((x+a)/2+5)+'" y="'+((y+b)/2-5)+'" fill="'+color+'" font-size="12">'+k+'</text>';
+ }
+ for(const u of V){const [x,y]=pos[u],fill=u in comp?['#c6e3cc','#f4dba3','#c6d9f6','#f2c3cc'][Object.values(comp).filter((v,i,a)=>a.indexOf(v)===i).indexOf(comp[u])%4]:u in f?'#30363d':u in d?'#b6bbc1':'#fff';
+ svg+='<circle cx="'+x+'" cy="'+y+'" r="22" fill="'+fill+'" stroke="#555"/><text x="'+x+'" y="'+(y-3)+'" text-anchor="middle" fill="'+(u in f&&!(u in comp)?'white':'#222')+'">'+u+'</text><text x="'+x+'" y="'+(y+12)+'" font-size="11" text-anchor="middle" fill="'+(u in f&&!(u in comp)?'white':'#222')+'">'+(d[u]??'∞')+(id==='bfs'?'':'/'+(f[u]??''))+'</text>';}
+ const par=Object.keys(d).flatMap(u=>[[d[u],'('+u],...(f[u]?[[f[u],u+')']]:[])]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ');
+ $(id+'View').innerHTML=svg+'</svg><p>'+(id==='bfs'?'佇列：'+(q.map(u=>u+':'+d[u]).join(' → ')||'∅'):'堆疊：'+stack.join(' → ')+'<br>括號：'+par)+'</p>';
+ setStatus(id+'Status',frame.msg);
+ hlLine(id+'Code0',frame.proc===1&&id==='dfs'?null:frame.line);
+ if(id==='dfs')hlLine(id+'Code1',frame.proc===1?frame.line:null);
+}
+const bfsPlayer=new Player({frames:graphFrames(G3,'bfs'),apply:f=>graphDraw('bfs',f)});
+const dfsPlayer=new Player({frames:graphFrames(G4,'dfs'),apply:f=>graphDraw('dfs',f)});
+$('dfsPreset').onchange=()=>{dfsPlayer.stop();dfsPlayer.frames=graphFrames($('dfsPreset').value==='0'?G4:G5,'dfs');dfsPlayer.reset();};
+function sccFrames(){
+ const first=graphFrames(G9,'dfs','cbadefgh');const last=first.at(-1), gt={};
+ for(const u of Object.keys(G9))gt[u]=[];
+ for(const u of Object.keys(G9))for(const v of G9[u])gt[v].push(u);
+ const order=Object.keys(G9).sort((a,b)=>last.f[b]-last.f[a]);
+ const second=graphFrames(gt,'scc2',order).map(f=>({...f,line:3,proc:0,firstFinish:last.f,msg:'第二次 DFS：'+f.msg+'；順序 '+order.map(u=>u+':'+last.f[u]).join(' ')}));
+ const end=second.at(-1);
+ const groups=Object.values(end.comp).filter((v,i,a)=>a.indexOf(v)===i).map(r=>Object.keys(end.comp).filter(u=>end.comp[u]===r).sort().join(','));
+ return [...first.map(f=>({...f,line:1,proc:0,msg:'第一次 DFS：'+f.msg})),{...last,G:gt,line:2,msg:'反轉所有邊',kinds:{}},...second,{...end,line:4,msg:'輸出 '+groups.map(g=>'{'+g+'}').join('、')}];
+}
+const sccPlayer=new Player({frames:sccFrames(),apply:f=>graphDraw('scc',f)});
+bfsPlayer.reset();dfsPlayer.reset();sccPlayer.reset();
+
+</script>

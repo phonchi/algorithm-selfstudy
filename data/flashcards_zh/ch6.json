@@ -1,70 +1,74 @@
 [
  {
-  "front": "貪婪演算法（Greedy Algorithm）",
-  "back": "每一步都做當下看起來最好的選擇、永不回頭，只留下一個子問題。比 DP 快，但只有在貪婪選擇性質成立時才正確。"
+  "front": "相鄰串列",
+  "back": "每個頂點存相鄰頂點，空間 Θ(V+E)，查邊 O(出度)。"
  },
  {
-  "front": "貪婪選擇性質（Greedy-Choice Property）",
-  "back": "存在一個全域最佳解包含局部貪婪選擇——可以先做貪婪選擇、再解剩下的子問題而不會錯過最佳解。greedy 正確性的第一要素。"
+  "front": "相鄰矩陣",
+  "back": "V×V 矩陣，查邊 O(1)，空間 Θ(V²)。"
  },
  {
-  "front": "交換論證（Exchange Argument）",
-  "back": "證明貪婪安全的標準手法：拿任一最佳解，把其中的非貪婪部分換成貪婪選擇，證明不變差 → 存在含貪婪選擇的最佳解。"
+  "front": "廣度優先搜尋 BFS",
+  "back": "FIFO 佇列逐層探索，求無權最短距離與前驅。"
  },
  {
-  "front": "活動選擇（Activity Selection）",
-  "back": "選最多互不重疊的活動：按結束時間排序、每次選最早結束的相容活動。O(n lg n)；正確性由交換論證（f(aₘ) ≤ f(aⱼ)）。"
+  "front": "BFS 佇列單調性",
+  "back": "距離非遞減，首尾距離差最多 1。"
  },
  {
-  "front": "前綴自由碼（Prefix-Free Code）",
-  "back": "沒有任何編碼是另一編碼的前綴 → 解碼無歧義、可貪吃式讀位元。對應二元樹：字元全在葉子上。"
+  "front": "廣度優先樹",
+  "back": "前驅邊構成最短路徑樹。"
  },
  {
-  "front": "Huffman 編碼",
-  "back": "最佳前綴碼：min-PQ 反覆取出頻率最小兩棵樹合併，n−1 次後得樹。O(n lg n)；高頻字元編碼短、低頻字元最深。"
+  "front": "深度優先搜尋 DFS",
+  "back": "深入後回溯，記錄發現及完成時間，Θ(V+E)。"
  },
  {
-  "front": "分數 vs 0/1 背包",
-  "back": "分數背包：按單位價值 v/w 貪婪 → 最佳。0/1 背包：同樣貪婪會失敗（CLRS 圖 15.2：160 < 220）→ 需要 DP。可分割性決定貪婪成敗。"
+  "front": "括號定理",
+  "back": "任兩不同頂點區間互相包含或完全分離。"
  },
  {
-  "front": "攤還分析（Amortized Analysis）",
-  "back": "分析 n 次操作序列的總成本再平攤到每次——是最壞情況保證，完全不涉及機率。單次貴的操作由序列中便宜的操作分期吸收。"
+  "front": "後代區間",
+  "back": "v 為 u 真後代若且唯若 u.d < v.d < v.f < u.f。"
  },
  {
-  "front": "聚合法（Aggregate Method）",
-  "back": "直接算 n 次操作的總成本 T(n)，攤還成本 = T(n)/n。binary counter：總翻轉 < 2n → 每次 INCREMENT 攤還 O(1)。"
+  "front": "白路徑定理",
+  "back": "發現 u 時到 v 有全白路徑若且唯若 v 為後代。"
  },
  {
-  "front": "記帳法（Accounting Method）",
-  "back": "每種操作預收固定「攤還費」，多收的存進資料結構的特定物件、給未來的貴操作提領。合法條件：存款永不透支。"
+  "front": "DFS 邊分類",
+  "back": "白：樹邊；灰：回邊；黑：比較發現時間判斷前向或交叉邊。"
  },
  {
-  "front": "位能法（Potential Method）",
-  "back": "定義位能函數 Φ(D)（≥ Φ(D₀)）；攤還成本 = 實際成本 + Φ(after) − Φ(before)。最通用：counter 用 Φ=1 的個數、stack 用 Φ=大小、動態表用 Φ=2num−size。"
+  "front": "無向圖的 DFS 邊",
+  "back": "只有樹邊、回邊。"
  },
  {
-  "front": "動態表格（Dynamic Table）",
-  "back": "滿了就加倍搬家的陣列（vector 原型）。單次 INSERT 最壞 Θ(n)（搬家），攤還 O(1)：accounting 每次收 3 元或 Φ = 2·num − size。"
+  "front": "無環判定",
+  "back": "有向圖無環若且唯若 DFS 無回邊。"
  },
  {
-  "front": "引理 15.2（Huffman 貪婪選擇）",
-  "back": "頻率最低的 x、y 必可安排為某最佳樹「最深的一對兄弟葉」。證法：與最深兄弟對調，(freq 差)×(深度差) ≤ 0 不變貴。"
+  "front": "拓撲排序",
+  "back": "依完成時間遞減排列 DAG，Θ(V+E)。"
  },
  {
-  "front": "引理 15.3（Huffman 最佳子結構）",
-  "back": "合併 x、y 成 z 後：B(T) = B(T′) + freq(x) + freq(y)（固定差額）。C′ 的最佳樹展開 z 即 C 的最佳樹——歸約成立、遞迴到底。"
+  "front": "強連通元件",
+  "back": "互相可達的極大頂點集合。"
  },
  {
-  "front": "MULTIPOP 攤還",
-  "back": "單次最壞 O(n)，但序列總 pop ≤ 總 push ≤ n。三法：aggregate 直接數、accounting PUSH 收 2 元、potential Φ = 堆疊大小。"
+  "front": "轉置圖",
+  "back": "反轉所有邊，元件相同。"
  },
  {
-  "front": "二進位計數器攤還 2",
-  "back": "bit i 每 2^i 次翻一次 → 總翻轉 Σn/2^i < 2n。potential 版：Φ = 1 的個數，攤還 = (t+1) + (1−t) = 2。實測 16 次共 31 翻。"
+  "front": "元件圖",
+  "back": "縮合每個 SCC 得到 DAG。"
  },
  {
-  "front": "Φ = 2num − size 的設計",
-  "back": "擴張後 Φ=2、每次 INSERT +2、擴張前積到 m——恰好付掉搬 m 個元素的帳（ΔΦ = 2−m），攤還恆 3。位能函數 =「為貴操作預存的能量」。"
+  "front": "元件完成時間",
+  "back": "若 C→C′，則 f(C)>f(C′)。"
+ },
+ {
+  "front": "STRONGLY-CONNECTED-COMPONENTS",
+  "back": "第一次 DFS 求完成時間，第二次在轉置圖依遞減時間搜尋，各樹為元件。"
  }
 ]
