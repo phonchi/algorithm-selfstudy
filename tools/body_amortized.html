@@ -1,4 +1,5 @@
 <style>
+mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}
 .am-fig162{font-family:'JetBrains Mono',monospace;font-size:.78rem;width:auto;margin:0 auto;}
 .am-fig162 td,.am-fig162 th{text-align:center;padding:.15rem .45rem;}
 .am-flip{background:#aed6f1;}
@@ -156,7 +157,7 @@ n = 16: total 24</pre></div>
 <p>8 位元計數器由 0 加到 16。藍底是「為了得到下一個值而翻轉」的位元（例如 7 那一列的 A[3..0] 全部翻轉才變成 8），右欄是累計成本：1, 3, 4, 7, 8, 10, 11, 15, 16, 18, 19, 22, 23, 25, 26, 31，始終小於 INCREMENT 次數的兩倍。</p>
 <h3>逐位計算翻轉次數</h3>
 <p>所有位元都是 1 時，單次 INCREMENT 要 $\Theta(k)$，所以粗略估計 $n$ 次為 $O(nk)$。但並非每次都翻轉很多位元：A[0] 每次都翻轉，A[1] 每兩次翻轉一次，A[2] 每四次一次。一般而言，從 0 開始做 $n$ 次 INCREMENT，A[i] 翻轉 $\lfloor n/2^i\rfloor$ 次（$i\ge k$ 的位元不存在，不會翻轉）。</p>
-<div class="x-scroll">$$\sum_{i=0}^{k-1}\left\lfloor\frac{n}{2^i}\right\rfloor<n\sum_{i=0}^{\infty}\frac{1}{2^i}=2n.$$</div>
+<div class="x-scroll">$$\sum_{i=0}^{k-1}\left\lfloor\frac{n}{2^i}\right\rfloor &lt; n\sum_{i=0}^{\infty}\frac{1}{2^i}=2n.$$</div>
 <p>所以從 0 開始的 $n$ 次 INCREMENT 最差為 $O(n)$，每次的攤還成本為 $O(1)$。$n=16$ 時 A[0]、A[1]、A[2]、A[3]、A[4] 各翻轉 16、8、4、2、1 次，合計 31。</p>
 <h3>動畫：INCREMENT 與位能</h3>
 <div class="viz-layout foundations-animation-layout"><div class="viz-panel"><label class="am-preset">起始值 <select id="cntPreset"><option value="zero">圖 16.2：0 → 16</option><option value="nz">從 10110111 開始</option><option value="wrap">從 11111010 開始（溢位）</option></select></label><div id="cntStrip"></div><div class="x-scroll" id="cntView"></div><div class="legend anim-legend am-legend"><span class="legend-item"><span class="lg-swatch" style="background:#aed6f1;border-color:#2874a6"></span>翻轉的位元（表中：翻轉以到達下一個值）</span><span class="legend-item"><span class="lg-swatch" style="background:#f9e79f;border-color:#d4ac0d"></span>目前這一列</span></div><div class="status-banner" id="cntStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="cntPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="cntPlayer.step()">單步</button><button class="btn btn-reset" onclick="cntPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="cntCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">INCREMENT(A, k)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">i = 0</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; k and A[i] == 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 0</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    i = i + 1</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:0ch;">if i &lt; k</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[i] = 1</span></span></div><div class="am-card" id="cntInfo"></div></div></div>
@@ -559,7 +560,7 @@ start 250: sum c = 34, 2n - bn + b0 = 36</pre></div>
 <p>TABLE-INSERT 有兩種「插入」：程序本身，以及第 6 行與第 10 行的基本插入，每次基本插入成本為 1。第 2 行配置初始表格的負擔是常數，第 5、7 行配置與釋放的負擔由第 6 行的搬移主導，所以 TABLE-INSERT 的實際執行時間和基本插入次數成線性。第 5–9 行執行時就是一次擴張。Python 版本用固定長度的 list 代表已配置的槽，下一個空槽的索引是 num（0 起算），擴張時把舊項目逐一複製到新 list，並記錄搬移次數。</p>
 <h3>實際成本與聚集分析</h3>
 <p>表格還有空位（或是第一次插入）時 $c_i=1$，只有第 10 行的一次基本插入。表格已滿時發生擴張，$c_i=i$：第 10 行 1 次，加上第 6 行複製 $i-1$ 個舊項目。逐一估計會得到 $O(n^2)$，但擴張很少發生：第 $i$ 次操作只有在 $i-1$ 恰為 2 的冪時才擴張。</p>
-<div class="x-scroll">$$c_i=\begin{cases}i, & i-1\text{ 恰為 2 的冪},\\ 1, & \text{其他情況},\end{cases}\qquad \sum_{i=1}^{n}c_i\le n+\sum_{j=0}^{\lfloor\lg n\rfloor}2^j<n+2n=3n.$$</div>
+<div class="x-scroll">$$c_i=\begin{cases}i, & i-1\text{ 恰為 2 的冪},\\ 1, & \text{其他情況},\end{cases}\qquad \sum_{i=1}^{n}c_i\le n+\sum_{j=0}^{\lfloor\lg n\rfloor}2^j &lt; n+2n=3n.$$</div>
 <p>所以每次 TABLE-INSERT 的攤還成本至多 3。例如 17 次插入在 $i=2,3,5,9,17$ 擴張，總成本 $17+(1+2+4+8+16)=48\le 3\cdot 17=51$。</p>
 <h3>記帳法：每次收 3 元</h3>
 <p>可以想成每個項目支付三次基本插入：把自己插入目前的表格、下次擴張時搬自己、下次擴張時搬一個原本就在表格裡的項目。設剛擴張完表格有 $m$ 個槽、$m/2$ 個項目，沒有任何信用（圖 16.3 取 $m=8$）。每次 TABLE-INSERT 收 3 元：1 元支付這次的基本插入，1 元放在新項目上，1 元放在擴張時就已存在的 $m/2$ 個項目之一。再插入 $m/2$ 個項目後表格才會再滿，那時每個項目都有 1 元，剛好支付下一次擴張時搬移全部項目的費用。</p>
@@ -933,7 +934,7 @@ function cntFrames(start){
  }
  const phin=ones(bits);
  { let q=0; const fl=[]; while(q<K&&bits[q]===1){fl.push(q);q++;} if(q<K) fl.push(q); rows[n].flip=fl; }  // 圖 16.2 最後一列也標出下一次會翻轉的位元
- snap({phase:'done',ptr:null,
+ snap({phase:'done',ptr:null,line:[],
   msg:n+' 次 INCREMENT：Σc'+SB('i')+' = '+tot+' = Σĉ'+SB('i')+' − Φ(D'+SB('n')+') + Φ(D'+SB(0)+') = '+am+' − '+phin+' + '+b0
    +(start===0 ? '，小於 2n = '+2*n+'（圖 16.2）。'
      : '，不超過 2n − b'+SB('n')+' + b'+SB(0)+' = '+(2*n-phin+b0)+(tot>2*n ? '；比 2n = '+2*n+' 大，因為 Φ(D'+SB(0)+') = '+b0+' &gt; 0。' : '。'))});
@@ -1009,7 +1010,7 @@ function tblFrames(P){
   snap({fresh:x,cur:{ci,ph,d},msg});
   phiPrev=ph;
  }
- snap({done:true,msg:dbl?n+' 次插入：Σc'+SB('i')+' = '+tot+' ≤ n + Σ2'+'<sup>j</sup> &lt; 3n = '+3*n+'。每個 ĉ'+SB('i')+' ≤ 3 且 Φ ≥ 0，所以每次 TABLE-INSERT 的攤還成本是 O(1)。'
+ snap({done:true,line:[],msg:dbl?n+' 次插入：Σc'+SB('i')+' = '+tot+' ≤ n + Σ2'+'<sup>j</sup> &lt; 3n = '+3*n+'。每個 ĉ'+SB('i')+' ≤ 3 且 Φ ≥ 0，所以每次 TABLE-INSERT 的攤還成本是 O(1)。'
    :n+' 次插入：Σc'+SB('i')+' = '+tot+' &gt; 3n = '+3*n+'，其中搬移 4 + 8 + … + '+(n-4)+' = '+(tot-n)+' 次。固定增量讓總成本成為 Θ(n²)。'});
  return F;
 }
