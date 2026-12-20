@@ -20,11 +20,13 @@ declare -A TITLES=(
   [graphs2]="MST 與最短路徑 — Graphs II（CLRS Ch21–24）"
   [np_approx]="NP 完備與近似演算法 — NP-Completeness \\& Approximation（CLRS 4e Ch 34, 35.1–35.2；KT 8.1–8.3）"
   [modern]="現代主題概覽：ML 演算法與 Metaheuristics — Modern Topics（CLRS Ch33）"
+  [number_theory]="數論演算法（自主學習）— Number-Theoretic Algorithms（CLRS 4e 31.1–31.4, 31.6–31.7）"
+  [strings]="字串比對（自主學習）— String Matching（CLRS 4e 32.1, 32.2, 32.4）"
   [advanced]="進階主題（補充）：Augmenting、B-Trees、Fib Heaps、LP、KMP — Advanced（CLRS Ch17–18、29、32）"
 )
 
 pages=("$@")
-[ ${#pages[@]} -eq 0 ] && pages=(foundations analysis sorting structures dp greedy graph_traversal mst shortest_paths amortized flow greedy_amortized graphs1 graphs2 np_approx modern advanced)
+[ ${#pages[@]} -eq 0 ] && pages=(foundations analysis sorting structures dp greedy graph_traversal mst shortest_paths amortized flow np_approx number_theory strings greedy_amortized graphs1 graphs2 modern advanced)
 
 for p in "${pages[@]}"; do
   tools/build_page.sh "$p.html" "${TITLES[$p]}" "tools/body_$p.html"
