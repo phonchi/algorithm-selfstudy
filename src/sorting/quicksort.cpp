@@ -25,11 +25,25 @@ void randomizedQuicksort(std::vector<int>& A, int p, int r, std::mt19937& rng) {
     randomizedQuicksort(A, q + 1, r, rng);
 }
 
+long long comparisonCount(std::vector<int>& A, int p, int r, bool randomized, std::mt19937& rng) {
+    if (p >= r) return 0;
+    int q = randomized ? randomizedPartition(A, p, r, rng) : partition(A, p, r);
+    return r-p + comparisonCount(A,p,q-1,randomized,rng)
+               + comparisonCount(A,q+1,r,randomized,rng);
+}
+
 int main() {
-    std::vector<int> A = {2, 8, 7, 1, 3, 5, 6, 4};   // CLRS 圖 7.1 的例子
-    std::mt19937 rng(7);
-    randomizedQuicksort(A, 0, static_cast<int>(A.size()) - 1, rng);
-    for (int x : A) std::cout << x << ' ';
-    std::cout << '\n';
-    return 0;
+    std::mt19937 rng(212);
+    for (int n : {32,64,128,256,512}) {
+        std::vector<int> A(n);
+        for (int i=0; i<n; ++i) A[i]=i;
+        auto B=A;
+        auto fixed=comparisonCount(B,0,n-1,false,rng);
+        long long total=0;
+        for (int t=0;t<100;++t) {
+            B=A;
+            total+=comparisonCount(B,0,n-1,true,rng);
+        }
+        std::cout << n << " " << fixed << " " << total/100.0 << '\n';
+    }
 }

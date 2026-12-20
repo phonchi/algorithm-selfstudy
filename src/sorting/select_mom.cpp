@@ -1,9 +1,9 @@
-// 最壞情況線性 SELECT（CLRS §9.3 中位數之中位數）
+// 最差情況線性 SELECT（CLRS §9.3 中位數之中位數）
 #include <algorithm>
 #include <iostream>
 #include <vector>
 
-int select(std::vector<int> A, int i) {          // 第 i 小（1-based），最壞 O(n)
+int select(std::vector<int> A, int i) {          // 第 i 小（1-based），最差情況 O(n)
     if (A.size() <= 5) {
         std::sort(A.begin(), A.end());
         return A[i - 1];

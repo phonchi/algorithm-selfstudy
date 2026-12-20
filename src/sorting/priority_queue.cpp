@@ -13,7 +13,7 @@ void maxHeapify(std::vector<int>& A, int heapSize, int i) {
     }
 }
 
-int heapExtractMax(std::vector<int>& A) {      // O(lg n)：尾補頂、下沉
+int heapExtractMax(std::vector<int>& A) {      // O(lg n)：尾端補到根、下沉
     int mx = A[0];
     A[0] = A.back();
     A.pop_back();

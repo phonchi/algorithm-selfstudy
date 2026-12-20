@@ -1,7 +1,7 @@
-# 最壞情況線性 SELECT（CLRS §9.3 中位數之中位數；改寫自官方 order_statistics.py 精簡）
+# 最差情況線性 SELECT（CLRS §9.3 中位數之中位數；改寫自官方 order_statistics.py 精簡）
 def select(A, i):
-    """回傳 A 中第 i 小（1-based），最壞情況 O(n)。"""
-    if len(A) <= 5:                       # 基底：小陣列直接排
+    """回傳 A 中第 i 小（1-based），最差情況 O(n)。"""
+    if len(A) <= 5:                       # 基本情況：小陣列直接排
         return sorted(A)[i - 1]
     # ① 5 個一組、各組取中位數
     medians = [sorted(A[j:j + 5])[len(A[j:j + 5]) // 2]

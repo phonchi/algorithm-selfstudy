@@ -1,82 +1,82 @@
 [
  {
-  "front": "最大堆積（Max-Heap）",
-  "back": "以陣列儲存的完全二元樹，滿足父節點 ≥ 子節點。堆頂 A[1] 恆為最大值；高度 Θ(lg n)。0-based 實作：left = 2i+1、right = 2i+2。"
+  "front": "Lomuto PARTITION",
+  "back": "取尾端樞紐，掃描並維持低區和高區，最後交換樞紐至 i+1；線性時間。"
+ },
+ {
+  "front": "快速排序最差與固定比例分割",
+  "back": "0:n−1 分割導致 Θ(n²)，任何固定正比例分割（如 99:1）皆 Θ(n lg n)。"
+ },
+ {
+  "front": "隨機化快速排序的期望時間",
+  "back": "相異鍵任意輸入順序，期望 Θ(n lg n)，最差情況 Θ(n²)。"
+ },
+ {
+  "front": "Lomuto 快速排序的全相等鍵",
+  "back": "每次 A[j]≤x 都成立，q=r，因此隨機化後仍 Θ(n²)。"
+ },
+ {
+  "front": "快速排序的指示隨機變數分析",
+  "back": "兩相異鍵 z_i、z_j 相互比較，若且唯若 Z_ij 中第一個被選為樞紐的是 z_i 或 z_j；此機率為 2/(j−i+1)。"
+ },
+ {
+  "front": "最大二元堆積",
+  "back": "完全二元樹中父鍵值 ≥ 子鍵值，因此根是最大值。"
+ },
+ {
+  "front": "堆積索引 PARENT、LEFT、RIGHT",
+  "back": "1-index 父 ⌊i/2⌋、左 2i、右 2i+1；葉為 ⌊n/2⌋+1 至 n。"
  },
  {
   "front": "MAX-HEAPIFY",
-  "back": "修復單點違規的下沉程序：假設左右子樹都是 max-heap，讓 A[i] 與較大子節點交換並遞迴下沉。成本 O(lg n)（＝O(h)）。"
+  "back": "左右子樹已為最大堆積時，交換較大子節點並下沉，成本 O(h)。"
  },
  {
   "front": "BUILD-MAX-HEAP",
-  "back": "從最後一個內部節點倒著逐一 MAX-HEAPIFY。粗算 O(n lg n)，精算 O(n)——多數節點靠近底層、下沉距離短。"
+  "back": "由下往上修復；高度 h 的節點至多 ⌈n/2^(h+1)⌉ 個，Σh/2^h=2，故 O(n)。"
  },
  {
-  "front": "堆積排序（Heapsort）",
-  "back": "BUILD-MAX-HEAP 後重複「堆頂↔尾端、heap-size−1、heapify」。Θ(n lg n)、就地（O(1) 額外空間）、不穩定。"
+  "front": "HEAPSORT",
+  "back": "建立最大堆積後，反覆交換根與尾端、縮小堆積、修復根；最差情況 O(n lg n)，不穩定。"
  },
  {
-  "front": "PARTITION（Lomuto）",
-  "back": "quicksort 引擎：pivot 取 A[r]，一趟掃描維持 A[p..i] ≤ x < A[i+1..j−1]，最後 pivot 歸位到 i+1 並回傳該位置。Θ(n)。"
+  "front": "決策樹下界",
+  "back": "n! 個可達葉，2^h≥n!，最差情況比較次數 Ω(n lg n)。"
  },
  {
-  "front": "隨機化快速排序（Randomized Quicksort）",
-  "back": "partition 前隨機挑 pivot 換到尾端。期望 Θ(n lg n) 對任何輸入成立；最壞 Θ(n²) 仍存在但機率極低。"
+  "front": "穩定排序",
+  "back": "相同鍵保留原相對順序，如插入、合併、計數及基數排序。"
  },
  {
-  "front": "決策樹模型（Decision Tree Model）",
-  "back": "把比較排序畫成二元樹：內部節點是比較、葉子是輸出排列。正確演算法需 ≥ n! 個葉子，最壞比較次數 = 樹高。"
+  "front": "COUNTING-SORT",
+  "back": "鍵 0..k，計數、前綴和、反向放置，Θ(n+k) 時間與空間。"
  },
  {
-  "front": "排序下界（Sorting Lower Bound）",
-  "back": "任何比較排序最壞情況需 Ω(n lg n) 次比較：2^h ≥ n! → h ≥ lg(n!) = Ω(n lg n)。merge sort／heapsort 因此漸近最優。"
+  "front": "RADIX-SORT",
+  "back": "由最低位起逐位穩定排序，Θ(d(n+k))。"
  },
  {
-  "front": "計數排序（Counting Sort）",
-  "back": "值域 [0,k] 整數：計數 → 前綴和（C[v] = ≤v 的個數）→ 從後往前放進輸出。Θ(n+k)、穩定、不比較。"
+  "front": "BUCKET-SORT",
+  "back": "獨立均勻 [0,1) 鍵分到 n 桶，各桶插入排序，期望 Θ(n)，最差情況 Θ(n²)。"
  },
  {
-  "front": "基數排序（Radix Sort）",
-  "back": "d 位數整數從最低位（LSD）逐位用穩定排序（常用 counting sort）排 d 輪，Θ(d(n+k))。正確性依賴子排序的穩定性。"
- },
- {
-  "front": "桶排序（Bucket Sort）",
-  "back": "輸入均勻分布於 [0,1) 時切 n 個桶、各桶 insertion sort 後串接。期望 Θ(n)；最壞（全擠一桶）Θ(n²)。"
- },
- {
-  "front": "穩定排序（Stable Sort）",
-  "back": "鍵值相等的元素在輸出中保持輸入的相對順序。merge／insertion／counting 穩定；heapsort、quicksort 不穩定。"
- },
- {
-  "front": "順序統計量（Order Statistic）",
-  "back": "集合中第 i 小的元素；中位數是第 ⌊(n+1)/2⌋ 小。不需排序即可求得。"
+  "front": "同時求最小與最大",
+  "back": "兩兩比較後較小比最小、較大比最大，至多 3⌊n/2⌋ 次。"
  },
  {
   "front": "RANDOMIZED-SELECT",
-  "back": "用 randomized partition 找第 i 小，但每次只遞迴 pivot 的一側：期望 Θ(n)（幾何級數），最壞 Θ(n²)。§9.3 的 SELECT 可達最壞線性。"
+  "back": "只遞迴一側，相異鍵期望 Θ(n)，最差情況 Θ(n²)。"
  },
  {
-  "front": "BUILD-MAX-HEAP 的 O(n) 分析",
-  "back": "高度 h 的節點至多 ⌈n/2^(h+1)⌉ 個、heapify 成本 O(h)：Σ h·n/2^(h+1) = O(n·Σh/2^h) = O(2n)。矮節點多、高節點少，加權平均攤成常數。"
+  "front": "最差線性 SELECT",
+  "back": "五個一組，中位數的中位數為樞紐，T(n)≤T(n/5)+T(7n/10)+Θ(n)。"
  },
  {
-  "front": "最大優先佇列（Max-Priority Queue）",
-  "back": "支援 MAXIMUM O(1)、EXTRACT-MAX／INCREASE-KEY／INSERT 各 O(lg n) 的集合結構，heap 是標準實作。排程、事件模擬、Prim/Dijkstra 的底座。"
+  "front": "指示隨機變數",
+  "back": "事件發生取 1，否則 0；E[I{A}]=Pr{A}。"
  },
  {
-  "front": "HEAP-INCREASE-KEY",
-  "back": "增鍵後沿父鏈上浮（heapify 是下沉）：增鍵只可能違反「≤ 父」，補頂只可能違反「≥ 子」——違規方向決定修復方向。INSERT = 塞 −∞ 再增鍵。"
- },
- {
-  "front": "Hoare partition",
-  "back": "pivot 取 A[p]、雙指標從兩端相向掃描交換。回傳的 j 不是 pivot 最終位置，遞迴須用 [p,j]、[j+1,r]。交換少、全相等輸入不退化。"
- },
- {
-  "front": "比較機率 2/(j−i+1)",
-  "back": "隨機化 quicksort 中 zᵢ、zⱼ 被比較 ⟺ 兩者之一是 Z_ij 中第一個 pivot。期望比較數 ΣΣ 2/(j−i+1) = O(n lg n)——期望分析的核心引理。"
- },
- {
-  "front": "中位數之中位數（Median of Medians）",
-  "back": "5 個一組取中位數、遞迴找中位數們的中位數當 pivot：保證甩掉 ≥ 3n/10−6 個元素。T(n) ≤ T(n/5)+T(7n/10+6)+O(n)，因 1/5+7/10 < 1 得最壞 O(n)。"
+  "front": "期望雇用次數",
+  "back": "均勻隨機排列時 E[X]=Σ1/i=H_n=ln n+O(1)。"
  }
 ]

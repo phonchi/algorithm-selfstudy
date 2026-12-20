@@ -14,8 +14,8 @@ std::vector<int> countingSort(const std::vector<int>& A, int k) {
 }
 
 int main() {
-    std::vector<int> A = {6, 0, 2, 0, 1, 3, 4, 6, 1, 3, 2};   // CLRS 圖 8.2
-    for (int x : countingSort(A, 6)) std::cout << x << ' ';
+    std::vector<int> A = {2, 5, 3, 0, 2, 3, 0, 3};   // CLRS 圖 8.2
+    for (int x : countingSort(A, 5)) std::cout << x << ' ';
     std::cout << '\n';
     return 0;
 }

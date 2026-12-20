@@ -4,9 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 declare -A TITLES=(
-  [foundations]="演算法基礎：insertion sort 與 loop invariant — Foundations（CLRS Ch1–2）"
-  [analysis]="漸近分析、遞迴式與隨機化 — Analysis（CLRS Ch3–5）"
-  [sorting]="Heapsort、Quicksort 與線性時間排序 — Sorting（CLRS Ch6–9）"
+  [foundations]="演算法基礎：插入排序、漸近符號與穩定配對 — Foundations（CLRS 4e Ch 1–3、25.2）"
+  [analysis]="遞迴式與分治法 — Analysis（CLRS 4e Ch 4）"
+  [sorting]="堆積排序、快速排序與線性時間排序 — Sorting（CLRS 4e Ch 5–9）"
   [structures]="Hash 深化、BST 與紅黑樹 — Structures（CLRS Ch11–13）"
   [dp]="動態規劃 — Dynamic Programming（CLRS Ch14）"
   [greedy_amortized]="貪婪演算法與攤還分析 — Greedy \\& Amortized（CLRS Ch15–16）"
