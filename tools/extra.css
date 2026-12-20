@@ -111,3 +111,5 @@
 .dp-edge{stroke:var(--muted);stroke-width:1.4;}
 .dp-arc{stroke:#5b6b8c;stroke-width:1.5;fill:none;}
 @media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
+/* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
+.quiz-opt .opt-text{flex:1 1 0;min-width:0;}

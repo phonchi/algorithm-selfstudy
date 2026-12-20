@@ -11,6 +11,10 @@ declare -A TITLES=(
   [dp]="動態規劃 — Dynamic Programming（CLRS 4e Ch 14；KT Ch 6）"
   [greedy]="貪婪演算法 — Greedy Algorithms（CLRS 4e Ch 15；KT 4.1–4.2）"
   [graph_traversal]="圖的基本演算法 — Elementary Graph Algorithms（CLRS 4e Ch 20；KT Ch 3）"
+  [mst]="最小生成樹 — Disjoint Sets \\& Minimum Spanning Trees（CLRS 4e Ch 19, 21；KT 4.5–4.6）"
+  [shortest_paths]="最短路徑 — Single-Source \\& All-Pairs Shortest Paths（CLRS 4e Ch 22, 23.2）"
+  [amortized]="攤還分析 — Amortized Analysis（CLRS 4e Ch 16）"
+  [flow]="最大流 — Maximum Flow（CLRS 4e Ch 24；KT 7.1–7.2, 7.5）"
   [greedy_amortized]="貪婪演算法與攤還分析 — Greedy \\& Amortized（CLRS Ch15–16）"
   [graphs1]="Disjoint Set 與圖的走訪深化 — Graphs I（CLRS Ch19–20）"
   [graphs2]="MST 與最短路徑 — Graphs II（CLRS Ch21–24）"
@@ -20,7 +24,7 @@ declare -A TITLES=(
 )
 
 pages=("$@")
-[ ${#pages[@]} -eq 0 ] && pages=(foundations analysis sorting structures dp greedy graph_traversal greedy_amortized graphs1 graphs2 np_approx modern advanced)
+[ ${#pages[@]} -eq 0 ] && pages=(foundations analysis sorting structures dp greedy graph_traversal mst shortest_paths amortized flow greedy_amortized graphs1 graphs2 np_approx modern advanced)
 
 for p in "${pages[@]}"; do
   tools/build_page.sh "$p.html" "${TITLES[$p]}" "tools/body_$p.html"

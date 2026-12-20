@@ -1,74 +1,78 @@
 [
  {
-  "front": "不相交集合（Disjoint Sets）",
-  "back": "維護一群互不相交的動態集合，支援 MAKE-SET、FIND-SET（回代表）、UNION。森林實作：每集合一棵樹、根為代表。"
+  "front": "不相交集合的操作",
+  "back": "維護兩兩不相交的動態集合，每個集合有一個代表。MAKE-SET(x) 建單元素集合，FIND-SET(x) 回傳代表，UNION(x, y) 合併兩個集合。"
  },
  {
-  "front": "union by rank",
-  "back": "合併時把 rank（高度上界）小的樹掛到大的下面；同 rank 任選並 +1。單獨使用即可保證樹高 O(lg n)。"
+  "front": "串列表示與簡單 UNION",
+  "back": "每個集合一條串列，有 head、tail，物件指回集合物件。MAKE-SET、FIND-SET 是 O(1)；把 y 的串列接到 x 後面要改每個物件的指回指標，2n − 1 個操作可達 Θ(n²)。"
  },
  {
-  "front": "路徑壓縮（Path Compression）",
-  "back": "FIND-SET 回程時把沿途每個節點的父指標直接改指根——查一次、壓扁一路。與 by rank 合用達 O(m α(n))。"
+  "front": "Weighted-union heuristic（Theorem 19.1）",
+  "back": "短串列接到長串列。每個物件的指回指標最多改 ⌈lg n⌉ 次，m 個操作（n 個 MAKE-SET）共 O(m + n lg n)。"
+ },
+ {
+  "front": "不相交集合森林",
+  "back": "每個集合是一棵有根樹，節點只存父指標 x.p，根是代表且 x.p = x。FIND-SET 沿 find path 走到根。"
+ },
+ {
+  "front": "Union by rank 與 LINK(x, y)",
+  "back": "x.rank 是高度的上界，MAKE-SET 設為 0。LINK 讓 rank 小的根指向 rank 大的根；兩者相等時 x.p = y，y.rank 加 1。"
+ },
+ {
+  "front": "Path compression",
+  "back": "FIND-SET 遞迴往上找到根，返回時把 find path 上每個節點的父指標改成根。不改 rank。"
+ },
+ {
+  "front": "rank 的性質（Lemma 19.4、Corollary 19.5）",
+  "back": "x.rank ≤ x.p.rank，非根時嚴格小於；往根走的路徑上 rank 嚴格遞增。rank 只在節點是根時增加，且不超過 ⌊lg n⌋。"
+ },
+ {
+  "front": "森林的執行時間（Theorem 19.14）",
+  "back": "只用 union by rank 是 O(m lg n)（緊）；再加 path compression 是 O(m α(n))。實務上 α(n) ≤ 4，但數學上仍是超線性。"
  },
  {
   "front": "反 Ackermann 函數 α(n)",
-  "back": "成長慢到荒謬的函數：對一切實際的 n（宇宙原子數量級）α(n) ≤ 4。union-find 兩優化合用的攤還成本 O(α(n))「幾乎常數」。"
+  "back": "α(n) = min{k : A_k(1) ≥ n}。n ≤ 2047 時 α(n) ≤ 3，A₄(1) 遠大於 10⁸⁰，所以實務上 α(n) ≤ 4。"
  },
  {
-  "front": "BFS（廣度優先搜尋）",
-  "back": "用 queue 逐層擴散：白→灰（入列）→黑（鄰居掃完）。O(V+E)；無權圖中 d[v] = δ(s,v) 最短距離，π 串出 BFS tree。"
+  "front": "MST 與 GENERIC-MST",
+  "back": "連通無向帶權圖中總權重最小的生成樹，恰有 |V| − 1 條邊。GENERIC-MST 維護「A 是某棵 MST 的子集合」，每次加入一條 safe edge。"
  },
  {
-  "front": "BFS queue 不變量",
-  "back": "佇列中的 d 值單調不減、最大 − 最小 ≤ 1——波前最多橫跨兩層。這是 BFS 最短距離正確性證明的支柱。"
+  "front": "切割、跨越、尊重、light edge",
+  "back": "切割 (S, V − S) 是 V 的分割；兩端分在兩側的邊跨越切割；A 沒有邊跨越時切割尊重 A；跨越邊中權重最小的是 light edge。"
  },
  {
-  "front": "DFS 時間戳（Timestamps）",
-  "back": "每頂點兩個戳記：發現 u.d（塗灰）與完成 u.f（塗黑），1 ≤ d < f ≤ 2V。DFS 所有結構性質都用它表達。"
+  "front": "切割性質（Theorem 21.1）",
+  "back": "A 包含於某棵 MST，切割尊重 A，(u, v) 是跨越的 light edge，則 (u, v) 對 A 是 safe edge。用 cut-and-paste 證明；逆命題不成立。"
  },
  {
-  "front": "括號定理（Parenthesis Theorem）",
-  "back": "任兩頂點的 [d, f] 區間要嘛不相交（無祖裔關係）、要嘛完整巢狀（後裔）——絕不交錯。"
+  "front": "Corollary 21.2",
+  "back": "C 是森林 G_A 的一個元件，連接 C 與另一個元件的 light edge 對 A 是 safe edge。Kruskal 與 Prim 都靠它。"
  },
  {
-  "front": "邊分類（Edge Classification）",
-  "back": "探索 (u,v) 時看 v 的顏色：白 = tree、灰 = back（指祖先，代表有環）、黑 = forward/cross。無向圖只有 tree 與 back。"
+  "front": "環性質（Exercise 21.1-5；KT 4.5）",
+  "back": "環上權重最大的邊 e，存在一棵不含 e 的 MST；e 嚴格最重時，沒有任何 MST 含 e。"
  },
  {
-  "front": "拓撲排序（Topological Sort）",
-  "back": "DAG 的線性排序使所有邊由左指右：DFS 完成時間 f 遞減即為解。正確性：DAG 中每條邊 (u,v) 都有 v.f < u.f。O(V+E)。"
+  "front": "MST 的唯一性（Exercise 21.1-6）",
+  "back": "每個切割的 light edge 都唯一（例如邊權兩兩相異）時 MST 唯一。反之不成立：權重 1、1、2 的三角形 MST 唯一。"
  },
  {
-  "front": "強連通元件（SCC）",
-  "back": "極大的互達頂點集。兩趟 DFS：G 上記 f → 建 Gᵀ → 按 f 遞減在 Gᵀ 上 DFS，每棵樹一個 SCC。O(V+E)。"
+  "front": "MST-KRUSKAL(G, w)",
+  "back": "邊依權重遞增排序，FIND-SET(u) ≠ FIND-SET(v) 時加入 A 並 UNION(u, v)。排序主導，O(E lg V)。"
  },
  {
-  "front": "轉置圖（Transpose Graph）",
-  "back": "Gᵀ：所有邊反向。SCC(G) = SCC(Gᵀ)；第二趟 DFS 在 Gᵀ 上跑是為了堵住「流出 SCC」的邊，讓每棵樹不越界。"
+  "front": "MST-PRIM(G, w, r)",
+  "back": "從根 r 長出一棵樹，Q 是樹外頂點的最小優先佇列，v.key 是 v 連到樹的最小邊權，v.π 是父節點。抽出最小 key，再更新鄰居。"
  },
  {
-  "front": "元件圖（Component Graph）",
-  "back": "把每個 SCC 縮成一個頂點後的圖——必為 DAG（若兩個 SCC 互相可達就該合併成一個）。SCC 演算法的正確性架在它上面。"
+  "front": "MST-PRIM 的執行時間",
+  "back": "|V| 次 EXTRACT-MIN、最多 O(E) 次 DECREASE-KEY：二元堆積 O(E lg V)，Fibonacci heap O(E + V lg V)。"
  },
  {
-  "front": "鄰接串列 vs 鄰接矩陣",
-  "back": "串列 Θ(V+E) 空間、枚舉鄰居 O(deg)——稀疏圖首選（本課預設）；矩陣 Θ(V²) 空間、查邊 O(1)——稠密圖或 Floyd-Warshall 用。"
- },
- {
-  "front": "白路徑定理（White-Path Theorem）",
-  "back": "v 是 u 的 DFS 後裔 ⟺ 發現 u 那一刻存在 u→v 的全白路徑。SCC 第二趟「一棵樹恰收一個元件」的關鍵引理。"
- },
- {
-  "front": "d/f 判邊法則",
-  "back": "tree/forward：[v.d,v.f] 巢於 [u.d,u.f]；back：[u.d,u.f] 巢於 [v.d,v.f]（v 灰）；cross：兩區間不相交且 u.d > v.d。無向圖只有 tree 與 back。"
- },
- {
-  "front": "Kahn 演算法",
-  "back": "拓撲排序的 BFS 版：預算入度、入度 0 者入隊、出隊時把鄰居入度 −1。免遞迴、天然偵測環（隊空仍有頂點未出 = 有環）。習題 20.4-5。"
- },
- {
-  "front": "加權合併啟發式（Weighted-Union）",
-  "back": "linked-list 表示的 disjoint set：短串列併入長串列。單元素指標更新 ⟺ 所在集合翻倍 → 每元素至多 lg n 次，總 O(m + n lg n)。"
+  "front": "heapq 的 lazy deletion",
+  "back": "heapq 沒有 DECREASE-KEY：key 變小時推入新項目，彈出已在樹中或 key 過期的項目時略過。時間 O(E lg V)，堆積大小 O(E)。"
  }
 ]
