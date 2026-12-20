@@ -46,3 +46,6 @@
 .foundations-animation-code .line .ln{min-width:0;margin-right:0;}
 .foundations-animation-code .foundations-code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--code-indent,0ch);text-indent:calc(-1 * var(--code-indent,0ch));}
 .foundations-animation-code .line.active{color:var(--ink);background:var(--highlight);border-left:0;padding:0 4px;box-shadow:inset 3px 0 var(--accent);}
+
+/* Analysis 程式分頁：長行保留原縮排並可換行。 */
+.analysis-source-code .line{white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--analysis-indent,2ch);text-indent:calc(-1 * var(--analysis-indent,2ch));}

@@ -1,0 +1,164 @@
+<section id="randomized">
+  <div class="section-number">P05 · 機率分析與隨機化</div>
+  <h2>hiring problem：indicator random variable 初登場 <span class="sec-badge">Ch 5</span></h2>
+  <p>面試 n 位助理，每見到「比目前最佳者更好」就換人（雇用成本高）。最壞情況（一路變好）要雇 n 次；
+  但若候選人以<strong>隨機順序</strong>出現，期望雇幾次？這是<strong>機率分析（probabilistic analysis）</strong>的招牌例題，工具是：</p>
+  <div class="info-box green">
+    <span class="info-label">指示隨機變數（indicator random variable）</span>
+    令 Xᵢ = I{第 i 位被雇用} ∈ {0,1}。<strong>引理 5.1：E[Xᵢ] = Pr{事件發生}</strong>。
+    第 i 位被雇 ⟺ 他是前 i 位中最好的 ⟺ 機率 1/i（隨機順序下前 i 位誰是最佳等可能）。<br>
+    期望雇用次數 E[X] = E[Σ Xᵢ] = Σ E[Xᵢ] = Σᵢ₌₁ⁿ 1/i = <strong>Hₙ = ln n + O(1)</strong>。
+    期望值線性（linearity of expectation）<em>不需要獨立性</em>——這是整套技術最好用的地方。
+  </div>
+  <p>「假設輸入隨機」靠不住時，就<strong>自己製造隨機</strong>：先 RANDOMLY-PERMUTE 再跑——這就是<strong>隨機化演算法（randomized algorithm）</strong>，
+  期望值對<em>任何</em>輸入都成立，沒有哪個輸入是天生的最壞情況。下一章的 randomized quicksort 同一招。按按鈕實測：</p>
+
+  <div class="viz-layout">
+    <div class="viz-panel">
+      <div class="controls-bar" style="border:none;padding:0;margin-bottom:.6rem;">
+        <button class="btn btn-play" onclick="hireRun()">🎲 跑 200 次試驗（n = 100）</button>
+        <button class="btn btn-reset" onclick="hireReset()">↺ 歸零</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><div class="stat-label">試驗數</div><div class="stat-value" id="hireTrials">0</div></div>
+        <div class="stat-tile"><div class="stat-label">平均雇用</div><div class="stat-value" id="hireAvg">—</div></div>
+      </div>
+      <div class="status-banner" id="hireStatus"><span class="status-icon">▸</span><span class="status-text">理論值 H₁₀₀ = 5.187。多按幾次看平均值收斂。</span></div>
+    </div>
+    <div class="side-panel">
+      <div class="code-tabs" id="ctHire">
+        <div class="ct-bar">
+          <button class="ct-btn ct-pseudo active" onclick="tabShow('ctHire','pseudo',this)">Pseudo</button>
+          <button class="ct-btn" onclick="tabShow('ctHire','cpp',this)">C++</button>
+          <button class="ct-btn" onclick="tabShow('ctHire','py',this)">Python</button>
+        </div>
+        <div class="ct-panel active" data-lang="pseudo">
+          <div class="clrs-code">
+            <div class="cc-title"><span class="fn">RANDOMIZED-HIRE</span>(n)</div>
+            <span class="line"><span class="ln">1</span>隨機排列候選人順序</span>
+            <span class="line"><span class="ln">2</span>best = 0</span>
+            <span class="line"><span class="ln">3</span><span class="kw">for</span> i = 1 <span class="kw">to</span> n</span>
+            <span class="line"><span class="ln">4</span>    <span class="kw">if</span> rank(i) &gt; best</span>
+            <span class="line"><span class="ln">5</span>        best = rank(i)；雇用 i</span>
+          </div>
+        </div>
+        <div class="ct-panel" data-lang="cpp">
+          <div class="pseudo-code"><span class="line"><span class="kw">int</span> <span class="fn">hireCount</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; rank,</span><span class="line">              std::mt19937&amp; rng) {</span><span class="line">    std::shuffle(rank.begin(), rank.end(), rng);</span><span class="line">    <span class="kw">int</span> best = -<span class="num">1</span>, hires = <span class="num">0</span>;</span><span class="line">    <span class="kw">for</span> (<span class="kw">int</span> r : rank)</span><span class="line">        <span class="kw">if</span> (r &gt; best) { best = r; ++hires; }</span><span class="line">    <span class="kw">return</span> hires;</span><span class="line">}</span></div>
+          <div class="expected-out"><span class="eo-tag">10 萬次試驗輸出</span><pre>模擬平均雇用次數 = 5.19131（理論值 H_100 = 5.18738）</pre></div>
+        </div>
+        <div class="ct-panel" data-lang="py">
+          <div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># RANDOMLY-PERMUTE（Fisher–Yates，同官方 Ch5 版）＋雇用計數</span></span>
+<span class="line"><span class="kw">import</span> random</span>
+<span class="line">random.seed(<span class="num">42</span>)                        <span class="com"># 固定 seed 讓輸出可重現</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">randomly_permute</span>(A, n):</span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(n):</span>
+<span class="line">        j = random.randint(i, n - <span class="num">1</span>)   <span class="com"># 從 A[i..n-1] 均勻挑一個交換</span></span>
+<span class="line">        A[i], A[j] = A[j], A[i]</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">hire_count</span>(n):</span>
+<span class="line">    A = <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">1</span>, n + <span class="num">1</span>))          <span class="com"># rank 1..n</span></span>
+<span class="line">    randomly_permute(A, n)</span>
+<span class="line">    best = hires = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> r in A:</span>
+<span class="line">        <span class="kw">if</span> r &gt; best:                   <span class="com"># 比目前最佳好 → 雇用</span></span>
+<span class="line">            best, hires = r, hires + <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> hires</span>
+<span class="line"> </span>
+<span class="line">n, trials = <span class="num">100</span>, <span class="num">20000</span></span>
+<span class="line">avg = <span class="fn">sum</span>(hire_count(n) <span class="kw">for</span> _ in <span class="fn">range</span>(trials)) / trials</span>
+<span class="line">H = <span class="fn">sum</span>(<span class="num">1</span> / i <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, n + <span class="num">1</span>))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"模擬平均雇用次數 = %.4f（理論值 H_100 = %.4f）"</span> % (avg, H))</span></div>
+          <div class="expected-out"><span class="eo-tag">執行輸出（src/analysis/hiring.py，seed=42）</span><pre>模擬平均雇用次數 = 5.2068（理論值 H_100 = 5.1874）</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <div class="quiz-label">QUIZ P05 · indicator RV</div>
+    <p>E[Xᵢ] = 1/i 這步用到的關鍵事實是？</p>
+    <div class="quiz-options" id="q05Options">
+      <div class="quiz-opt" data-correct="false" data-fb="Xᵢ 之間其實不獨立（第 i 位是否最佳影響後面的門檻）——但期望值線性根本不需要獨立性，這正是這套工具的威力。" onclick="quizCheck('q05', this)"><span class="opt-letter">(A)</span> 各 Xᵢ 互相獨立</div>
+      <div class="quiz-opt" data-correct="true" data-fb="正確。隨機排列下，前 i 位中誰是最佳完全對稱、各以機率 1/i 發生；配合引理 5.1（E[I{A}] = Pr{A}）得 E[Xᵢ] = 1/i。" onclick="quizCheck('q05', this)"><span class="opt-letter">(B)</span> 隨機順序下「第 i 位是前 i 位中最佳」的機率是 1/i</div>
+      <div class="quiz-opt" data-correct="false" data-fb="Hₙ ≈ ln n 是最後一步的級數估計，不是 E[Xᵢ] = 1/i 的依據。" onclick="quizCheck('q05', this)"><span class="opt-letter">(C)</span> 調和級數發散</div>
+    </div>
+    <div class="quiz-feedback" id="q05Feedback"></div>
+  </div>
+</section>
+
+<section id="birthday">
+  <div class="section-number">P06 · 生日悖論</div>
+  <h2>生日悖論：indicator RV 的第二戰 <span class="sec-badge">§5.4.1</span></h2>
+  <p>一間教室要幾個人，才有一半以上的機率「至少兩人同一天生日」？直覺說要上百人，答案是 <strong>23</strong>。
+  indicator random variable 讓「期望的撞期配對數」一行算完：</p>
+  <div class="thm-box proof">
+    <div class="thm-label">期望配對數的推導（indicator 標準流程）</div>
+    <div style="font-size:.88rem;line-height:1.75;">
+    對每一<strong>對</strong>人 (i, j) 定義 X<sub>ij</sub> = I{i 與 j 同天生日}。
+    兩人生日獨立均勻 ⟹ Pr{同天} = 1/365 ⟹ <strong>E[X<sub>ij</sub>] = 1/365</strong>（引理 5.1）。<br>
+    撞期配對總數 X = Σ<sub>i&lt;j</sub> X<sub>ij</sub>，由期望值線性（不需要各對獨立！）：<br>
+    <strong>E[X] = C(n, 2)·(1/365) = n(n−1)/730</strong>。<br>
+    令 E[X] ≥ 1 解出 n ≥ 28——期望至少一對撞期。而「機率 ≥ 1/2」要用精確計算：
+    P(全不同天) = Π<sub>i=0</sub><sup>n−1</sup>(1 − i/365)，n = 23 時首度跌破 1/2（P(撞期) ≈ 0.507）。∎</div>
+  </div>
+  <p style="font-size:.9rem;color:var(--muted);">兩個門檻不同（28 vs 23）是因為「期望 ≥ 1」與「機率 ≥ 1/2」本來就是不同的問題——
+  期望值好算（線性），機率要乘積硬算。實測對照：</p>
+  <div class="deck-extra">
+    <div class="dx-label">理論 vs 蒙地卡羅（src/analysis/birthday.cpp，mt19937 seed=42、每列 10 萬次試驗）</div>
+    <div class="pseudo-code" style="font-size:.76rem;"><span class="line"><span class="kw">double</span> pNo = <span class="num">1.0</span>;                                  <span class="com">// 全不同天的機率</span></span>
+<span class="line"><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n; ++i) pNo *= (<span class="num">365.0</span> - i) / <span class="num">365.0</span>;</span>
+<span class="line"> </span>
+<span class="line"><span class="com">// 模擬：逐人抽生日，查 seen[] 撞到就記一次 collision</span></span>
+<span class="line"><span class="kw">for</span> (<span class="kw">int</span> t = <span class="num">0</span>; t &lt; <span class="num">100000</span>; ++t) {</span>
+<span class="line">    std::vector&lt;<span class="kw">bool</span>&gt; seen(<span class="num">365</span>, <span class="kw">false</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n &amp;&amp; !coll; ++i) {</span>
+<span class="line">        <span class="kw">int</span> d = day(rng);</span>
+<span class="line">        <span class="kw">if</span> (seen[d]) coll = <span class="kw">true</span>;</span>
+<span class="line">        seen[d] = <span class="kw">true</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span></div>
+    <div class="expected-out"><span class="eo-tag">執行輸出</span><pre> n   理論 P(撞期)   模擬(10萬次)   期望撞期配對數 C(n,2)/365
+10      0.117          0.118          0.123
+23      0.507          0.506          0.693
+41      0.903          0.902          2.247
+60      0.994          0.994          4.849</pre></div>
+    <p class="dx-note">n = 23 恰好跨過 1/2；n = 60 幾乎必撞。第四欄的期望配對數在 n = 28 附近跨過 1
+    （28×27/730 = 1.036）——兩個門檻各自對應自己的問題。這張表也是 hashing 的預告：
+    把「生日」換成「雜湊值」，同一套數學就是 Ch11 碰撞分析的地基。</p>
+  </div>
+
+  <div class="quiz-box">
+    <div class="quiz-label">QUIZ P06 · 遷移應用</div>
+    <p>雜湊表有 m 個 slot、雜湊值均勻隨機。照生日悖論的算法，插入大約幾個鍵時「期望出現第一次碰撞」？</p>
+    <div class="quiz-options" id="q07Options">
+      <div class="quiz-opt" data-correct="true" data-fb="正確。期望碰撞對數 C(n,2)/m ≈ n²/2m ≥ 1 ⟹ n ≈ √(2m)——Θ(√m) 個鍵就期望撞一次（m=365 時 √730 ≈ 27，正是生日問題）。這就是為什麼雜湊表撞得比直覺早、也是 birthday attack 攻擊雜湊函數的原理。" onclick="quizCheck('q07', this)"><span class="opt-letter">(A)</span> 約 √(2m) 個（Θ(√m)）</div>
+      <div class="quiz-opt" data-correct="false" data-fb="m/2 是「填滿一半」——碰撞遠早於此：期望配對數是二次成長的 n²/2m，n 到 √m 級就夠。" onclick="quizCheck('q07', this)"><span class="opt-letter">(B)</span> 約 m/2 個</div>
+      <div class="quiz-opt" data-correct="false" data-fb="lg m 太樂觀（太早）——期望配對數 n²/2m 在 n = lg m 時只有 lg²m/2m ≪ 1，幾乎不可能撞。" onclick="quizCheck('q07', this)"><span class="opt-letter">(C)</span> 約 lg m 個</div>
+    </div>
+    <div class="quiz-feedback" id="q07Feedback"></div>
+  </div>
+</section>
+
+<script>
+/* ---------- P05 hiring 模擬 ---------- */
+let hireTot = 0, hireN = 0;
+function hireRun() {
+  const n = 100;
+  for (let t = 0; t < 200; t++) {
+    const A = Array.from({length:n}, (_,k) => k+1);
+    for (let i = n-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [A[i],A[j]] = [A[j],A[i]]; }
+    let best = 0, h = 0;
+    for (const r of A) if (r > best) { best = r; h++; }
+    hireTot += h; hireN++;
+  }
+  $('hireTrials').textContent = hireN;
+  $('hireAvg').textContent = (hireTot / hireN).toFixed(3);
+  setStatus('hireStatus', `目前平均 ${(hireTot/hireN).toFixed(3)}，理論值 H₁₀₀ = 5.187——差距隨試驗數縮小。`);
+}
+function hireReset() {
+  hireTot = 0; hireN = 0;
+  $('hireTrials').textContent = '0'; $('hireAvg').textContent = '—';
+  setStatus('hireStatus', '理論值 H₁₀₀ = 5.187。多按幾次看平均值收斂。');
+}
+</script>
