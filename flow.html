@@ -445,6 +445,10 @@ footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border
 @media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
 /* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
 .quiz-opt .opt-text{flex:1 1 0;min-width:0;}
+/* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
+mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
+section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}
+@media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}}
 </style>
 </head>
 <body>
@@ -1923,7 +1927,7 @@ Figure 24.6 after path (a): without reverse edges 19, with 23</pre></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>殘餘網路與流網路的差別？</p><div class="quiz-options" id="k1Options"><div class="quiz-opt" data-correct="true" data-fb="同一對頂點可以同時有 c − f 的原方向邊與 f 的反向邊。" onclick="quizCheck('k1',this)"><span class="opt-letter">(A)</span> <span class="opt-text">殘餘網路可以有反向平行邊</span></div><div class="quiz-opt" data-correct="false" data-fb="c_f 由 c − f 或 f 而來，不會是負的；E_f 只收 c_f > 0 的邊。" onclick="quizCheck('k1',this)"><span class="opt-letter">(B)</span> <span class="opt-text">殘餘網路可以有負容量</span></div></div><div class="quiz-feedback" id="k1Feedback"></div></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>關鍵邊是什麼？</p><div class="quiz-options" id="k2Options"><div class="quiz-opt" data-correct="false" data-fb="容量最大的邊通常不限制推送量。" onclick="quizCheck('k2',this)"><span class="opt-letter">(A)</span> <span class="opt-text">p 上殘餘容量最大的邊</span></div><div class="quiz-opt" data-correct="true" data-fb="c_f(u, v) = c_f(p)，增廣後它從 G_f 消失。" onclick="quizCheck('k2',this)"><span class="opt-letter">(B)</span> <span class="opt-text">p 上殘餘容量等於 c_f(p) 的邊</span></div></div><div class="quiz-feedback" id="k2Feedback"></div></div>
 </section>
-<div class="chapter-nav"><a class="prev" href="amortized.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">攤還分析</div></a><a class="home" href="index.html"><div class="nav-title">章節總覽</div></a><a class="next" href="np_approx.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">NP-Completeness 與近似演算法</div></a></div></div>
+<div class="chapter-nav"><a class="prev" href="amortized.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">攤還分析</div></a><a class="home" href="index.html"><div class="nav-title">章節總覽</div></a><a class="next" href="np_approx.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">NP 完備與近似演算法</div></a></div></div>
 <script>
 const FLASHCARDS = [
   {

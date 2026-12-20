@@ -142,7 +142,7 @@
 <span class="line">insertion_sort_bug(A)</span>
 <span class="line"><span class="fn">print</span>(A)                                 <span class="com"># no error, wrong answer</span></span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/insertion_sort.py）</span><pre>[26, 31, 41, 41, 58, 59]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>insertion_sort.py）</span><pre>[26, 31, 41, 41, 58, 59]
 [5, 1, 2, 3, 4, 6]</pre></div>
 </div>
  <div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// insertion_sort.cpp — CLRS 4e §2.1（索引改為 0-based）</span></span>
@@ -171,7 +171,7 @@
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/insertion_sort.cpp）</span><pre>26 31 41 41 58 59</pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>insertion_sort.cpp）</span><pre>26 31 41 41 58 59</pre></div>
 </div></div>
   <div class="quiz-box">
     <div class="quiz-label">自我檢測 · 手跑追蹤</div>
@@ -248,7 +248,7 @@
 <span class="line">insertion_sort_checked([<span class="num">5</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">6</span>, <span class="num">1</span>, <span class="num">3</span>])</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">invariant held at every iteration</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/insertion_sort_checked.py）</span><pre>invariant held at every iteration</pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>insertion_sort_checked.py）</span><pre>invariant held at every iteration</pre></div>
 </section>
 <section id="analysis"><h2>分析演算法 <span class="sec-badge">§CLRS 2.2</span></h2>
   <p>說「這個演算法比較快」之前，得先講好用什麼機器量。CLRS 採用
@@ -424,7 +424,7 @@
 <span class="line">merge_sort(A, <span class="num">0</span>, <span class="fn">len</span>(A) - <span class="num">1</span>)             <span class="com"># CLRS: MERGE-SORT(A, 1, n)</span></span>
 <span class="line"><span class="fn">print</span>(A)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/merge_sort.py）</span><pre>[2, 3, 6, 7, 9, 11, 12, 14]</pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>merge_sort.py）</span><pre>[2, 3, 6, 7, 9, 11, 12, 14]</pre></div>
 </div>
  <div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// merge_sort.cpp — CLRS 4e §2.3（索引改為 0-based，閉區間 [p, r]）</span></span>
 <span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
@@ -458,7 +458,7 @@
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/merge_sort.cpp）</span><pre>2 3 6 7 9 11 12 14</pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>merge_sort.cpp）</span><pre>2 3 6 7 9 11 12 14</pre></div>
 </div></div>
   <h3>逐層合併動畫</h3>
   <div class="viz-layout">
@@ -722,7 +722,7 @@ $f(n)=\Theta(g(n))\iff f(n)=O(g(n))\text{ 且 } f(n)=\Omega(g(n))$。
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">women propose:</span><span class="str">"</span>, pairs({w: m <span class="kw">for</span> m, w in by_women.items()}))</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">men propose:  </span><span class="str">"</span>, pairs(by_men))</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/gale_shapley.py）</span><pre>Emma-Oscar, Karen-Davis, Lacey-Brent, Wanda-Hank
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>gale_shapley.py）</span><pre>Emma-Oscar, Karen-Davis, Lacey-Brent, Wanda-Hank
 blocking pairs: []
 women propose: Monica-Chandler, Phoebe-Joey, Rachel-Ross
 men propose:   Monica-Ross, Phoebe-Chandler, Rachel-Joey</pre></div>
@@ -773,7 +773,7 @@ men propose:   Monica-Ross, Phoebe-Chandler, Rachel-Joey</pre></div>
 <span class="line">        std::cout &lt;&lt; W[fiance[m]] &lt;&lt; <span class="str">"</span><span class="str">-</span><span class="str">"</span> &lt;&lt; M[m] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/gale_shapley.cpp）</span><pre>Emma-Oscar
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>gale_shapley.cpp）</span><pre>Emma-Oscar
 Karen-Davis
 Lacey-Brent
 Wanda-Hank</pre></div>

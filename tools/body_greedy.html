@@ -104,7 +104,7 @@
 <span class="line">    <span class="fn">print</span>(name, got, best)</span>
 <span class="line"><span class="kw">assert</span> brute_activity(activities) == <span class="num">4</span></span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/activity_d5.py）</span><pre>[&#x27;a1&#x27;, &#x27;a4&#x27;, &#x27;a8&#x27;, &#x27;a11&#x27;]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>activity_d5.py）</span><pre>[&#x27;a1&#x27;, &#x27;a4&#x27;, &#x27;a8&#x27;, &#x27;a11&#x27;]
 200 instances, 400 brute-force comparisons passed
 start 1 3
 duration 1 2
@@ -143,7 +143,7 @@ conflicts 3 4</pre></div>
 <span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/activity_d5.cpp）</span><pre>a1 a4 a8 a11 </pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>activity_d5.cpp）</span><pre>a1 a4 a8 a11 </pre></div>
 </div>
 </div>
 <h3>三種錯誤選法</h3><p>依指定準則排序，每次只接受與所有已選活動相容的區間。程式窮舉所有子集確認最佳數量。</p>
@@ -199,7 +199,7 @@ conflicts 3 4</pre></div>
 <span class="line">    <span class="kw">assert</span> minimize_lateness(jobs)[<span class="num">1</span>] == best</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">EDF equals the brute-force optimum on 100 instances</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/lateness_d5.py）</span><pre>([0, 1, 2, 3, 4, 5], 1)
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>lateness_d5.py）</span><pre>([0, 1, 2, 3, 4, 5], 1)
 EDF equals the brute-force optimum on 100 instances</pre></div>
 </div>
 <div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
@@ -223,7 +223,7 @@ EDF equals the brute-force optimum on 100 instances</pre></div>
 <span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">L = </span><span class="str">"</span> &lt;&lt; L &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/lateness_d5.cpp）</span><pre>0 1 2 3 4 5 
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>lateness_d5.cpp）</span><pre>0 1 2 3 4 5 
 L = 1</pre></div>
 </div>
 </div>
@@ -268,7 +268,7 @@ L = 1</pre></div>
 <span class="line">    <span class="kw">assert</span> partition(I)[<span class="num">1</span>] == depth(I)</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">rooms used = depth on 300 random instances</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/partition_d5.py）</span><pre>([0, 1, 0], 2)
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>partition_d5.py）</span><pre>([0, 1, 0], 2)
 rooms used = depth on 300 random instances</pre></div>
 </div>
 <div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
@@ -294,7 +294,7 @@ rooms used = depth on 300 random instances</pre></div>
 <span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">rooms = </span><span class="str">"</span> &lt;&lt; count &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/partition_d5.cpp）</span><pre>0 1 0 
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>partition_d5.cpp）</span><pre>0 1 0 
 rooms = 2</pre></div>
 </div>
 </div>
@@ -351,7 +351,7 @@ rooms = 2</pre></div>
 <span class="line"><span class="fn">print</span>(wrong, best)</span>
 <span class="line"><span class="kw">assert</span> wrong == <span class="num">160</span> and best == <span class="num">220</span></span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/knapsack_d5.py）</span><pre>240.0
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>knapsack_d5.py）</span><pre>240.0
 160 220</pre></div>
 </div>
 <div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
@@ -379,7 +379,7 @@ rooms = 2</pre></div>
 <span class="line">    cout &lt;&lt; fractional &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span> &lt;&lt; wrong &lt;&lt; <span class="str">"</span><span class="str"> </span><span class="str">"</span> &lt;&lt; dp[W] &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/knapsack_d5.cpp）</span><pre>240
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>knapsack_d5.cpp）</span><pre>240
 160 220</pre></div>
 </div>
 </div>
@@ -466,7 +466,7 @@ rooms = 2</pre></div>
 <span class="line"><span class="kw">assert</span> decode(bits, tree) == <span class="str">"</span><span class="str">face</span><span class="str">"</span></span>
 <span class="line"><span class="fn">print</span>(bits, decode(bits, tree))</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/huffman_d5.py）</span><pre>a 0 1
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>huffman_d5.py）</span><pre>a 0 1
 b 101 3
 c 100 3
 d 111 3
@@ -512,7 +512,7 @@ f 1100 4
 <span class="line">    cout &lt;&lt; <span class="str">"</span><span class="str">cost = </span><span class="str">"</span> &lt;&lt; cost &lt;&lt; <span class="str">"</span><span class="str">\n</span><span class="str">"</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/greedy/huffman_d5.cpp）</span><pre>a 0
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>huffman_d5.cpp）</span><pre>a 0
 c 100
 b 101
 f 1100
@@ -560,7 +560,7 @@ cost = 224000</pre></div>
 <div class="quiz-opt" data-correct="false" data-fb="任一最低頻率平手選擇皆安全。" onclick="quizCheck('c2', this)"><span class="opt-letter">(B)</span> 一定失去最佳性</div>
 </div><div class="quiz-feedback" id="c2Feedback"></div></div>
 </section>
-<div class="chapter-nav"><a class="prev" href="dp.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">動態規劃</div></a><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="next" href="graph_traversal.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">圖的走訪</div></a></div></div>
+<div class="chapter-nav"><a class="prev" href="dp.html"><div class="nav-dir">◂ 上一章</div><div class="nav-title">動態規劃</div></a><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="next" href="graph_traversal.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">圖的基本演算法</div></a></div></div>
 <script>
 const FLASHCARDS = [
   {

@@ -443,6 +443,12 @@ footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border
 .dp-edge{stroke:var(--muted);stroke-width:1.4;}
 .dp-arc{stroke:#5b6b8c;stroke-width:1.5;fill:none;}
 @media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
+/* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
+.quiz-opt .opt-text{flex:1 1 0;min-width:0;}
+/* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
+mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
+section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}
+@media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}}
 </style>
 </head>
 <body>
@@ -624,7 +630,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
 <span class="line">    <span class="kw">assert</span> a == <span class="num">2</span>**n and b == <span class="num">1</span> + n * (n + <span class="num">1</span>) // <span class="num">2</span></span>
 <span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>n<span class="str">:</span><span class="str">2d</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>a<span class="str">:</span><span class="str">9d</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>b<span class="str">:</span><span class="str">9d</span><span class="str">}</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/rod_calls.py）</span><pre> n      樸素    記憶化
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>rod_calls.py）</span><pre> n      樸素    記憶化
  5        32        16
 10      1024        56
 15     32768       121
@@ -662,7 +668,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/rod_calls.cpp）</span><pre> n      樸素    記憶化
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>rod_calls.cpp）</span><pre> n      樸素    記憶化
  5        32        16
 10      1024        56
 15     32768       121
@@ -745,7 +751,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
 <span class="line">    <span class="kw">assert</span> cut_rod(p, n) == memoized_cut_rod(p, n) == bottom_up_cut_rod(p, n) == r[n]</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">CUT-ROD、MEMOIZED、BOTTOM-UP 在 n = 0..10 的答案相同</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/cut_rod.py）</span><pre>r[0..10] = [0, 1, 5, 8, 10, 13, 17, 18, 22, 25, 30]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>cut_rod.py）</span><pre>r[0..10] = [0, 1, 5, 8, 10, 13, 17, 18, 22, 25, 30]
 s[1..10] = [1, 2, 3, 2, 2, 6, 1, 2, 3, 10]
 n =  4：切成 [2, 2] 收益 10
 n =  7：切成 [1, 6] 收益 18
@@ -850,7 +856,7 @@ CUT-ROD、MEMOIZED、BOTTOM-UP 在 n = 0..10 的答案相同</pre></div></div><d
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/cut_rod.cpp）</span><pre>r[0..10] = [0, 1, 5, 8, 10, 13, 17, 18, 22, 25, 30]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>cut_rod.cpp）</span><pre>r[0..10] = [0, 1, 5, 8, 10, 13, 17, 18, 22, 25, 30]
 s[1..10] = [1, 2, 3, 2, 2, 6, 1, 2, 3, 10]
 n =  4：切成 [2, 2] 收益 10
 n =  7：切成 [1, 6] 收益 18
@@ -935,7 +941,7 @@ CUT-ROD、MEMOIZED、BOTTOM-UP 在 n = 0..10 的答案相同</pre></div></div></
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">最早結束貪婪</span><span class="str">"</span>, earliest_finish(jobs))</span>
 <span class="line"><span class="kw">assert</span> interval_memo(jobs) == M[-<span class="num">1</span>] == <span class="num">11</span></span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/interval.py）</span><pre>反例：貪婪 (4, [1, 2]) DP 9
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>interval.py）</span><pre>反例：貪婪 (4, [1, 2]) DP 9
 p[1..6] = [0, 0, 1, 0, 3, 3]
 M[0..6] = [0, 2, 4, 6, 7, 8, 11]
 選中工作 [1, 3, 6] 總價值 11
@@ -1028,7 +1034,7 @@ M[0..6] = [0, 2, 4, 6, 7, 8, 11]
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/interval.cpp）</span><pre>反例：貪婪 (4, [1, 2]) DP 9
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>interval.cpp）</span><pre>反例：貪婪 (4, [1, 2]) DP 9
 p[1..6] = [0, 0, 1, 0, 3, 3]
 M[0..6] = [0, 2, 4, 6, 7, 8, 11]
 選中工作 [1, 3, 6] 總價值 11
@@ -1133,7 +1139,7 @@ M[0..6] = [0, 2, 4, 6, 7, 8, 11]
 <span class="line">        <span class="kw">assert</span> z in common and <span class="fn">len</span>(z) == c[-<span class="num">1</span>][-<span class="num">1</span>] == <span class="fn">max</span>(<span class="fn">map</span>(<span class="fn">len</span>, common))</span>
 <span class="line"><span class="fn">print</span>(<span class="fn">len</span>(strings) ** <span class="num">2</span>, <span class="str">"</span><span class="str">組窮舉比對全部通過</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/lcs.py）</span><pre>         B   D   C   A   B   A
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>lcs.py）</span><pre>         B   D   C   A   B   A
      0   0   0   0   0   0   0
  A   0 ↑ 0 ↑ 0 ↑ 0 ↖ 1 ← 1 ↖ 1
  B   0 ↖ 1 ← 1 ← 1 ↑ 1 ↖ 2 ← 2
@@ -1238,7 +1244,7 @@ LCS = BCBA 長度 4
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/lcs.cpp）</span><pre>         B   D   C   A   B   A
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>lcs.cpp）</span><pre>         B   D   C   A   B   A
      0   0   0   0   0   0   0
  A   0 ↑ 0 ↑ 0 ↑ 0 ↖ 1 ← 1 ↖ 1
  B   0 ↖ 1 ← 1 ← 1 ↑ 1 ↖ 2 ← 2
@@ -1289,7 +1295,7 @@ LCS = BCBA 長度 4
 <span class="line">    <span class="kw">assert</span> lcs_len_two_rows(X, Y) == lcs_len_full(X, Y)</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">300 組隨機字串與整張表的結果相同</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/lcs_space.py）</span><pre>圖 14.8： 4
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>lcs_space.py）</span><pre>圖 14.8： 4
 S1、S2： 20 （書上的 S3 長 20）
 300 組隨機字串與整張表的結果相同</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// 只求 LCS 長度、只留兩列（CLRS 14.4「Improving the code」與 Exercise 14.4-4 的前半）。</span></span>
 <span class="line"><span class="com">// 讓較短的序列當欄，空間 O(min(m, n))；時間仍是 Θ(mn)。只剩長度，無法再沿箭頭回溯。</span></span>
@@ -1341,7 +1347,7 @@ S1、S2： 20 （書上的 S3 長 20）
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/lcs_space.cpp）</span><pre>圖 14.8： 4
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>lcs_space.cpp）</span><pre>圖 14.8： 4
 S1、S2： 20 （書上的 S3 長 20）
 300 組隨機字串與整張表的結果相同</pre></div></div></div><div class="quiz-box"><div class="quiz-label">自我檢測（講義補充）</div><p>只保留 $c$ 表的兩列、拿掉 $b$ 表之後，演算法還能做到什麼？</p><div class="quiz-options" id="lcs3Options"><div class="quiz-opt" data-correct="false" data-fb="較早的列已被覆蓋，從 (m, n) 回溯到 (0, 0) 所需的值不在了。" onclick="quizCheck('lcs3', this)"><span class="opt-letter">(A)</span> 算出 c[m, n]，也能從這兩列在 O(m + n) 時間重建 LCS</div><div class="quiz-opt" data-correct="false" data-fb="雙層迴圈仍然要算出全部 mn 個子問題，時間不變。" onclick="quizCheck('lcs3', this)"><span class="opt-letter">(B)</span> 把時間從 Θ(mn) 降到 Θ(m + n)</div><div class="quiz-opt" data-correct="true" data-fb="第 i 列只依賴第 i − 1 列與本列左邊，沿較短序列放兩列就夠算長度。" onclick="quizCheck('lcs3', this)"><span class="opt-letter">(C)</span> 在 Θ(mn) 時間、Θ(min(m, n)) 空間算出長度 c[m, n]，但不能直接回溯</div><div class="quiz-opt" data-correct="false" data-fb="c 只由 X、Y 與先前的 c 決定；b 只給 PRINT-LCS 用。" onclick="quizCheck('lcs3', this)"><span class="opt-letter">(D)</span> 連 c[m, n] 都算不出來，因為填 c[i, j] 要讀 b[i − 1, j − 1]</div></div><div class="quiz-feedback" id="lcs3Feedback"></div></div></section>
 <section id="align"><h2>編輯距離與序列對齊 <span class="sec-badge">§CLRS Problem 14-5；KT 6.6</span></h2><p>比較兩條 DNA 有多相似，一種量法是看把一條改成另一條要改多少。CLRS Problem 14-5 定義了編輯距離：用複製、替換、刪除、插入、對調、截斷六種操作，各有成本，把字串 $x$ 轉成 $y$ 的最小總成本。它涵蓋 DNA 序列對齊。本課採 Kleinberg–Tardos 6.6 的對齊模型，只用其中兩種動作；下面的 pseudocode 是依 KT 改寫的版本。</p>
@@ -1422,7 +1428,7 @@ S1、S2： 20 （書上的 S3 長 20）
 <span class="line">    <span class="kw">assert</span> alignment(X, Y, substitute=<span class="kw">False</span>)[-<span class="num">1</span>][-<span class="num">1</span>] == <span class="fn">len</span>(X) + <span class="fn">len</span>(Y) - <span class="num">2</span> * lcs_len(X, Y)</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">300 組隨機字串都滿足 D = m + n - 2L</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/alignment.py）</span><pre>kitten-
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>alignment.py）</span><pre>kitten-
 sitting
 距離 3
 AC 對 CA（δ=2, α=3）： 4 （-AC 對 CA-）
@@ -1520,7 +1526,7 @@ AC 對 CA（δ=2, α=3）： 4 （-AC 對 CA-）
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/alignment.cpp）</span><pre>kitten-
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>alignment.cpp）</span><pre>kitten-
 sitting
 距離 3
 AC 對 CA（δ=2, α=3）： 4 （-AC 對 CA-）
@@ -1606,7 +1612,7 @@ AC 對 CA（δ=2, α=3）： 4 （-AC 對 CA-）
 <span class="line">    P.append(<span class="fn">sum</span>(P[t] * P[k-t] <span class="kw">for</span> t in <span class="fn">range</span>(<span class="num">1</span>, k)))</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">P(1..10) =</span><span class="str">"</span>, P[<span class="num">1</span>:])</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/matrix_chain.py）</span><pre>((A1A2)A3)： 7500  (A1(A2A3))： 75000
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>matrix_chain.py）</span><pre>((A1A2)A3)： 7500  (A1(A2A3))： 75000
 m[i][j]（列 i、欄 j，1-index）
 j=        1      2      3      4      5      6
 i=1       0  15750   7875   9375  11875  15125
@@ -1699,7 +1705,7 @@ P(1..10) = [1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862]</pre></div></div><div clas
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/matrix_chain.cpp）</span><pre>((A1A2)A3)： 7500  (A1(A2A3))： 75000
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>matrix_chain.cpp）</span><pre>((A1A2)A3)： 7500  (A1(A2A3))： 75000
 m[i][j]（列 i、欄 j，1-index）
 j=        1      2      3      4      5      6
 i=1       0  15750   7875   9375  11875  15125
@@ -1798,7 +1804,7 @@ P(1..10) = [1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862]</pre></div></div></div>
 <span class="line">    <span class="kw">assert</span> knapsack(items, W)[-<span class="num">1</span>][-<span class="num">1</span>] == brute_knapsack(items, W)</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">100 組隨機例子與暴力法相同</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/knapsack.py）</span><pre>i=0 [0, 0, 0, 0, 0, 0]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>knapsack.py）</span><pre>i=0 [0, 0, 0, 0, 0, 0]
 i=1 [0, 0, 3, 3, 3, 3]
 i=2 [0, 0, 3, 4, 4, 7]
 i=3 [0, 0, 3, 4, 5, 7]
@@ -1907,7 +1913,7 @@ W=50：密度貪婪 160  DP 220
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/knapsack.cpp）</span><pre>i=0 [0, 0, 0, 0, 0, 0]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>knapsack.cpp）</span><pre>i=0 [0, 0, 0, 0, 0, 0]
 i=1 [0, 0, 3, 3, 3, 3]
 i=2 [0, 0, 3, 4, 4, 7]
 i=3 [0, 0, 3, 4, 5, 7]
@@ -1987,7 +1993,7 @@ W=50：密度貪婪 160  DP 220
 <span class="line">describe(root, <span class="num">0</span>, <span class="num">5</span>, <span class="kw">None</span>, <span class="str">"</span><span class="str">"</span>, lines)</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">\n</span><span class="str">"</span>.join(lines))</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/optimal_bst.py）</span><pre>e[1, 5] = 2.75
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>optimal_bst.py）</span><pre>e[1, 5] = 2.75
 root[1, 1..5] = [1, 1, 2, 2, 2]
 root[2, 2..5] = [2, 2, 2, 4]
 root[3, 3..5] = [3, 4, 5]
@@ -2065,7 +2071,7 @@ d5 是 k5 的右子節點</pre></div></div><div class="ct-panel" data-lang="cpp"
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/optimal_bst.cpp）</span><pre>e[1, 5] = 2.75
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>optimal_bst.cpp）</span><pre>e[1, 5] = 2.75
 root[1, 1..5] = [1, 1, 2, 2, 2]
 root[2, 2..5] = [2, 2, 2, 4]
 root[3, 3..5] = [3, 4, 5]
@@ -2126,7 +2132,7 @@ d5 是 k5 的右子節點</pre></div></div></div>
 <span class="line">    <span class="kw">assert</span> <span class="fn">len</span>(lis(a)[<span class="num">1</span>]) == best</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">200 組隨機數列與窮舉相同</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/lis.py）</span><pre>L = [1, 1, 1, 2, 2, 3, 4, 4]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>lis.py）</span><pre>L = [1, 1, 1, 2, 2, 3, 4, 4]
 一個 LIS： [2, 5, 7, 101] 長度 4
 200 組隨機數列與窮舉相同</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// 最長單調遞增（非遞減）子序列，O(n^2) 版（CLRS Exercise 14.4-5；本頁補充）。</span></span>
 <span class="line"><span class="com">// L[i] = 以 a[i] 結尾的最長遞增子序列長度；prev[i] 記前一個元素的位置，供回溯。</span></span>
@@ -2191,7 +2197,7 @@ d5 是 k5 的右子節點</pre></div></div></div>
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/dp/lis.cpp）</span><pre>L = [1, 1, 1, 2, 2, 3, 4, 4]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>dp/<wbr>lis.cpp）</span><pre>L = [1, 1, 1, 2, 2, 3, 4, 4]
 一個 LIS： [2, 5, 7, 101] 長度 4
 200 組隨機數列與窮舉相同</pre></div></div></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測（講義補充）</div><p>$a = \langle 10, 9, 2, 5, 3, 7, 101, 18\rangle$。$O(n^2)$ 的 DP 用哪個狀態定義才能寫出遞迴式？</p><div class="quiz-options" id="lis1Options"><div class="quiz-opt" data-correct="true" data-fb="結尾固定後，a&lt;sub&gt;i&lt;/sub&gt; 能接在任何 a&lt;sub&gt;j&lt;/sub&gt; ≤ a&lt;sub&gt;i&lt;/sub&gt;（j &lt; i）的後面：L[i] = 1 + max L[j]。答案是 max L[i] = 4。" onclick="quizCheck('lis1', this)"><span class="opt-letter">(A)</span> L[i] = 以 a<sub>i</sub> 結尾的 LIS 長度</div><div class="quiz-opt" data-correct="false" data-fb="知道 L[i − 1] 卻不知道那個子序列的結尾多大，無法判斷 a&lt;sub&gt;i&lt;/sub&gt; 能不能接上，狀態資訊不足。" onclick="quizCheck('lis1', this)"><span class="opt-letter">(B)</span> L[i] = 前 i 個數中的 LIS 長度</div><div class="quiz-opt" data-correct="false" data-fb="LIS 不必從 a₁ 開始；拼接時需要的是結尾的資訊。" onclick="quizCheck('lis1', this)"><span class="opt-letter">(C)</span> L[i] = 從 a₁ 開始的 LIS 長度</div><div class="quiz-opt" data-correct="false" data-fb="LIS 不必以 a&lt;sub&gt;n&lt;/sub&gt; 結尾，這個定義會漏掉大部分候選。" onclick="quizCheck('lis1', this)"><span class="opt-letter">(D)</span> L[i] = 以 a<sub>i</sub> 開頭、以 a<sub>n</sub> 結尾的 LIS 長度</div></div><div class="quiz-feedback" id="lis1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測（講義補充）</div><p>同一個數列中，$L[6]$（對應 $a_6 = 7$）是多少？</p><div class="quiz-options" id="lis2Options"><div class="quiz-opt" data-correct="false" data-fb="7 前面有 2、5 這樣長度 2 的遞增子序列可以接，L[6] 比 2 大。" onclick="quizCheck('lis2', this)"><span class="opt-letter">(A)</span> 2</div><div class="quiz-opt" data-correct="true" data-fb="a&lt;sub&gt;j&lt;/sub&gt; ≤ 7 的有 a₃ = 2、a₄ = 5、a₅ = 3，L 值分別是 1、2、2，所以 L[6] = 1 + 2 = 3，例如 2、5、7。" onclick="quizCheck('lis2', this)"><span class="opt-letter">(B)</span> 3</div><div class="quiz-opt" data-correct="false" data-fb="4 是 L[7]（101）與 L[8]（18）的值；7 之前最長只能接長度 2 的子序列。" onclick="quizCheck('lis2', this)"><span class="opt-letter">(C)</span> 4</div><div class="quiz-opt" data-correct="false" data-fb="1 表示前面沒有比 7 小的數，但 2、5、3 都比 7 小。" onclick="quizCheck('lis2', this)"><span class="opt-letter">(D)</span> 1</div></div><div class="quiz-feedback" id="lis2Feedback"></div></div></section>

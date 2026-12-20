@@ -445,6 +445,10 @@ footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border
 @media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
 /* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
 .quiz-opt .opt-text{flex:1 1 0;min-width:0;}
+/* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
+mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
+section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}
+@media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}}
 </style>
 </head>
 <body>

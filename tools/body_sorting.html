@@ -50,7 +50,7 @@
 <span class="line">H = <span class="fn">sum</span>(<span class="num">1</span> / i <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, n + <span class="num">1</span>))</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">模擬平均雇用次數 = </span><span class="str">%.4f</span><span class="str">（理論值 H_100 = </span><span class="str">%.4f</span><span class="str">）</span><span class="str">"</span> % (avg, H))</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/hiring.py）</span><pre>模擬平均雇用次數 = 5.2068（理論值 H_100 = 5.1874）</pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>hiring.py）</span><pre>模擬平均雇用次數 = 5.2068（理論值 H_100 = 5.1874）</pre></div>
 </div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// hiring.cpp — CLRS 4e Ch5 hiring problem 模擬：</span></span>
 <span class="line"><span class="com">// 隨機排列下期望雇用次數 = H_n ≈ ln n + 0.577</span></span>
 <span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
@@ -81,7 +81,7 @@
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/hiring.cpp）</span><pre>模擬平均雇用次數 = 5.19131（理論值 H_100 = 5.18738）</pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>hiring.cpp）</span><pre>模擬平均雇用次數 = 5.19131（理論值 H_100 = 5.18738）</pre></div>
 </div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>第 4 位被雇用的機率？</p><div class="quiz-options" id="hire1Options"><div class="quiz-opt" data-correct="true" data-fb="前四位最佳者等可能在四個位置。" onclick="quizCheck('hire1', this)"><span class="opt-letter">(A)</span> 1/4</div><div class="quiz-opt" data-correct="false" data-fb="只有一個位置符合條件。" onclick="quizCheck('hire1', this)"><span class="opt-letter">(B)</span> 1/2</div><div class="quiz-opt" data-correct="false" data-fb="未必優於前三位。" onclick="quizCheck('hire1', this)"><span class="opt-letter">(C)</span> 1</div></div><div class="quiz-feedback" id="hire1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>期望雇用次數的求和需要獨立性嗎？</p><div class="quiz-options" id="hire2Options"><div class="quiz-opt" data-correct="true" data-fb="期望值具有線性。" onclick="quizCheck('hire2', this)"><span class="opt-letter">(A)</span> 不需要</div><div class="quiz-opt" data-correct="false" data-fb="線性期望不要求獨立。" onclick="quizCheck('hire2', this)"><span class="opt-letter">(B)</span> 需要</div><div class="quiz-opt" data-correct="false" data-fb="任意有限 n 均成立。" onclick="quizCheck('hire2', this)"><span class="opt-letter">(C)</span> 只有 n=1</div></div><div class="quiz-feedback" id="hire2Feedback"></div></div></section>
 <section id="heapsort"><h2>堆積與堆積排序（複習） <span class="sec-badge">§CLRS 6.1–6.5</span></h2><p>二元堆積是以陣列表示的完全二元樹。最大堆積滿足每個非根節點的父鍵值不小於自身，根為最大值，高度為 $\lfloor\lg n\rfloor$。有效堆積大小可小於陣列長度。</p>
 <table class="cmp-table"><tr><th>CLRS（1-index）</th><th>Python（0-index）</th></tr><tr><td>父 ⌊i/2⌋</td><td>(i-1)//2</td></tr><tr><td>左 2i</td><td>2*i+1</td></tr><tr><td>右 2i+1</td><td>2*i+2</td></tr><tr><td>最後內部節點 ⌊n/2⌋</td><td>n//2-1</td></tr></table>
@@ -120,7 +120,7 @@
 <span class="line">    <span class="kw">assert</span> A == <span class="fn">sorted</span>(data)</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">100 heapsort tests passed</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/heapsort.py）</span><pre>[16, 14, 10, 8, 7, 9, 3, 2, 4, 1]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>heapsort.py）</span><pre>[16, 14, 10, 8, 7, 9, 3, 2, 4, 1]
 100 heapsort tests passed</pre></div>
 </div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// heapsort.cpp — CLRS 4e Ch6（0-based：left = 2i+1, right = 2i+2）</span></span>
 <span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
@@ -161,7 +161,7 @@
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/heapsort.cpp）</span><pre>1 2 3 4 7 8 9 10 14 16 
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>heapsort.cpp）</span><pre>1 2 3 4 7 8 9 10 14 16 
 1 2 3 4 7 8 9 10 14 16 </pre></div>
 </div></div><h3>建立堆積的線性時間證明</h3><p>高度 $h$ 的節點至多 $\lceil n/2^{h+1}\rceil$ 個，且 $h\le\lfloor\lg n\rfloor$，故取整可吸收到常數因子。</p><div class="x-scroll">$$\sum_{h=0}^{\lfloor\lg n\rfloor}\left\lceil\frac{n}{2^{h+1}}\right\rceil O(h)=O\left(n\sum_{h=0}^\infty\frac h{2^h}\right)=O(n).$$</div><p>級數等於 2（對幾何級數微分後乘 $x$，代入 $x=1/2$）。排序另有 $n-1$ 次 $O(\lg n)$ 修復，最差情況 $O(n\lg n)$。遞迴版堆疊最多 $O(\lg n)$，資料交換就地，排序不穩定。</p><h3>優先佇列與 heapq</h3><p>最大優先佇列支援取最大值、移除最大值、插入及增鍵；Python heapq 預設最小堆積，若鍵為數字可存負值以模擬最大堆積。</p><h3>優先佇列的手寫實作 <span class="sec-badge supp">講義補充</span></h3><div class="code-tabs" id="ctPq"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctPq','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctPq','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctPq','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><p>插入後向上修復；移除根後以末項補根，再向下修復。</p></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># 最大優先佇列（CLRS §6.5；改寫自官方 max_heap_priority_queue.py，MIT License）</span></span>
 <span class="line"><span class="kw">def</span> <span class="fn">max_heapify</span>(A, heap_size, i):</span>
@@ -216,7 +216,7 @@
 <span class="line">heapq.heapify(neg)</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">最大值:</span><span class="str">"</span>, -heapq.heappop(neg))</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/priority_queue.py）</span><pre>INSERT(15) 後: [16, 15, 10, 8, 14, 9, 3, 2, 4, 1, 7]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>priority_queue.py）</span><pre>INSERT(15) 後: [16, 15, 10, 8, 14, 9, 3, 2, 4, 1, 7]
 EXTRACT-MAX = 16
 之後: [15, 14, 10, 8, 7, 9, 3, 2, 4, 1]
 最小值: 1
@@ -270,7 +270,7 @@ EXTRACT-MAX = 16
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/priority_queue.cpp）</span><pre>INSERT(15) 後: 16 15 10 8 14 9 3 2 4 1 7 
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>priority_queue.cpp）</span><pre>INSERT(15) 後: 16 15 10 8 14 9 3 2 4 1 7 
 EXTRACT-MAX = 16
 之後: 15 14 10 8 7 9 3 2 4 1 </pre></div>
 </div></div><div class="quiz-box">
@@ -346,7 +346,7 @@ EXTRACT-MAX = 16
 <span class="line">              <span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">100</span>)) / <span class="num">100</span></span>
 <span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>n<span class="str">:</span><span class="str">3d</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>fixed<span class="str">:</span><span class="str">8d</span><span class="str">}</span><span class="str"> </span><span class="str">{</span>avg<span class="str">:</span><span class="str">13.1f</span><span class="str">}</span><span class="str"> </span><span class="str">{</span><span class="num">2</span>*n*log(n)<span class="str">:</span><span class="str">10.1f</span><span class="str">}</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/quicksort.py）</span><pre> n    fixed    random avg    2n ln n
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>quicksort.py）</span><pre> n    fixed    random avg    2n ln n
  32      496         138.1      221.8
  64     2016         355.4      532.3
 128     8128         894.8     1242.1
@@ -402,7 +402,7 @@ EXTRACT-MAX = 16
 <span class="line">    }</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/quicksort.cpp）</span><pre>32 496 137.85
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>quicksort.cpp）</span><pre>32 496 137.85
 64 2016 351.37
 128 8128 896.62
 256 32640 2102.2
@@ -470,7 +470,7 @@ EXTRACT-MAX = 16
 <span class="line">        records, key=by_key)</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">100 stable counting-sort tests passed</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/counting_sort.py）</span><pre>[0, 0, 2, 2, 3, 3, 3, 5]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>counting_sort.py）</span><pre>[0, 0, 2, 2, 3, 3, 3, 5]
 [(1, &#x27;b&#x27;), (1, &#x27;d&#x27;), (2, &#x27;a&#x27;), (2, &#x27;c&#x27;)]
 100 stable counting-sort tests passed</pre></div>
 </div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// counting_sort.cpp — CLRS 4e §8.2（穩定版：從後往前放）</span></span>
@@ -495,7 +495,7 @@ EXTRACT-MAX = 16
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/counting_sort.cpp）</span><pre>0 0 2 2 3 3 3 5 </pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>counting_sort.cpp）</span><pre>0 0 2 2 3 3 3 5 </pre></div>
 </div></div><h3>基數排序</h3><p>從最低位到最高位逐位穩定排序。歸納：第 i 輪後最低 i 位有序；下一輪對新位排序，相等的新位保持先前順序，故第 i+1 輪後仍成立。</p><p>Lemma 8.3：每個鍵 d 位，每位 k 種值，若穩定子排序耗時 $\Theta(n+k)$，則總時間 $\Theta(d(n+k))$。</p><p>Lemma 8.4：對 b 位元鍵，選每位 r 位元（1≤r≤b），使用計數排序的時間為 $\Theta((b/r)(n+2^r))$。對 $n\ge2$，取 $r=\min(b,\lfloor\lg n\rfloor)$；若 $b=O(\lg n)$，則為線性時間。（$n=1$ 時無需排序。）</p><div class="code-tabs" id="ctRadix"><div class="ct-bar"><button class="ct-btn " onclick="tabShow('ctRadix','pseudo',this)">Pseudocode</button><button class="ct-btn active" onclick="tabShow('ctRadix','py',this)">Python</button><button class="ct-btn " onclick="tabShow('ctRadix','cpp',this)">C++</button></div><div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code foundations-animation-code"  style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">RADIX-SORT(A, n, d)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to d</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    use a stable sort to sort array A[1 : n] on digit i</span></span></div></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">counting_sort</span>(A, k, key=<span class="kw">lambda</span> x: x):</span>
 <span class="line">    B = [<span class="kw">None</span>] * <span class="fn">len</span>(A)  <span class="com"># CLRS 1</span></span>
 <span class="line">    C = [<span class="num">0</span>] * (k+<span class="num">1</span>)  <span class="com"># CLRS 2–3</span></span>
@@ -548,7 +548,7 @@ EXTRACT-MAX = 16
 <span class="line"> </span>
 <span class="line"><span class="fn">print</span>(bucket_sort([<span class="num">.78</span>, <span class="num">.17</span>, <span class="num">.39</span>, <span class="num">.26</span>, <span class="num">.72</span>, <span class="num">.94</span>, <span class="num">.21</span>, <span class="num">.12</span>, <span class="num">.23</span>, <span class="num">.68</span>]))</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/radix_bucket.py）</span><pre>[329, 355, 436, 457, 657, 720, 839]
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>radix_bucket.py）</span><pre>[329, 355, 436, 457, 657, 720, 839]
 100 radix-sort tests passed
 [0.12, 0.17, 0.21, 0.23, 0.26, 0.39, 0.68, 0.72, 0.78, 0.94]</pre></div>
 </div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// radix sort（CLRS 圖 8.3 例，逐位穩定 counting sort）＋ bucket sort（圖 8.4 例）</span></span>
@@ -599,7 +599,7 @@ EXTRACT-MAX = 16
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/radix_bucket.cpp）</span><pre>依   1 位排完：720 355 436 457 657 329 839 
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>radix_bucket.cpp）</span><pre>依   1 位排完：720 355 436 457 657 329 839 
 依  10 位排完：720 329 436 839 355 457 657 
 依 100 位排完：329 355 436 457 657 720 839 
 bucket sort：0.12 0.17 0.21 0.23 0.26 0.39 0.68 0.72 0.78 0.94 </pre></div>
@@ -650,7 +650,7 @@ bucket sort：0.12 0.17 0.21 0.23 0.26 0.39 0.68 0.72 0.78 0.94 </pre></div>
 <span class="line">        <span class="kw">assert</span> randomized_select(A[:], <span class="num">0</span>, n-<span class="num">1</span>, i) == <span class="fn">sorted</span>(A)[i-<span class="num">1</span>]</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">1275 selection tests passed</span><span class="str">"</span>)</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/randomized_select.py）</span><pre>1275 selection tests passed</pre></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>randomized_select.py）</span><pre>1275 selection tests passed</pre></div>
 </div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// randomized_select.cpp — CLRS 4e §9.2：期望線性時間找第 i 小</span></span>
 <span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
 <span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;random&gt;</span></span>
@@ -687,7 +687,7 @@ bucket sort：0.12 0.17 0.21 0.23 0.26 0.39 0.68 0.72 0.78 0.94 </pre></div>
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/randomized_select.cpp）</span><pre>第 1 小 = 0
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>randomized_select.cpp）</span><pre>第 1 小 = 0
 第 5 小 = 4
 第 10 小 = 9</pre></div>
 </div></div><h3>期望線性時間（Lemma 9.1、Theorem 9.2）</h3><p>假設鍵相異，若樞紐落在中間排名，下一個子問題至多保留 3/4；每次條件成功機率至少 1/2。以成功分割次數 k 分代，第 k 代大小至多 $(3/4)^kn$，其分割次數 $X_k$ 的期望至多 2。故比較次數期望</p><div class="x-scroll">$$E[X]\le\sum_{k\ge0}(3/4)^kn E[X_k]\le 2n\sum_{k\ge0}(3/4)^k=8n.$$</div><p>第一次分割已需 n−1 次比較，故期望 $\Theta(n)$；若每次只減一鍵，最差情況為 $\Theta(n^2)$。</p><div class="quiz-box">
@@ -725,7 +725,7 @@ bucket sort：0.12 0.17 0.21 0.23 0.26 0.39 0.68 0.72 0.78 0.94 </pre></div>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">第 8 小（中位數）=</span><span class="str">"</span>, select(A, <span class="num">8</span>))</span>
 <span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">第 1 小 =</span><span class="str">"</span>, select(A, <span class="num">1</span>), <span class="str">"</span><span class="str">，第 15 小 =</span><span class="str">"</span>, select(A, <span class="num">15</span>))</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/select_mom.py）</span><pre>第 8 小（中位數）= 7
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>select_mom.py）</span><pre>第 8 小（中位數）= 7
 第 1 小 = 0 ，第 15 小 = 14</pre></div>
 </div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// 最差情況線性 SELECT（CLRS §9.3 中位數之中位數）</span></span>
 <span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
@@ -760,7 +760,7 @@ bucket sort：0.12 0.17 0.21 0.23 0.26 0.39 0.68 0.72 0.78 0.94 </pre></div>
 <span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span>
 <span class="line"> </span></div>
-<div class="expected-out"><span class="eo-tag">執行輸出（src/sorting/select_mom.cpp）</span><pre>第 8 小（中位數）= 7
+<div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>sorting/<wbr>select_mom.cpp）</span><pre>第 8 小（中位數）= 7
 第 1 小 = 0，第 15 小 = 14</pre></div>
 </div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>五個一組的兩個遞迴規模比例和最多為何？</p><div class="quiz-options" id="mom1Options"><div class="quiz-opt" data-correct="true" data-fb="1/5+7/10=0.9。" onclick="quizCheck('mom1', this)"><span class="opt-letter">(A)</span> 0.9</div><div class="quiz-opt" data-correct="false" data-fb="比例和嚴格小於 1。" onclick="quizCheck('mom1', this)"><span class="opt-letter">(B)</span> 1</div><div class="quiz-opt" data-correct="false" data-fb="還須計入尋找中位數的中位數。" onclick="quizCheck('mom1', this)"><span class="opt-letter">(C)</span> 0.7</div></div><div class="quiz-feedback" id="mom1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 n=100 且鍵相異，最大遞迴側至多幾個？</p><div class="quiz-options" id="mom2Options"><div class="quiz-opt" data-correct="true" data-fb="g=20，至少排除 30 個。" onclick="quizCheck('mom2', this)"><span class="opt-letter">(A)</span> 70</div><div class="quiz-opt" data-correct="false" data-fb="五個一組可排除更多。" onclick="quizCheck('mom2', this)"><span class="opt-letter">(B)</span> 95</div><div class="quiz-opt" data-correct="false" data-fb="樞紐未必恰是全體中位數。" onclick="quizCheck('mom2', this)"><span class="opt-letter">(C)</span> 50</div></div><div class="quiz-feedback" id="mom2Feedback"></div></div></section>
 <section id="reference">
