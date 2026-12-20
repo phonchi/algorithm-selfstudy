@@ -1,82 +1,74 @@
 [
  {
-  "front": "擴充資料結構（Augmenting）",
-  "back": "在現成結構（常為紅黑樹）每節點多掛欄位以解鎖新操作。四步驟：選底層結構→定欄位→證可維護→實作新操作。"
+  "front": "決策問題與最佳化問題（34.1）",
+  "back": "最佳化問題要找值最小或最大的解；決策問題只回答 yes（1）或 no（0），例如加上界限 k。NP-completeness 處理決策問題，決策版本不比最佳化版本難。"
  },
  {
-  "front": "定理 17.1（欄位可維護性）",
-  "back": "若欄位 f(x) 只由 x、x.left、x.right 的資訊決定，插入/刪除/旋轉時可 O(1) 局部修復、總維護 O(lg n)。size ✓；全域名次、深度 ✗。"
+  "front": "多項式相關的編碼與虛擬多項式時間（34.1，Lemma 34.1）",
+  "back": "兩種編碼若能在多項式時間互相轉換，就是多項式相關，問題是否在 P 不受影響。對數值 t 是多項式的演算法（如 Θ(nt) 的動態規劃），對二進位長度 ⌊lg t⌋ + 1 是指數時間。"
  },
  {
-  "front": "order-statistic tree",
-  "back": "紅黑樹＋size（子樹節點數）：OS-SELECT（第 i 小）與 OS-RANK（排第幾）皆 O(lg n)。排行榜的標準解。"
+  "front": "複雜度類別 P（34.1，Theorem 34.2）",
+  "back": "能在多項式時間 O(nᵏ) 判定的語言 L ⊆ {0,1}*。Theorem 34.2：P 也等於多項式時間可接受的語言；P 在補集下封閉。"
  },
  {
-  "front": "區間樹（Interval Tree）",
-  "back": "紅黑樹（鍵=左端點）＋max（子樹最大右端點）：INTERVAL-SEARCH 找與給定區間重疊者 O(lg n)。行程衝突偵測。"
+  "front": "驗證演算法、證書與 NP（34.2）",
+  "back": "L ∈ NP：存在多項式時間驗證器 A(x, y) 與常數 c，使 x ∈ L 若且唯若存在 |y| = O(|x|ᶜ) 的證書 y 讓 A(x, y) = 1。顯然 P ⊆ NP。"
  },
  {
-  "front": "B-tree 與最小分支度 t",
-  "back": "每節點 t−1~2t−1 鍵、t~2t 孩子、全葉同深。為磁碟設計：一節點=一頁=一次 I/O。資料庫索引（B+tree）的原型。"
+  "front": "複雜度類別 co-NP（34.2，圖 34.3）",
+  "back": "補集 L̄ ∈ NP 的語言 L。P 在補集下封閉，所以 P ⊆ NP ∩ co-NP。NP = co-NP 是否成立、P = NP ∩ co-NP 是否成立都未知。"
  },
  {
-  "front": "B-tree 高度定理",
-  "back": "h ≤ log_t((n+1)/2)。t=1000 時 10 億鍵高度 ≤ 3——三次 I/O 觸及任何資料；二元樹同量級要 ~30 次。"
+  "front": "多項式時間化約 L₁ ≤ₚ L₂（34.3，式 34.1，Lemma 34.3）",
+  "back": "存在多項式時間可計算的 f，對所有 x，x ∈ L₁ 若且唯若 f(x) ∈ L₂。Lemma 34.3：L₁ ≤ₚ L₂ 且 L₂ ∈ P，則 L₁ ∈ P。"
  },
  {
-  "front": "B-TREE-SPLIT-CHILD",
-  "back": "下行路過全滿節點（2t−1 鍵）先分裂：中位鍵上浮、其餘對半拆。根分裂是 B-tree 唯一長高方式（往上長，保全葉同深）。"
+  "front": "NP-hard 與 NP-complete（34.3，Theorem 34.4）",
+  "back": "NP 中每個 L′ 都有 L′ ≤ₚ L，則 L 是 NP-hard；再加上 L ∈ NP 就是 NP-complete。Theorem 34.4：任何一個 NP-complete 問題在 P，則 P = NP。"
  },
  {
-  "front": "Fibonacci heap",
-  "back": "懶惰的可合併堆：INSERT/UNION/DECREASE-KEY 攤還 O(1)、EXTRACT-MIN O(lg n)。整理工作全推遲到 extract 時一次還——勢能法分析的代表作。"
+  "front": "CIRCUIT-SAT 是 NP-complete（34.3，Theorem 34.7）",
+  "back": "判斷單一輸出、無環的布林組合電路（AND、OR、NOT）有沒有滿足指派。Lemma 34.5 證明在 NP（證書是每條導線的值），Lemma 34.6 把驗證器的 T(n) 個組態步驟模擬成多項式大小的電路，證明 NP-hard。"
  },
  {
-  "front": "Fibonacci heap 對圖演算法的意義",
-  "back": "Prim/Dijkstra 的 E 次 decrease-key 從 O(lg V) 降為 O(1) 攤還 → O(E + V lg V)。稠密圖賺 lg V 倍；實務常數大，稀疏圖用 binary heap 就好。"
+  "front": "用化約證明 NP-complete（Lemma 34.8）",
+  "back": "要證明 L ∈ NPC：(1) 證明 L ∈ NP；(2) 選已知的 L′ ∈ NPC，在多項式時間把 L′ 的每個實例映到 L 的實例（L′ ≤ₚ L，不可反過來），並證明答案保持相同。"
  },
  {
-  "front": "線性規劃（LP）標準型",
-  "back": "max c^T x s.t. Ax ≤ b、x ≥ 0。可行域=凸多面體、最佳值在頂點達成；simplex 實務快，內點法給多項式保證——LP ∈ P。"
+  "front": "CIRCUIT-SAT ≤ₚ SAT ≤ₚ 3-CNF-SAT（Theorem 34.9–34.10）",
+  "back": "Theorem 34.9：每條導線一個變數、每個閘一個 ↔ 子句，避免 fan-out 造成指數大小。Theorem 34.10：建二元剖析樹，每個最多三個變數的子句用真值表與 De Morgan 轉成 CNF，再補足三個文字。"
  },
  {
-  "front": "整數規劃（ILP）",
-  "back": "變數限整數的 LP——NP-hard。整數限制毀掉凸性，0/1 變數可編碼 SAT 等 NPC 問題；「連續 vs 離散」正是 P 與 NP-hard 的分界。"
+  "front": "3-CNF-SAT ≤ₚ CLIQUE（Theorem 34.11）",
+  "back": "k 個子句的 3-CNF 公式，每個子句一組三個頂點；不同組且文字一致（lᵢʳ 不是 ¬lⱼˢ）的兩點之間連邊。公式可滿足若且唯若圖有大小 k 的 clique。"
  },
  {
-  "front": "LP 鬆弛與捨入",
-  "back": "把 NPC 問題的 0/1 變數放寬成 [0,1] 解 LP，再按規則捨入（如 x ≥ ½ 取 1）。vertex cover 由此得另一個 2-近似。"
+  "front": "CLIQUE ≤ₚ VERTEX-COVER（Theorem 34.12）",
+  "back": "把 ⟨G, k⟩ 映到 ⟨Ḡ, |V| − k⟩，Ḡ 是補圖。V′ 是 G 中大小 k 的 clique 若且唯若 V − V′ 是 Ḡ 中大小 |V| − k 的 vertex cover。"
  },
  {
-  "front": "前綴函數 π",
-  "back": "π[q] = P₁..q 的最長「真前綴兼後綴」長度——pattern 對自己的結構分析，預處理 O(m)。失配時 q 退到 π[q]。"
+  "front": "VERTEX-COVER ≤ₚ HAM-CYCLE ≤ₚ TSP（Theorem 34.13–34.14）",
+  "back": "Theorem 34.13 用每條邊一個 12 頂點的 gadget 與 k 個 selector 頂點。Theorem 34.14 把 G 換成完全圖 G′，E 的邊成本 0、其餘 1，界限 k = 0。"
  },
  {
-  "front": "KMP 演算法",
-  "back": "π 表＋逐字元掃描：失配退 q（不回頭讀文字）→ O(n+m)。攤還論證：q 每輪最多+1，總下修 ≤ 總上修 ≤ n。"
+  "front": "3-CNF-SAT ≤ₚ SUBSET-SUM（Theorem 34.15）",
+  "back": "n 個變數、k 個子句編成 n + k 位的十進位整數；每位數字和最多 6，不會進位。變數位目標 1、子句位目標 4，每個子句另有 slack 整數 1 與 2。"
  },
  {
-  "front": "重疊三分律（Interval Trichotomy）",
-  "back": "兩區間恰有一種關係：重疊／i 全在 j 左／i 全在 j 右。「不重疊」判斷式 x.hi < i.lo or i.hi < x.lo 是三分律的直接程式化。"
+  "front": "近似比 ρ(n)（第 35 章，式 35.1）",
+  "back": "解的成本 C 與最佳成本 C* 對所有大小 n 的輸入滿足 max(C/C*, C*/C) ≤ ρ(n)，演算法就有近似比 ρ(n)。近似比至少為 1，1 表示得到最佳解。"
  },
  {
-  "front": "定理 17.2（INTERVAL-SEARCH 正確性）",
-  "back": "往右走 = 左子樹 max < i.lo、必無解；往左走賭 left.max 那個區間——若它都不重疊（i.hi < j.lo），右子樹的 lo 更大也全出局。單邊下行即正確。"
+  "front": "APPROX-VERTEX-COVER（35.1，Theorem 35.1）",
+  "back": "反覆任取一條未覆蓋的邊 (u, v)，把 u、v 都加入 C，刪除與它們相連的邊，O(V + E) 時間。選出的邊 A 是極大匹配，所以 |C*| ≥ |A|，|C| = 2|A| ≤ 2|C*|。"
  },
  {
-  "front": "B-TREE-INSERT-NONFULL",
-  "back": "單趟下行：路過全滿孩子先 SPLIT（預防性分裂），保證遞迴永遠進非滿節點、不用回頭。CPU O(t·log_t n)、I/O O(log_t n)。"
+  "front": "APPROX-TSP-TOUR 與三角不等式（35.2.1，Theorem 35.2）",
+  "back": "用 MST-PRIM 求 MST T，回傳前序走訪的 tour H，Θ(V²) 時間。c(T) ≤ c(H*)，完整走訪 c(W) = 2c(T)，三角不等式給 c(H) ≤ c(W) ≤ 2c(H*)，是 2-近似。"
  },
  {
-  "front": "CONSOLIDATE",
-  "back": "EXTRACT-MIN 的整理步：把根串列上同 degree 的樹兩兩 link（小根當爸），直到 degree 兩兩相異——樹數壓到 O(lg n)，欠的帳用位能付。"
- },
- {
-  "front": "Φ = t + 2m（Fib heap 位能）",
-  "back": "t = 樹數、m = 標記數。INSERT 攤還 O(1)（ΔΦ=1）；EXTRACT-MIN O(lg n)（樹數收斂付帳）；DECREASE-KEY O(1)（每次連剪清一個標記、ΔΦ=−1 抵銷）。"
- },
- {
-  "front": "simplex 的停機憑證",
-  "back": "pivot 到目標列係數全 ≤ 0 時：z = 常數 −（非負組合）≤ 常數，目前解恰達等號——重寫後的目標式自帶最佳性證明（對偶性雛形）。"
+  "front": "一般 TSP 不可近似（35.2.2，Theorem 35.3）",
+  "back": "若 P ≠ NP，對任何常數 ρ ≥ 1，一般 TSP 都沒有多項式時間 ρ-近似演算法。把 G 的邊成本設 1、其餘設 ρ|V| + 1，拉開的差距就能判定 HAM-CYCLE。"
  }
 ]

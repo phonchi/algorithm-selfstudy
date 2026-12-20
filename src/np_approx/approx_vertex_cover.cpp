@@ -1,31 +1,28 @@
-// APPROX-VERTEX-COVER：CLRS 圖 35.1，2-近似（實跑得 6 顆，最佳解 3 顆）
 #include <iostream>
-#include <set>
-#include <string>
-#include <utility>
 #include <vector>
-
+#include <set>
+#include <utility>
+using namespace std;
 int main() {
-    const std::string name = "abcdefg";
-    std::vector<std::pair<int,int>> E = {{0,1},{1,2},{2,3},{2,4},{3,4},{3,5},{3,6},{4,5}};
-    std::set<int> C;
-    std::vector<bool> dead(E.size(), false);
-
-    for (size_t i = 0; i < E.size(); ++i) {
-        if (dead[i]) continue;
-        auto [u, v] = E[i];                       // 任取一條還活著的邊
-        C.insert(u); C.insert(v);                 // 兩端點都收
-        std::cout << "選邊 (" << name[u] << ", " << name[v] << ")，蓋掉：";
-        for (size_t j = 0; j < E.size(); ++j)     // 刪掉碰到 u 或 v 的所有邊
-            if (!dead[j] && (E[j].first == u || E[j].first == v ||
-                             E[j].second == u || E[j].second == v)) {
-                dead[j] = true;
-                std::cout << name[E[j].first] << "-" << name[E[j].second] << " ";
-            }
-        std::cout << "\n";
+    // Figure 35.1, the edges picked by the figure first
+    vector<pair<char,char>> E = {{'b','c'},{'e','f'},{'d','g'},{'a','b'},
+                                 {'c','d'},{'c','e'},{'d','e'},{'d','f'}};
+    set<char> C;                                   // line 1
+    vector<pair<char,char>> Ep = E;                // line 2
+    while (!Ep.empty()) {                          // line 3
+        auto [u, v] = Ep[0];                       // line 4
+        C.insert(u); C.insert(v);                  // line 5
+        vector<pair<char,char>> rest;              // line 6
+        cout << "pick (" << u << ", " << v << ") remove";
+        for (auto e : Ep) {
+            if (e.first == u || e.first == v || e.second == u || e.second == v)
+                cout << " " << e.first << e.second;
+            else rest.push_back(e);
+        }
+        cout << "\n";
+        Ep = rest;
     }
-    std::cout << "cover = { ";
-    for (int v : C) std::cout << name[v] << " ";
-    std::cout << "}，|C| = " << C.size() << "（最佳解 {b, d, e} 只要 3——比值 2 以內）\n";
-    return 0;
+    cout << "C = {";                               // line 7
+    for (char x : C) cout << " " << x;
+    cout << " }, |C| = " << C.size() << "; optimal {b, d, e} has 3\n";
 }
