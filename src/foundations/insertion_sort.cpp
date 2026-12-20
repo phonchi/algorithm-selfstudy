@@ -16,9 +16,10 @@ void insertionSort(std::vector<int>& A) {
 }
 
 int main() {
-    std::vector<int> A = {5, 2, 4, 6, 1, 3};   // CLRS 圖 2.2 的例子
+    std::vector<int> A = {31, 41, 59, 26, 41, 58};
     insertionSort(A);
-    for (int x : A) std::cout << x << ' ';
+    for (std::size_t i = 0; i < A.size(); ++i)
+        std::cout << (i ? " " : "") << A[i];
     std::cout << '\n';
     return 0;
 }

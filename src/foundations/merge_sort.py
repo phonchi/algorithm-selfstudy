@@ -1,38 +1,28 @@
-# 改寫自官方 Chapter 2/merge_sort.py（MIT License）：0-based、閉區間 [p, r]
 def merge(A, p, q, r):
-    nL = q - p + 1                          # A[p..q] 的長度
-    nR = r - q                              # A[q+1..r] 的長度
-    L = [A[p + i] for i in range(nL)]       # 複製左半
-    R = [A[q + 1 + j] for j in range(nR)]   # 複製右半
-    i = j = 0
-    k = p
-    while i < nL and j < nR:                # 兩疊都還有牌：取頂端較小者
-        if L[i] <= R[j]:                    # 「≤」平手取左 → 穩定排序
-            A[k] = L[i]
-            i += 1
+    """Merge sorted A[p..q] and A[q+1..r] (inclusive, 0-indexed)."""
+    L, R = A[p:q + 1], A[q + 1:r + 1]    # lines 1-7
+    i = j = 0                            # lines 8-9
+    k = p                                # line 10
+    while i < len(L) and j < len(R):     # lines 12-18
+        if L[i] <= R[j]:
+            A[k] = L[i]; i += 1
         else:
-            A[k] = R[j]
-            j += 1
+            A[k] = R[j]; j += 1
         k += 1
-    while i < nL:                           # 左疊剩下的依序倒回
-        A[k] = L[i]
-        i += 1
-        k += 1
-    while j < nR:                           # 右疊剩下的依序倒回
-        A[k] = R[j]
-        j += 1
-        k += 1
-
+    while i < len(L):                    # lines 20-23
+        A[k] = L[i]; i += 1; k += 1
+    while j < len(R):                    # lines 24-27
+        A[k] = R[j]; j += 1; k += 1
 
 def merge_sort(A, p, r):
-    if p >= r:                              # 0 或 1 個元素：已排序
+    """Sort A[p..r] (inclusive, 0-indexed) like CLRS MERGE-SORT."""
+    if p >= r:                           # zero or one element?
         return
-    q = (p + r) // 2
-    merge_sort(A, p, q)                     # Divide + Conquer 左半
-    merge_sort(A, q + 1, r)                 # Conquer 右半
-    merge(A, p, q, r)                       # Combine
-
+    q = (p + r) // 2                     # floor((p + r) / 2)
+    merge_sort(A, p, q)
+    merge_sort(A, q + 1, r)
+    merge(A, p, q, r)
 
 A = [12, 3, 7, 9, 14, 6, 11, 2]
-merge_sort(A, 0, len(A) - 1)
+merge_sort(A, 0, len(A) - 1)             # CLRS: MERGE-SORT(A, 1, n)
 print(A)

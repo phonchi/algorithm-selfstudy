@@ -1,70 +1,98 @@
 [
  {
-  "front": "演算法（Algorithm）",
-  "back": "一個定義明確的計算程序：接受某些值作為輸入，經過有限步驟產生輸出。可以視為解決一個計算問題的工具。"
+  "front": "RAM 模型",
+  "back": "單處理器依序執行，基本算術、資料與控制操作為常數時間，字組大小 O(lg n) 位元。"
  },
  {
-  "front": "問題實例（Instance）",
-  "back": "計算問題的一組具體輸入。例如排序問題的一個實例是 ⟨5, 2, 4, 6, 1, 3⟩。正確性是對「所有」實例的要求。"
+  "front": "最差與最佳情況",
+  "back": "對所有長度 n 的輸入，分別取執行時間最大值與最小值。"
  },
  {
-  "front": "正確性（Correctness）",
-  "back": "演算法對每一個輸入實例都會停機（halt）並輸出正確答案。只要存在一個實例失敗，演算法就不正確。"
+  "front": "INSERTION-SORT 執行時間",
+  "back": "最佳 Θ(n)，最差及均勻隨機排列平均 Θ(n²)。最大右移 n(n−1)/2 次。"
  },
  {
-  "front": "RAM 模型（Random-Access Machine）",
-  "back": "分析用的抽象單處理器機器：算術、資料搬移、控制等基本指令各花常數時間，指令依序執行。執行時間＝執行的指令條數。"
+  "front": "迴圈不變量（Loop invariant）",
+  "back": "每輪開始前成立的狀態敘述，以初始化、維持、終止證明正確性。"
  },
  {
-  "front": "迴圈不變量（Loop Invariant）",
-  "back": "在迴圈每一輪開始前都成立的狀態敘述。用初始化（initialization）、維持（maintenance）、終止（termination）三段式論證迴圈的正確性。"
+  "front": "初始化（Initialization）",
+  "back": "第一輪開始前證明不變量成立。"
  },
  {
-  "front": "漸增法（Incremental Method）",
-  "back": "逐步擴大「已解決部分」的設計方法：insertion sort 每輪把一個新元素插入已排序前綴，維持前綴有序。"
+  "front": "維持（Maintenance）",
+  "back": "假設本輪開始前成立，證明下一輪開始前仍成立。"
  },
  {
-  "front": "插入排序（Insertion Sort）",
-  "back": "像整理撲克牌：取出 key，把左邊比它大的元素逐一右移後插入。最壞 Θ(n²)、已排序輸入 Θ(n)、就地且穩定。"
+  "front": "終止（Termination）",
+  "back": "證明迴圈會停，結合不變量及終止條件得到正確輸出。"
  },
  {
-  "front": "最壞情況分析（Worst-Case Analysis）",
-  "back": "報告演算法在最不利輸入下的執行時間。它是對任何輸入的保證上限，是本課程預設的分析對象。"
+  "front": "INSERTION-SORT 不變量",
+  "back": "每輪開始前 A[1 : i−1] 由原本相同位置的元素組成且已排序。"
  },
  {
-  "front": "分治法（Divide-and-Conquer）",
-  "back": "遞迴設計典範三步驟：Divide 把問題切成子問題、Conquer 遞迴解子問題、Combine 把子解合併成原問題的解。"
+  "front": "O(g(n))",
+  "back": "存在 c、n₀>0，所有 n≥n₀ 有 0≤f(n)≤cg(n)。"
  },
  {
-  "front": "合併排序（Merge Sort）",
-  "back": "分治排序：對半切到單一元素，再逐層用 MERGE 合併兩段已排序子陣列。任何輸入都是 Θ(n lg n)，但需要 Θ(n) 額外空間。"
+  "front": "Ω(g(n))",
+  "back": "存在 c、n₀>0，所有 n≥n₀ 有 0≤cg(n)≤f(n)。"
  },
  {
-  "front": "遞迴式（Recurrence）",
-  "back": "用「自己在較小輸入上的值」描述函數的等式，例如 merge sort 的 T(n) = 2T(n/2) + Θ(n)。解遞迴式的三種方法見下一章。"
+  "front": "Θ(g(n))",
+  "back": "存在 c₁、c₂、n₀>0，所有 n≥n₀ 有 0≤c₁g(n)≤f(n)≤c₂g(n)。"
  },
  {
-  "front": "就地排序（Sorted in Place）",
-  "back": "排序過程中任何時刻只有常數個元素存放在陣列之外。insertion sort 是就地排序；教科書版 merge sort 不是。"
+  "front": "o(g(n))",
+  "back": "對每個 c>0，存在 n₀>0，所有 n≥n₀ 有 0≤f(n)<cg(n)。"
  },
  {
-  "front": "MERGE 程序",
-  "back": "合併兩段已排序子陣列：抄進暫存 L、R，反覆比較兩疊頂端把較小者放回 A，某疊空了就把另一疊倒回。比較 ≤ n−1 次、搬移 n 次，Θ(n)。"
+  "front": "ω(g(n))",
+  "back": "對每個 c>0，存在 n₀>0，所有 n≥n₀ 有 0≤cg(n)<f(n)。"
  },
  {
-  "front": "MERGE 的迴圈不變量",
-  "back": "主迴圈每輪開始時：A[p:k−1] 按序放著 L 與 R 中最小的 k−p 個元素，且 L[i]、R[j] 是各自陣列最小的未搬元素。三段式論證的實戰第二例。"
+  "front": "漸近不可比較",
+  "back": "有些函數既不滿足 O 也不滿足 Ω，例如 n 與 n^(1+sin n)。"
  },
  {
-  "front": "哨兵（Sentinel）",
-  "back": "3e 版 MERGE 在 L、R 尾端放 ∞，讓比較永遠有對象、省去空疊檢查；4e 改用 i < nL、j < nR 明確檢查。兩寫法等價。"
+  "front": "阻擋配對（Blocking pair）",
+  "back": "未配在一起的兩人都更偏好對方甚於現有伴侶。"
  },
  {
-  "front": "穩定排序（Stable Sort）",
-  "back": "相等元素排序後保持原相對順序。MERGE 用「≤」讓平手取左疊（原本在前的），merge sort 因此穩定；之後 counting/radix sort 都依賴穩定性。"
+  "front": "穩定配對（Stable matching）",
+  "back": "沒有阻擋配對的一對一完整配對。"
  },
  {
-  "front": "混合式排序（Hybrid Sort）",
-  "back": "大陣列用分治排序、遞迴到小區間（如 ≤ 16）改用 insertion sort 收尾——小 n 時常數小的 Θ(n²) 反而快。std::sort 的 introsort 即此。"
+  "front": "Gale–Shapley",
+  "back": "延遲接受演算法：自由者依偏好求婚，接受方保留最佳求婚者，至多 n² 次求婚即得到穩定配對。"
+ },
+ {
+  "front": "求婚方最佳、接受方最差",
+  "back": "每個求婚者獲得所有穩定配對中最佳可行伴侶，每個接受者獲得最差可行伴侶，與求婚順序無關。"
+ },
+ {
+  "front": "配對（Matching）",
+  "back": "在穩定婚姻問題中，每人恰好有一名另一方的伴侶。"
+ },
+ {
+  "front": "自由與訂婚（Free / engaged）",
+  "back": "自由者尚未配對；訂婚是暫時配對。接受方一旦訂婚只會換成更偏好的伴侶。"
+ },
+ {
+  "front": "演算法與實例",
+  "back": "演算法是有限時間內把輸入轉成輸出的程序；實例是問題的一組具體輸入。"
+ },
+ {
+  "front": "分治法",
+  "back": "分割、遞迴求解、合併；遇到基本情況直接求解。"
+ },
+ {
+  "front": "MERGE 不變量",
+  "back": "k−p = i+j；A[p:k−1] 是 L、R 最小的 k−p 個元素且有序，正是 L[0:i−1] 與 R[0:j−1] 的所有元素（保留重複次數）。尚未耗盡的陣列指標指向最小未搬元素。"
+ },
+ {
+  "front": "MERGE-SORT",
+  "back": "遞迴式 T(n)=2T(n/2)+Θ(n)，基本情況 Θ(1)，總時間 Θ(n lg n)。"
  }
 ]

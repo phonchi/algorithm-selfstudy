@@ -24,7 +24,8 @@ void mergeSort(std::vector<int>& A, int p, int r) {
 int main() {
     std::vector<int> A = {12, 3, 7, 9, 14, 6, 11, 2};
     mergeSort(A, 0, static_cast<int>(A.size()) - 1);
-    for (int x : A) std::cout << x << ' ';
+    for (std::size_t i = 0; i < A.size(); ++i)
+        std::cout << (i ? " " : "") << A[i];
     std::cout << '\n';
     return 0;
 }

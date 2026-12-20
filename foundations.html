@@ -367,6 +367,17 @@ footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border
 .deck-extra{margin:1.2rem 0;}
 .deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
 .deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+
+/* Foundations 動畫：可換行的行號欄與高對比高亮。 */
+.foundations-animation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.foundations-animation-layout .side-panel,.foundations-animation-layout .viz-panel{min-width:0;}
+@media(max-width:900px){.foundations-animation-layout{grid-template-columns:minmax(0,1fr);}}
+.foundations-animation-code{min-width:0;}
+.foundations-animation-code .cc-title{white-space:normal;overflow-wrap:anywhere;}
+.foundations-animation-code .line{display:grid;grid-template-columns:2.5ch minmax(0,1fr);column-gap:.7ch;align-items:start;border-left:0;}
+.foundations-animation-code .line .ln{min-width:0;margin-right:0;}
+.foundations-animation-code .foundations-code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--code-indent,0ch);text-indent:calc(-1 * var(--code-indent,0ch));}
+.foundations-animation-code .line.active{color:var(--ink);background:var(--highlight);border-left:0;padding:0 4px;box-shadow:inset 3px 0 var(--accent);}
 </style>
 </head>
 <body>
@@ -473,63 +484,20 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
   update();
 });
 </script>
-<nav class="float-nav" id="floatNav" aria-label="章節導覽">
-  <div class="fn-title">章節導覽</div>
-  <a href="#problem" data-target="problem"><span class="fn-num">P00</span><span class="fn-name">演算法與問題</span></a>
-  <a href="#ram" data-target="ram"><span class="fn-num">P01</span><span class="fn-name">RAM 模型</span></a>
-  <a href="#insertion" data-target="insertion"><span class="fn-num">P02</span><span class="fn-name">insertion sort</span></a>
-  <a href="#invariant" data-target="invariant"><span class="fn-num">P03</span><span class="fn-name">loop invariant</span></a>
-  <a href="#analysis" data-target="analysis"><span class="fn-num">P04</span><span class="fn-name">執行時間分析</span></a>
-  <a href="#mergesort" data-target="mergesort"><span class="fn-num">P05</span><span class="fn-name">merge sort 與分治</span></a>
-  <a href="#merge" data-target="merge"><span class="fn-num">P06</span><span class="fn-name">MERGE 程序解剖</span></a>
-  <a href="#exercises" data-target="exercises"><span class="fn-num">EX</span><span class="fn-name">練習題</span></a>
-  <a href="#reference" data-target="reference"><span class="fn-num">REF</span><span class="fn-name">總覽比較</span></a>
-  <a href="#cards" data-target="cards"><span class="fn-num">CARD</span><span class="fn-name">關鍵詞彙卡</span></a>
-  <a href="#top" class="fn-top" title="回到頂端"><span class="fn-num">↑ TOP</span></a>
-</nav>
-
-<div class="hero" id="top">
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#problem" data-target="problem"><span class="fn-num">01</span><span class="fn-name">演算法與演算法是一種技術</span></a><a href="#insertion" data-target="insertion"><span class="fn-num">02</span><span class="fn-name">插入排序與迴圈不變量</span></a><a href="#analysis" data-target="analysis"><span class="fn-num">03</span><span class="fn-name">分析演算法</span></a><a href="#mergesort" data-target="mergesort"><span class="fn-num">04</span><span class="fn-name">設計演算法：合併排序</span></a><a href="#asymptotic" data-target="asymptotic"><span class="fn-num">05</span><span class="fn-name">漸近符號</span></a><a href="#stable" data-target="stable"><span class="fn-num">06</span><span class="fn-name">穩定婚姻問題</span></a><a href="#reference" data-target="reference"><span class="fn-num">07</span><span class="fn-name">本章速查表</span></a><a href="#cards" data-target="cards"><span class="fn-num">08</span><span class="fn-name">關鍵詞彙卡</span></a><a href="#top" class="fn-top">↑ TOP</a></nav><div class="hero" id="top">
   <div class="hero-grid"></div>
   <div class="hero-content">
-    <h1><span class="green">演算法基礎</span>：insertion sort 與 <span class="orange">loop invariant</span></h1>
-    <div class="subtitle">第 01 章 — Foundations（CLRS 4e Ch 1–2）</div>
-    <div class="big-formula">problem｜instance｜RAM model｜loop invariant｜incremental｜divide &amp; conquer</div>
+    <h1><span class="green">演算法基礎</span>：排序、分析與 <span class="orange">穩定配對</span></h1>
+    <div class="subtitle">第 01 章 — Foundations（CLRS 4e Ch 1–3、25.2）</div>
+    <div class="big-formula">problem｜instance｜RAM model｜loop invariant｜divide &amp; conquer｜stable matching</div>
     <div class="scroll-hint">向下捲動開始互動<span>↓</span></div>
   </div>
 </div>
 
-<div class="container">
-<div class="study-guide">
-  <div class="sg-title">📌 本頁使用方式（CLRS Ch 1–2）</div>
-  <p>① <strong>照節次讀</strong>：每一節先讀說明、動手玩互動元件，預測結果再按按鈕驗證。
-  ② <strong>三版對照</strong>：每個演算法先讀 pseudocode（與課本同款 1-based 索引），再切到 C++／Python 分頁看 0-based 實作差在哪。
-  ③ <strong>每節做 quiz</strong>：答錯就回到該節重讀，不要往下跳。
-  ④ 最後翻 <a href="#cards">關鍵詞彙卡</a>自測術語。本章是全學期的地基：loop invariant 的三段式論證會在之後每一章反覆出現。</p>
-  <div class="sg-links"><a href="https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/" target="_blank" rel="noopener">📖 CLRS 4e 書頁</a><a href="index.html">🏠 章節總覽</a></div>
-</div>
-
-<div class="toc">
-  <div class="toc-title">CONTENTS · 內容目錄</div>
-  <div class="toc-grid">
-    <a href="#problem"><span class="toc-num">P00</span>演算法與問題</a>
-    <a href="#ram"><span class="toc-num">P01</span>RAM 模型</a>
-    <a href="#insertion"><span class="toc-num">P02</span>insertion sort</a>
-    <a href="#invariant"><span class="toc-num">P03</span>loop invariant</a>
-    <a href="#analysis"><span class="toc-num">P04</span>執行時間分析</a>
-    <a href="#mergesort"><span class="toc-num">P05</span>merge sort 與分治</a>
-    <a href="#merge"><span class="toc-num">P06</span>MERGE 程序解剖</a>
-    <a href="#exercises"><span class="toc-num">EX</span>練習題</a>
-    <a href="#reference"><span class="toc-num">REF</span>總覽比較</a>
-    <a href="#cards"><span class="toc-num">CARD</span>關鍵詞彙卡</a>
-  </div>
-</div>
-
-<section id="problem">
-  <div class="section-number">P00 · 演算法與問題</div>
-  <h2>演算法是「把輸入變成輸出的計算程序」 <span class="sec-badge">§1.1</span></h2>
+<div class="container"><div class="study-guide"><div class="sg-title">本頁導讀（D1）</div><p>依講義六節順序閱讀，先預測動畫結果再單步驗證。程式分頁預設 Python，可切換課本 pseudocode 及 C++。各節練習後可用詞彙卡複習。</p><div class="sg-links"><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/01_Foundations.pdf" target="_blank" rel="noopener">講義 PDF</a><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/01_Foundations.ipynb" target="_blank" rel="noopener">講義 notebook</a><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/Ch1.ipynb" target="_blank" rel="noopener">練習 Ch1</a><a href="https://github.com/cormen/clrsPython" target="_blank" rel="noopener">clrsPython</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#problem"><span class="toc-num">01</span>演算法與演算法是一種技術</a><a href="#insertion"><span class="toc-num">02</span>插入排序與迴圈不變量</a><a href="#analysis"><span class="toc-num">03</span>分析演算法</a><a href="#mergesort"><span class="toc-num">04</span>設計演算法：合併排序</a><a href="#asymptotic"><span class="toc-num">05</span>漸近符號</a><a href="#stable"><span class="toc-num">06</span>穩定婚姻問題</a><a href="#reference"><span class="toc-num">07</span>本章速查表</a><a href="#cards"><span class="toc-num">08</span>關鍵詞彙卡</a></div></div><section id="problem"><h2>演算法與演算法是一種技術 <span class="sec-badge">§CLRS 1.1–1.2</span></h2>
   <p>資料結構課問「資料怎麼放」；演算法課問「問題怎麼解、解得多快、能不能證明它對」。
   CLRS 給的定義很乾脆：<strong>演算法（algorithm）是一個定義明確的計算程序，
-  接受某些值作為輸入（input），產生某些值作為輸出（output）</strong>。</p>
+  接受某些值作為輸入（input），在有限時間內產生某些值作為輸出（output）</strong>。</p>
   <p>談演算法之前要先把「問題」說清楚。一個<strong>計算問題（computational problem）</strong>描述的是
   輸入與輸出之間「應該滿足」的關係。以貫穿 Ch 2 的排序問題為例：</p>
   <div class="info-box">
@@ -539,7 +507,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
   </div>
   <p>給定一組具體的輸入（例如 ⟨5, 2, 4, 6, 1, 3⟩）就得到這個問題的一個<strong>實例（instance）</strong>。
   演算法<strong>正確（correct）</strong>的意思是：對<em>每一個</em>實例都會停機（halt）、且輸出正確答案。
-  「對大部分輸入都對」在這門課不及格——我們要的是證明，而證明的主力工具就是本頁 P03 的 loop invariant。</p>
+  「對大部分輸入都對」在這門課不及格——我們要的是證明，而證明的主力工具就是本頁的 loop invariant。</p>
   <div class="info-box warm">
     <span class="info-label">和資料結構課的關係</span>
     你在資結課已經寫過 bubble／selection／insertion／shell／merge／quick 六種排序。
@@ -565,7 +533,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
   這就是整門課的立足點：<strong>演算法和硬體一樣是「技術」，而且是規模越大越值錢的那種</strong>。</p>
 
   <div class="quiz-box">
-    <div class="quiz-label">QUIZ P00 · 正確性</div>
+    <div class="quiz-label">自我檢測 · 正確性</div>
     <p>某排序程式在 10⁶ 筆隨機測資上全對，但輸入「已排序的陣列」時會當掉。依 CLRS 的定義，它是正確的演算法嗎？</p>
     <div class="quiz-options" id="q00Options">
       <div class="quiz-opt" data-correct="false" data-fb="測資過再多也只是「沒找到反例」。正確性是對所有實例的全稱敘述，一個反例就推翻。" onclick="quizCheck('q00', this)"><span class="opt-letter">(A)</span> 是，因為絕大多數輸入都對</div>
@@ -574,68 +542,20 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
     <div class="quiz-feedback" id="q00Feedback"></div>
   </div>
-</section>
-
-<section id="ram">
-  <div class="section-number">P01 · 計算模型</div>
-  <h2>RAM 模型：我們用什麼尺量「快慢」 <span class="sec-badge">§2.2</span></h2>
-  <p>說「這個演算法比較快」之前，得先講好用什麼機器量。CLRS 採用
-  <strong>RAM（random-access machine）模型</strong>：一台單處理器的抽象機器，指令一條接一條執行（不平行）。</p>
-  <div class="viz-layout">
-    <div>
-      <p>RAM 模型的三條家規：</p>
-      <p>① <strong>基本指令花常數時間</strong>：算術（＋−×÷、取餘、floor/ceiling）、資料搬移（load/store/copy）、控制（分支、副程式呼叫、return），每條都是 O(1)。<br>
-      ② <strong>整數字組寬度有限</strong>：存 n 個東西時索引用 c·lg n 位元的字組表示（c ≥ 1 常數）——不能把整個大陣列塞進一個字組裡作弊。<br>
-      ③ <strong>沒有的東西就是沒有</strong>：沒有向量指令、沒有快取階層假設、沒有「一次排序一整列」的魔法指令。</p>
-      <p>在這個模型下，<strong>執行時間 = 執行的基本指令條數</strong>。
-      這就是為什麼資結課用 <code>&lt;chrono&gt;</code> 量到的秒數會隨機器不同，
-      但「成長速率」的結論永遠一致——我們數的是指令條數對輸入大小 n 的函數。</p>
-    </div>
-    <div class="side-panel">
-      <div class="info-card">
-        <div class="ic-title">O(1) 一條指令 <span class="ic-badge">RAM</span></div>
-        <div class="ic-row"><span class="ic-label">x + y、x % y、⌊x/y⌋</span><span class="ic-value">✓</span></div>
-        <div class="ic-row"><span class="ic-label">A[i] 讀寫、變數複製</span><span class="ic-value">✓</span></div>
-        <div class="ic-row"><span class="ic-label">if、函式呼叫、return</span><span class="ic-value">✓</span></div>
-        <div class="ic-row"><span class="ic-label">2ᵏ 乘除（位移，k ≤ 字組寬）</span><span class="ic-value">✓</span></div>
-        <div class="ic-row"><span class="ic-label">「排序整個 A」</span><span class="ic-value highlight">✗ Θ(n lg n) 子程序</span></div>
-        <div class="ic-row"><span class="ic-label">「掃出 min(A)」</span><span class="ic-value highlight">✗ Θ(n) 子程序</span></div>
-        <div class="ic-row"><span class="ic-label">xʸ（任意大指數）</span><span class="ic-value highlight">✗ 要小心</span></div>
-      </div>
-      <div class="info-card">
-        <div class="ic-title">為什麼要抽象模型</div>
-        <div style="font-size:.85rem;line-height:1.7;">同一支程式在筆電和伺服器上秒數差 10 倍，但「n 加倍、時間變四倍」這件事在哪台機器都成立。模型讓分析<strong>與機器脫鉤</strong>。</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="quiz-box">
-    <div class="quiz-label">QUIZ P01 · RAM 模型</div>
-    <p>下列哪個操作<strong>不能</strong>當成 RAM 模型的一條常數時間指令？</p>
-    <div class="quiz-options" id="q01Options">
-      <div class="quiz-opt" data-correct="false" data-fb="陣列隨機存取正是 RAM（random access）名稱的由來，O(1)。" onclick="quizCheck('q01', this)"><span class="opt-letter">(A)</span> 讀取 A[i]</div>
-      <div class="quiz-opt" data-correct="false" data-fb="整數乘法是基本算術指令，O(1)。" onclick="quizCheck('q01', this)"><span class="opt-letter">(B)</span> 計算 x × y</div>
-      <div class="quiz-opt" data-correct="true" data-fb="正確。「找出整個陣列的最小值」需要看過 n 個元素，是一個 Θ(n) 的子程序，不是單一指令——把它當 O(1) 就是在模型裡作弊。" onclick="quizCheck('q01', this)"><span class="opt-letter">(C)</span> 取得整個陣列的最小值</div>
-    </div>
-    <div class="quiz-feedback" id="q01Feedback"></div>
-  </div>
-</section>
-
-<section id="insertion">
-  <div class="section-number">P02 · INSERTION SORT</div>
-  <h2>insertion sort：像整理手上的撲克牌 <span class="sec-badge">§2.1</span></h2>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>輸入 10⁷ 個數，電腦 B 約需幾秒？</p><div class="quiz-options" id="qTechOptions"><div class="quiz-opt" data-correct="true" data-fb="50 × 10⁷ × lg(10⁷) / 10⁷ ≈ 1163。" onclick="quizCheck('qTech', this)"><span class="opt-letter">(A)</span> 1163 秒</div><div class="quiz-opt" data-correct="false" data-fb="這是電腦 A 的時間。" onclick="quizCheck('qTech', this)"><span class="opt-letter">(B)</span> 20000 秒</div><div class="quiz-opt" data-correct="false" data-fb="10⁷ 是 B 每秒執行的指令數。" onclick="quizCheck('qTech', this)"><span class="opt-letter">(C)</span> 10⁷ 秒</div></div><div class="quiz-feedback" id="qTechFeedback"></div></div></section>
+<section id="insertion"><h2>插入排序與迴圈不變量 <span class="sec-badge">§CLRS 2.1</span></h2>
   <p>insertion sort 是<strong>漸增法（incremental method）</strong>的代表：
   維持「左手牌永遠排好」這個狀態，每次從桌上抽一張新牌（key），
   在已排好的牌裡<strong>從右往左</strong>找位置插進去。
   下面的動畫直接對照 pseudocode 行號——按「單步」時，先猜下一步陣列會變成什麼樣。</p>
 
-  <div class="viz-layout">
+  <div class="viz-layout foundations-animation-layout">
     <div class="viz-panel">
       <div class="bq-row" id="insArr"></div>
       <div class="status-banner" id="insStatus"><span class="status-icon">▸</span><span class="status-text">按「單步」或「播放」開始。範例即 CLRS 圖 2.2：⟨5, 2, 4, 6, 1, 3⟩。</span></div>
       <div class="controls-bar">
         <button class="btn btn-play" onclick="insPlayer.play()">▶ 播放</button>
-        <button class="btn btn-step" onclick="insPlayer.step()">⏭ 單步</button>
+        <button class="btn btn-step" onclick="insPlayer.step()">單步</button>
         <button class="btn btn-reset" onclick="insPlayer.reset()">↺ 重來</button>
         <div class="slider-row" style="flex:1;margin:0;">
           <span class="slider-label">速度</span>
@@ -644,62 +564,103 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
       </div>
     </div>
     <div class="side-panel">
-      <div class="clrs-code" id="insCode">
-        <div class="cc-title"><span class="fn">INSERTION-SORT</span>(A, n)</div>
-        <span class="line" data-l="1"><span class="ln">1</span><span class="kw">for</span> i = 2 <span class="kw">to</span> n</span>
-        <span class="line" data-l="2"><span class="ln">2</span>    key = A[i]</span>
-        <span class="line" data-l="3"><span class="ln">3</span>    <span class="com">// 將 A[i] 插入已排序的 A[1:i−1]</span></span>
-        <span class="line" data-l="4"><span class="ln">4</span>    j = i − 1</span>
-        <span class="line" data-l="5"><span class="ln">5</span>    <span class="kw">while</span> j &gt; 0 <span class="kw">and</span> A[j] &gt; key</span>
-        <span class="line" data-l="6"><span class="ln">6</span>        A[j+1] = A[j]</span>
-        <span class="line" data-l="7"><span class="ln">7</span>        j = j − 1</span>
-        <span class="line" data-l="8"><span class="ln">8</span>    A[j+1] = key</span>
-      </div>
-      <div class="info-card">
+      <div class="clrs-code pseudo-code foundations-animation-code" id="insCode" style="background:#fffdf7;color:var(--ink);">
+<div class="cc-title" style="font-variant:small-caps">INSERTION-SORT(A, n)</div>
+<span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 2 to n</span></span>
+<span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:4ch;">    key = A[i]</span></span>
+<span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    // Insert A[i] into the sorted subarray A[1 : i - 1].</span></span>
+<span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    j = i - 1</span></span>
+<span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    while j &gt; 0 and A[j] &gt; key</span></span>
+<span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        A[j + 1] = A[j]</span></span>
+<span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        j = j - 1</span></span>
+<span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[j + 1] = key</span></span></div>
+<div class="info-card">
         <div class="ic-title">目前狀態</div>
         <div class="ic-row"><span class="ic-label">i（外圈）</span><span class="ic-value" id="insI">—</span></div>
         <div class="ic-row"><span class="ic-label">key</span><span class="ic-value highlight" id="insKey">—</span></div>
-        <div class="ic-row"><span class="ic-label">已排序前綴</span><span class="ic-value" id="insSorted">—</span></div>
+        <div class="ic-row"><span class="ic-label">本輪處理範圍</span><span class="ic-value" id="insSorted">—</span></div>
       </div>
     </div>
   </div>
   <p style="font-size:.9rem;color:var(--muted);">▲ 深藍＝未處理；綠＝已排序前綴；橘＝正在右移比較的元素；紅框＝key 落點。</p>
 
-  <h3>三版對照：pseudocode（1-based）vs C++／Python（0-based）</h3>
-  <div class="code-tabs" id="ctIns">
-    <div class="ct-bar">
-      <button class="ct-btn ct-pseudo active" onclick="tabShow('ctIns','pseudo',this)">Pseudocode</button>
-      <button class="ct-btn" onclick="tabShow('ctIns','cpp',this)">C++</button>
-      <button class="ct-btn" onclick="tabShow('ctIns','py',this)">Python</button>
-    </div>
-    <div class="ct-panel active" data-lang="pseudo">
-      <div class="clrs-code">
-        <div class="cc-title"><span class="fn">INSERTION-SORT</span>(A, n)</div>
-        <span class="line"><span class="ln">1</span><span class="kw">for</span> i = 2 <span class="kw">to</span> n</span>
-        <span class="line"><span class="ln">2</span>    key = A[i]</span>
-        <span class="line"><span class="ln">3</span>    <span class="com">// Insert A[i] into the sorted subarray A[1:i−1].</span></span>
-        <span class="line"><span class="ln">4</span>    j = i − 1</span>
-        <span class="line"><span class="ln">5</span>    <span class="kw">while</span> j &gt; 0 <span class="kw">and</span> A[j] &gt; key</span>
-        <span class="line"><span class="ln">6</span>        A[j+1] = A[j]</span>
-        <span class="line"><span class="ln">7</span>        j = j − 1</span>
-        <span class="line"><span class="ln">8</span>    A[j+1] = key</span>
-      </div>
-      <div class="ct-note">課本索引 1-based：A[1:n]。第 5 行的兩個條件順序不能換——先檢查 j &gt; 0 才能安全讀 A[j]（short-circuit）。</div>
-    </div>
-    <div class="ct-panel" data-lang="cpp">
-      <div class="pseudo-code"><span class="line"><span class="kw">void</span> <span class="fn">insertionSort</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; A) {</span><span class="line">    <span class="kw">for</span> (std::size_t i = <span class="num">1</span>; i &lt; A.size(); ++i) {</span><span class="line">        <span class="kw">int</span> key = A[i];</span><span class="line">        <span class="com">// 將 key 插入已排序的 A[0..i-1]：把比 key 大的元素右移</span></span><span class="line">        <span class="kw">int</span> j = <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(i) - <span class="num">1</span>;</span><span class="line">        <span class="kw">while</span> (j &gt;= <span class="num">0</span> &amp;&amp; A[j] &gt; key) {</span><span class="line">            A[j + <span class="num">1</span>] = A[j];</span><span class="line">            --j;</span><span class="line">        }</span><span class="line">        A[j + <span class="num">1</span>] = key;</span><span class="line">    }</span><span class="line">}</span></span></div>
-      <div class="expected-out"><span class="eo-tag">執行輸出（輸入 {5, 2, 4, 6, 1, 3}）</span><pre>1 2 3 4 5 6</pre></div>
-      <div class="ct-note">0-based 改寫：外圈從 i = 1 起跑、while 條件變 j ≥ 0。j 用 int 而非 size_t，才能安全地減到 −1。</div>
-    </div>
-    <div class="ct-panel" data-lang="py">
-      <div class="pseudo-code"><span class="line"><span class="kw">def</span> <span class="fn">insertion_sort</span>(A, n):</span><span class="line">    <span class="com"># Traverse the list or array from index 1 to n-1.</span></span><span class="line">    <span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, n):</span><span class="line">        key = A[i]</span><span class="line">        <span class="com"># Insert A[i] into the sorted subarray A[0:i].</span></span><span class="line">        j = i - <span class="num">1</span></span><span class="line">        <span class="kw">while</span> j &gt;= <span class="num">0</span> <span class="kw">and</span> A[j] &gt; key:</span><span class="line">            A[j + <span class="num">1</span>] = A[j]</span><span class="line">            j -= <span class="num">1</span></span><span class="line">        A[j + <span class="num">1</span>] = key</span></div>
-      <div class="expected-out"><span class="eo-tag">執行輸出（輸入 [5, 2, 4, 6, 1, 3]）</span><pre>[1, 2, 3, 4, 5, 6]</pre></div>
-      <div class="ct-note">取自 CLRS 4e 官方 Python 實作（Linda Xiao &amp; Tom Cormen，MIT License），註解保留原文。</div>
-    </div>
-  </div>
-
+  <h3>三種程式表示法與索引轉換</h3>
+  <div class="code-tabs" id="ctIns"><div class="ct-bar">
+ <button class="ct-btn ct-pseudo" onclick="tabShow('ctIns','pseudo',this)">Pseudocode</button>
+ <button class="ct-btn active" onclick="tabShow('ctIns','py',this)">Python</button>
+ <button class="ct-btn" onclick="tabShow('ctIns','cpp',this)">C++</button></div>
+ <div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code" style="background:#fffdf7;color:var(--ink);">
+<div class="cc-title" style="font-variant:small-caps">INSERTION-SORT(A, n)</div>
+<span class="line" data-l="1"><span class="ln">1</span>for i = 2 to n</span>
+<span class="line" data-l="2"><span class="ln">2</span>    key = A[i]</span>
+<span class="line" data-l="3"><span class="ln">3</span>    // Insert A[i] into the sorted subarray A[1 : i - 1].</span>
+<span class="line" data-l="4"><span class="ln">4</span>    j = i - 1</span>
+<span class="line" data-l="5"><span class="ln">5</span>    while j &gt; 0 and A[j] &gt; key</span>
+<span class="line" data-l="6"><span class="ln">6</span>        A[j + 1] = A[j]</span>
+<span class="line" data-l="7"><span class="ln">7</span>        j = j - 1</span>
+<span class="line" data-l="8"><span class="ln">8</span>    A[j + 1] = key</span></div></div>
+ <div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">insertion_sort</span>(A):</span>
+<span class="line">    <span class="str">"""Sort list A in place (CLRS INSERTION-SORT, 0-indexed)."""</span></span>
+<span class="line">    n = <span class="fn">len</span>(A)</span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, n):                <span class="com"># CLRS: for i = 2 to n</span></span>
+<span class="line">        key = A[i]</span>
+<span class="line">        <span class="com"># Insert A[i] into the sorted sublist A[0:i].</span></span>
+<span class="line">        j = i - <span class="num">1</span></span>
+<span class="line">        <span class="kw">while</span> j &gt;= <span class="num">0</span> and A[j] &gt; key:     <span class="com"># CLRS: j &gt; 0</span></span>
+<span class="line">            A[j + <span class="num">1</span>] = A[j]</span>
+<span class="line">            j = j - <span class="num">1</span></span>
+<span class="line">        A[j + <span class="num">1</span>] = key</span>
+<span class="line"> </span>
+<span class="line">A = [<span class="num">31</span>, <span class="num">41</span>, <span class="num">59</span>, <span class="num">26</span>, <span class="num">41</span>, <span class="num">58</span>]</span>
+<span class="line">insertion_sort(A)</span>
+<span class="line"><span class="fn">print</span>(A)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">insertion_sort_bug</span>(A):</span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(A)):</span>
+<span class="line">        key = A[i]</span>
+<span class="line">        j = i - <span class="num">1</span></span>
+<span class="line">        <span class="kw">while</span> j &gt; <span class="num">0</span> and A[j] &gt; key:      <span class="com"># copied from CLRS</span></span>
+<span class="line">            A[j + <span class="num">1</span>] = A[j]</span>
+<span class="line">            j = j - <span class="num">1</span></span>
+<span class="line">        A[j + <span class="num">1</span>] = key</span>
+<span class="line"> </span>
+<span class="line">A = [<span class="num">5</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">6</span>, <span class="num">1</span>, <span class="num">3</span>]</span>
+<span class="line">insertion_sort_bug(A)</span>
+<span class="line"><span class="fn">print</span>(A)                                 <span class="com"># no error, wrong answer</span></span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/insertion_sort.py）</span><pre>[26, 31, 41, 41, 58, 59]
+[5, 1, 2, 3, 4, 6]</pre></div>
+</div>
+ <div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// insertion_sort.cpp — CLRS 4e §2.1（索引改為 0-based）</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">void</span> <span class="fn">insertionSort</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; A) {</span>
+<span class="line">    <span class="kw">for</span> (std::<span class="kw">size_t</span> i = <span class="num">1</span>; i &lt; A.size(); ++i) {</span>
+<span class="line">        <span class="kw">int</span> key = A[i];</span>
+<span class="line">        <span class="com">// 將 key 插入已排序的 A[0..i-1]：把比 key 大的元素右移</span></span>
+<span class="line">        <span class="kw">int</span> j = <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(i) - <span class="num">1</span>;</span>
+<span class="line">        <span class="kw">while</span> (j &gt;= <span class="num">0</span> &amp;&amp; A[j] &gt; key) {</span>
+<span class="line">            A[j + <span class="num">1</span>] = A[j];</span>
+<span class="line">            --j;</span>
+<span class="line">        }</span>
+<span class="line">        A[j + <span class="num">1</span>] = key;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; A = {<span class="num">31</span>, <span class="num">41</span>, <span class="num">59</span>, <span class="num">26</span>, <span class="num">41</span>, <span class="num">58</span>};</span>
+<span class="line">    insertionSort(A);</span>
+<span class="line">    <span class="kw">for</span> (std::<span class="kw">size_t</span> i = <span class="num">0</span>; i &lt; A.size(); ++i)</span>
+<span class="line">        std::cout &lt;&lt; (i ? <span class="str">"</span><span class="str"> </span><span class="str">"</span> : <span class="str">"</span><span class="str">"</span>) &lt;&lt; A[i];</span>
+<span class="line">    std::cout &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/insertion_sort.cpp）</span><pre>26 31 41 41 58 59</pre></div>
+</div></div>
   <div class="quiz-box">
-    <div class="quiz-label">QUIZ P02 · 手跑追蹤</div>
+    <div class="quiz-label">自我檢測 · 手跑追蹤</div>
     <p>對 ⟨5, 2, 4, 6, 1, 3⟩ 執行 insertion sort，外圈 <strong>i = 3（1-based，key = 4）</strong>那一輪結束後，陣列是？</p>
     <div class="quiz-options" id="q02Options">
       <div class="quiz-opt" data-correct="true" data-fb="i=2 那輪把 2 插到最前 → ⟨2,5,4,6,1,3⟩；i=3 取 key=4，5 右移一格、遇到 2 停下，4 插入 → ⟨2,4,5,6,1,3⟩。" onclick="quizCheck('q02', this)"><span class="opt-letter">(A)</span> ⟨2, 4, 5, 6, 1, 3⟩</div>
@@ -708,11 +669,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
     <div class="quiz-feedback" id="q02Feedback"></div>
   </div>
-</section>
-
-<section id="invariant">
-  <div class="section-number">P03 · LOOP INVARIANT</div>
-  <h2>loop invariant：用「數學歸納法」證迴圈是對的 <span class="sec-badge">§2.1</span></h2>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>CLRS（1-index）</th><th>Python（0-index）</th></tr></thead><tbody><tr><td>INSERTION-SORT(A, n)</td><td>def insertion_sort(A)，n = len(A)</td></tr><tr><td>for i = 2 to n</td><td>for i in range(1, n)</td></tr><tr><td>while j > 0 and A[j] > key</td><td>while j >= 0 and A[j] > key</td></tr><tr><td>A[1 : i − 1]</td><td>A[0:i]</td></tr><tr><td>A[j + 1] = key</td><td>A[j + 1] = key</td></tr></tbody></table></div><p>CLRS 索引 k 對應 Python 的 k−1。若照抄 <code>j &gt; 0</code>，就永遠不會比較 A[0]。上方 Python 反例輸入 [5, 2, 4, 6, 1, 3]，實際輸出 [5, 1, 2, 3, 4, 6]，程式正常結束卻排序錯誤。</p><h3>迴圈不變量與正確性</h3>
   <p>怎麼<em>證明</em> insertion sort 一定對？CLRS 的答案是<strong>迴圈不變量（loop invariant）</strong>：
   一句在迴圈每一輪開始前都成立的敘述。對 insertion sort：</p>
   <div class="info-box green">
@@ -725,16 +682,16 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     <div>
       <div class="thm-box">
         <div class="thm-label">① INITIALIZATION（初始化）</div>
-        第一輪開始前（i = 2）：A[1:1] 只有一個元素，單一元素天然有序 ✓。<em>對應歸納法的 base case。</em>
+        第一輪開始前（i = 2）：A[1:1] 只有一個元素，單一元素天然有序 ✓，且保留原本元素。<em>對應歸納法的 基本情況。</em>
       </div>
       <div class="thm-box">
         <div class="thm-label">② MAINTENANCE（維持）</div>
-        假設第 i 輪開始前 invariant 成立。這一輪把 A[i] 右邊比它大的元素逐一右移、插入 key，
-        結束時 A[1:i] 排好、且元素集合不變 → 下一輪開始前 invariant 仍成立 ✓。<em>對應歸納步驟。</em>
+        假設第 i 輪開始前 invariant 成立。這一輪把 A[i] 左邊比它大的元素逐一右移、插入 key，
+        結束時 A[1:i] 排好、且元素及其出現次數不變 → 下一輪開始前 invariant 仍成立 ✓。<em>對應歸納步驟。</em>
       </div>
       <div class="thm-box">
         <div class="thm-label">③ TERMINATION（終止）</div>
-        迴圈結束時 i = n + 1。把 i = n + 1 代入 invariant：<strong>A[1:n] 已排序、且是原元素的重排</strong>——這正是排序問題要的輸出，證畢。
+        i 從 2 起，每輪增加 1，因此有限步後迴圈結束，i = n + 1。把 i = n + 1 代入 invariant：<strong>A[1:n] 已排序、且是原元素的重排</strong>——這正是排序問題要的輸出，證畢。
         <em>歸納法沒有這段；迴圈會停，所以最後一定要「收割」invariant。</em>
       </div>
     </div>
@@ -751,7 +708,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
   </div>
 
   <div class="quiz-box">
-    <div class="quiz-label">QUIZ P03 · 三段式</div>
+    <div class="quiz-label">自我檢測 · 三段式</div>
     <p>為什麼 invariant 必須包含「A[1:i−1] 的元素就是原本 A[1:i−1] 那些元素（的重排）」這句話？</p>
     <div class="quiz-options" id="q03Options">
       <div class="quiz-opt" data-correct="false" data-fb="初始化不受影響——單一元素怎樣都成立。問題出在 termination 收割不到想要的結論。" onclick="quizCheck('q03', this)"><span class="opt-letter">(A)</span> 否則初始化那段會失敗</div>
@@ -760,32 +717,88 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
     <div class="quiz-feedback" id="q03Feedback"></div>
   </div>
+<p>空陣列亦不需任何排序操作，直接結束。</p><h3>用斷言檢查不變量 <span class="sec-badge supp">講義補充</span></h3><p>每輪前檢查原前綴的排序結果，最後檢查整個陣列。這是測試用程式，斷言及原始資料副本會增加成本。</p><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">insertion_sort_checked</span>(A):</span>
+<span class="line">    <span class="str">"""Insertion sort that asserts the loop invariant before every iteration."""</span></span>
+<span class="line">    original = A[:]</span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(A)):</span>
+<span class="line">        <span class="com"># invariant: A[0:i] holds the elements originally in A[0:i], sorted</span></span>
+<span class="line">        <span class="kw">assert</span> A[:i] == <span class="fn">sorted</span>(original[:i])</span>
+<span class="line">        key = A[i]</span>
+<span class="line">        j = i - <span class="num">1</span></span>
+<span class="line">        <span class="kw">while</span> j &gt;= <span class="num">0</span> and A[j] &gt; key:</span>
+<span class="line">            A[j + <span class="num">1</span>] = A[j]</span>
+<span class="line">            j -= <span class="num">1</span></span>
+<span class="line">        A[j + <span class="num">1</span>] = key</span>
+<span class="line">    <span class="kw">assert</span> A == <span class="fn">sorted</span>(original)         <span class="com"># termination: i = n</span></span>
+<span class="line"> </span>
+<span class="line">insertion_sort_checked([<span class="num">5</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">6</span>, <span class="num">1</span>, <span class="num">3</span>])</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">invariant held at every iteration</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/insertion_sort_checked.py）</span><pre>invariant held at every iteration</pre></div>
 </section>
+<section id="analysis"><h2>分析演算法 <span class="sec-badge">§CLRS 2.2</span></h2>
+  <p>說「這個演算法比較快」之前，得先講好用什麼機器量。CLRS 採用
+  <strong>RAM（random-access machine）模型</strong>：一台單處理器的抽象機器，指令一條接一條執行（不平行）。</p>
+  <div class="viz-layout">
+    <div>
+      <p>RAM 模型的三條家規：</p>
+      <p>① <strong>基本指令花常數時間</strong>：算術（＋−×÷、取餘、floor/ceiling）、資料搬移（load/store/copy）、控制（分支、副程式呼叫、return），每條都是 O(1)。<br>
+      ② <strong>整數字組寬度有限</strong>：存 n 個東西時索引用 c·lg n 位元的字組表示（c ≥ 1 常數）——不能把整個大陣列塞進一個字組裡作弊。<br>
+      ③ <strong>沒有的東西就是沒有</strong>：沒有向量指令、沒有快取階層假設、沒有「一次排序一整列」的魔法指令。</p>
+      <p>在這個模型下，<strong>執行時間 = 執行的基本指令條數</strong>。
+      實際執行秒數會隨機器不同，
+      但可在同一模型下比較成長速率——我們數的是指令條數對輸入大小 n 的函數。</p>
+    </div>
+    <div class="side-panel">
+      <div class="info-card">
+        <div class="ic-title">O(1) 一條指令 <span class="ic-badge">RAM</span></div>
+        <div class="ic-row"><span class="ic-label">x + y、x % y、⌊x/y⌋</span><span class="ic-value">✓</span></div>
+        <div class="ic-row"><span class="ic-label">A[i] 讀寫、變數複製</span><span class="ic-value">✓</span></div>
+        <div class="ic-row"><span class="ic-label">if、函式呼叫、return</span><span class="ic-value">✓</span></div>
+        <div class="ic-row"><span class="ic-label">2ᵏ 乘除（位移，k ≤ 字組寬）</span><span class="ic-value">✓</span></div>
+        <div class="ic-row"><span class="ic-label">「排序整個 A」</span><span class="ic-value highlight">✗ 一般比較排序副程式</span></div>
+        <div class="ic-row"><span class="ic-label">「掃出 min(A)」</span><span class="ic-value highlight">✗ Θ(n) 副程式</span></div>
+        <div class="ic-row"><span class="ic-label">xʸ（任意大指數）</span><span class="ic-value highlight">✗ 要小心</span></div>
+      </div>
+      <div class="info-card">
+        <div class="ic-title">為什麼要抽象模型</div>
+        <div style="font-size:.85rem;line-height:1.7;">同一支程式在筆電和伺服器上秒數差 10 倍，但「n 加倍、時間變四倍」這件事在哪台機器都成立。模型讓分析<strong>與機器脫鉤</strong>。</div>
+      </div>
+    </div>
+  </div>
 
-<section id="analysis">
-  <div class="section-number">P04 · 執行時間</div>
-  <h2>逐行計費：從 Σ 到 Θ(n²) <span class="sec-badge">§2.2</span></h2>
+  <div class="quiz-box">
+    <div class="quiz-label">自我檢測 · RAM 模型</div>
+    <p>下列哪個操作<strong>不能</strong>當成 RAM 模型的一條常數時間指令？</p>
+    <div class="quiz-options" id="q01Options">
+      <div class="quiz-opt" data-correct="false" data-fb="陣列隨機存取正是 RAM（random access）名稱的由來，O(1)。" onclick="quizCheck('q01', this)"><span class="opt-letter">(A)</span> 讀取 A[i]</div>
+      <div class="quiz-opt" data-correct="false" data-fb="整數乘法是基本算術指令，O(1)。" onclick="quizCheck('q01', this)"><span class="opt-letter">(B)</span> 計算 x × y</div>
+      <div class="quiz-opt" data-correct="true" data-fb="正確。「找出整個陣列的最小值」需要看過 n 個元素，是一個 Θ(n) 的副程式，不是單一指令——把它當 O(1) 就是在模型裡作弊。" onclick="quizCheck('q01', this)"><span class="opt-letter">(C)</span> 取得整個陣列的最小值</div>
+    </div>
+    <div class="quiz-feedback" id="q01Feedback"></div>
+  </div>
+
   <p>RAM 模型下，把每行 pseudocode 的「單次成本 × 執行次數」加總就是總時間 T(n)。
   insertion sort 的關鍵在第 5–7 行 while 迴圈：令 tᵢ 為外圈第 i 輪 while 條件被測試的次數，則</p>
-  <div class="info-box">
+  <div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>行號</th><th>單次成本</th><th>執行次數</th></tr></thead><tbody><tr><td>1</td><td>c₁</td><td>n</td></tr><tr><td>2</td><td>c₂</td><td>n−1</td></tr><tr><td>3</td><td>0</td><td>n−1</td></tr><tr><td>4</td><td>c₄</td><td>n−1</td></tr><tr><td>5</td><td>c₅</td><td>Σᵢ₌₂ⁿ tᵢ</td></tr><tr><td>6</td><td>c₆</td><td>Σᵢ₌₂ⁿ (tᵢ−1)</td></tr><tr><td>7</td><td>c₇</td><td>Σᵢ₌₂ⁿ (tᵢ−1)</td></tr><tr><td>8</td><td>c₈</td><td>n−1</td></tr></tbody></table></div><div class="info-box">
     <span class="info-label">T(n) 的形狀</span>
     T(n) = c₁n + c₂(n−1) + c₄(n−1) + c₅ Σᵢ₌₂ⁿ tᵢ + c₆ Σᵢ₌₂ⁿ (tᵢ−1) + c₇ Σᵢ₌₂ⁿ (tᵢ−1) + c₈(n−1)
-    <br>一切取決於 <strong>Σ tᵢ</strong>——也就是「總共右移了幾次」。
+    <br>一切取決於 <strong>Σ tᵢ</strong>——減去 n−1 就是總右移次數。
   </div>
   <div class="viz-layout">
     <div>
-      <p><strong>最好情況（best case）</strong>：輸入已排序。每輪 while 第一次測試就失敗（tᵢ = 1），
+      <p><strong>最佳情況（best case）</strong>：輸入已排序。每輪 while 第一次測試就失敗（tᵢ = 1），
       T(n) = an + b 是 <strong>n 的線性函數 Θ(n)</strong>。</p>
-      <p><strong>最壞情況（worst case）</strong>：輸入嚴格遞減。每個 key 都要一路移到最前面（tᵢ = i），
+      <p><strong>最差情況（worst case）</strong>：輸入嚴格遞減。每個 key 都要一路移到最前面（tᵢ = i），
       Σᵢ₌₂ⁿ i = n(n+1)/2 − 1，T(n) = an² + bn + c 是 <strong>n 的二次函數 Θ(n²)</strong>。</p>
-      <p>這門課預設報告<strong>最壞情況</strong>：① 它是對任何輸入的保證上限；② 對很多演算法而言最壞情況並不罕見；③「平均情況」需要假設輸入分布（Ch 5 的機率分析），而且 insertion sort 的平均仍是 Θ(n²)——平均每個 key 要移過一半的前綴。</p>
+      <p>這門課預設報告<strong>最差情況</strong>：① 它是對任何輸入的保證上限；② 對很多演算法而言最差情況並不罕見；③「平均情況」需要假設輸入分布（Ch 5 的機率分析），而且 insertion sort 的平均仍是 Θ(n²)——平均每個 key 要移過一半的前綴。</p>
       <div style="overflow-x:auto;">
       <table class="cmp-table" style="width:100%;font-size:.85rem;">
         <thead><tr><th>情況</th><th>輸入長相</th><th>tᵢ（while 測試次數）</th><th>Σᵢ₌₂ⁿ tᵢ</th><th>T(n)</th></tr></thead>
         <tbody>
-          <tr><td>最好</td><td>已排序</td><td>每輪 1</td><td>n − 1</td><td class="best">an + b = Θ(n)</td></tr>
+          <tr><td>最佳</td><td>已排序</td><td>每輪 1</td><td>n − 1</td><td class="best">an + b = Θ(n)</td></tr>
           <tr><td>平均</td><td>隨機排列</td><td>約 i/2</td><td>≈ n²/4</td><td>Θ(n²)</td></tr>
-          <tr><td>最壞</td><td>嚴格遞減</td><td>每輪 i</td><td>n(n+1)/2 − 1</td><td class="worst">an² + bn + c = Θ(n²)</td></tr>
+          <tr><td>最差</td><td>嚴格遞減</td><td>每輪 i</td><td>n(n+1)/2 − 1</td><td class="worst">an² + bn + c = Θ(n²)</td></tr>
         </tbody>
       </table>
       </div>
@@ -793,7 +806,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
     <div class="side-panel">
       <div class="info-card">
-        <div class="ic-title">右移次數實驗 <span class="ic-badge">n = 30</span></div>
+        <div class="ic-title">右移次數實驗 <span class="sec-badge supp">講義補充</span> <span class="ic-badge">n = 30</span></div>
         <div class="controls-bar" style="border:none;margin:0;padding:0 0 .5rem;">
           <button class="btn btn-step" onclick="shiftExp('sorted')">已排序</button>
           <button class="btn btn-step" onclick="shiftExp('reversed')">嚴格遞減</button>
@@ -809,90 +822,130 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
   </div>
 
   <div class="quiz-box">
-    <div class="quiz-label">QUIZ P04 · 情況分析</div>
+    <div class="quiz-label">自我檢測 · 情況分析</div>
     <p>輸入是「幾乎排好、只有常數 k 個元素放錯位置（每個錯位距離 ≤ d，k、d 都是常數）」。insertion sort 跑多快？</p>
     <div class="quiz-options" id="q04Options">
-      <div class="quiz-opt" data-correct="true" data-fb="每個元素右移距離有常數上限，Σtᵢ ≤ n + k·d = O(n)。這就是「insertion sort 對幾乎排序的輸入是實戰利器」的原因，STL 的 introsort 小區間也用它收尾。" onclick="quizCheck('q04', this)"><span class="opt-letter">(A)</span> Θ(n)</div>
-      <div class="quiz-opt" data-correct="false" data-fb="Θ(n²) 需要 Σtᵢ 是二次級——錯位元素數量與距離都是常數時，總右移只有線性。" onclick="quizCheck('q04', this)"><span class="opt-letter">(B)</span> Θ(n²)</div>
+      <div class="quiz-opt" data-correct="true" data-fb="總右移次數至多 k·d（常數），因此 n−1 ≤ Σtᵢ ≤ n−1 + k·d，執行時間為 Θ(n)。" onclick="quizCheck('q04', this)"><span class="opt-letter">(A)</span> Θ(n)</div>
+      <div class="quiz-opt" data-correct="false" data-fb="Θ(n²) 需要 Σtᵢ 是二次級。錯位元素數量與距離都是常數時，總右移至多 k·d（常數），因此 Σtᵢ 至多 n−1 + k·d，為線性。" onclick="quizCheck('q04', this)"><span class="opt-letter">(B)</span> Θ(n²)</div>
       <div class="quiz-opt" data-correct="false" data-fb="insertion sort 沒有任何 lg n 的機制（沒有折半、沒有樹）——它只會逐格右移。" onclick="quizCheck('q04', this)"><span class="opt-letter">(C)</span> Θ(n lg n)</div>
     </div>
     <div class="quiz-feedback" id="q04Feedback"></div>
   </div>
-</section>
-
-<section id="mergesort">
-  <div class="section-number">P05 · MERGE SORT</div>
-  <h2>merge sort：第一次正式見到 divide-and-conquer <span class="sec-badge">§2.3</span></h2>
+<h3>RAM 模型套到 Python</h3><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>操作（串列長度 n）</th><th>成本</th></tr></thead><tbody><tr><td>A[i]、A[i] = x、len(A)</td><td>Θ(1)</td></tr><tr><td>A.append(x)</td><td>均攤 Θ(1)</td></tr><tr><td>A.insert(0, x)、A.pop(0)</td><td>Θ(n)</td></tr><tr><td>x in A、A.index(x)</td><td>最差 Θ(n)</td></tr><tr><td>A[i:j]</td><td>Θ(j−i)，切片會複製</td></tr></tbody></table></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>對長度 n 的 Python 串列執行 A.insert(0, x)，成本為何？</p><div class="quiz-options" id="qRAMpyOptions"><div class="quiz-opt" data-correct="false" data-fb="要將原有 n 個元素往後移。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(A)</span> Θ(1)</div><div class="quiz-opt" data-correct="true" data-fb="必須移動原有 n 個元素。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(B)</span> Θ(n)</div><div class="quiz-opt" data-correct="false" data-fb="單次插入只有線性搬移。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(C)</span> Θ(n²)</div></div><div class="quiz-feedback" id="qRAMpyFeedback"></div></div></section>
+<section id="mergesort"><h2>設計演算法：合併排序 <span class="sec-badge">§CLRS 2.3</span></h2>
   <p>漸增法之外的另一條路：<strong>分治法（divide-and-conquer）</strong>。
   遞迴結構固定三步——<strong>Divide</strong> 把問題切成子問題、<strong>Conquer</strong> 遞迴解子問題、
   <strong>Combine</strong> 把子解合併成原問題的解。merge sort 把陣列對半切到只剩單元素（天然有序），
   再用 MERGE 逐層「兩疊已排序的牌合併成一疊」。</p>
 
-  <div class="code-tabs" id="ctMs">
-    <div class="ct-bar">
-      <button class="ct-btn ct-pseudo active" onclick="tabShow('ctMs','pseudo',this)">Pseudocode</button>
-      <button class="ct-btn" onclick="tabShow('ctMs','cpp',this)">C++</button>
-      <button class="ct-btn" onclick="tabShow('ctMs','py',this)">Python</button>
-    </div>
-    <div class="ct-panel active" data-lang="pseudo">
-      <div class="clrs-code">
-        <div class="cc-title"><span class="fn">MERGE-SORT</span>(A, p, r)</div>
-        <span class="line"><span class="ln">1</span><span class="kw">if</span> p ≥ r　　<span class="com">// 0 或 1 個元素？</span></span>
-        <span class="line"><span class="ln">2</span>    <span class="kw">return</span></span>
-        <span class="line"><span class="ln">3</span>q = ⌊(p + r)／2⌋　　<span class="com">// 中點</span></span>
-        <span class="line"><span class="ln">4</span><span class="fn">MERGE-SORT</span>(A, p, q)</span>
-        <span class="line"><span class="ln">5</span><span class="fn">MERGE-SORT</span>(A, q + 1, r)</span>
-        <span class="line"><span class="ln">6</span><span class="fn">MERGE</span>(A, p, q, r)　　<span class="com">// 合併 A[p:q] 與 A[q+1:r]</span></span>
-      </div>
-      <div class="ct-note">閉區間 [p, r]。真正做事的 MERGE 是本章最需要逐行吃透的程序——完整 pseudocode、逐步 trace、
-      不變量證明與互動動畫都在下一節 <a href="#merge">P06 · MERGE 程序解剖</a>。</div>
-    </div>
-    <div class="ct-panel" data-lang="cpp">
-      <div class="pseudo-code"><span class="line"><span class="kw">void</span> <span class="fn">merge</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; A, <span class="kw">int</span> p, <span class="kw">int</span> q, <span class="kw">int</span> r) {</span><span class="line">    std::vector&lt;<span class="kw">int</span>&gt; L(A.begin() + p, A.begin() + q + <span class="num">1</span>);   <span class="com">// A[p..q]</span></span><span class="line">    std::vector&lt;<span class="kw">int</span>&gt; R(A.begin() + q + <span class="num">1</span>, A.begin() + r + <span class="num">1</span>); <span class="com">// A[q+1..r]</span></span><span class="line">    std::size_t i = <span class="num">0</span>, j = <span class="num">0</span>;</span><span class="line">    <span class="kw">int</span> k = p;</span><span class="line">    <span class="kw">while</span> (i &lt; L.size() &amp;&amp; j &lt; R.size())</span><span class="line">        A[k++] = (L[i] &lt;= R[j]) ? L[i++] : R[j++];   <span class="com">// 取兩疊頂端較小者</span></span><span class="line">    <span class="kw">while</span> (i &lt; L.size()) A[k++] = L[i++];</span><span class="line">    <span class="kw">while</span> (j &lt; R.size()) A[k++] = R[j++];</span><span class="line">}</span><span class="line"></span><span class="line"><span class="kw">void</span> <span class="fn">mergeSort</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; A, <span class="kw">int</span> p, <span class="kw">int</span> r) {</span><span class="line">    <span class="kw">if</span> (p &gt;= r) <span class="kw">return</span>;                 <span class="com">// 0 或 1 個元素：已排序</span></span><span class="line">    <span class="kw">int</span> q = (p + r) / <span class="num">2</span>;</span><span class="line">    <span class="fn">mergeSort</span>(A, p, q);                 <span class="com">// Divide + Conquer 左半</span></span><span class="line">    <span class="fn">mergeSort</span>(A, q + <span class="num">1</span>, r);             <span class="com">// Conquer 右半</span></span><span class="line">    <span class="fn">merge</span>(A, p, q, r);                  <span class="com">// Combine</span></span><span class="line">}</span></div>
-      <div class="expected-out"><span class="eo-tag">執行輸出（輸入 {12, 3, 7, 9, 14, 6, 11, 2}）</span><pre>2 3 6 7 9 11 12 14</pre></div>
-    </div>
-    <div class="ct-panel" data-lang="py">
-      <div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># 改寫自官方 Chapter 2/merge_sort.py（MIT License）：0-based、閉區間 [p, r]</span></span>
-<span class="line"><span class="kw">def</span> <span class="fn">merge</span>(A, p, q, r):</span>
-<span class="line">    nL = q - p + <span class="num">1</span>                          <span class="com"># A[p..q] 的長度</span></span>
-<span class="line">    nR = r - q                              <span class="com"># A[q+1..r] 的長度</span></span>
-<span class="line">    L = [A[p + i] <span class="kw">for</span> i in <span class="fn">range</span>(nL)]       <span class="com"># 複製左半</span></span>
-<span class="line">    R = [A[q + <span class="num">1</span> + j] <span class="kw">for</span> j in <span class="fn">range</span>(nR)]   <span class="com"># 複製右半</span></span>
-<span class="line">    i = j = <span class="num">0</span></span>
-<span class="line">    k = p</span>
-<span class="line">    <span class="kw">while</span> i &lt; nL and j &lt; nR:                <span class="com"># 兩疊都還有牌：取頂端較小者</span></span>
-<span class="line">        <span class="kw">if</span> L[i] &lt;= R[j]:                    <span class="com"># 「≤」平手取左 → 穩定排序</span></span>
-<span class="line">            A[k] = L[i]</span>
-<span class="line">            i += <span class="num">1</span></span>
+  <div class="code-tabs" id="ctMs"><div class="ct-bar">
+ <button class="ct-btn ct-pseudo" onclick="tabShow('ctMs','pseudo',this)">Pseudocode</button>
+ <button class="ct-btn active" onclick="tabShow('ctMs','py',this)">Python</button>
+ <button class="ct-btn" onclick="tabShow('ctMs','cpp',this)">C++</button></div>
+ <div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code" style="background:#fffdf7;color:var(--ink);">
+<div class="cc-title" style="font-variant:small-caps">MERGE-SORT(A, p, r)</div>
+<span class="line" data-l="1"><span class="ln">1</span>if p ≥ r                        // zero or one element?</span>
+<span class="line" data-l="2"><span class="ln">2</span>    return</span>
+<span class="line" data-l="3"><span class="ln">3</span>q = ⌊(p + r)/2⌋           // midpoint of A[p : r]</span>
+<span class="line" data-l="4"><span class="ln">4</span>MERGE-SORT(A, p, q)              // recursively sort A[p : q]</span>
+<span class="line" data-l="5"><span class="ln">5</span>MERGE-SORT(A, q + 1, r)          // recursively sort A[q + 1 : r]</span>
+<span class="line" data-l="6"><span class="ln">6</span>// Merge A[p : q] and A[q + 1 : r] into A[p : r].</span>
+<span class="line" data-l="7"><span class="ln">7</span>MERGE(A, p, q, r)</span></div><div class="clrs-code pseudo-code" style="background:#fffdf7;color:var(--ink);">
+<div class="cc-title" style="font-variant:small-caps">MERGE(A, p, q, r)</div>
+<span class="line" data-l="1"><span class="ln">1</span>nL = q - p + 1           // length of A[p : q]</span>
+<span class="line" data-l="2"><span class="ln">2</span>nR = r - q               // length of A[q + 1 : r]</span>
+<span class="line" data-l="3"><span class="ln">3</span>let L[0 : nL - 1] and R[0 : nR - 1] be new arrays</span>
+<span class="line" data-l="4"><span class="ln">4</span>for i = 0 to nL - 1      // copy A[p : q] into L[0 : nL - 1]</span>
+<span class="line" data-l="5"><span class="ln">5</span>    L[i] = A[p + i]</span>
+<span class="line" data-l="6"><span class="ln">6</span>for j = 0 to nR - 1      // copy A[q + 1 : r] into R[0 : nR - 1]</span>
+<span class="line" data-l="7"><span class="ln">7</span>    R[j] = A[q + j + 1]</span>
+<span class="line" data-l="8"><span class="ln">8</span>i = 0                    // i indexes the smallest remaining element in L</span>
+<span class="line" data-l="9"><span class="ln">9</span>j = 0                    // j indexes the smallest remaining element in R</span>
+<span class="line" data-l="10"><span class="ln">10</span>k = p                    // k indexes the location in A to fill</span>
+<span class="line" data-l="11"><span class="ln">11</span>// As long as each of the arrays L and R contains an unmerged element,</span>
+<span class="line"><span class="ln"></span>//      copy the smallest unmerged element back into A[p : r].</span>
+<span class="line" data-l="12"><span class="ln">12</span>while i &lt; nL and j &lt; nR</span>
+<span class="line" data-l="13"><span class="ln">13</span>    if L[i] ≤ R[j]</span>
+<span class="line" data-l="14"><span class="ln">14</span>        A[k] = L[i]</span>
+<span class="line" data-l="15"><span class="ln">15</span>        i = i + 1</span>
+<span class="line" data-l="16"><span class="ln">16</span>    else A[k] = R[j]</span>
+<span class="line" data-l="17"><span class="ln">17</span>        j = j + 1</span>
+<span class="line" data-l="18"><span class="ln">18</span>    k = k + 1</span>
+<span class="line" data-l="19"><span class="ln">19</span>// Having gone through one of L and R entirely, copy the</span>
+<span class="line"><span class="ln"></span>//      remainder of the other to the end of A[p : r].</span>
+<span class="line" data-l="20"><span class="ln">20</span>while i &lt; nL</span>
+<span class="line" data-l="21"><span class="ln">21</span>    A[k] = L[i]</span>
+<span class="line" data-l="22"><span class="ln">22</span>    i = i + 1</span>
+<span class="line" data-l="23"><span class="ln">23</span>    k = k + 1</span>
+<span class="line" data-l="24"><span class="ln">24</span>while j &lt; nR</span>
+<span class="line" data-l="25"><span class="ln">25</span>    A[k] = R[j]</span>
+<span class="line" data-l="26"><span class="ln">26</span>    j = j + 1</span>
+<span class="line" data-l="27"><span class="ln">27</span>    k = k + 1</span></div></div>
+ <div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">merge</span>(A, p, q, r):</span>
+<span class="line">    <span class="str">"""Merge sorted A[p..q] and A[q+1..r] (inclusive, 0-indexed)."""</span></span>
+<span class="line">    L, R = A[p:q + <span class="num">1</span>], A[q + <span class="num">1</span>:r + <span class="num">1</span>]    <span class="com"># lines 1-7</span></span>
+<span class="line">    i = j = <span class="num">0</span>                            <span class="com"># lines 8-9</span></span>
+<span class="line">    k = p                                <span class="com"># line 10</span></span>
+<span class="line">    <span class="kw">while</span> i &lt; <span class="fn">len</span>(L) and j &lt; <span class="fn">len</span>(R):     <span class="com"># lines 12-18</span></span>
+<span class="line">        <span class="kw">if</span> L[i] &lt;= R[j]:</span>
+<span class="line">            A[k] = L[i]; i += <span class="num">1</span></span>
 <span class="line">        <span class="kw">else</span>:</span>
-<span class="line">            A[k] = R[j]</span>
-<span class="line">            j += <span class="num">1</span></span>
+<span class="line">            A[k] = R[j]; j += <span class="num">1</span></span>
 <span class="line">        k += <span class="num">1</span></span>
-<span class="line">    <span class="kw">while</span> i &lt; nL:                           <span class="com"># 左疊剩下的依序倒回</span></span>
-<span class="line">        A[k] = L[i]</span>
-<span class="line">        i += <span class="num">1</span></span>
-<span class="line">        k += <span class="num">1</span></span>
-<span class="line">    <span class="kw">while</span> j &lt; nR:                           <span class="com"># 右疊剩下的依序倒回</span></span>
-<span class="line">        A[k] = R[j]</span>
-<span class="line">        j += <span class="num">1</span></span>
-<span class="line">        k += <span class="num">1</span></span>
+<span class="line">    <span class="kw">while</span> i &lt; <span class="fn">len</span>(L):                    <span class="com"># lines 20-23</span></span>
+<span class="line">        A[k] = L[i]; i += <span class="num">1</span>; k += <span class="num">1</span></span>
+<span class="line">    <span class="kw">while</span> j &lt; <span class="fn">len</span>(R):                    <span class="com"># lines 24-27</span></span>
+<span class="line">        A[k] = R[j]; j += <span class="num">1</span>; k += <span class="num">1</span></span>
 <span class="line"> </span>
 <span class="line"><span class="kw">def</span> <span class="fn">merge_sort</span>(A, p, r):</span>
-<span class="line">    <span class="kw">if</span> p &gt;= r:                              <span class="com"># 0 或 1 個元素：已排序</span></span>
+<span class="line">    <span class="str">"""Sort A[p..r] (inclusive, 0-indexed) like CLRS MERGE-SORT."""</span></span>
+<span class="line">    <span class="kw">if</span> p &gt;= r:                           <span class="com"># zero or one element?</span></span>
 <span class="line">        <span class="kw">return</span></span>
-<span class="line">    q = (p + r) // <span class="num">2</span></span>
-<span class="line">    merge_sort(A, p, q)                     <span class="com"># Divide + Conquer 左半</span></span>
-<span class="line">    merge_sort(A, q + <span class="num">1</span>, r)                 <span class="com"># Conquer 右半</span></span>
-<span class="line">    merge(A, p, q, r)                       <span class="com"># Combine</span></span>
+<span class="line">    q = (p + r) // <span class="num">2</span>                     <span class="com"># floor((p + r) / 2)</span></span>
+<span class="line">    merge_sort(A, p, q)</span>
+<span class="line">    merge_sort(A, q + <span class="num">1</span>, r)</span>
+<span class="line">    merge(A, p, q, r)</span>
 <span class="line"> </span>
 <span class="line">A = [<span class="num">12</span>, <span class="num">3</span>, <span class="num">7</span>, <span class="num">9</span>, <span class="num">14</span>, <span class="num">6</span>, <span class="num">11</span>, <span class="num">2</span>]</span>
-<span class="line">merge_sort(A, <span class="num">0</span>, <span class="fn">len</span>(A) - <span class="num">1</span>)</span>
-<span class="line"><span class="fn">print</span>(A)</span></div>
-      <div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/merge_sort.py）</span><pre>[2, 3, 6, 7, 9, 11, 12, 14]</pre></div>
-      <div class="ct-note">完整可跑：merge() 與 merge_sort() 全文都在這裡，複製貼上即可執行。</div>
-    </div>
-  </div>
-
+<span class="line">merge_sort(A, <span class="num">0</span>, <span class="fn">len</span>(A) - <span class="num">1</span>)             <span class="com"># CLRS: MERGE-SORT(A, 1, n)</span></span>
+<span class="line"><span class="fn">print</span>(A)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/merge_sort.py）</span><pre>[2, 3, 6, 7, 9, 11, 12, 14]</pre></div>
+</div>
+ <div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com">// merge_sort.cpp — CLRS 4e §2.3（索引改為 0-based，閉區間 [p, r]）</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">void</span> <span class="fn">merge</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; A, <span class="kw">int</span> p, <span class="kw">int</span> q, <span class="kw">int</span> r) {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; L(A.begin() + p, A.begin() + q + <span class="num">1</span>);   <span class="com">// A[p..q]</span></span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; R(A.begin() + q + <span class="num">1</span>, A.begin() + r + <span class="num">1</span>); <span class="com">// A[q+1..r]</span></span>
+<span class="line">    std::<span class="kw">size_t</span> i = <span class="num">0</span>, j = <span class="num">0</span>;</span>
+<span class="line">    <span class="kw">int</span> k = p;</span>
+<span class="line">    <span class="kw">while</span> (i &lt; L.size() &amp;&amp; j &lt; R.size())</span>
+<span class="line">        A[k++] = (L[i] &lt;= R[j]) ? L[i++] : R[j++];   <span class="com">// 取兩疊頂端較小者</span></span>
+<span class="line">    <span class="kw">while</span> (i &lt; L.size()) A[k++] = L[i++];</span>
+<span class="line">    <span class="kw">while</span> (j &lt; R.size()) A[k++] = R[j++];</span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">void</span> <span class="fn">mergeSort</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; A, <span class="kw">int</span> p, <span class="kw">int</span> r) {</span>
+<span class="line">    <span class="kw">if</span> (p &gt;= r) <span class="kw">return</span>;                 <span class="com">// 0 或 1 個元素：已排序</span></span>
+<span class="line">    <span class="kw">int</span> q = (p + r) / <span class="num">2</span>;</span>
+<span class="line">    mergeSort(A, p, q);                 <span class="com">// Divide + Conquer 左半</span></span>
+<span class="line">    mergeSort(A, q + <span class="num">1</span>, r);             <span class="com">// Conquer 右半</span></span>
+<span class="line">    merge(A, p, q, r);                  <span class="com">// Combine</span></span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; A = {<span class="num">12</span>, <span class="num">3</span>, <span class="num">7</span>, <span class="num">9</span>, <span class="num">14</span>, <span class="num">6</span>, <span class="num">11</span>, <span class="num">2</span>};</span>
+<span class="line">    mergeSort(A, <span class="num">0</span>, <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(A.size()) - <span class="num">1</span>);</span>
+<span class="line">    <span class="kw">for</span> (std::<span class="kw">size_t</span> i = <span class="num">0</span>; i &lt; A.size(); ++i)</span>
+<span class="line">        std::cout &lt;&lt; (i ? <span class="str">"</span><span class="str"> </span><span class="str">"</span> : <span class="str">"</span><span class="str">"</span>) &lt;&lt; A[i];</span>
+<span class="line">    std::cout &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    <span class="kw">return</span> <span class="num">0</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/merge_sort.cpp）</span><pre>2 3 6 7 9 11 12 14</pre></div>
+</div></div>
   <h3>逐層合併動畫</h3>
   <div class="viz-layout">
     <div class="viz-panel">
@@ -900,7 +953,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
       <div class="status-banner" id="msStatus"><span class="status-icon">▸</span><span class="status-text">按「單步」看每一次 MERGE 呼叫把哪兩段合併。</span></div>
       <div class="controls-bar">
         <button class="btn btn-play" onclick="msPlayer.play()">▶ 播放</button>
-        <button class="btn btn-step" onclick="msPlayer.step()">⏭ 單步</button>
+        <button class="btn btn-step" onclick="msPlayer.step()">單步</button>
         <button class="btn btn-reset" onclick="msPlayer.reset()">↺ 重來</button>
       </div>
     </div>
@@ -908,37 +961,36 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
       <div class="info-card">
         <div class="ic-title">成本帳</div>
         <div style="font-size:.85rem;line-height:1.8;">
-        每一「層」的 MERGE 總工作量都是 Θ(n)；<br>
-        層數 = lg n + 1。<br>
-        <strong>T(n) = 2T(n/2) + Θ(n) = Θ(n lg n)</strong><br>
+        每個非葉層的分割與合併總成本 c₂n，葉層成本 c₁n。<br>
+        層數 = lg n + 1（假設 n 是 2 的冪）。<br>
+        T(1) = c₁；T(n) = 2T(n/2) + c₂n（n &gt; 1）。<br>
+        <strong>T(n) = c₂n lg n + c₁n = Θ(n lg n)</strong><br>
         這條<strong>遞迴式（recurrence）</strong>怎麼正式解？下一章的 recursion tree 與 Master Theorem。</div>
       </div>
       <div class="info-card">
         <div class="ic-title">代價</div>
-        <div style="font-size:.85rem;line-height:1.8;">MERGE 需要 Θ(n) 額外空間（L、R 暫存陣列）——insertion sort 則是就地（in place）排序。快與省，不可兼得（Ch 6 的 heapsort 兩者都要）。</div>
+        <div style="font-size:.85rem;line-height:1.8;">MERGE 需要 Θ(n) 額外空間（L、R 暫存陣列）——insertion sort 則是就地（in place）排序。</div>
       </div>
     </div>
   </div>
 
   <h3>遞迴帳本：為什麼是 Θ(n lg n)</h3>
-  <p>把 T(n) = 2T(n/2) + Θ(n) 逐層展開（n = 8 為例）。每往下一層，子問題數翻倍、每個子問題的合併成本減半——
-  <strong>每一層的總帳都恰好是 cn</strong>：</p>
+  <p>依 CLRS 式 (2.4)，假設 n 是 2 的冪，以兩個正數常數 c₁、c₂ 表示成本。基本情況 T(1) = c₁；當 n &gt; 1，T(n) = 2T(n/2) + c₂n，其中 c₂n 為分割與合併的成本。每往下一層，子問題數翻倍、每個子問題大小減半，因此每個非葉層的總成本都是 c₂n。</p>
   <div class="clrs-code" style="font-size:.8rem;">
-    <div class="cc-title">遞迴展開階梯（n = 8，c = 每元素合併成本）</div>
-    <span class="line">層 0：      [========= n = 8 =========]      合併成本 c·8 = cn</span>
-    <span class="line">層 1：      [== 4 ==]        [== 4 ==]       c·4 × 2 = cn</span>
-    <span class="line">層 2：      [2]  [2]        [2]  [2]         c·2 × 4 = cn</span>
-    <span class="line">層 3：      [1][1][1][1]  [1][1][1][1]       單元素不需合併</span>
-    <span class="line"> </span>
-    <span class="line">層數 = lg n + 1 = 4，每層 cn ⟹ T(n) = cn(lg n + 1) = Θ(n lg n)</span>
+    <div class="cc-title">遞迴展開階梯（n = 8）</div>
+    <span class="line">層 0：      [========= n = 8 =========]      c₂·8 = c₂n</span>
+    <span class="line">層 1：      [== 4 ==]        [== 4 ==]       c₂·4 × 2 = c₂n</span>
+    <span class="line">層 2：      [2]  [2]        [2]  [2]         c₂·2 × 4 = c₂n</span>
+    <span class="line">層 3：      [1][1][1][1]  [1][1][1][1]       c₁·1 × 8 = c₁n</span>
   </div>
+  <p>總共有 lg n 個非葉層，每層成本 c₂n；最後一層有 n 個葉節點，每個成本 c₁。因此 <strong>T(n) = c₂n lg n + c₁n = Θ(n lg n)</strong>。</p>
   <p style="font-size:.9rem;color:var(--muted);">「層數 × 每層總帳」這招叫 recursion tree，下一章會正式化；那裡也會處理「切不平均」「子問題大小不同」的一般情形。</p>
 
   <div class="quiz-box">
-    <div class="quiz-label">QUIZ P05b · 遞迴帳本</div>
+    <div class="quiz-label">自我檢測 · 遞迴帳本</div>
     <p>對 n = 1024 執行 merge sort。從整個陣列算第 0 層，「單一元素」出現在第幾層？合併工作總共發生在幾層？</p>
     <div class="quiz-options" id="q08Options">
-      <div class="quiz-opt" data-correct="true" data-fb="正確。每往下一層長度減半：1024 → 512 → … → 1，共除以 2 十次，單元素在第 lg 1024 = 10 層；合併發生在第 0～9 層共 10 層，每層總帳 cn → T(n) ≈ 10·c·1024，正是 n lg n 的量級。" onclick="quizCheck('q08', this)"><span class="opt-letter">(A)</span> 第 10 層；合併發生在 10 層</div>
+      <div class="quiz-opt" data-correct="true" data-fb="正確。每往下一層長度減半：1024 → 512 → … → 1，共除以 2 十次，單元素在第 lg 1024 = 10 層；合併發生在第 0～9 層共 10 層，每個非葉層成本 c₂n，葉層成本 c₁n，因此 T(1024) = 10·c₂·1024 + c₁·1024，屬於 n lg n 的成長階。" onclick="quizCheck('q08', this)"><span class="opt-letter">(A)</span> 第 10 層；合併發生在 10 層</div>
       <div class="quiz-opt" data-correct="false" data-fb="1024 層是「每層只切掉一個元素」的線性遞迴（如壞掉的 quicksort）才會發生；對半切只需要 lg 1024 = 10 層。" onclick="quizCheck('q08', this)"><span class="opt-letter">(B)</span> 第 1024 層；合併發生在 1024 層</div>
       <div class="quiz-opt" data-correct="false" data-fb="5 層對應 n = 32；1024 = 2¹⁰ 需要 10 次對半。lg n 這個數字就是分治「快」的來源。" onclick="quizCheck('q08', this)"><span class="opt-letter">(C)</span> 第 5 層；合併發生在 5 層</div>
     </div>
@@ -946,57 +998,54 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
   </div>
 
   <div class="quiz-box">
-    <div class="quiz-label">QUIZ P05 · 分治</div>
-    <p>MERGE 合併兩段各 n/2 個元素的已排序子陣列，<strong>最壞情況</strong>下元素比較（L[i] ≤ R[j]）大約幾次？</p>
+    <div class="quiz-label">自我檢測 · 分治</div>
+    <p>MERGE 合併兩段各 n/2 個元素的已排序子陣列，<strong>最差情況</strong>下元素比較（L[i] ≤ R[j]）大約幾次？</p>
     <div class="quiz-options" id="q05Options">
       <div class="quiz-opt" data-correct="false" data-fb="lg n 是「層數」的來源，單次 MERGE 沒有折半機制——它要線性掃過兩段。" onclick="quizCheck('q05', this)"><span class="opt-letter">(A)</span> 約 lg n 次</div>
-      <div class="quiz-opt" data-correct="true" data-fb="正確。兩邊交錯取用時，每次比較恰好送一個元素進 A，直到某側用完——最壞要比到 n−1 次，Θ(n)。" onclick="quizCheck('q05', this)"><span class="opt-letter">(B)</span> 約 n 次</div>
+      <div class="quiz-opt" data-correct="true" data-fb="正確。兩邊交錯取用時，每次比較恰好送一個元素進 A，直到某側用完——最差要比到 n−1 次，Θ(n)。" onclick="quizCheck('q05', this)"><span class="opt-letter">(B)</span> 約 n 次</div>
       <div class="quiz-opt" data-correct="false" data-fb="n²/4 是「每個左元素跟每個右元素都比一次」——但兩段都已排序，指標只會前進不回頭，總比較數是線性的。" onclick="quizCheck('q05', this)"><span class="opt-letter">(C)</span> 約 n²/4 次</div>
     </div>
     <div class="quiz-feedback" id="q05Feedback"></div>
   </div>
-</section>
-
-<section id="merge">
-  <div class="section-number">P06 · MERGE 程序解剖</div>
-  <h2>MERGE：兩疊排好的牌合成一疊 <span class="sec-badge">§2.3.1</span></h2>
+<h3>中點向上取整的反例</h3><p>若 p=0、r=1，向上取整得到 q=1。左側遞迴仍是 merge_sort(A, 0, 1)，子問題沒有縮小，會一直遞迴直到 Python 拋出 RecursionError。向下取整則得到 q=0，兩側都是基本情況。</p><h3>MERGE 的逐步合併動畫 <span class="sec-badge supp">講義補充</span></h3>
   <p>merge sort 的所有工作都發生在 MERGE 裡，值得整節解剖。
   情境：A[p:q] 與 A[q+1:r] 各自已排序（想像桌上兩疊面朝上的牌、每疊最小的在頂端），
   要把它們合併成一段已排序的 A[p:r]。做法：<strong>先把兩段抄到暫存陣列 L、R，
   再反覆比較兩疊頂端、把較小者放回 A</strong>——每次比較恰好送一張牌回家。</p>
 
-  <div class="viz-layout">
+  <div class="viz-layout foundations-animation-layout">
     <div class="side-panel">
-      <div class="clrs-code" style="font-size:.76rem;">
-        <div class="cc-title"><span class="fn">MERGE</span>(A, p, q, r) <span class="com">— CLRS 4e 完整版</span></div>
-        <span class="line"><span class="ln">1</span>n<sub>L</sub> = q − p + 1　　<span class="com">// A[p:q] 的長度</span></span>
-        <span class="line"><span class="ln">2</span>n<sub>R</sub> = r − q　　<span class="com">// A[q+1:r] 的長度</span></span>
-        <span class="line"><span class="ln">3</span>建立新陣列 L[0:n<sub>L</sub>−1] 與 R[0:n<sub>R</sub>−1]</span>
-        <span class="line"><span class="ln">4</span><span class="kw">for</span> i = 0 <span class="kw">to</span> n<sub>L</sub> − 1　<span class="com">// 抄左半進 L</span></span>
-        <span class="line"><span class="ln">5</span>    L[i] = A[p + i]</span>
-        <span class="line"><span class="ln">6</span><span class="kw">for</span> j = 0 <span class="kw">to</span> n<sub>R</sub> − 1　<span class="com">// 抄右半進 R</span></span>
-        <span class="line"><span class="ln">7</span>    R[j] = A[q + j + 1]</span>
-        <span class="line"><span class="ln">8</span>i = 0　<span class="com">// L 中最小的未搬元素</span></span>
-        <span class="line"><span class="ln">9</span>j = 0　<span class="com">// R 中最小的未搬元素</span></span>
-        <span class="line"><span class="ln">10</span>k = p　<span class="com">// A 中下一個要填的位置</span></span>
-        <span class="line"><span class="ln">11</span><span class="kw">while</span> i &lt; n<sub>L</sub> <span class="kw">and</span> j &lt; n<sub>R</sub>　<span class="com">// 兩疊都非空</span></span>
-        <span class="line"><span class="ln">12</span>    <span class="kw">if</span> L[i] ≤ R[j]</span>
-        <span class="line"><span class="ln">13</span>        A[k] = L[i]</span>
-        <span class="line"><span class="ln">14</span>        i = i + 1</span>
-        <span class="line"><span class="ln">15</span>    <span class="kw">else</span> A[k] = R[j]</span>
-        <span class="line"><span class="ln">16</span>        j = j + 1</span>
-        <span class="line"><span class="ln">17</span>    k = k + 1</span>
-        <span class="line"><span class="ln">18</span><span class="kw">while</span> i &lt; n<sub>L</sub>　<span class="com">// L 還有剩：依序倒回</span></span>
-        <span class="line"><span class="ln">19</span>    A[k] = L[i]</span>
-        <span class="line"><span class="ln">20</span>    i = i + 1</span>
-        <span class="line"><span class="ln">21</span>    k = k + 1</span>
-        <span class="line"><span class="ln">22</span><span class="kw">while</span> j &lt; n<sub>R</sub>　<span class="com">// R 還有剩：依序倒回</span></span>
-        <span class="line"><span class="ln">23</span>    A[k] = R[j]</span>
-        <span class="line"><span class="ln">24</span>    j = j + 1</span>
-        <span class="line"><span class="ln">25</span>    k = k + 1</span>
-      </div>
-      <div class="ct-note">3e 舊版在 L、R 尾端放 ∞ <strong>哨兵（sentinel）</strong>省去空疊檢查；4e 改成第 11 行明確檢查 i &lt; n<sub>L</sub>、j &lt; n<sub>R</sub>——兩種寫法等價，4e 版不需要「∞ 存在」的假設。</div>
-    </div>
+      <div class="clrs-code pseudo-code foundations-animation-code" id="mgCode" style="background:#fffdf7;color:var(--ink);">
+<div class="cc-title" style="font-variant:small-caps">MERGE(A, p, q, r)</div>
+<span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">nL = q - p + 1           // length of A[p : q]</span></span>
+<span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">nR = r - q               // length of A[q + 1 : r]</span></span>
+<span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">let L[0 : nL - 1] and R[0 : nR - 1] be new arrays</span></span>
+<span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 0 to nL - 1      // copy A[p : q] into L[0 : nL - 1]</span></span>
+<span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    L[i] = A[p + i]</span></span>
+<span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">for j = 0 to nR - 1      // copy A[q + 1 : r] into R[0 : nR - 1]</span></span>
+<span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    R[j] = A[q + j + 1]</span></span>
+<span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:0ch;">i = 0                    // i indexes the smallest remaining element in L</span></span>
+<span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:0ch;">j = 0                    // j indexes the smallest remaining element in R</span></span>
+<span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">k = p                    // k indexes the location in A to fill</span></span>
+<span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">// As long as each of the arrays L and R contains an unmerged element,</span></span>
+<span class="line"><span class="ln"></span><span class="foundations-code-text" style="--code-indent:0ch;">//      copy the smallest unmerged element back into A[p : r].</span></span>
+<span class="line" data-l="12"><span class="ln">12</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; nL and j &lt; nR</span></span>
+<span class="line" data-l="13"><span class="ln">13</span><span class="foundations-code-text" style="--code-indent:4ch;">    if L[i] ≤ R[j]</span></span>
+<span class="line" data-l="14"><span class="ln">14</span><span class="foundations-code-text" style="--code-indent:8ch;">        A[k] = L[i]</span></span>
+<span class="line" data-l="15"><span class="ln">15</span><span class="foundations-code-text" style="--code-indent:8ch;">        i = i + 1</span></span>
+<span class="line" data-l="16"><span class="ln">16</span><span class="foundations-code-text" style="--code-indent:4ch;">    else A[k] = R[j]</span></span>
+<span class="line" data-l="17"><span class="ln">17</span><span class="foundations-code-text" style="--code-indent:8ch;">        j = j + 1</span></span>
+<span class="line" data-l="18"><span class="ln">18</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span>
+<span class="line" data-l="19"><span class="ln">19</span><span class="foundations-code-text" style="--code-indent:0ch;">// Having gone through one of L and R entirely, copy the</span></span>
+<span class="line"><span class="ln"></span><span class="foundations-code-text" style="--code-indent:0ch;">//      remainder of the other to the end of A[p : r].</span></span>
+<span class="line" data-l="20"><span class="ln">20</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; nL</span></span>
+<span class="line" data-l="21"><span class="ln">21</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[k] = L[i]</span></span>
+<span class="line" data-l="22"><span class="ln">22</span><span class="foundations-code-text" style="--code-indent:4ch;">    i = i + 1</span></span>
+<span class="line" data-l="23"><span class="ln">23</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span>
+<span class="line" data-l="24"><span class="ln">24</span><span class="foundations-code-text" style="--code-indent:0ch;">while j &lt; nR</span></span>
+<span class="line" data-l="25"><span class="ln">25</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[k] = R[j]</span></span>
+<span class="line" data-l="26"><span class="ln">26</span><span class="foundations-code-text" style="--code-indent:4ch;">    j = j + 1</span></span>
+<span class="line" data-l="27"><span class="ln">27</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span></div></div>
     <div class="viz-panel">
       <div style="font-size:.78rem;color:var(--muted);margin-bottom:.2rem;">L（左疊）</div>
       <div class="bq-row" id="mgL"></div>
@@ -1004,16 +1053,16 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
       <div class="bq-row" id="mgR"></div>
       <div style="font-size:.78rem;color:var(--muted);margin:.4rem 0 .2rem;">A[p:r]（合併輸出）</div>
       <div class="bq-row" id="mgOut"></div>
-      <div class="status-banner" id="mgStatus"><span class="status-icon">▸</span><span class="status-text">CLRS 圖 2.3 的例子：L = ⟨2,4,5,7⟩、R = ⟨1,2,3,6⟩。按「單步」。</span></div>
+      <div class="status-banner" id="mgStatus"><span class="status-icon">▸</span><span class="status-text">互動範例：L = ⟨2,4,5,7⟩、R = ⟨1,2,3,6⟩。按「單步」。</span></div>
       <div class="controls-bar">
         <button class="btn btn-play" onclick="mgPlayer.play()">▶ 播放</button>
-        <button class="btn btn-step" onclick="mgPlayer.step()">⏭ 單步</button>
+        <button class="btn btn-step" onclick="mgPlayer.step()">單步</button>
         <button class="btn btn-reset" onclick="mgPlayer.reset()">↺ 重來</button>
       </div>
     </div>
   </div>
 
-  <h3>逐步 trace：每次比較送一張牌回家</h3>
+  <h3>逐步追蹤 <span class="sec-badge supp">講義補充</span></h3>
   <div style="overflow-x:auto;">
   <table class="cmp-table" style="width:100%;font-size:.84rem;">
     <thead><tr><th>k</th><th>比較</th><th>取誰</th><th>i, j（取完後）</th><th>A[p:k]（已合併部分）</th></tr></thead>
@@ -1029,24 +1078,24 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </tbody>
   </table>
   </div>
-  <p style="font-size:.9rem;color:var(--muted);">第 2 步的平手正是「≤」的存在理由：相等元素取左邊的，原本在前面的仍在前面——穩定性一行就決定了。
-  總共 7 次比較送完 8 個元素：每次比較恰送一個元素回家、最後一疊免費倒回，所以比較至多 n − 1 次、搬移恰 n 次——<strong>MERGE 是 Θ(n)</strong>。</p>
+  <p style="font-size:.9rem;color:var(--muted);"><span class="sec-badge supp">講義補充</span> 第 2 步的平手正是「≤」的存在理由：相等元素取左邊的，原本在前面的仍在前面——穩定性一行就決定了。
+  總共 7 次比較送完 8 個元素：每次比較後輸出一個元素、最後一疊無須再比較，所以比較至多 n − 1 次、搬移恰 n 次——<strong>MERGE 是 Θ(n)</strong>。</p>
 
+  <h3>MERGE 的迴圈不變量（習題 2.3-3）</h3>
   <div class="thm-box proof">
-    <div class="thm-label">MERGE 主迴圈（第 11–17 行）的 loop invariant——P03 那套的實戰第二例</div>
+    <div class="thm-label">MERGE 主迴圈（第 12–18 行）</div>
     <div style="font-size:.88rem;line-height:1.75;">
-    <strong>敘述</strong>：每輪開始時，A[p:k−1] 按序放著 L 與 R 中<strong>最小的 k − p 個元素</strong>；
-    且 L[i]、R[j] 分別是各自陣列中最小的未搬元素。<br>
-    <strong>Initialization</strong>：k = p 時 A[p:k−1] 是空的（0 個元素），i = j = 0 指向兩疊頂端 ✓。<br>
-    <strong>Maintenance</strong>：設 L[i] ≤ R[j]（另一邊對稱）。L[i] 同時 ≤ 兩疊所有未搬元素，
-    而 A[p:k−1] 裡的又都 ≤ L[i]（它們更早被選走）——把 L[i] 放到 A[k] 後，
-    A[p:k] 恰是最小的 k − p + 1 個且有序；i、k 各加 1 讓敘述對下一輪成立 ✓。<br>
-    <strong>Termination</strong>：迴圈停時某疊已空。此時 A[p:k−1] 是最小的 k − p 個且有序，
-    剩下那疊裡全是更大的元素、且自身有序——第 18–25 行依序倒回後 A[p:r] 完全排序。∎</div>
+    <strong>敘述</strong>：每輪開始時，k − p = i + j，A[p:k−1] 按序放著 L 與 R 中<strong>最小的 k − p 個元素</strong>，正是 L[0:i−1] 與 R[0:j−1] 的所有元素（保留重複次數）。
+    對尚未耗盡的陣列，L[i]、R[j] 分別是各自陣列中最小的未搬元素。<br>
+    <strong>初始化（Initialization）</strong>：k = p、i = j = 0，故 k − p = i + j = 0。A[p:k−1]、L[0:i−1]、R[0:j−1] 都是空段；由 L、R 各自已排序，若尚有元素，指標 0 指向最小的未搬元素。<br>
+    <strong>維持（Maintenance）</strong>：設 L[i] ≤ R[j]（另一邊對稱）。由 L、R 各自已排序，L[i] 不大於兩疊任何未搬元素；由不變量，A[p:k−1] 是最小的 k − p 個元素，而 L[i] 尚未被複製，因此前綴中所有元素皆不大於 L[i]。把 L[i] 寫入 A[k] 後，A[p:k] 恰是最小的 k − p + 1 個元素且有序。
+    i、k 各加 1，故 k − p = i + j 仍成立，新的前綴正好包含更新後的 L[0:i−1] 與 R[0:j−1]；由 L 已排序，若新的 i &lt; n<sub>L</sub>，新的 L[i] 仍是左疊最小的未搬元素，R 的指標未變。不變量對下一輪成立。<br>
+    <strong>終止（Termination）</strong>：主迴圈每輪消耗一個元素，有限步後至少一疊耗盡。若 j = n<sub>R</sub>，由 n<sub>L</sub> + n<sub>R</sub> = r − p + 1 與 k − p = i + j，可得 r − k + 1 = (n<sub>L</sub> + n<sub>R</sub>) − (i + n<sub>R</sub>) = n<sub>L</sub> − i，恰等於 L 的剩餘元素個數；i = n<sub>L</sub> 時同理，剩餘格數為 n<sub>R</sub> − j。
+    由不變量，所有剩餘元素皆不小於已輸出元素，且剩餘子陣列本身有序。第 20–27 行依序複製剩餘元素，恰好填滿 A[k:r]；每個原元素都恰好複製一次，故 A[p:r] 是原區段的有序重排。∎</div>
   </div>
 
   <div class="quiz-box">
-    <div class="quiz-label">QUIZ P06 · 手跑 MERGE</div>
+    <div class="quiz-label">自我檢測 · 手跑 MERGE</div>
     <p>合併 L = ⟨2,4,5,7⟩、R = ⟨1,2,3,6⟩，主迴圈做完<strong>第 4 次</strong>「放回 A」之後，i、j 是多少？</p>
     <div class="quiz-options" id="q06Options">
       <div class="quiz-opt" data-correct="true" data-fb="正確。前四步依序取 R:1、L:2（平手取左）、R:2、R:3——L 被取走 1 個（i=1）、R 被取走 3 個（j=3），A 已放 ⟨1,2,2,3⟩。對照上方 trace 表第 4 列。" onclick="quizCheck('q06', this)"><span class="opt-letter">(A)</span> i = 1，j = 3</div>
@@ -1056,89 +1105,177 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     <div class="quiz-feedback" id="q06Feedback"></div>
   </div>
 
-  <div class="quiz-box">
-    <div class="quiz-label">QUIZ P06b · 不變量的力度</div>
-    <p>MERGE 不變量中「L[i]、R[j] 是各自陣列中<strong>最小的未搬元素</strong>」這半句可以拿掉嗎？</p>
-    <div class="quiz-options" id="q07Options">
-      <div class="quiz-opt" data-correct="false" data-fb="不變量不是程式行為的「附註」，是證明的前提——maintenance 那步要論證「L[i] ≤ 所有未搬元素」，沒有這半句就推不動。" onclick="quizCheck('q07', this)"><span class="opt-letter">(A)</span> 可以，程式行為不會變</div>
-      <div class="quiz-opt" data-correct="true" data-fb="正確。程式當然照跑（不變量只是敘述），但證明會斷：maintenance 需要「這次放進 A 的元素 ≥ A[p:k−1] 的所有元素、≤ 所有未搬元素」，這依賴 L[i]/R[j] 正是兩疊目前的最小值（L、R 已排序＋指標只前進）。拿掉它，「A 前綴 = 全體最小的 k−p 個」就接不上去。" onclick="quizCheck('q07', this)"><span class="opt-letter">(B)</span> 程式照跑，但 maintenance 論證會接不起來</div>
-      <div class="quiz-opt" data-correct="false" data-fb="不變量寫多寫少不影響停機——迴圈每輪 k 都 +1，必定終止。影響的是能否「證」出正確性。" onclick="quizCheck('q07', this)"><span class="opt-letter">(C)</span> 不行，拿掉後迴圈可能不終止</div>
-    </div>
-    <div class="quiz-feedback" id="q07Feedback"></div>
-  </div>
-</section>
 
-<section id="exercises">
-  <div class="section-number">EXERCISES · 綜合練習</div>
-  <h2>把兩把工具用在新演算法上</h2>
-  <p>練習對象：<strong>selection sort</strong>（CLRS 習題 2.2-2）。它和 insertion sort 同為 Θ(n²) 的漸增法，
-  但「前綴」的意義完全不同——先看完整實作與逐輪輸出，再作答下面兩題。</p>
-  <div class="deck-extra">
-    <div class="dx-label">習題 2.2-2 · selectionSort 完整實作（src/foundations/selection_sort.cpp）</div>
-    <div class="pseudo-code" style="font-size:.78rem;"><span class="line"><span class="kw">void</span> <span class="fn">selectionSort</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; A) {</span>
-<span class="line">    <span class="kw">for</span> (std::<span class="kw">size_t</span> i = <span class="num">0</span>; i + <span class="num">1</span> &lt; A.size(); ++i) {   <span class="com">// 只需 n-1 輪：最後一格自動就位</span></span>
-<span class="line">        std::<span class="kw">size_t</span> m = i;</span>
-<span class="line">        <span class="kw">for</span> (std::<span class="kw">size_t</span> j = i + <span class="num">1</span>; j &lt; A.size(); ++j)</span>
-<span class="line">            <span class="kw">if</span> (A[j] &lt; A[m]) m = j;                    <span class="com">// 線性掃出 A[i..n-1] 的最小值</span></span>
-<span class="line">        std::swap(A[i], A[m]);</span>
+</section>
+<section id="asymptotic"><h2>漸近符號 <span class="sec-badge">§CLRS 3.1–3.3</span></h2><p>漸近符號描述函數在輸入規模增大時的成長速度。以下定義中，各常數均為正數。</p>
+<h3>正式定義（CLRS 3.2）</h3>
+<div class="info-box">
+<p>$O(g(n))=\{f(n):\exists c,n_0&gt;0,\ \forall n\ge n_0,\ 0\le f(n)\le cg(n)\}$</p>
+<p>$\Omega(g(n))=\{f(n):\exists c,n_0&gt;0,\ \forall n\ge n_0,\ 0\le cg(n)\le f(n)\}$</p>
+<p>$\Theta(g(n))=\{f(n):\exists c_1,c_2,n_0&gt;0,\ \forall n\ge n_0,\ 0\le c_1g(n)\le f(n)\le c_2g(n)\}$</p>
+<p>$o(g(n))=\{f(n):\forall c&gt;0,\ \exists n_0&gt;0,\ \forall n\ge n_0,\ 0\le f(n)&lt;cg(n)\}$</p>
+<p>$\omega(g(n))=\{f(n):\forall c&gt;0,\ \exists n_0&gt;0,\ \forall n\ge n_0,\ 0\le cg(n)&lt;f(n)\}$</p>
+</div>
+<p>O 是漸近上界，Ω 是漸近下界，Θ 是漸近緊界。o 與 ω 要求對每個正數 c 都成立，分別表示嚴格較慢與嚴格較快的成長。當 g 最終為正且 f 最終非負時，這兩者分別等價於 f/g 趨近 0 與正無窮大。</p>
+<div class="thm-box"><div class="thm-label">Theorem 3.1</div>
+$f(n)=\Theta(g(n))\iff f(n)=O(g(n))\text{ 且 } f(n)=\Omega(g(n))$。
+<p>證明：緊界的兩個不等式直接給出上下界。反向取下界與上界的常數 c₁、c₂，門檻取兩者 n₀ 的最大值，兩個界同時成立。</p></div>
+<h3>用定義證明</h3>
+<p>$3n^2+100n=\Theta(n^2)$。取 c₁=3，c₂=4，n₀=100。當 n≥100，100n≤n²，因此 $3n^2\le 3n^2+100n\le4n^2$。</p>
+<p>$n^2\ne O(n)$。反設存在 c、n₀，使所有 n≥n₀ 都有 n²≤cn。除以 n 得 n≤c，取整數 n&gt;max(c,n₀) 即矛盾。</p>
+<h3>常見誤解</h3>
+<p>「O 就是最差情況」是錯的。最佳、平均、最差情況各自是一個函數，都可以用 O、Ω、Θ 描述。例如 insertion sort 最佳情況是 O(n)，最差情況是 Ω(n²)。同樣，指數中的常數不能忽略：2ⁿ⁺¹ 與 2ⁿ 同階，但 2²ⁿ/2ⁿ=2ⁿ 趨近無窮大。對數底數只差常數因子。記號 f=O(g) 表示 f 屬於該函數集合，不能任意交換等號兩側。</p>
+<h3>常見函數的成長順序（CLRS 3.3）</h3>
+<div class="info-box" style="overflow-x:auto">$1&lt;\lg\lg n&lt;\lg n&lt;\lg^2 n&lt;\sqrt n&lt;n&lt;n\lg n&lt;n^2&lt;n^3&lt;2^n&lt;n!&lt;n^n$</div>
+<p>上式每一項都是下一項的 o。另有 lg(n!)=Θ(n lg n)，以及任意常數 a&gt;1、b 的 nᵇ=o(aⁿ)。並非所有函數都能比較，例如 f(n)=n、g(n)=n^(1+sin n)，比值會反覆變大及變小。</p><h3>比值數值表 <span class="sec-badge supp">講義補充</span></h3><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>比值</th><th>2^10</th><th>2^20</th><th>2^40</th><th>2^80</th></tr></thead><tbody><tr><td>lg² n / √n</td><td>3.125</td><td>0.3906</td><td>0.001526</td><td>5.821e-09</td></tr><tr><td>n lg n / n²</td><td>0.009766</td><td>1.907e-05</td><td>3.638e-11</td><td>6.617e-23</td></tr><tr><td>n² / (n lg n)</td><td>102.4</td><td>5.243e+04</td><td>2.749e+10</td><td>1.511e+22</td></tr><tr><td>lg(n!) / (n lg n)</td><td>0.8563</td><td>0.9279</td><td>0.9639</td><td>0.982</td></tr></tbody></table></div><p>前兩列趨近 0，第三列趨近無窮大，最後一列趨近 1。數值可用來觀察，正式證明仍須依定義或極限。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>已排序的 insertion sort 可否用 O(n) 描述？</p><div class="quiz-options" id="qAsym1Options"><div class="quiz-opt" data-correct="true" data-fb="其最佳情況是 Θ(n)，自然也滿足 O(n)。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(A)</span> 可以</div><div class="quiz-opt" data-correct="false" data-fb="O 是任意函數的漸近上界。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(B)</span> 不行，O 只能描述最差情況</div><div class="quiz-opt" data-correct="false" data-fb="已排序時沒有右移操作。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(C)</span> 不行，必須用 Ω(n²)</div></div><div class="quiz-feedback" id="qAsym1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>以下何者由慢到快排列？</p><div class="quiz-options" id="qAsym2Options"><div class="quiz-opt" data-correct="true" data-fb="多對數、次線性多項式、二次多項式、指數依序增長。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(A)</span> lg² n、√n、n²、2ⁿ</div><div class="quiz-opt" data-correct="false" data-fb="任何正次方都比多對數長得快。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(B)</span> √n、lg² n、n²、2ⁿ</div><div class="quiz-opt" data-correct="false" data-fb="指數超過固定多項式。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(C)</span> lg² n、√n、2ⁿ、n²</div></div><div class="quiz-feedback" id="qAsym2Feedback"></div></div></section>
+<section id="stable"><h2>穩定婚姻問題 <span class="sec-badge">§CLRS 25.2</span></h2><p>有 n 位女性與 n 位男性，每個人對另一方所有成員給出完整且無平手的偏好排序。<strong>配對（matching）</strong>是每人恰有一名伴侶的雙射。若未配在一起的 w、m 都比起現有伴侶更偏好彼此，便形成<strong>阻擋配對（blocking pair）</strong>。沒有任何阻擋配對的配對稱為<strong>穩定配對（stable matching）</strong>。例如醫師與醫院的媒合問題。</p><h3>CLRS 四人例子</h3><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女方</th><th>偏好（由高至低）</th><th>男方</th><th>偏好（由高至低）</th></tr></thead><tbody><tr><td>Wanda</td><td>Brent, Hank, Oscar, Davis</td><td>Oscar</td><td>Wanda, Karen, Lacey, Emma</td></tr><tr><td>Emma</td><td>Davis, Hank, Oscar, Brent</td><td>Davis</td><td>Wanda, Lacey, Karen, Emma</td></tr><tr><td>Lacey</td><td>Brent, Davis, Hank, Oscar</td><td>Brent</td><td>Lacey, Karen, Wanda, Emma</td></tr><tr><td>Karen</td><td>Brent, Hank, Davis, Oscar</td><td>Hank</td><td>Lacey, Wanda, Emma, Karen</td></tr></tbody></table></div><p>唯一穩定配對為 Lacey–Brent、Wanda–Hank、Karen–Davis、Emma–Oscar。若交換最後兩對的伴侶，Karen 偏好 Davis 勝過 Oscar，Davis 偏好 Karen 勝過 Emma，兩人形成阻擋配對。</p><h3>Gale–Shapley（女方求婚）</h3><p>每次選一位自由女性，向她尚未求婚的最高順位男性求婚。男性可拒絕或改與更偏好的女性訂婚。</p><div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div id="gsPairs"></div><div class="status-banner" id="gsStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="gsPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="gsPlayer.step()">單步</button><button class="btn btn-reset" onclick="gsPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="gsCode" style="background:#fffdf7;color:var(--ink);">
+<div class="cc-title" style="font-variant:small-caps">GALE-SHAPLEY(men, women, rankings)</div>
+<span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">assign each woman and man as free</span></span>
+<span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">while some woman w is free</span></span>
+<span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:4ch;">    let m be the first man on w's ranked list to whom she has not proposed</span></span>
+<span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    if m is free</span></span>
+<span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:8ch;">        w and m become engaged to each other (and not free)</span></span>
+<span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    elseif m ranks w higher than the woman w′ he is currently engaged to</span></span>
+<span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        m breaks the engagement to w′, who becomes free</span></span>
+<span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:8ch;">        w and m become engaged to each other (and not free)</span></span>
+<span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    else m rejects w, with w remaining free</span></span>
+<span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">return the stable matching consisting of the engaged pairs</span></span></div></div></div><div class="code-tabs" id="ctGs"><div class="ct-bar">
+ <button class="ct-btn ct-pseudo" onclick="tabShow('ctGs','pseudo',this)">Pseudocode</button>
+ <button class="ct-btn active" onclick="tabShow('ctGs','py',this)">Python</button>
+ <button class="ct-btn" onclick="tabShow('ctGs','cpp',this)">C++</button></div>
+ <div class="ct-panel" data-lang="pseudo"><div class="clrs-code pseudo-code" style="background:#fffdf7;color:var(--ink);">
+<div class="cc-title" style="font-variant:small-caps">GALE-SHAPLEY(men, women, rankings)</div>
+<span class="line" data-l="1"><span class="ln">1</span>assign each woman and man as free</span>
+<span class="line" data-l="2"><span class="ln">2</span>while some woman w is free</span>
+<span class="line" data-l="3"><span class="ln">3</span>    let m be the first man on w's ranked list to whom she has not proposed</span>
+<span class="line" data-l="4"><span class="ln">4</span>    if m is free</span>
+<span class="line" data-l="5"><span class="ln">5</span>        w and m become engaged to each other (and not free)</span>
+<span class="line" data-l="6"><span class="ln">6</span>    elseif m ranks w higher than the woman w′ he is currently engaged to</span>
+<span class="line" data-l="7"><span class="ln">7</span>        m breaks the engagement to w′, who becomes free</span>
+<span class="line" data-l="8"><span class="ln">8</span>        w and m become engaged to each other (and not free)</span>
+<span class="line" data-l="9"><span class="ln">9</span>    else m rejects w, with w remaining free</span>
+<span class="line" data-l="10"><span class="ln">10</span>return the stable matching consisting of the engaged pairs</span></div></div>
+ <div class="ct-panel active" data-lang="py"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> collections <span class="kw">import</span> deque</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">gale_shapley</span>(women_rank, men_rank):  <span class="com"># name -&gt; list, best first</span></span>
+<span class="line">    rank = {m: {w: k <span class="kw">for</span> k, w in <span class="fn">enumerate</span>(L)}</span>
+<span class="line">            <span class="kw">for</span> m, L in men_rank.items()}   <span class="com"># rank[m][w]: O(1) lookup</span></span>
+<span class="line">    nxt = {w: <span class="num">0</span> <span class="kw">for</span> w in women_rank}        <span class="com"># next man on w's list</span></span>
+<span class="line">    fiance = {}                             <span class="com"># man -&gt; woman</span></span>
+<span class="line">    free = deque(women_rank)                <span class="com"># line 1</span></span>
+<span class="line">    <span class="kw">while</span> free:                             <span class="com"># line 2</span></span>
+<span class="line">        w = free.popleft()</span>
+<span class="line">        m = women_rank[w][nxt[w]]           <span class="com"># line 3</span></span>
+<span class="line">        nxt[w] += <span class="num">1</span></span>
+<span class="line">        <span class="kw">if</span> m not in fiance:                 <span class="com"># lines 4-5</span></span>
+<span class="line">            fiance[m] = w</span>
+<span class="line">        <span class="kw">elif</span> rank[m][w] &lt; rank[m][fiance[m]]:   <span class="com"># lines 6-8</span></span>
+<span class="line">            free.append(fiance[m]); fiance[m] = w</span>
+<span class="line">        <span class="kw">else</span>:                               <span class="com"># line 9</span></span>
+<span class="line">            free.append(w)</span>
+<span class="line">    <span class="kw">return</span> fiance                           <span class="com"># line 10</span></span>
+<span class="line"> </span>
+<span class="line">women = {<span class="str">"</span><span class="str">Wanda</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Brent</span><span class="str">"</span>, <span class="str">"</span><span class="str">Hank</span><span class="str">"</span>, <span class="str">"</span><span class="str">Oscar</span><span class="str">"</span>, <span class="str">"</span><span class="str">Davis</span><span class="str">"</span>],</span>
+<span class="line">         <span class="str">"</span><span class="str">Emma</span><span class="str">"</span>:  [<span class="str">"</span><span class="str">Davis</span><span class="str">"</span>, <span class="str">"</span><span class="str">Hank</span><span class="str">"</span>, <span class="str">"</span><span class="str">Oscar</span><span class="str">"</span>, <span class="str">"</span><span class="str">Brent</span><span class="str">"</span>],</span>
+<span class="line">         <span class="str">"</span><span class="str">Lacey</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Brent</span><span class="str">"</span>, <span class="str">"</span><span class="str">Davis</span><span class="str">"</span>, <span class="str">"</span><span class="str">Hank</span><span class="str">"</span>, <span class="str">"</span><span class="str">Oscar</span><span class="str">"</span>],</span>
+<span class="line">         <span class="str">"</span><span class="str">Karen</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Brent</span><span class="str">"</span>, <span class="str">"</span><span class="str">Hank</span><span class="str">"</span>, <span class="str">"</span><span class="str">Davis</span><span class="str">"</span>, <span class="str">"</span><span class="str">Oscar</span><span class="str">"</span>]}</span>
+<span class="line">men = {<span class="str">"</span><span class="str">Oscar</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Wanda</span><span class="str">"</span>, <span class="str">"</span><span class="str">Karen</span><span class="str">"</span>, <span class="str">"</span><span class="str">Lacey</span><span class="str">"</span>, <span class="str">"</span><span class="str">Emma</span><span class="str">"</span>],</span>
+<span class="line">       <span class="str">"</span><span class="str">Davis</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Wanda</span><span class="str">"</span>, <span class="str">"</span><span class="str">Lacey</span><span class="str">"</span>, <span class="str">"</span><span class="str">Karen</span><span class="str">"</span>, <span class="str">"</span><span class="str">Emma</span><span class="str">"</span>],</span>
+<span class="line">       <span class="str">"</span><span class="str">Brent</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Lacey</span><span class="str">"</span>, <span class="str">"</span><span class="str">Karen</span><span class="str">"</span>, <span class="str">"</span><span class="str">Wanda</span><span class="str">"</span>, <span class="str">"</span><span class="str">Emma</span><span class="str">"</span>],</span>
+<span class="line">       <span class="str">"</span><span class="str">Hank</span><span class="str">"</span>:  [<span class="str">"</span><span class="str">Lacey</span><span class="str">"</span>, <span class="str">"</span><span class="str">Wanda</span><span class="str">"</span>, <span class="str">"</span><span class="str">Emma</span><span class="str">"</span>, <span class="str">"</span><span class="str">Karen</span><span class="str">"</span>]}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">blocking_pairs</span>(match, W, M):          <span class="com"># match: man -&gt; woman</span></span>
+<span class="line">    partner = {**match, **{w: m <span class="kw">for</span> m, w in match.items()}}</span>
+<span class="line">    prefers = <span class="kw">lambda</span> R, x, a, b: R[x].index(a) &lt; R[x].index(b)</span>
+<span class="line">    <span class="kw">return</span> [(w, m) <span class="kw">for</span> w in W <span class="kw">for</span> m in M <span class="kw">if</span> partner[w] != m</span>
+<span class="line">            and prefers(W, w, m, partner[w])</span>
+<span class="line">            and prefers(M, m, w, partner[m])]</span>
+<span class="line"> </span>
+<span class="line">match = gale_shapley(women, men)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">, </span><span class="str">"</span>.join(<span class="fn">sorted</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>w<span class="str">}</span><span class="str">-</span><span class="str">{</span>m<span class="str">}</span><span class="str">"</span> <span class="kw">for</span> m, w in match.items())))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">blocking pairs:</span><span class="str">"</span>, blocking_pairs(match, women, men))</span>
+<span class="line"> </span>
+<span class="line">women3 = {<span class="str">"</span><span class="str">Monica</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Chandler</span><span class="str">"</span>, <span class="str">"</span><span class="str">Joey</span><span class="str">"</span>, <span class="str">"</span><span class="str">Ross</span><span class="str">"</span>],</span>
+<span class="line">          <span class="str">"</span><span class="str">Phoebe</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Joey</span><span class="str">"</span>, <span class="str">"</span><span class="str">Ross</span><span class="str">"</span>, <span class="str">"</span><span class="str">Chandler</span><span class="str">"</span>],</span>
+<span class="line">          <span class="str">"</span><span class="str">Rachel</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Ross</span><span class="str">"</span>, <span class="str">"</span><span class="str">Chandler</span><span class="str">"</span>, <span class="str">"</span><span class="str">Joey</span><span class="str">"</span>]}</span>
+<span class="line">men3 = {<span class="str">"</span><span class="str">Chandler</span><span class="str">"</span>: [<span class="str">"</span><span class="str">Phoebe</span><span class="str">"</span>, <span class="str">"</span><span class="str">Rachel</span><span class="str">"</span>, <span class="str">"</span><span class="str">Monica</span><span class="str">"</span>],</span>
+<span class="line">        <span class="str">"</span><span class="str">Joey</span><span class="str">"</span>:     [<span class="str">"</span><span class="str">Rachel</span><span class="str">"</span>, <span class="str">"</span><span class="str">Monica</span><span class="str">"</span>, <span class="str">"</span><span class="str">Phoebe</span><span class="str">"</span>],</span>
+<span class="line">        <span class="str">"</span><span class="str">Ross</span><span class="str">"</span>:     [<span class="str">"</span><span class="str">Monica</span><span class="str">"</span>, <span class="str">"</span><span class="str">Phoebe</span><span class="str">"</span>, <span class="str">"</span><span class="str">Rachel</span><span class="str">"</span>]}</span>
+<span class="line"> </span>
+<span class="line">by_women = gale_shapley(women3, men3)    <span class="com"># man -&gt; woman</span></span>
+<span class="line">by_men = gale_shapley(men3, women3)      <span class="com"># roles swapped: woman -&gt; man</span></span>
+<span class="line">pairs = <span class="kw">lambda</span> d: <span class="str">"</span><span class="str">, </span><span class="str">"</span>.join(<span class="fn">sorted</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>w<span class="str">}</span><span class="str">-</span><span class="str">{</span>m<span class="str">}</span><span class="str">"</span> <span class="kw">for</span> w, m in d.items()))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">women propose:</span><span class="str">"</span>, pairs({w: m <span class="kw">for</span> m, w in by_women.items()}))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">men propose:  </span><span class="str">"</span>, pairs(by_men))</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/gale_shapley.py）</span><pre>Emma-Oscar, Karen-Davis, Lacey-Brent, Wanda-Hank
+blocking pairs: []
+women propose: Monica-Chandler, Phoebe-Joey, Rachel-Ross
+men propose:   Monica-Ross, Phoebe-Chandler, Rachel-Joey</pre></div>
+</div>
+ <div class="ct-panel" data-lang="cpp"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;string&gt;</span></span>
+<span class="line"> </span>
+<span class="line"><span class="com">// 偏好以 0-index 表示，女方求婚，rank[m][w] 越小越好。</span></span>
+<span class="line">std::vector&lt;<span class="kw">int</span>&gt; galeShapley(<span class="kw">const</span> std::vector&lt;std::vector&lt;<span class="kw">int</span>&gt;&gt;&amp; women,</span>
+<span class="line">                            <span class="kw">const</span> std::vector&lt;std::vector&lt;<span class="kw">int</span>&gt;&gt;&amp; men) {</span>
+<span class="line">    <span class="kw">int</span> n = <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(women.size());</span>
+<span class="line">    std::vector&lt;std::vector&lt;<span class="kw">int</span>&gt;&gt; rank(n, std::vector&lt;<span class="kw">int</span>&gt;(n));</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> m = <span class="num">0</span>; m &lt; n; ++m)</span>
+<span class="line">        <span class="kw">for</span> (<span class="kw">int</span> k = <span class="num">0</span>; k &lt; n; ++k)</span>
+<span class="line">            rank[m][men[m][k]] = k;</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; next(n, <span class="num">0</span>), fiance(n, <span class="num">-1</span>);</span>
+<span class="line">    std::queue&lt;<span class="kw">int</span>&gt; free;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> w = <span class="num">0</span>; w &lt; n; ++w) free.push(w); <span class="com">// line 1</span></span>
+<span class="line">    <span class="kw">while</span> (!free.empty()) {                  <span class="com">// line 2</span></span>
+<span class="line">        <span class="kw">int</span> w = free.front();</span>
+<span class="line">        free.pop();</span>
+<span class="line">        <span class="kw">int</span> m = women[w][next[w]++];        <span class="com">// line 3</span></span>
+<span class="line">        <span class="kw">if</span> (fiance[m] == <span class="num">-1</span>) {              <span class="com">// lines 4–5</span></span>
+<span class="line">            fiance[m] = w;</span>
+<span class="line">        } <span class="kw">else</span> <span class="kw">if</span> (rank[m][w] &lt; rank[m][fiance[m]]) { <span class="com">// lines 6–8</span></span>
+<span class="line">            free.push(fiance[m]);</span>
+<span class="line">            fiance[m] = w;</span>
+<span class="line">        } <span class="kw">else</span> {                            <span class="com">// line 9</span></span>
+<span class="line">            free.push(w);</span>
+<span class="line">        }</span>
 <span class="line">    }</span>
-<span class="line">}</span></div>
-    <div class="expected-out"><span class="eo-tag">逐輪輸出（輸入 {5, 2, 4, 6, 1, 3}）</span><pre>1 2 4 6 5 3  （前 1 格已定案）
-1 2 4 6 5 3  （前 2 格已定案）
-1 2 3 6 5 4  （前 3 格已定案）
-1 2 3 4 5 6  （前 4 格已定案）
-1 2 3 4 5 6  （前 5 格已定案）</pre></div>
-    <p class="dx-note">注意輸出中的關鍵字「定案」：selection sort 的前綴放的是<strong>全域最小的那批</strong>，之後永遠不會再動；
-    insertion sort 的前綴只是「自己內部有序」，之後還會被新 key 插隊。另外它的比較次數固定 n(n−1)/2——
-    輸入已排序也不會變快（對照 P04 的 best case 表）；而每輪至多一次 swap，總搬移 O(n)，是它唯一勝過 insertion sort 之處。</p>
-  </div>
-  <div class="quiz-box">
-    <div class="quiz-label">EXERCISE 1 · selection sort 的 invariant</div>
-    <p>selection sort（每輪從 A[i:n] 挑最小值換到 A[i]）外圈的 loop invariant，下列哪個<strong>最恰當</strong>？</p>
-    <div class="quiz-options" id="ex1Options">
-      <div class="quiz-opt" data-correct="false" data-fb="只說有序不夠強：termination 時推不出「而且這 i−1 個是全域最小的那批」——這正是 selection sort 與 insertion sort invariant 的差異。" onclick="quizCheck('ex1', this)"><span class="opt-letter">(A)</span> A[1:i−1] 已排序</div>
-      <div class="quiz-opt" data-correct="true" data-fb="正確。selection sort 的前綴不只有序，還是「整個陣列最小的 i−1 個元素」——所以後面永遠不會再動它。insertion sort 的前綴則只保證內部有序，之後還會被插入新元素。" onclick="quizCheck('ex1', this)"><span class="opt-letter">(B)</span> A[1:i−1] 已排序，且包含整個陣列最小的 i−1 個元素</div>
-      <div class="quiz-opt" data-correct="false" data-fb="這是動作描述（這一輪做什麼），不是狀態敘述（每輪開始前什麼成立）。invariant 必須是狀態敘述。" onclick="quizCheck('ex1', this)"><span class="opt-letter">(C)</span> 每輪都會從右半段挑出最小元素</div>
-    </div>
-    <div class="quiz-feedback" id="ex1Feedback"></div>
-  </div>
-  <div class="quiz-box">
-    <div class="quiz-label">EXERCISE 2 · linear search 的 invariant（習題 2.1-3）</div>
-    <p>LINEAR-SEARCH(A, n, x)：i 從 1 掃到 n，看到 A[i] = x 就回傳 i，掃完回傳 NIL。
-    要證它正確，for 迴圈的 invariant 應該是？</p>
-    <div class="quiz-options" id="ex3Options">
-      <div class="quiz-opt" data-correct="true" data-fb="正確。Initialization：i=1 時 A[1:0] 是空段、空敘述成立。Maintenance：這輪檢查 A[i]，沒回傳表示 A[i] ≠ x，前綴擴大一格仍成立。Termination：兩種出口都收割得到——中途回傳 i 時 A[i]=x 正確；跑完（i=n+1）時 invariant 說 x 不在 A[1:n]，回傳 NIL 正確。" onclick="quizCheck('ex3', this)"><span class="opt-letter">(A)</span> 每輪開始時，x 不在 A[1:i−1] 之中</div>
-      <div class="quiz-opt" data-correct="false" data-fb="「A[i] 可能等於 x」是猜測不是狀態敘述，而且它沒有累積性——invariant 要描述「到目前為止確定了什麼」。" onclick="quizCheck('ex3', this)"><span class="opt-letter">(B)</span> 每輪開始時，A[i] 可能等於 x</div>
-      <div class="quiz-opt" data-correct="false" data-fb="搜尋不動陣列，「A[1:i−1] 已排序」與正確性無關——invariant 要選「termination 時能推出結論」的那句。" onclick="quizCheck('ex3', this)"><span class="opt-letter">(C)</span> 每輪開始時，A[1:i−1] 已排序</div>
-    </div>
-    <div class="quiz-feedback" id="ex3Feedback"></div>
-  </div>
-  <div class="quiz-box">
-    <div class="quiz-label">EXERCISE 3 · 交叉點</div>
-    <p>insertion sort 每步成本低（c·n² 的 c 小）、merge sort 有遞迴開銷（d·n lg n 的 d 大）。實務上排序函式庫常怎麼取兩者之長？</p>
-    <div class="quiz-options" id="ex2Options">
-      <div class="quiz-opt" data-correct="true" data-fb="正確。小 n 時 n² 與 n lg n 差距小、常數主導，insertion sort 反而快——所以遞迴切到小區間（例如 ≤ 16 或 32）就改用 insertion sort 收尾。std::sort 的 introsort 正是這樣做。" onclick="quizCheck('ex2', this)"><span class="opt-letter">(A)</span> 大陣列用分治排序，遞迴到小區間改用 insertion sort</div>
-      <div class="quiz-opt" data-correct="false" data-fb="方向反了：insertion sort 的優勢在小輸入（常數小），大輸入時 n² 必輸給 n lg n。" onclick="quizCheck('ex2', this)"><span class="opt-letter">(B)</span> 大陣列用 insertion sort，小陣列用 merge sort</div>
-      <div class="quiz-opt" data-correct="false" data-fb="漸近符號忽略常數是分析工具的取捨，不代表實務常數不重要——正因為重要才有混合式排序。" onclick="quizCheck('ex2', this)"><span class="opt-letter">(C)</span> 不用取長，漸近較快的演算法在所有 n 都比較快</div>
-    </div>
-    <div class="quiz-feedback" id="ex2Feedback"></div>
-  </div>
-</section>
-
-<section id="reference">
-  <div class="section-number">REFERENCE · 總覽</div>
-  <h2>本章速查表</h2>
+<span class="line">    <span class="kw">return</span> fiance;                          <span class="com">// line 10</span></span>
+<span class="line">}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">int</span> main() {</span>
+<span class="line">    <span class="kw">const</span> std::vector&lt;std::string&gt; W = {<span class="str">"</span><span class="str">Wanda</span><span class="str">"</span>, <span class="str">"</span><span class="str">Emma</span><span class="str">"</span>, <span class="str">"</span><span class="str">Lacey</span><span class="str">"</span>, <span class="str">"</span><span class="str">Karen</span><span class="str">"</span>};</span>
+<span class="line">    <span class="kw">const</span> std::vector&lt;std::string&gt; M = {<span class="str">"</span><span class="str">Oscar</span><span class="str">"</span>, <span class="str">"</span><span class="str">Davis</span><span class="str">"</span>, <span class="str">"</span><span class="str">Brent</span><span class="str">"</span>, <span class="str">"</span><span class="str">Hank</span><span class="str">"</span>};</span>
+<span class="line">    <span class="kw">const</span> std::vector&lt;std::vector&lt;<span class="kw">int</span>&gt;&gt; women = {</span>
+<span class="line">        {<span class="num">2</span>, <span class="num">3</span>, <span class="num">0</span>, <span class="num">1</span>}, {<span class="num">1</span>, <span class="num">3</span>, <span class="num">0</span>, <span class="num">2</span>}, {<span class="num">2</span>, <span class="num">1</span>, <span class="num">3</span>, <span class="num">0</span>}, {<span class="num">2</span>, <span class="num">3</span>, <span class="num">1</span>, <span class="num">0</span>}</span>
+<span class="line">    };</span>
+<span class="line">    <span class="kw">const</span> std::vector&lt;std::vector&lt;<span class="kw">int</span>&gt;&gt; men = {</span>
+<span class="line">        {<span class="num">0</span>, <span class="num">3</span>, <span class="num">2</span>, <span class="num">1</span>}, {<span class="num">0</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">1</span>}, {<span class="num">2</span>, <span class="num">3</span>, <span class="num">0</span>, <span class="num">1</span>}, {<span class="num">2</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">3</span>}</span>
+<span class="line">    };</span>
+<span class="line">    <span class="kw">auto</span> fiance = galeShapley(women, men);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> m = <span class="num">0</span>; m &lt; <span class="num">4</span>; ++m)</span>
+<span class="line">        std::cout &lt;&lt; W[fiance[m]] &lt;&lt; <span class="str">"</span><span class="str">-</span><span class="str">"</span> &lt;&lt; M[m] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/foundations/gale_shapley.cpp）</span><pre>Emma-Oscar
+Karen-Davis
+Lacey-Brent
+Wanda-Hank</pre></div>
+</div></div><div class="thm-box proof"><div class="thm-label">Theorem 25.9</div><p>GALE-SHAPLEY 必定終止且回傳穩定配對。</p><p><strong>終止性。</strong>每名女性依偏好順序向每名男性至多求婚一次，因此至多 n² 次。假設某名女性求完所有人仍自由，則每名男性都曾拒絕她（或解除婚約）。男性一旦訂婚就始終訂婚，故全體 n 名男性已訂婚。訂婚是一對一的，因此也有 n 名女性已訂婚，與仍有自由女性矛盾。所以只要有人自由，便必有尚未求婚的對象；有限次後所有人都訂婚。</p><p><strong>穩定性。</strong>男性只會改與更偏好的女性訂婚，故其伴侶順位單調改善。假設女性 w 最終配到 m，但更喜歡 m′。她一定曾先向 m′ 求婚。m′ 若當時拒絕她，表示已有更偏好的伴侶；若當時接受，後來也只會為更偏好的女性解除婚約。因此 m′ 最終伴侶的順位高於 w，兩人無法形成阻擋配對。所有未配對的組合都同理，故配對穩定。</p><p>預建男性順位表耗時 O(n²)，自由女性用佇列管理、下一個求婚對象用索引記錄，第 6 行比較為 O(1)。每次求婚耗 Θ(1)，總時間 O(n²)（Corollary 25.10）。</p></div><h3>穩定配對不唯一 <span class="sec-badge">KT §1.1</span></h3><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女性</th><th>偏好</th><th>男性</th><th>偏好</th></tr></thead><tbody><tr><td>Monica</td><td>Chandler, Joey, Ross</td><td>Chandler</td><td>Phoebe, Rachel, Monica</td></tr><tr><td>Phoebe</td><td>Joey, Ross, Chandler</td><td>Joey</td><td>Rachel, Monica, Phoebe</td></tr><tr><td>Rachel</td><td>Ross, Chandler, Joey</td><td>Ross</td><td>Monica, Phoebe, Rachel</td></tr></tbody></table></div><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女方最佳</th><th>男方最佳</th><th>雙方第二順位</th></tr></thead><tbody><tr><td>Monica–Chandler</td><td>Phoebe–Chandler</td><td>Rachel–Chandler</td></tr><tr><td>Phoebe–Joey</td><td>Rachel–Joey</td><td>Monica–Joey</td></tr><tr><td>Rachel–Ross</td><td>Monica–Ross</td><td>Phoebe–Ross</td></tr></tbody></table></div><p>三組皆穩定。女方求婚得到第一欄，男方求婚得到第二欄。一般而言，求婚方得到所有穩定配對中自己最佳的可行伴侶，接受方得到最差的可行伴侶（CLRS Theorem 25.11、Corollary 25.13、KT 1.1）。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 Emma 配 Davis、Karen 配 Oscar，其餘兩對維持原配對，哪一組是阻擋配對？</p><div class="quiz-options" id="qGS1Options"><div class="quiz-opt" data-correct="true" data-fb="Karen 更喜歡 Davis，Davis 更喜歡 Karen。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(A)</span> Karen–Davis</div><div class="quiz-opt" data-correct="false" data-fb="Brent 更喜歡現任 Lacey。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(B)</span> Karen–Brent</div><div class="quiz-opt" data-correct="false" data-fb="Emma 更喜歡現任 Davis。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(C)</span> Emma–Oscar</div></div><div class="quiz-feedback" id="qGS1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>依書中求婚順序，Emma 最後向誰求婚成功？</p><div class="quiz-options" id="qGS2Options"><div class="quiz-opt" data-correct="false" data-fb="Hank 更喜歡 Wanda，拒絕 Emma。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(A)</span> Hank</div><div class="quiz-opt" data-correct="false" data-fb="Davis 一開始接受 Emma，後來改與 Karen 訂婚。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(B)</span> Davis</div><div class="quiz-opt" data-correct="true" data-fb="第九次求婚 Oscar 自由，接受 Emma。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(C)</span> Oscar</div></div><div class="quiz-feedback" id="qGS2Feedback"></div></div></section>
+<section id="reference"><h2>本章速查表 <span class="sec-badge">§CLRS 1–3、25.2</span></h2>
   <div style="overflow-x:auto;">
   <table class="cmp-table" style="width:100%;font-size:.88rem;">
     <thead><tr><th>面向</th><th>insertion sort</th><th>merge sort</th></tr></thead>
     <tbody>
       <tr><td>設計典範</td><td>漸增法（incremental）</td><td class="best">分治法（divide &amp; conquer）</td></tr>
-      <tr><td>最壞情況</td><td class="worst">Θ(n²)</td><td class="best">Θ(n lg n)</td></tr>
-      <tr><td>最好情況</td><td class="best">Θ(n)（已排序）</td><td>Θ(n lg n)（不分輸入）</td></tr>
+      <tr><td>最差情況</td><td class="worst">Θ(n²)</td><td class="best">Θ(n lg n)</td></tr>
+      <tr><td>最佳情況</td><td class="best">Θ(n)（已排序）</td><td>Θ(n lg n)（不分輸入）</td></tr>
       <tr><td>額外空間</td><td class="best">O(1)（in place）</td><td class="worst">Θ(n)</td></tr>
-      <tr><td>穩定性</td><td class="best">穩定</td><td class="best">穩定（MERGE 用 ≤）</td></tr>
+      <tr><td>穩定性 <span class="sec-badge supp">講義補充</span></td><td class="best">穩定</td><td class="best">穩定（MERGE 用 ≤）</td></tr>
       <tr><td>正確性證明</td><td>loop invariant 三段式</td><td>對子問題大小做歸納</td></tr>
-      <tr><td>小輸入實務</td><td class="best">快（常數小）</td><td>慢（遞迴開銷）</td></tr>
+      <tr><td>小輸入實務 <span class="sec-badge supp">講義補充</span></td><td class="best">快（常數小）</td><td>慢（遞迴開銷）</td></tr>
     </tbody>
   </table>
   </div>
@@ -1147,14 +1284,11 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     ① 正確性是全稱敘述：對<strong>每個實例</strong>都要停機且輸出正確。<br>
     ② RAM 模型把「快慢」定義成基本指令條數，讓分析與機器脫鉤。<br>
     ③ loop invariant 三段式 = 迴圈版數學歸納法，termination 負責收割結論。<br>
-    ④ 最壞情況是預設報告值：它是保證，不是悲觀。<br>
-    ⑤ 分治三步 Divide／Conquer／Combine，成本寫成遞迴式 → 下一章解它。
+    ④ 最差情況是預設報告值：它是保證，不是悲觀。<br>
+    ⑤ 分治三步 Divide／Conquer／Combine，成本寫成遞迴式。<br>⑥ O、Ω、Θ、o、ω 描述函數的成長。<br>⑦ Gale–Shapley 在 O(n²) 時間找到穩定配對。
   </div>
-</section>
-
-<section id="cards">
-  <div class="section-number">CARDS · 關鍵詞彙卡</div>
-  <h2>關鍵詞彙卡：點卡片翻面 <span class="sec-badge">ch1.json · 17 張</span></h2>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>概念</th><th>速查</th></tr></thead><tbody><tr><td>漸近界</td><td>O 上界、Ω 下界、Θ 緊界、o 嚴格上界、ω 嚴格下界</td></tr><tr><td>Gale–Shapley</td><td>O(n²) 時間，O(n²) 順位表空間，求婚方最佳</td></tr></tbody></table></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>已排序資料上，哪個排序法具備線性執行時間？</p><div class="quiz-options" id="qRef1Options"><div class="quiz-opt" data-correct="true" data-fb="每輪 while 只測試一次。" onclick="quizCheck('qRef1', this)"><span class="opt-letter">(A)</span> 插入排序</div><div class="quiz-opt" data-correct="false" data-fb="仍需分治與逐層合併。" onclick="quizCheck('qRef1', this)"><span class="opt-letter">(B)</span> 課本版合併排序</div></div><div class="quiz-feedback" id="qRef1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪一種方法透過至多 n² 次求婚找到穩定配對？</p><div class="quiz-options" id="qRef2Options"><div class="quiz-opt" data-correct="true" data-fb="每位求婚者不會重複向同一人求婚。" onclick="quizCheck('qRef2', this)"><span class="opt-letter">(A)</span> Gale–Shapley</div><div class="quiz-opt" data-correct="false" data-fb="MERGE 合併兩段已排序陣列。" onclick="quizCheck('qRef2', this)"><span class="opt-letter">(B)</span> MERGE</div></div><div class="quiz-feedback" id="qRef2Feedback"></div></div></section>
+<section id="cards"><h2>關鍵詞彙卡 <span class="sec-badge">§CLRS 1–3、25.2</span></h2>
   <p>先看正面術語，心中默想定義再翻面對答案；洗牌後再過一輪，直到每張都能不假思索說出來。</p>
   <div class="fc-controls">
     <button id="fcShuffle">🔀 洗牌</button>
@@ -1162,35 +1296,112 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     <button id="fcUnflip">全部翻回</button>
   </div>
   <div class="fc-grid" id="fcGrid"></div>
-</section>
-
-<div class="chapter-nav"><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="home" href="index.html"><div class="nav-dir">HOME</div><div class="nav-title">課程地圖</div></a><a class="next" href="analysis.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">漸近分析與遞迴式</div></a></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>「每輪開始前成立」描述哪個術語？</p><div class="quiz-options" id="qCard1Options"><div class="quiz-opt" data-correct="true" data-fb="用此敘述連結初始化、維持及終止。" onclick="quizCheck('qCard1', this)"><span class="opt-letter">(A)</span> 迴圈不變量</div><div class="quiz-opt" data-correct="false" data-fb="阻擋配對是互相偏好對方的未配對組合。" onclick="quizCheck('qCard1', this)"><span class="opt-letter">(B)</span> 阻擋配對</div></div><div class="quiz-feedback" id="qCard1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪個符號表示漸近緊界？</p><div class="quiz-options" id="qCard2Options"><div class="quiz-opt" data-correct="true" data-fb="同時有漸近上界與下界。" onclick="quizCheck('qCard2', this)"><span class="opt-letter">(A)</span> Θ</div><div class="quiz-opt" data-correct="false" data-fb="o 表示嚴格較慢的成長。" onclick="quizCheck('qCard2', this)"><span class="opt-letter">(B)</span> o</div></div><div class="quiz-feedback" id="qCard2Feedback"></div></div></section>
+<div class="chapter-nav"><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="home" href="index.html"><div class="nav-dir">HOME</div><div class="nav-title">課程地圖</div></a><a class="next" href="analysis.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">遞迴式與分治法</div></a></div>
 </div>
 <footer>
-  演算法互動自學教材 · 第 01 章 Foundations（CLRS 4e Ch 1–2）<br>
+  演算法互動自學教材 · 第 01 章 Foundations（CLRS 4e Ch 1–3、25.2）<br>
   <span style="font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);">Interactive Algorithms Self-Study · NSYSU</span>
 </footer>
 <script>
 const FLASHCARDS = [
-  {"front":"演算法（Algorithm）","back":"一個定義明確的計算程序：接受某些值作為輸入，經過有限步驟產生輸出。可以視為解決一個計算問題的工具。"},
-  {"front":"問題實例（Instance）","back":"計算問題的一組具體輸入。例如排序問題的一個實例是 ⟨5, 2, 4, 6, 1, 3⟩。正確性是對「所有」實例的要求。"},
-  {"front":"正確性（Correctness）","back":"演算法對每一個輸入實例都會停機（halt）並輸出正確答案。只要存在一個實例失敗，演算法就不正確。"},
-  {"front":"RAM 模型（Random-Access Machine）","back":"分析用的抽象單處理器機器：算術、資料搬移、控制等基本指令各花常數時間，指令依序執行。執行時間＝執行的指令條數。"},
-  {"front":"迴圈不變量（Loop Invariant）","back":"在迴圈每一輪開始前都成立的狀態敘述。用初始化（initialization）、維持（maintenance）、終止（termination）三段式論證迴圈的正確性。"},
-  {"front":"漸增法（Incremental Method）","back":"逐步擴大「已解決部分」的設計方法：insertion sort 每輪把一個新元素插入已排序前綴，維持前綴有序。"},
-  {"front":"插入排序（Insertion Sort）","back":"像整理撲克牌：取出 key，把左邊比它大的元素逐一右移後插入。最壞 Θ(n²)、已排序輸入 Θ(n)、就地且穩定。"},
-  {"front":"最壞情況分析（Worst-Case Analysis）","back":"報告演算法在最不利輸入下的執行時間。它是對任何輸入的保證上限，是本課程預設的分析對象。"},
-  {"front":"分治法（Divide-and-Conquer）","back":"遞迴設計典範三步驟：Divide 把問題切成子問題、Conquer 遞迴解子問題、Combine 把子解合併成原問題的解。"},
-  {"front":"合併排序（Merge Sort）","back":"分治排序：對半切到單一元素，再逐層用 MERGE 合併兩段已排序子陣列。任何輸入都是 Θ(n lg n)，但需要 Θ(n) 額外空間。"},
-  {"front":"遞迴式（Recurrence）","back":"用「自己在較小輸入上的值」描述函數的等式，例如 merge sort 的 T(n) = 2T(n/2) + Θ(n)。解遞迴式的三種方法見下一章。"},
-  {"front":"就地排序（Sorted in Place）","back":"排序過程中任何時刻只有常數個元素存放在陣列之外。insertion sort 是就地排序；教科書版 merge sort 不是。"},
-  {"front":"MERGE 程序","back":"合併兩段已排序子陣列：抄進暫存 L、R，反覆比較兩疊頂端把較小者放回 A，某疊空了就把另一疊倒回。比較 ≤ n−1 次、搬移 n 次，Θ(n)。"},
-  {"front":"MERGE 的迴圈不變量","back":"主迴圈每輪開始時：A[p:k−1] 按序放著 L 與 R 中最小的 k−p 個元素，且 L[i]、R[j] 是各自陣列最小的未搬元素。三段式論證的實戰第二例。"},
-  {"front":"哨兵（Sentinel）","back":"3e 版 MERGE 在 L、R 尾端放 ∞，讓比較永遠有對象、省去空疊檢查；4e 改用 i < nL、j < nR 明確檢查。兩寫法等價。"},
-  {"front":"穩定排序（Stable Sort）","back":"相等元素排序後保持原相對順序。MERGE 用「≤」讓平手取左疊（原本在前的），merge sort 因此穩定；之後 counting/radix sort 都依賴穩定性。"},
-  {"front":"混合式排序（Hybrid Sort）","back":"大陣列用分治排序、遞迴到小區間（如 ≤ 16）改用 insertion sort 收尾——小 n 時常數小的 Θ(n²) 反而快。std::sort 的 introsort 即此。"}
+  {
+    "front": "RAM 模型",
+    "back": "單處理器依序執行，基本算術、資料與控制操作為常數時間，字組大小 O(lg n) 位元。"
+  },
+  {
+    "front": "最差與最佳情況",
+    "back": "對所有長度 n 的輸入，分別取執行時間最大值與最小值。"
+  },
+  {
+    "front": "INSERTION-SORT 執行時間",
+    "back": "最佳 Θ(n)，最差及均勻隨機排列平均 Θ(n²)。最大右移 n(n−1)/2 次。"
+  },
+  {
+    "front": "迴圈不變量（Loop invariant）",
+    "back": "每輪開始前成立的狀態敘述，以初始化、維持、終止證明正確性。"
+  },
+  {
+    "front": "初始化（Initialization）",
+    "back": "第一輪開始前證明不變量成立。"
+  },
+  {
+    "front": "維持（Maintenance）",
+    "back": "假設本輪開始前成立，證明下一輪開始前仍成立。"
+  },
+  {
+    "front": "終止（Termination）",
+    "back": "證明迴圈會停，結合不變量及終止條件得到正確輸出。"
+  },
+  {
+    "front": "INSERTION-SORT 不變量",
+    "back": "每輪開始前 A[1 : i−1] 由原本相同位置的元素組成且已排序。"
+  },
+  {
+    "front": "O(g(n))",
+    "back": "存在 c、n₀>0，所有 n≥n₀ 有 0≤f(n)≤cg(n)。"
+  },
+  {
+    "front": "Ω(g(n))",
+    "back": "存在 c、n₀>0，所有 n≥n₀ 有 0≤cg(n)≤f(n)。"
+  },
+  {
+    "front": "Θ(g(n))",
+    "back": "存在 c₁、c₂、n₀>0，所有 n≥n₀ 有 0≤c₁g(n)≤f(n)≤c₂g(n)。"
+  },
+  {
+    "front": "o(g(n))",
+    "back": "對每個 c>0，存在 n₀>0，所有 n≥n₀ 有 0≤f(n)<cg(n)。"
+  },
+  {
+    "front": "ω(g(n))",
+    "back": "對每個 c>0，存在 n₀>0，所有 n≥n₀ 有 0≤cg(n)<f(n)。"
+  },
+  {
+    "front": "漸近不可比較",
+    "back": "有些函數既不滿足 O 也不滿足 Ω，例如 n 與 n^(1+sin n)。"
+  },
+  {
+    "front": "阻擋配對（Blocking pair）",
+    "back": "未配在一起的兩人都更偏好對方甚於現有伴侶。"
+  },
+  {
+    "front": "穩定配對（Stable matching）",
+    "back": "沒有阻擋配對的一對一完整配對。"
+  },
+  {
+    "front": "Gale–Shapley",
+    "back": "延遲接受演算法：自由者依偏好求婚，接受方保留最佳求婚者，至多 n² 次求婚即得到穩定配對。"
+  },
+  {
+    "front": "求婚方最佳、接受方最差",
+    "back": "每個求婚者獲得所有穩定配對中最佳可行伴侶，每個接受者獲得最差可行伴侶，與求婚順序無關。"
+  },
+  {
+    "front": "配對（Matching）",
+    "back": "在穩定婚姻問題中，每人恰好有一名另一方的伴侶。"
+  },
+  {
+    "front": "自由與訂婚（Free / engaged）",
+    "back": "自由者尚未配對；訂婚是暫時配對。接受方一旦訂婚只會換成更偏好的伴侶。"
+  },
+  {
+    "front": "演算法與實例",
+    "back": "演算法是有限時間內把輸入轉成輸出的程序；實例是問題的一組具體輸入。"
+  },
+  {
+    "front": "分治法",
+    "back": "分割、遞迴求解、合併；遇到基本情況直接求解。"
+  },
+  {
+    "front": "MERGE 不變量",
+    "back": "k−p = i+j；A[p:k−1] 是 L、R 最小的 k−p 個元素且有序，正是 L[0:i−1] 與 R[0:j−1] 的所有元素（保留重複次數）。尚未耗盡的陣列指標指向最小未搬元素。"
+  },
+  {
+    "front": "MERGE-SORT",
+    "back": "遞迴式 T(n)=2T(n/2)+Θ(n)，基本情況 Θ(1)，總時間 Θ(n lg n)。"
+  }
 ];
-
 /* ---------- P02 insertion sort 動畫 ---------- */
 const INS_INPUT = [5, 2, 4, 6, 1, 3];
 function insFrames() {
@@ -1201,11 +1412,15 @@ function insFrames() {
     const key = A[i];
     snap(2, `i = ${i+1}（1-based）：取出 key = ${key}。`, {i:i+1,key,sorted:i,hl:i,keyPos:i});
     let j = i - 1;
+    snap(4, `j = ${j+1}（1-based）。`, {i:i+1,key,sorted:i,hl:j,keyPos:-1});
     while (j >= 0 && A[j] > key) {
+      snap(5, `A[${j+1}] > key，條件成立。`, {i:i+1,key,sorted:i,hl:j,keyPos:-1});
       A[j+1] = A[j];
       snap(6, `A[${j+1}] = ${A[j+1]} > key，右移一格。`, {i:i+1,key,sorted:i,hl:j+1,keyPos:-1});
       j--;
+      snap(7, `j 減為 ${j+1}（1-based）。`, {i:i+1,key,sorted:i,hl:j,keyPos:-1});
     }
+    snap(5, `while 條件不成立，準備插入 key。`, {i:i+1,key,sorted:i,hl:-1,keyPos:j+1});
     A[j+1] = key;
     snap(8, `插入 key = ${key} 到位置 ${j+2}（1-based）。前 ${i+1} 個元素已排序。`, {i:i+1,key,sorted:i+1,hl:-1,keyPos:j+1});
   }
@@ -1230,8 +1445,14 @@ function insApply(f) {
   $('insSorted').textContent = typeof f.sorted === 'number' ? `A[1:${f.sorted}]` : '—';
 }
 const insPlayer = new Player({frames: insFrames(), apply: insApply, delayInput: null});
+// 重來時初始畫面已顯示，因此下一次單步直接前進。
+function resetToInitial(player) {
+  const reset = player.reset.bind(player);
+  player.reset = () => { reset(); player.i = 0; };
+  player.reset();
+}
 insPlayer.delayInput = $('insDelay');
-insPlayer.reset();
+resetToInitial(insPlayer);
 
 /* ---------- P04 右移次數實驗 ---------- */
 function shiftExp(mode) {
@@ -1239,7 +1460,13 @@ function shiftExp(mode) {
   let A;
   if (mode === 'sorted') A = Array.from({length:n}, (_,k) => k);
   else if (mode === 'reversed') A = Array.from({length:n}, (_,k) => n-k);
-  else A = Array.from({length:n}, () => Math.floor(Math.random()*100));
+  else {
+    A = Array.from({length:n}, (_,k) => k);
+    for (let k = n-1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k+1));
+      [A[k], A[j]] = [A[j], A[k]];
+    }
+  }
   let shifts = 0;
   for (let i = 1; i < n; i++) {
     const key = A[i]; let j = i-1;
@@ -1287,7 +1514,7 @@ function msApply(f) {
   setStatus('msStatus', f.msg);
 }
 const msPlayer = new Player({frames: msFrames(), apply: msApply, delayInput: null});
-msPlayer.reset();
+resetToInitial(msPlayer);
 
 /* ---------- P06 MERGE 雙指標動畫 ---------- */
 const MG_L = [2, 4, 5, 7], MG_R = [1, 2, 3, 6];
@@ -1302,17 +1529,17 @@ function mgFrames() {
     const cmp = 'L[' + i + ']=' + MG_L[i] + ' vs R[' + j + ']=' + MG_R[j];
     if (takeL) i++; else j++;
     out.push(v);
-    frames.push({i, j, out: [...out],
+    frames.push({i, j, out: [...out], line: takeL ? 14 : 16,
       msg: cmp + ' → 取' + (takeL ? ' L 的 ' : ' R 的 ') + v +
            (takeL && MG_L[i-1] === MG_R[j] ? '（平手取左：穩定性）' : '') + '，放到 A 的第 ' + out.length + ' 格。'});
   }
   while (i < MG_L.length) {
     out.push(MG_L[i]); i++;
-    frames.push({i, j, out: [...out], msg: 'R 已空：把 L 剩下的 ' + out[out.length-1] + ' 免比較倒回 A。'});
+    frames.push({i, j, out: [...out], line: 21, msg: 'R 已空：把 L 剩下的 ' + out[out.length-1] + ' 免比較倒回 A。'});
   }
   while (j < MG_R.length) {
     out.push(MG_R[j]); j++;
-    frames.push({i, j, out: [...out], msg: 'L 已空：把 R 剩下的 ' + out[out.length-1] + ' 免比較倒回 A。'});
+    frames.push({i, j, out: [...out], line: 25, msg: 'L 已空：把 R 剩下的 ' + out[out.length-1] + ' 免比較倒回 A。'});
   }
   frames.push({i, j, out: [...out], msg: '完成：⟨' + out.join(', ') + '⟩。比較 7 次、搬移 8 次——Θ(n)。'});
   return frames;
@@ -1340,10 +1567,49 @@ function mgApply(f) {
     d.textContent = v;
     o.appendChild(d);
   });
+  hlLine('mgCode', f.line);
   setStatus('mgStatus', f.msg);
 }
 const mgPlayer = new Player({frames: mgFrames(), apply: mgApply, delayInput: null});
-mgPlayer.reset();
+resetToInitial(mgPlayer);
+
+const GS_W = {"Wanda": ["Brent", "Hank", "Oscar", "Davis"], "Emma": ["Davis", "Hank", "Oscar", "Brent"], "Lacey": ["Brent", "Davis", "Hank", "Oscar"], "Karen": ["Brent", "Hank", "Davis", "Oscar"]};
+const GS_M = {"Oscar": ["Wanda", "Karen", "Lacey", "Emma"], "Davis": ["Wanda", "Lacey", "Karen", "Emma"], "Brent": ["Lacey", "Karen", "Wanda", "Emma"], "Hank": ["Lacey", "Wanda", "Emma", "Karen"]};
+function gsFrames() {
+  const matches = {}, next = Object.fromEntries(Object.keys(GS_W).map(w => [w, 0]));
+  const frames = [];
+  const snap = (line, msg) => frames.push({line, msg, matches: {...matches}, next: {...next}});
+  snap(1, '所有人初始為自由狀態。');
+  const order = ['Wanda','Emma','Lacey','Karen','Karen','Wanda','Karen','Emma','Emma'];
+  for (const w of order) {
+    const m = GS_W[w][next[w]++];
+    snap(3, w + ' 向 ' + m + ' 求婚。');
+    const old = matches[m];
+    if (!old) {
+      matches[m] = w;
+      snap(5, m + ' 原本自由，接受 ' + w + '。');
+    } else if (GS_M[m].indexOf(w) < GS_M[m].indexOf(old)) {
+      delete matches[m];
+      snap(7, m + ' 解除與 ' + old + ' 的婚約。');
+      matches[m] = w;
+      snap(8, m + ' 與 ' + w + ' 訂婚。');
+    } else {
+      snap(9, m + ' 拒絕 ' + w + '，維持與 ' + old + ' 的婚約。');
+    }
+  }
+  snap(10, '9 次求婚完成，所有人訂婚，回傳穩定配對。');
+  return frames;
+}
+function gsApply(f) {
+  $('gsPairs').innerHTML = '<table class="cmp-table" style="width:100%"><thead><tr><th>男性</th><th>目前伴侶</th></tr></thead><tbody>' +
+    Object.keys(GS_M).map(m => '<tr><td>' + m + '</td><td>' + (f.matches[m] || '自由') + '</td></tr>').join('') +
+    '</tbody></table><p>自由女性：' + (Object.keys(GS_W).filter(w => !Object.values(f.matches).includes(w)).join('、') || '無') +
+    '</p><p>已求婚次數：' + Object.entries(f.next).map(([w,n]) => w + ' ' + n).join('、') + '</p>';
+  hlLine('gsCode', f.line);
+  setStatus('gsStatus', f.msg);
+}
+const gsPlayer = new Player({frames: gsFrames(), apply: gsApply, delayInput: null});
+resetToInitial(gsPlayer);
 </script>
 <script>
 /* ===== code tabs（pseudocode / C++ / Python 切換）===== */
