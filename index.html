@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>演算法 × CLRS 互動自學網站</title>
-<meta name="description" content="NSYSU 演算法課程互動自學網站：11 章互動教材對應 CLRS 4e，每個演算法附 pseudocode／C++／Python 三版對照，每節 quiz、關鍵詞彙卡與速查表。">
+<meta name="description" content="NSYSU MATH211 演算法互動自學網站：11 章課程教材加 2 個自主學習模組，對應 CLRS 4e；每個演算法附 pseudocode／Python／C++ 三版對照，每節 quiz、關鍵詞彙卡與速查表。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -76,121 +76,132 @@ RELAX(u, v, w)
       v.d = u.d + w(u, v)
       v.pi = u</div>
   <h1>演算法 <span class="clrs">× CLRS</span> 互動自學網站</h1>
-  <div class="subtitle">11 章互動教材對應《Introduction to Algorithms》第四版：每個演算法附 pseudocode／C++／Python 三版對照，動手玩逐步動畫、預測、驗證，配上每節 quiz、關鍵詞彙卡與速查表。銜接資料結構課，把演算法從「看得懂」練到「證得出來、寫得出來」。</div>
-  <div class="big-formula">recurrence｜divide &amp; conquer｜sorting｜red-black｜DP｜greedy｜amortized｜graph｜NP</div>
+  <div class="subtitle">中山大學應數系 MATH211 演算法（2027 春）的互動配套：11 章課程教材加 2 個自主學習模組，內容對應《Introduction to Algorithms》第四版。每個演算法附 pseudocode／Python／C++ 三版對照，動手玩逐步動畫、預測、驗證，配上每節 quiz、關鍵詞彙卡與速查表。</div>
+  <div class="big-formula">recurrences｜divide &amp; conquer｜sorting｜DP｜greedy｜graphs｜shortest paths｜amortized｜max flow｜NP</div>
 </div>
 
 <div class="container">
 
 <section>
   <div class="loop-box">
-    <div class="lb-title">📌 建議學習迴圈（每一章都照這個節奏）</div>
-    <p>這個網站是課程的互動版配套：教科書給完整證明與推導，這裡給你「動手驗證直覺」的空間。每頁的 §徽章對應 CLRS 4e 章節號，方便左右對照；每個演算法先讀 pseudocode，再看 C++／Python 對照實作。</p>
+    <div class="lb-title">建議學習迴圈（每一章都照這個節奏）</div>
+    <p>課堂講義給完整推導，這裡給你動手驗證直覺的空間。每頁的 §徽章對應 CLRS 4e 章節號，方便對照課本；標「講義補充」的段落是課堂沒講、留給你延伸閱讀的內容。</p>
     <div class="loop-steps">
-      <div class="step"><b>① READ &amp; PLAY</b>逐節閱讀，動手操作互動元件：先預測結果，再按按鈕驗證。</div>
+      <div class="step"><b>① READ &amp; PLAY</b>逐節閱讀，動手操作動畫：先預測下一步，再按按鈕驗證。</div>
       <div class="step"><b>② TRACE</b>拿紙筆手跑一次演算法（作業與考試都考追蹤），再對照動畫檢查。</div>
-      <div class="step"><b>③ CODE</b>切到 C++／Python 分頁把實作看懂、抄一遍、跑一遍。</div>
+      <div class="step"><b>③ CODE</b>看 Python 分頁的實作，抄一遍、跑一遍；Pseudocode 分頁對照 CLRS 原文。</div>
       <div class="step"><b>④ QUIZ &amp; CARDS</b>每節 quiz 立刻自測，最後翻詞彙卡：答錯就回頭重讀，不要往下跳。</div>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>16 週課程地圖</h2>
+  <h2>16 週課程地圖（週二 6–8 節）</h2>
   <div style="overflow-x:auto;">
   <table class="wk-table">
-    <thead><tr><th>週</th><th>主題</th><th>CLRS</th></tr></thead>
+    <thead><tr><th>週</th><th>日期</th><th>主題</th><th>CLRS</th></tr></thead>
     <tbody>
-      <tr><td>W1</td><td><a href="foundations.html">演算法基礎：insertion sort、loop invariant、RAM model</a></td><td>Ch 1–2</td></tr>
-      <tr><td>W2</td><td><a href="analysis.html">漸近符號、遞迴式（substitution／recursion tree／Master Theorem）</a></td><td>Ch 3–4</td></tr>
-      <tr><td>W3</td><td><a href="analysis.html">Divide &amp; Conquer（Strassen）、機率分析與隨機化</a></td><td>Ch 4–5</td></tr>
-      <tr><td>W4</td><td><a href="sorting.html">Heapsort、Quicksort</a></td><td>Ch 6–7</td></tr>
-      <tr><td>W5</td><td><a href="sorting.html">線性時間排序、Order Statistics</a></td><td>Ch 8–9</td></tr>
-      <tr><td>W6</td><td><a href="structures.html">Hash 深化、BST 複習、Red-Black Trees</a></td><td>Ch 11–13</td></tr>
-      <tr><td>W7</td><td><a href="dp.html">動態規劃 I：rod cutting、LCS</a></td><td>Ch 14</td></tr>
-      <tr><td>W8</td><td><a href="dp.html">動態規劃 II：0/1 knapsack、optimal BST</a>＋期中複習</td><td>Ch 14</td></tr>
-      <tr class="exam"><td>W9</td><td>期中考</td><td></td></tr>
-      <tr><td>W10</td><td><a href="greedy_amortized.html">Greedy（activity selection、Huffman）、Amortized 分析</a></td><td>Ch 15–16</td></tr>
-      <tr><td>W11</td><td><a href="graphs1.html">Disjoint Set、BFS/DFS 深化、topological sort、SCC</a></td><td>Ch 19–20</td></tr>
-      <tr><td>W12</td><td><a href="graphs2.html">MST（Kruskal／Prim）、SSSP（Bellman-Ford／Dijkstra）</a></td><td>Ch 21–22</td></tr>
-      <tr><td>W13</td><td><a href="graphs2.html">APSP（Floyd-Warshall）、Max Flow 概覽</a></td><td>Ch 23–24</td></tr>
-      <tr><td>W14</td><td><a href="np_approx.html">NP-Completeness：reduction 與經典 NPC 問題</a></td><td>Ch 34</td></tr>
-      <tr><td>W15</td><td><a href="np_approx.html">近似演算法</a>＋<a href="modern.html">現代主題概覽（ML、metaheuristics）</a></td><td>Ch 35、33</td></tr>
-      <tr class="exam"><td>W16</td><td>期末考</td><td></td></tr>
+      <tr><td>W1</td><td>2/23</td><td><a href="foundations.html">演算法基礎：插入排序、loop invariant、漸近符號、穩定配對</a></td><td>Ch 1–3、25.2</td></tr>
+      <tr><td>W2</td><td>3/2</td><td><a href="analysis.html">遞迴式（代入法、遞迴樹、主定理）與分治法：逆序數、Strassen</a></td><td>Ch 4</td></tr>
+      <tr><td>W3</td><td>3/9</td><td><a href="sorting.html">隨機快速排序、堆積排序複習、比較排序下界、線性時間排序、選擇問題</a></td><td>Ch 5–9</td></tr>
+      <tr><td>W4</td><td>3/16</td><td><a href="dp.html">動態規劃 I：rod cutting、加權區間排程、LCS、編輯距離</a></td><td>Ch 14</td></tr>
+      <tr><td>W5</td><td>3/23</td><td><a href="dp.html">動態規劃 II：矩陣鏈乘法、0/1 背包、最佳二元搜尋樹</a></td><td>Ch 14</td></tr>
+      <tr><td>W6</td><td>3/30</td><td><a href="greedy.html">貪婪演算法：活動選擇、交換論證、Huffman 編碼、分數背包</a></td><td>Ch 15</td></tr>
+      <tr><td>W7</td><td>4/6</td><td>兒童節補假停課；自主學習模組開放（<a href="number_theory.html">數論</a>、<a href="strings.html">字串比對</a>）</td><td>Ch 31–32</td></tr>
+      <tr class="exam"><td>W8</td><td>4/13</td><td>期中考（W1–W6）</td><td></td></tr>
+      <tr><td>W9</td><td>4/20</td><td><a href="graph_traversal.html">圖的基本演算法：BFS、DFS、拓撲排序、強連通元件</a></td><td>Ch 20</td></tr>
+      <tr><td>W10</td><td>4/27</td><td><a href="mst.html">互斥集合與最小生成樹：Kruskal、Prim</a></td><td>Ch 19、21</td></tr>
+      <tr><td>W11</td><td>5/4</td><td><a href="shortest_paths.html">單源最短路徑：Bellman-Ford、DAG、Dijkstra</a></td><td>Ch 22</td></tr>
+      <tr><td>W12</td><td>5/11</td><td><a href="shortest_paths.html">全點對最短路徑 Floyd-Warshall</a>；<a href="amortized.html">攤還分析</a></td><td>Ch 23.2、16</td></tr>
+      <tr><td>W13</td><td>5/18</td><td><a href="flow.html">最大流：Ford-Fulkerson、Edmonds-Karp、最大流最小割、二分匹配</a></td><td>Ch 24</td></tr>
+      <tr><td>W14</td><td>5/25</td><td><a href="np_approx.html">NP 完備 I：P、NP、驗證、多項式時間化約</a></td><td>Ch 34</td></tr>
+      <tr><td>W15</td><td>6/1</td><td><a href="np_approx.html">NP 完備 II：化約鏈；近似演算法：頂點覆蓋、度量 TSP</a></td><td>Ch 34–35</td></tr>
+      <tr class="exam"><td>W16</td><td>6/8</td><td>期末考（W9–W15）</td><td></td></tr>
     </tbody>
   </table>
   </div>
-  <p style="font-size:.88rem;color:var(--muted);margin-top:.6rem;">進階資料結構（B-tree、Fibonacci heap）、string matching 與線性規劃不排入授課週次，整理在 <a href="advanced.html">補充主題</a> 供自學。</p>
 </section>
 
 <section>
   <h2>章節（依授課順序）</h2>
   <div class="ch-grid">
     <a class="ch-card" href="foundations.html">
-      <div class="ch-num">01 · FOUNDATIONS</div><h3>演算法基礎與 loop invariant</h3>
-      <div class="ch-badge">CLRS Ch 1–2</div>
-      <p>演算法是什麼、RAM model 怎麼算成本；insertion sort 逐步追蹤與 loop invariant 三段式證明；selection sort 練習；merge sort 與 divide-and-conquer 的第一次相遇。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+      <div class="ch-num">01 · FOUNDATIONS</div><h3>演算法基礎</h3>
+      <div class="ch-badge">CLRS Ch 1–3、25.2</div>
+      <p>插入排序與 loop invariant 三段式證明、RAM 模型逐行成本、merge sort 初探；O／Ω／Θ／o／ω 正式定義；Gale–Shapley 穩定配對與終止性、穩定性證明。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
     </a>
     <a class="ch-card" href="analysis.html">
-      <div class="ch-num">02 · ANALYSIS</div><h3>漸近分析、遞迴式與隨機化</h3>
-      <div class="ch-badge">CLRS Ch 3–5</div>
-      <p>O／Ω／Θ 正式定義與極限判別；解遞迴式三把刀：substitution、recursion tree、Master Theorem；Strassen 矩陣乘法；hiring problem 與指示隨機變數。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+      <div class="ch-num">02 · ANALYSIS</div><h3>遞迴式與分治法</h3>
+      <div class="ch-badge">CLRS Ch 4；KT 5.3</div>
+      <p>代入法、遞迴樹、主定理三種情況；分治法計算逆序數；Strassen 矩陣乘法的 7 次乘法與 Θ(n<sup>lg 7</sup>)。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
     </a>
     <a class="ch-card" href="sorting.html">
-      <div class="ch-num">03 · SORTING</div><h3>Heapsort、Quicksort 與線性時間排序</h3>
-      <div class="ch-badge">CLRS Ch 6–9</div>
-      <p>binary heap 複習接 heapsort；quicksort 的 Lomuto partition 與隨機化分析；比較排序的 Ω(n lg n) 下界；counting／radix／bucket sort；randomized select 找中位數。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
-    </a>
-    <a class="ch-card" href="structures.html">
-      <div class="ch-num">04 · STRUCTURES</div><h3>Hash 深化、BST 與 Red-Black Trees</h3>
-      <div class="ch-badge">CLRS Ch 11–13</div>
-      <p>從資結課的 hashing 往下鑽：universal hashing 與期望分析；BST 操作複習與高度問題；red-black tree 五性質、旋轉、插入修復逐步動畫。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+      <div class="ch-num">03 · SORTING</div><h3>排序與選擇</h3>
+      <div class="ch-badge">CLRS Ch 5–9</div>
+      <p>隨機快速排序的期望分析、堆積排序、比較排序的 Ω(n lg n) 下界、counting／radix sort、randomized select 與 median-of-medians 遞迴式。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
     </a>
     <a class="ch-card" href="dp.html">
-      <div class="ch-num">05 · DYNAMIC PROGRAMMING</div><h3>動態規劃</h3>
-      <div class="ch-badge">CLRS Ch 14</div>
-      <p>optimal substructure 與 overlapping subproblems；DP 四步驟框架；rod cutting 從 naive 到 bottom-up；LCS 填表動畫與回溯；0/1 knapsack 與 optimal BST。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+      <div class="ch-num">04 · DYNAMIC PROGRAMMING</div><h3>動態規劃</h3>
+      <div class="ch-badge">CLRS Ch 14；KT Ch 6</div>
+      <p>四步驟方法；rod cutting、加權區間排程、LCS、編輯距離、矩陣鏈乘法、0/1 背包、最佳二元搜尋樹，每題都填表再回溯出解。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
     </a>
-    <a class="ch-card" href="greedy_amortized.html">
-      <div class="ch-num">06 · GREEDY &amp; AMORTIZED</div><h3>貪婪演算法與攤還分析</h3>
-      <div class="ch-badge">CLRS Ch 15–16</div>
-      <p>greedy-choice property 與 exchange argument；activity selection、Huffman coding 建樹動畫；0/1 vs 分數背包的反例論證；aggregate／accounting／potential 三種攤還法。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+    <a class="ch-card" href="greedy.html">
+      <div class="ch-num">05 · GREEDY</div><h3>貪婪演算法</h3>
+      <div class="ch-badge">CLRS Ch 15；KT 4.1–4.2</div>
+      <p>活動選擇、stays-ahead 與交換論證、Huffman 編碼的最佳性、分數背包；以及貪婪在 0/1 背包失敗的反例。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
     </a>
-    <a class="ch-card" href="graphs1.html">
-      <div class="ch-num">07 · GRAPHS I</div><h3>Disjoint Set 與圖的走訪深化</h3>
-      <div class="ch-badge">CLRS Ch 19–20</div>
-      <p>union by rank 與 path compression 逐步動畫；BFS/DFS 從「會用」到「會證」：白灰黑三色、括號定理、邊的分類；topological sort 與 SCC（Kosaraju）。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+    <a class="ch-card" href="graph_traversal.html">
+      <div class="ch-num">06 · GRAPH TRAVERSAL</div><h3>圖的基本演算法</h3>
+      <div class="ch-badge">CLRS Ch 20；KT Ch 3</div>
+      <p>BFS 與最短邊數、DFS 發現／完成時間、括號定理、白路徑定理、四種邊分類、拓撲排序、強連通元件。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
     </a>
-    <a class="ch-card" href="graphs2.html">
-      <div class="ch-num">08 · GRAPHS II</div><h3>MST、最短路徑與 Max Flow</h3>
-      <div class="ch-badge">CLRS Ch 21–24</div>
-      <p>cut property 與安全邊；Kruskal（用 disjoint set）與 Prim 對照；relaxation 框架：Bellman-Ford、DAG 最短路、Dijkstra 正確性；Floyd-Warshall 與 max flow 概覽。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+    <a class="ch-card" href="mst.html">
+      <div class="ch-num">07 · MST</div><h3>互斥集合與最小生成樹</h3>
+      <div class="ch-badge">CLRS Ch 19、21；KT 4.5–4.6</div>
+      <p>union by rank 與路徑壓縮、cut property、Kruskal 與 Prim 逐步動畫與時間分析。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
+    </a>
+    <a class="ch-card" href="shortest_paths.html">
+      <div class="ch-num">08 · SHORTEST PATHS</div><h3>最短路徑</h3>
+      <div class="ch-badge">CLRS Ch 22、23.2</div>
+      <p>鬆弛與最短路徑性質、Bellman-Ford 與負環偵測、DAG 最短路徑、Dijkstra 正確性、Floyd-Warshall 與遞移閉包。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
+    </a>
+    <a class="ch-card" href="amortized.html">
+      <div class="ch-num">09 · AMORTIZED</div><h3>攤還分析</h3>
+      <div class="ch-badge">CLRS Ch 16</div>
+      <p>聚集分析、記帳法、位能法；堆疊 MULTIPOP、二進位計數器、動態表格的倍增與收縮。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
+    </a>
+    <a class="ch-card" href="flow.html">
+      <div class="ch-num">10 · MAXIMUM FLOW</div><h3>最大流</h3>
+      <div class="ch-badge">CLRS Ch 24；KT 7.1–7.2、7.5–7.6</div>
+      <p>流網路、殘餘網路與增廣路徑、最大流最小割定理、Ford-Fulkerson 與 Edmonds-Karp、二分匹配化約、邊不相交路徑。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
     </a>
     <a class="ch-card" href="np_approx.html">
-      <div class="ch-num">09 · NP &amp; APPROXIMATION</div><h3>NP-Completeness 與近似演算法</h3>
-      <div class="ch-badge">CLRS Ch 34–35</div>
-      <p>P、NP、NP-complete 的正確定義；polynomial-time reduction 的方向感；SAT→3-CNF→Clique→Vertex Cover 歸約鏈；2-approximation：vertex cover 與 TSP。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+      <div class="ch-num">11 · NP & APPROXIMATION</div><h3>NP 完備與近似演算法</h3>
+      <div class="ch-badge">CLRS Ch 34、35.1–35.2；KT 8.1–8.3</div>
+      <p>P、NP、co-NP、驗證演算法、多項式時間化約；CIRCUIT-SAT 到 SAT、3-CNF-SAT、CLIQUE、VERTEX-COVER 的化約鏈；頂點覆蓋 2-近似與度量 TSP 2-近似。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 詞彙卡 · 速查表</div>
     </a>
-    <a class="ch-card" href="modern.html">
-      <div class="ch-num">10 · MODERN TOPICS</div><h3>機器學習與 Metaheuristics 概覽</h3>
-      <div class="ch-badge">CLRS Ch 33＋延伸</div>
-      <p>當精確演算法不可行時：k-means clustering 與 gradient descent 的演算法視角；metaheuristics 家族與 Ant Colony Optimization，銜接課程 TSP 四連作業。</p>
-      <div class="ch-meta">互動追蹤 · 每節 quiz · 詞彙卡</div>
+    <a class="ch-card" href="number_theory.html">
+      <div class="ch-num">A · SELF-DIRECTED</div><h3>數論演算法</h3>
+      <div class="ch-badge supp">CLRS 31.1–31.4、31.6–31.7</div>
+      <p>歐幾里得與擴展歐幾里得演算法、Lamé 定理、模反元素、重複平方法模冪運算、RSA 公鑰系統。自主學習模組，不考。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 練習 notebook · 詞彙卡</div>
     </a>
-    <a class="ch-card" href="advanced.html">
-      <div class="ch-num">11 · ADVANCED</div><h3>補充主題：進階資料結構與字串比對</h3>
-      <div class="ch-badge supp">補充 · Ch 17–18、29、32</div>
-      <p>課堂不授、行有餘力再讀：augmenting data structures、B-tree（資料庫索引的心臟）、Fibonacci heap 為何理論漂亮、KMP 與 Rabin-Karp、線性規劃概念。</p>
-      <div class="ch-meta">全頁掛「補充」徽章 · quiz · 詞彙卡</div>
+    <a class="ch-card" href="strings.html">
+      <div class="ch-num">B · SELF-DIRECTED</div><h3>字串比對</h3>
+      <div class="ch-badge supp">CLRS 32.1、32.2、32.4</div>
+      <p>naive 比對、Rabin-Karp 滾動雜湊與偽命中、KMP 前綴函數與線性時間分析。自主學習模組，不考。</p>
+      <div class="ch-meta">逐步動畫 · 每節 quiz · 練習 notebook · 詞彙卡</div>
     </a>
   </div>
 </section>
@@ -198,17 +209,16 @@ RELAX(u, v, w)
 <section>
   <h2>配套資源</h2>
   <div class="res-list">
-    <div class="res-card"><b>📖 教科書 CLRS 4e</b>Introduction to Algorithms, 4th ed.（Cormen、Leiserson、Rivest、Stein，MIT Press 2022）。頁上 §章節號皆對應此書。<br><a href="https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/" target="_blank" rel="noopener">MIT Press 書頁</a></div>
-    <div class="res-card"><b>🐍 官方 Python 實作</b>本站 Python 程式碼取自 CLRS 4e 官方實作（Linda Xiao &amp; Tom Cormen，MIT License），可整包下載對照。<br><a href="https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/" target="_blank" rel="noopener">下載頁（Resources）</a></div>
-    <div class="res-card"><b>🗺 TSP 四連作業</b>學期作業用同一個 TSP 問題練四種策略：窮舉 → greedy 最近鄰 → Held-Karp DP → Ant Colony Optimization，作業說明見課程公告。</div>
-    <div class="res-card"><b>🔬 線上追蹤工具</b>想逐行看變數與記憶體變化，把 C++／Python 程式碼貼進 Tutor 一步步執行。<br><a href="https://pythontutor.com/" target="_blank" rel="noopener">Python / C++ Tutor</a></div>
+    <div class="res-card"><b>課程網站</b>講義（RISE notebook、PDF）、每章練習與解答、作業公告：<a href="https://phonchi.github.io/nsysu-math211/">nsysu-math211</a>。</div>
+    <div class="res-card"><b>clrsPython</b>CLRS 作者群維護的 Python 實作：<a href="https://github.com/cormen/clrsPython">github.com/cormen/clrsPython</a>。本站 Python 分頁沿用它的命名，但都改寫成可單獨執行的版本。</div>
+    <div class="res-card"><b>自主學習模組</b>數論與字串比對兩個模組共 6 小時，不列入考試；讀完頁面、做完 quiz 並繳交練習 notebook，計入出席與小考成績。</div>
   </div>
 </section>
 
 </div>
 
 <footer>
-  演算法 × CLRS 互動自學網站 · 依 CLRS 4e 教科書與 NSYSU 課程規劃編寫<br>
+  演算法 × CLRS 互動自學網站 · 依 CLRS 4e 教科書與 NSYSU MATH211 課程規劃編寫<br>
   <span style="font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);">Interactive Algorithms Self-Study · NSYSU</span>
 </footer>
 
