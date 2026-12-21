@@ -7,48 +7,76 @@
 <div class="container"><div class="study-guide"><div class="sg-title">本頁導讀（D2）</div>
 <p>依講義順序閱讀，先建立遞迴式，再熟悉三種求解方法，最後用分治法計算逆序數。程式分頁預設 Python，動畫可單步觀察每次更新。</p><div class="sg-links"><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/02_Divide_and_Conquer.pdf" target="_blank" rel="noopener">講義 PDF</a><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/02_Divide_and_Conquer.ipynb" target="_blank" rel="noopener">講義 notebook</a><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/Ch2.ipynb" target="_blank" rel="noopener">練習 Ch2</a><a href="https://github.com/cormen/clrsPython" target="_blank" rel="noopener">clrsPython</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#recurrences"><span class="toc-num">01</span>遞迴式與分治法</a><a href="#matrix"><span class="toc-num">02</span>方陣乘法</a><a href="#strassen"><span class="toc-num">03</span>Strassen 方陣乘法</a><a href="#substitution"><span class="toc-num">04</span>代換法</a><a href="#rectree"><span class="toc-num">05</span>遞迴樹法</a><a href="#master"><span class="toc-num">06</span>主定理</a><a href="#inversions"><span class="toc-num">07</span>逆序數</a><a href="#reference"><span class="toc-num">08</span>本章速查表</a><a href="#cards"><span class="toc-num">09</span>關鍵詞彙卡</a></div></div>
 <section id="recurrences"><h2>遞迴式與分治法 <span class="sec-badge">§CLRS Ch 4 導論</span></h2>
-<p>分治法把規模較大的問題拆成較小的實例。以合併排序為例，先切成兩半，遞迴排序，最後把兩個有序子陣列合併。</p>
-<div class="info-box green"><ol><li><strong>分割（divide）</strong>：將原問題分成較小的子問題。</li><li><strong>求解（conquer）</strong>：遞迴求解各子問題，基本情況直接求解。</li><li><strong>合併（combine）</strong>：利用子問題的解組成原問題的解。</li></ol></div>
+<p>上一章我們用合併排序（merge sort）排過陣列：把陣列從中間切成兩半，各自遞迴排序，再把兩段有序的子陣列合併起來（見<a href="foundations.html#mergesort">演算法基礎 §2.3</a>）。那時我們只把它當成一個好用的排序法。這一章要退一步，看清楚合併排序背後的一般策略，並學會分析這類演算法所需要的數學工具。</p>
+<p><strong>分治法</strong>（divide-and-conquer）用遞迴的方式解問題。如果眼前的實例夠小，就屬於<strong>基本情況</strong>（base case），直接算出答案；否則屬於<strong>遞迴情況</strong>（recursive case），依序做三件事：</p>
+<div class="info-box green"><ol><li><strong>分割（divide）</strong>：把問題拆成幾個同類型、但規模較小的子問題。</li><li><strong>求解（conquer）</strong>：遞迴求解各子問題；子問題小到成為基本情況時直接求解。</li><li><strong>合併（combine）</strong>：把子問題的解組合成原問題的解。</li></ol></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>合併排序就是一個實例。</strong>在合併排序中，「分割」只是算出中點，「求解」是遞迴排序左右兩半，「合併」則是花 $\Theta(n)$ 時間的 MERGE。最多只有一個元素的子陣列已經有序，那就是基本情況。任何分治演算法都必須保證：每一條遞迴呼叫鏈最後都會走到基本情況，否則演算法永遠停不下來。合併排序做得到這一點，因為每次呼叫處理的子陣列都嚴格比原來短，長度不可能無限遞減下去。</p></div>
+<h3>遞迴式（recurrence）</h3>
+<p>要分析這樣的演算法，最自然的工具是<strong>遞迴式</strong>（recurrence）：一條用函數自己在其他（通常較小的）引數上的值，來描述函數本身的等式。會再呼叫函數的那一支稱為遞迴情況，不再呼叫的那一支稱為基本情況。以合併排序為例，取某個門檻 $n_0$，它的最壞情況執行時間滿足</p>
+<div class="x-scroll">$$T(n)=\begin{cases}\Theta(1)&amp;\text{若 } n\lt n_0,\\2T(n/2)+\Theta(n)&amp;\text{若 } n\ge n_0.\end{cases}$$</div>
+<p>式子裡每一項都有清楚的來源。$2T(n/2)$ 付的是兩次遞迴呼叫，每次處理一半的元素；$\Theta(n)$ 付的是不屬於遞迴的工作，也就是算中點與合併，這一項稱為<strong>驅動函數</strong>（driving function）。只要至少有一個函數滿足某個遞迴式，就說這個遞迴式是<strong>定義良好的</strong>（well defined）。後面三種解法要做的事，就是從這樣的等式推出 $T(n)$ 的成長階，例如合併排序的 $\Theta(n\lg n)$。</p>
 <h3>演算法遞迴式（algorithmic recurrence）</h3>
-<p>遞迴式用較小輸入的函數值表示原輸入的成本。以合併排序為例：</p>
-$$T(n)=\begin{cases}\Theta(1)&n&lt;n_0,\\2T(n/2)+\Theta(n)&n\ge n_0.\end{cases}$$
-<p>CLRS 定義：對每個充分大的門檻常數 $n_0&gt;0$，在 $T$ 有定義的輸入上，演算法遞迴式須滿足以下兩項。</p>
-<ul><li>所有 $n&lt;n_0$ 均有 $T(n)=\Theta(1)$。</li><li>所有 $n\ge n_0$ 的每條遞迴路徑都必須在有限次呼叫內到達已定義的基本情況。</li></ul>
-<p>課本若省略基本情況，就假設遞迴式具上述性質，可選足夠大的常數門檻。若向下取整（floor）與向上取整（ceiling）可證明不改變漸近解（例如主定理的形式），也省略兩者。合併排序便可寫成 $T(n)=2T(n/2)+\Theta(n)$。若遞迴式只有上界不等式，求出的也是上界；下界同理。</p>
+<p>描述執行時間的遞迴式有特殊的形狀。CLRS 把遞迴式 $T(n)$ 稱為<strong>演算法遞迴式</strong>，條件是：對每個充分大的門檻常數 $n_0\gt 0$，下面兩項性質都成立。</p>
+<ol><li>對所有 $n\lt n_0$，都有 $T(n)=\Theta(1)$。</li><li>對每個 $n\ge n_0$，每一條遞迴路徑都會在有限次遞迴呼叫之內走到某個有定義的基本情況。</li></ol>
+<p>為什麼正確演算法的最壞情況執行時間一定具備這兩項性質？第一項是說，有界的輸入只需要有界、而且為正的時間；第二項是說，正確的演算法不可能無止境地遞迴下去。兩者都是「演算法會正常結束」這件事的數學說法。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>為什麼執行時間是演算法遞迴式。</strong>固定一個門檻 $n_0$。第一項性質要求存在常數 $0\lt c_1\le T(n)\le c_2$，對所有 $n\lt n_0$ 成立。任何一次程序呼叫至少要執行幾道機器指令，光是呼叫與返回就花掉一段正的時間，這就是下界 $c_1$。規模小於 $n_0$ 的合法輸入只有有限多個，而只要 $n_0$ 夠大，至少會有一個；每個輸入都在有限時間內結束，取其中最長的執行時間當作 $c_2$ 即可。至於第二項性質：如果某條遞迴路徑永遠走不到基本情況，演算法在那個輸入上就會無窮迴圈或給不出答案，也就不是正確的演算法。若某些規模根本沒有合法輸入，$T(n)$ 在那裡就沒有定義，所有關於 $T$ 的敘述也只限於它有定義的規模。</p></div>
+<h3>省略基本情況與取整</h3>
+<p>上面的論證支持一個貫穿全課程的慣例：<strong>沒有寫出基本情況的遞迴式，一律假設是演算法遞迴式</strong>。換句話說，我們可以任選一個夠大的 $n_0$，讓所有 $n\lt n_0$ 的情況都花 $\Theta(1)$。對實務上出現的遞迴式，漸近解並不會因為 $n_0$ 的選擇而改變，所以省略它不會出錯。</p>
+<p>我們也省略向下取整（floor）與向上取整（ceiling），把 $T(\lceil n/2\rceil)+T(\lfloor n/2\rfloor)$ 簡寫成 $2T(n/2)$；第 4.7 節（本頁「Akra–Bazzi 遞迴式」一段）會說明這為何很少影響答案。最後要注意不等式的方向：像 $T(n)\le 2T(n/2)+\Theta(n)$ 這樣的不等式只給出上界，它的解要用 $O$ 表示；反方向的不等式則只給出下界，要用 $\Omega$ 表示。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>其他形狀的遞迴式。</strong>本頁的兩個矩陣演算法都把規模 $n$ 的問題拆成規模 $n/2$ 的子問題：簡單的遞迴方法拆成八個，$T(n)=8T(n/2)+\Theta(1)$；Strassen 的方法拆成七個，$T(n)=7T(n/2)+\Theta(n^2)$。子問題不必一樣大。若一個演算法產生一個規模 $n/3$ 與一個規模 $2n/3$ 的子問題，分割與合併花線性時間，就有 $T(n)=T(n/3)+T(2n/3)+\Theta(n)$，解是 $\Theta(n\lg n)$（第 4.4 節）。第 9 章最壞情況線性時間的選擇演算法會得到 $T(n)=T(n/5)+T(7n/10)+\Theta(n)$，解是 $\Theta(n)$。子問題甚至不必是輸入的固定比例：每次呼叫只丟掉一個元素的遞迴線性搜尋滿足 $T(n)=T(n-1)+\Theta(1)$，解是 $\Theta(n)$。不過大多數有效率的分治演算法都按固定比例切割，本章的方法也以這種情形為主要對象。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>本章的路線與四種解法。</strong>講義依 CLRS 第 4 章的順序進行：先看兩個方陣乘法的分治演算法（第 4.1、4.2 節），再學解遞迴式的方法（第 4.3 到 4.7 節），最後用分治法計算逆序數（Problem 2-4）。CLRS 提供四種解遞迴式的方法。<strong>代換法</strong>（第 4.3 節）先猜出界的形式，再用歸納法證明；它最通用，但需要好的猜測。<strong>遞迴樹法</strong>（第 4.4 節）把成本逐層加總，是猜測最常見的來源。<strong>主方法</strong>（第 4.5、4.6 節）幾乎可以機械式地解出 $T(n)=aT(n/b)+f(n)$ 形式的遞迴式。<strong>Akra–Bazzi 方法</strong>（第 4.7 節）能處理大小不同的子問題，代價是要算一個積分。</p></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>合併排序的合併工作計入哪一項？</p><div class="quiz-options" id="d2IntroAOptions"><div class="quiz-opt" data-correct="true" data-fb="合併兩段有序陣列需要線性時間。" onclick="quizCheck('d2IntroA', this)"><span class="opt-letter">(A)</span> Θ(n)</div><div class="quiz-opt" data-correct="false" data-fb="這是兩次遞迴排序的成本。" onclick="quizCheck('d2IntroA', this)"><span class="opt-letter">(B)</span> 2T(n/2)</div><div class="quiz-opt" data-correct="false" data-fb="基本情況才是常數成本。" onclick="quizCheck('d2IntroA', this)"><span class="opt-letter">(C)</span> Θ(1)</div></div><div class="quiz-feedback" id="d2IntroAFeedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>對正整數 n，哪個遞迴式符合有限步到達基本情況的要求？</p><div class="quiz-options" id="d2IntroBOptions"><div class="quiz-opt" data-correct="false" data-fb="從 n 大於 1 開始會一直增大。" onclick="quizCheck('d2IntroB', this)"><span class="opt-letter">(A)</span> T(n)=T(n+1)+1，n=1 為基本情況</div><div class="quiz-opt" data-correct="false" data-fb="遞迴呼叫的規模不變。" onclick="quizCheck('d2IntroB', this)"><span class="opt-letter">(B)</span> T(n)=T(n)+1，n=1 為基本情況</div><div class="quiz-opt" data-correct="true" data-fb="每一步至少縮小到原規模的一半，終會到達基本情況。" onclick="quizCheck('d2IntroB', this)"><span class="opt-letter">(C)</span> T(n)=T(⌊n/2⌋)+1，n≤1 為基本情況</div></div><div class="quiz-feedback" id="d2IntroBFeedback"></div></div></section>
 <section id="matrix">
 <h2>方陣乘法 <span class="sec-badge">§CLRS 4.1</span></h2>
-<p>給定兩個稠密的 $n\times n$ 方陣 $A,B$，矩陣乘積的每個元素為</p>
-$$c_{ij}=\sum_{k=1}^n a_{ik}b_{kj}.\tag{4.1}$$
-<p>CLRS 的 MATRIX-MULTIPLY 實際執行 $C\gets C+AB$。若只需要乘積，先將 $C$ 初始化為零矩陣。三重迴圈各跑 $n$ 次，執行時間為 $\Theta(n^3)$；初始化的 $\Theta(n^2)$ 不改變成長階。</p>
+<p>第一個分治的例子是大家早就會算的東西：方陣相乘。若 $A=(a_{ik})$ 與 $B=(b_{kj})$ 都是 $n\times n$ 矩陣，它們的乘積 $C=A\cdot B$ 也是 $n\times n$ 矩陣，每個元素為</p>
+<div class="x-scroll">$$c_{ij}=\sum_{k=1}^n a_{ik}\cdot b_{kj},\qquad i,j=1,2,\ldots,n.\tag{4.1}$$</div>
+<p>所以 $C$ 有 $n^2$ 個元素，每個元素都是 $n$ 個乘積的和。CLRS 的 MATRIX-MULTIPLY 直接照這個定義計算，只是寫成稍微一般一點的形式 $C=C+A\cdot B$：把乘積<em>累加</em>到 $C$ 原有的內容上。若只想得到 $A\cdot B$，先把 $C$ 全部設成零即可，多花 $\Theta(n^2)$ 時間。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>稠密與稀疏；為什麼要累加。</strong>本節一律假設矩陣是<strong>稠密的</strong>（dense）：$n^2$ 個元素大多不為零。若矩陣是<strong>稀疏的</strong>（sparse），大部分元素為零，就可以只記錄非零元素來節省空間，也需要另一類演算法，不在本章範圍內。CLRS 為什麼讓 $C$ 累加而不是直接覆寫？因為後面的遞迴演算法是由許多次呼叫組成的，每次呼叫只把<em>一個</em>乘積加進 $C$ 的某個四分之一；只有累加的形式能這樣一塊一塊拼起來。</p></div>
+<h3>三重迴圈：MATRIX-MULTIPLY</h3>
+<p>MATRIX-MULTIPLY 的 pseudocode 在下方程式分頁的 Pseudocode 頁（連同後面的遞迴版本）。它只有四行：第 1 行讓 $i$ 走過 $C$ 的 $n$ 列，第 2 行讓 $j$ 走過第 $i$ 列中的 $n$ 個元素，兩層合起來逐一處理 $C$ 的 $n^2$ 個位置；第 3 行讓 $k$ 從 1 跑到 $n$，第 4 行每次把式 (4.1) 的下一項 $a_{ik}\cdot b_{kj}$ 加進 $c_{ij}$。所以第 3、4 行做完一輪，$c_{ij}$ 就累加了完整的一個和。</p>
+<p>執行時間很好算：三層迴圈各恰好跑 $n$ 次，第 4 行一共執行 $n\cdot n\cdot n=n^3$ 次，每次花常數時間，因此 <strong>MATRIX-MULTIPLY 花 $\Theta(n^3)$ 時間</strong>；若另外花 $\Theta(n^2)$ 把 $C$ 歸零，也不影響這個成長階。</p>
 <h3>從 1-index 到 0-index</h3>
+<p>Python 版 <code>matrix_multiply(A, B)</code> 依照 pseudocode 撰寫，但有兩處改變。第一，Python 的串列從 0 開始編號，所以「<b>for</b> $i=1$ <b>to</b> $n$」變成 <code>for i in range(n)</code>，讓 <code>i</code> 走過 $0,\ldots,n-1$；書上的 $c_{ij}$ 對應到 <code>C[i][j]</code>，兩個下標都減一。第二，函式自己配置一個全為零的 $n\times n$ 串列 <code>C</code> 並回傳它，所以算的是 $A\cdot B$，而不是 $C+A\cdot B$。</p>
 <table class="cmp-table"><thead><tr><th>CLRS</th><th>Python</th></tr></thead><tbody>
 <tr><td>for i = 1 to n</td><td>for i in range(n):</td></tr>
 <tr><td>$c_{ij}$</td><td>C[i][j]</td></tr>
 <tr><td>$a_{ik}\cdot b_{kj}$</td><td>A[i][k] * B[k][j]</td></tr>
-<tr><td>$C\gets C+AB$</td><td>逐項累加 C[i][j]</td></tr>
+<tr><td>$C = C + A\cdot B$</td><td>逐項累加 C[i][j]</td></tr>
 </tbody></table>
+<p>我們用 CLRS Exercise 4.2-1 的兩個 $2\times2$ 矩陣來測試：$A$ 的兩列是 $(1,3)$ 與 $(7,5)$，$B$ 的兩列是 $(6,8)$ 與 $(4,2)$。下一節用 Strassen 方法手算時，還會用到同一對矩陣。程式輸出的乘積兩列為 $(18,14)$ 與 $(62,66)$。例如 $c_{11}$ 是 $A$ 的第一列與 $B$ 的第一行的內積，$1\cdot6+3\cdot4=18$；$c_{22}=7\cdot8+5\cdot2=66$。</p>
 <h3>分成四個區塊</h3>
-<p>假設 $n$ 是 2 的冪，將 $A,B,C$ 各分成四個大小為 $n/2\times n/2$ 的區塊。例如</p>
-$$A=\begin{pmatrix}A_{11}&amp;A_{12}\\A_{21}&amp;A_{22}\end{pmatrix},\quad B=\begin{pmatrix}B_{11}&amp;B_{12}\\B_{21}&amp;B_{22}\end{pmatrix}.$$
-<p>當 $C$ 初始為零時，四個區塊的乘積可寫成</p>
-$$\begin{aligned}
-C_{11}&amp;=A_{11}B_{11}+A_{12}B_{21} &amp;(4.5)\\
-C_{12}&amp;=A_{11}B_{12}+A_{12}B_{22} &amp;(4.6)\\
-C_{21}&amp;=A_{21}B_{11}+A_{22}B_{21} &amp;(4.7)\\
-C_{22}&amp;=A_{21}B_{12}+A_{22}B_{22} &amp;(4.8)
-\end{aligned}$$
-<p>八個較小的乘法可以各自遞迴求解。每次呼叫直接把乘積加到對應的 $C$ 區塊，合併步驟由累加完成。</p>
+<p>分治法能不能做得更好？我們的第一次嘗試仍然要花 $\Theta(n^3)$ 時間，但它的結構正是下一節 Strassen 快速方法的出發點，所以值得仔細看。</p>
+<p>假設 $n$ 恰好是 2 的冪，這樣每次對半切都會得到整數。把每個矩陣看成四個 $n/2\times n/2$ 的<strong>子矩陣</strong>（submatrix），也就是四個區塊：</p>
+<div class="x-scroll">$$A=\begin{pmatrix}A_{11}&amp;A_{12}\\A_{21}&amp;A_{22}\end{pmatrix},\quad B=\begin{pmatrix}B_{11}&amp;B_{12}\\B_{21}&amp;B_{22}\end{pmatrix},\quad C=\begin{pmatrix}C_{11}&amp;C_{12}\\C_{21}&amp;C_{22}\end{pmatrix}.\tag{4.2}$$</div>
+<p>逐區塊相乘，就得到</p>
+<div class="x-scroll">$$\begin{aligned}
+C_{11}&amp;=A_{11}\cdot B_{11}+A_{12}\cdot B_{21}, &amp;(4.5)\\
+C_{12}&amp;=A_{11}\cdot B_{12}+A_{12}\cdot B_{22}, &amp;(4.6)\\
+C_{21}&amp;=A_{21}\cdot B_{11}+A_{22}\cdot B_{21}, &amp;(4.7)\\
+C_{22}&amp;=A_{21}\cdot B_{12}+A_{22}\cdot B_{22}. &amp;(4.8)
+\end{aligned}$$</div>
+<p>這四條等式需要八個 $n/2\times n/2$ 子矩陣的乘積，以及四次子矩陣相加。八個乘積都是同一個問題的較小實例，可以遞迴求解。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>式 (4.5)–(4.8) 從哪裡來。</strong>$C_{11}$ 的 $(i,j)$ 元素（$i,j\le n/2$）就是 $\sum_{k=1}^{n}a_{ik}b_{kj}$。把這個和在 $k=n/2$ 處切成兩段：$k\le n/2$ 的那些項，恰好組成 $A_{11}\cdot B_{11}$ 的 $(i,j)$ 元素；$k\gt n/2$ 的那些項，恰好組成 $A_{12}\cdot B_{21}$ 的 $(i,j)$ 元素。另外三個區塊用同樣的方式推得。換句話說，把元素本身是矩陣的 $2\times2$ 矩陣相乘，規則和一般的 $2\times2$ 乘法一樣，只是每個乘積都要保持左右次序，因為矩陣乘法不滿足交換律。CLRS 把中間這一步寫成一個區塊矩陣，也就是式 (4.3) 與 (4.4)。</p></div>
+<h3>遞迴版本：MATRIX-MULTIPLY-RECURSIVE</h3>
+<p>MATRIX-MULTIPLY-RECURSIVE 把上面的想法直接寫成程式（pseudocode 同樣在下方 Pseudocode 頁）。第 1–4 行是基本情況 $n=1$：矩陣只剩一個元素，做一次純量乘加 $c_{11}=c_{11}+a_{11}\cdot b_{11}$ 就返回。第 6 行是分割，把 $A$、$B$、$C$ 三個矩陣都切成四個區塊。第 8–15 行是求解，一共八次遞迴呼叫：第 8–11 行算出式 (4.5)–(4.8) 右邊的第一項，例如第 8 行把 $A_{11}\cdot B_{11}$ 加進 $C_{11}$；第 12–15 行再把第二項加上去，例如第 12 行把 $A_{12}\cdot B_{21}$ 加進 $C_{11}$。每次呼叫都把它的乘積累加到 $C$ 的某一個區塊。</p>
 <h3>索引計算與複製</h3>
+<p>第 6 行要怎麼「切」矩陣？一種做法是把 $A$ 和 $B$ 的元素複製到新的 $n/2\times n/2$ 矩陣，遞迴算完後再把 $C$ 的四個區塊抄回去。這樣要搬動 $3n^2$ 個元素，花 $\Theta(n^2)$ 時間。</p>
+<p>更快的做法是<strong>索引計算</strong>（index calculation）：子矩陣只用它在原矩陣中的位置來描述，例如左上角的列號、行號與邊長。切割因此只是對常數個位置資料做算術，花 $\Theta(1)$ 時間。更新子矩陣時直接寫進原矩陣，因為兩者共用同一塊儲存空間。</p>
 <table class="cmp-table"><thead><tr><th>方式</th><th>切割成本</th><th>做法</th></tr></thead><tbody>
 <tr><td>索引計算</td><td>$\Theta(1)$</td><td>只記錄原矩陣的列、行位移和區塊大小</td></tr>
 <tr><td>複製</td><td>$\Theta(n^2)$</td><td>逐項複製到新的子矩陣，再寫回結果</td></tr></tbody></table>
-<p>設區塊左上角為 <code>(ar, ac)</code>，$h=n/2$，則四個子區塊的位移分別是 <code>(ar,ac)</code>、<code>(ar,ac+h)</code>、<code>(ar+h,ac)</code>、<code>(ar+h,ac+h)</code>。索引計算的基本情況只做一次純量乘加，遞迴式為</p>
-$$T(n)=8T(n/2)+\Theta(1).\tag{4.9}$$
-<p>樹深 $\lg n$，共有 $8^{\lg n}=n^3$ 個葉節點，總節點數是 $\Theta(n^3)$，所以 $T(n)=\Theta(n^3)$。</p>
+<p>從現在起我們假設使用索引計算。這時根本不需要獨立的合併步驟：第 8–15 行的八次呼叫已經把乘積就地加進 $C$ 了。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>索引計算的算術。</strong>設某個區塊左上角在 <code>(ar, ac)</code>、邊長為 <code>size</code>，令 $h=\texttt{size}/2$，則它的四個子區塊左上角分別是 <code>(ar, ac)</code>、<code>(ar, ac+h)</code>、<code>(ar+h, ac)</code>、<code>(ar+h, ac+h)</code>，依序對應 $X_{11}$、$X_{12}$、$X_{21}$、$X_{22}$。</p></div>
+<h3>遞迴式 (4.9) 與分支數</h3>
+<p>令 $T(n)$ 為 MATRIX-MULTIPLY-RECURSIVE 處理 $n\times n$ 矩陣的最壞情況時間。照慣例省略 $\Theta(1)$ 的基本情況；當 $n\gt1$ 時，第 6 行花 $\Theta(1)$，第 8–15 行做八次呼叫，每次花 $T(n/2)$，所以</p>
+<div class="x-scroll">$$T(n)=8T(n/2)+\Theta(1).\tag{4.9}$$</div>
+<p>第 4.5 節的主定理會告訴我們 $T(n)=\Theta(n^3)$，和三重迴圈一樣。這有點出乎意料：合併排序的驅動函數 $\Theta(n)$ 比這裡的 $\Theta(1)$ 還大，卻只要 $\Theta(n\lg n)$。差別在於<strong>分支數</strong>：這裡每個節點有八個子節點，合併排序只有兩個。遞迴樹深 $\lg n$（遞迴樹的畫法與加總見第 4.4 節；這裡只需把它想成每個節點是一次遞迴呼叫的樹），於是有 $8^{\lg n}=n^{\lg 8}=n^3$ 個葉節點，光是葉節點就要 $\Theta(n^3)$。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>數一數節點。</strong>設 $n$ 是 2 的冪。式 (4.9) 的遞迴樹在深度 $i$ 有 $8^i$ 個節點，每個花 $\Theta(1)$，遞迴在深度 $\lg n$ 停止。節點總數是</p>
+<div class="x-scroll">$$\sum_{i=0}^{\lg n}8^i=\frac{8^{\lg n+1}-1}{8-1}=\frac{8n^3-1}{7},$$</div>
+<p>因為 $8^{\lg n}=n^{\lg 8}=n^3$，所以總成本是 $\Theta(n^3)$。合併排序的遞迴樹在深度 $i$ 只有 $2^i$ 個節點，雖然每個節點的成本較高，整棵樹卻小得多。CLRS 形容式 (4.9) 的遞迴樹「茂密」得多（bushier）。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>如果改用複製</strong>（Exercise 4.1-3、4.1-4）。若第 6 行把四個區塊複製成新矩陣，遞迴後再抄回，每次呼叫的非遞迴成本就從 $\Theta(1)$ 變成 $\Theta(n^2)$，式 (4.9) 變成 $T(n)=8T(n/2)+\Theta(n^2)$。依主定理情形 1（分水嶺函數為 $n^3$），解仍然是 $\Theta(n^3)$，所以對乘法而言，兩種切法在漸近意義上沒有差別。但對遞迴的矩陣<em>加法</em>就有差別：把 $A+B$ 拆成四個區塊各自相加，用索引計算得 $T(n)=4T(n/2)+\Theta(1)=\Theta(n^2)$；用複製則得 $T(n)=4T(n/2)+\Theta(n^2)=\Theta(n^2\lg n)$（情形 2），多了一個 $\lg n$ 因子。</p></div>
 <h3>原文與可執行程式</h3>
-<p>以下兩個 procedure 保留 CLRS 的行號，Python 與 C++ 的索引分治範例依第 8–15 行逐一呼叫，並與三重迴圈比較。</p>
-
+<p>下面的程式分頁中，Pseudocode 頁保留 CLRS 兩個 procedure 的原始行號；Python 與 C++ 頁實作三重迴圈與索引分治兩個版本，並互相對照。</p>
 <div class="code-tabs" id="ctMatrix"><div class="ct-bar">
 <button class="ct-btn ct-pseudo" onclick="tabShow('ctMatrix','pseudo',this)">Pseudocode</button>
 <button class="ct-btn active" onclick="tabShow('ctMatrix','py',this)">Python</button>
@@ -214,6 +242,15 @@ $$T(n)=8T(n/2)+\Theta(1).\tag{4.9}$$
 
 </div>
 </div>
+<h3>讀懂兩個 Python 函式</h3>
+<p>Python 頁的 <code>matrix_recursive(A, B)</code> 採用索引計算。內層函式 <code>rec</code> 接收 $A$、$B$、$C$ 目前區塊的左上角 <code>(ar, ac)</code>、<code>(br, bc)</code>、<code>(cr, cc)</code> 與共同的邊長 <code>size</code>，從不複製任何元素；它的基本情況就是第 3 行的純量乘加。<code>h = size // 2</code> 之後的八次呼叫，依 CLRS 第 8–15 行的順序把八個乘積加進 $C$ 的對應區塊（講義改用三層迴圈產生同樣的八次呼叫，見下方講義補充）。測試部分先印出 Exercise 4.2-1 那對矩陣的兩種演算法結果，都是 <code>[[18, 14], [62, 66]]</code>；接著拿 <code>matrix_recursive</code> 和 <code>matrix_multiply</code> 在 100 組隨機矩陣上對照，全部通過。拿一個簡單而可信的版本來檢查複雜的版本，是測試分治演算法最可靠的辦法。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>逐行說明。</strong><code>matrix_multiply</code> 先以 <code>[[0] * n for _ in range(n)]</code> 配置 $n$ 條<em>各自獨立</em>的零列（下一節會看到，看似等價的 <code>[[0] * n] * n</code> 是個陷阱）。接下來三層迴圈對應 CLRS 第 1–3 行，<code>C[i][j] += A[i][k] * B[k][j]</code> 就是第 4 行，每個下標都比書上小一：書上 $1\le i,k\le n$ 的 $a_{ik}$，在 Python 裡是 <code>A[i-1][k-1]</code>，而迴圈變數本來就從 0 開始，所以直接寫 <code>A[i][k]</code>。函式從 <code>len(A)</code> 讀出 <code>n</code>，因此假設兩個輸入都是同樣大小的方陣。</p>
+<p>在 <code>matrix_recursive</code> 中，從頭到尾不形成任何子矩陣。結果矩陣 <code>C</code> 只在外層建立一次；內層函式 <code>rec</code> 透過外層範圍看得到 <code>A</code>、<code>B</code>、<code>C</code>，每次只傳入三個區塊的左上角 <code>(ar, ac)</code>、<code>(br, bc)</code>、<code>(cr, cc)</code> 與共同的邊長 <code>size</code>，從不複製任何元素。<code>size == 1</code> 的判斷是第 1 行，<code>C[cr][cc] += A[ar][ac] * B[br][bc]</code> 是第 3 行。<code>h = size // 2</code> 對應第 5–6 行的切割，只是一次整數除法。之後的八次呼叫依照 CLRS 第 8–15 行的順序排列，註解標出行號；例如第 12 行那次呼叫傳入 <code>(ar, ac+h)</code> 與 <code>(br+h, bc)</code>，也就是 $A_{12}$ 與 $B_{21}$，結果累加到左上角 <code>(cr, cc)</code> 的 $C_{11}$。遞迴深度是 $\lg n+1$，所以完全不必擔心 Python 的遞迴深度上限。</p>
+<p>隨機測試以固定種子 <code>random.seed(211)</code>，對 $n=1,2,4,8,16$ 各產生 20 對元素介於 $-9$ 到 $9$ 的隨機矩陣，斷言兩個函式的結果相同；100 組測試全部通過。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>講義的寫法：用三層迴圈產生八次呼叫。</strong>講義的 <code>rec</code> 不把八次呼叫一一列出，而是寫成</p>
+<div class="pseudo-code" style="font-size:.72rem;"><span class="line">h = size // 2</span><span class="line">for i in (0, h):</span><span class="line">    for j in (0, h):</span><span class="line">        for k in (0, h):</span><span class="line">            rec(ar+i, ac+k, br+k, bc+j, cr+i, cc+j, h)</span></div>
+<p>呼叫 <code>rec(ar+i, ac+k, br+k, bc+j, cr+i, cc+j, h)</code> 把 $A$ 中位於區塊列 <code>i</code>、區塊行 <code>k</code> 的區塊，乘上 $B$ 中位於區塊列 <code>k</code>、區塊行 <code>j</code> 的區塊，再加進 $C$ 中位於區塊列 <code>i</code>、區塊行 <code>j</code> 的區塊。<code>i</code> 選定 $A$ 與 $C$ 的區塊列，<code>j</code> 選定 $B$ 與 $C$ 的區塊行，<code>k</code> 是兩者共用的區塊下標。<code>i, j, k</code> 各取 $\{0,h\}$，恰好是第 8–15 行的八次呼叫，只是次序不同：餵給同一個 $C$ 區塊的兩個乘積會連續出現。例如 <code>(i, j, k) = (0, 0, h)</code> 那一次就是第 12 行，把 $A_{12}\cdot B_{21}$ 加進 $C_{11}$。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>遞迴本身沒有帶來加速。</strong>隨機測試只證明了 <code>matrix_recursive</code> 是對的，並沒有讓它變快：它的遞迴樹仍然有 $n^3$ 個葉節點，每個葉節點做一次純量乘法，和三重迴圈的乘法次數完全相同。真正能幫上忙的，是讓每一層的遞迴乘積少於八個。這正是下一節 Strassen 的想法。</p></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測 · 手算乘積</div><p>若 $A=\begin{pmatrix}1&amp;3\\7&amp;5\end{pmatrix}$，$B=\begin{pmatrix}6&amp;8\\4&amp;2\end{pmatrix}$，乘積的 $c_{12}$ 是多少？</p>
 <div class="quiz-options" id="qMat1Options">
 <div class="quiz-opt" data-correct="false" data-fb="18 是第一列與第一行的內積，也就是 c₁₁。" onclick="quizCheck('qMat1', this)"><span class="opt-letter">(A)</span> 18</div>
@@ -229,48 +266,56 @@ $$T(n)=8T(n/2)+\Theta(1).\tag{4.9}$$
 </section>
 <section id="strassen">
 <h2>Strassen 方陣乘法 <span class="sec-badge">§CLRS 4.2</span></h2>
-<p>Strassen 將遞迴乘法的次數由八次降到七次，用額外的區塊加減法抵消被省掉的乘積。CLRS 仍以 $C\gets C+AB$ 為目標，並假設 $n$ 是 2 的冪。</p>
+<p>式 (4.1) 看起來非要 $n^3$ 次純量乘法不可，很長一段時間裡，數學家也都以為沒有任何方法能在 $o(n^3)$ 時間內完成矩陣乘法。1969 年 V. Strassen 推翻了這個看法：他給出一個遞迴演算法，執行時間為 $\Theta(n^{\lg 7})$。因為 $\lg 7=2.8073\ldots$，這等於 $O(n^{2.81})$。</p>
+<p>它的想法保留 MATRIX-MULTIPLY-RECURSIVE 的整體結構，但讓遞迴樹不那麼茂密：每層只做<strong>七個</strong> $n/2\times n/2$ 矩陣的遞迴乘積，而不是八個。代價是要多做一些 $n/2\times n/2$ 矩陣的加法與減法，但只多常數個。和 CLRS 一樣，以下把加法與減法都統稱為「加法」。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>為什麼要拿一次乘法換幾次加法？</strong>想想怎麼計算兩個數的 $x^2-y^2$。各自平方再相減，要兩次乘法與一次加法；改寫成 $x^2-y^2=(x+y)(x-y)$，只要一次乘法與兩次加法。對普通的數而言，兩種寫法都是三次運算，沒什麼差別。但如果 $x$ 和 $y$ 是很大的矩陣，一次乘法比一次加法貴得多，第二種寫法就划算了。Strassen 的恆等式就是把這種交換套用在區塊等式 (4.5)–(4.8) 上；不過他究竟是怎麼找到這些式子的，一點也不顯然。</p></div>
+<h3>四個步驟</h3>
+<p>Strassen 演算法在 $n$ 恰好是 2 的冪時計算 $C=C+A\cdot B$，分四個步驟：</p>
 <ol>
-<li>$n=1$ 時直接執行純量乘加並返回。否則以索引計算將 $A,B,C$ 各切成四個區塊，耗時 $\Theta(1)$。</li>
-<li>建立十個區塊和或差 $S_1,\ldots,S_{10}$，另建立七個初始為零的 $P_1,\ldots,P_7$，耗時 $\Theta(n^2)$。</li>
-<li>遞迴計算七個矩陣乘積，耗時 $7T(n/2)$。</li>
-<li>將各乘積的和與差累加回四個 $C$ 區塊，耗時 $\Theta(n^2)$。</li>
+<li>若 $n=1$，做一次純量乘加就返回。否則以索引計算把 $A$、$B$、$C$ 各切成四個區塊，耗時 $\Theta(1)$，和 MATRIX-MULTIPLY-RECURSIVE 的第 6 行一樣。</li>
+<li>建立十個矩陣 $S_1,\ldots,S_{10}$，每個都是兩個區塊的和或差；另建立七個 $n/2\times n/2$ 的零矩陣 $P_1,\ldots,P_7$ 準備存放乘積。全部耗時 $\Theta(n^2)$。</li>
+<li>遞迴計算七個矩陣乘積 $P_1,\ldots,P_7$，耗時 $7T(n/2)$。</li>
+<li>把適當的 $P_i$ 加到或減到 $C$ 的四個區塊上，耗時 $\Theta(n^2)$。</li>
 </ol>
+<p>所以步驟 1、2、4 合起來花 $\Theta(n^2)$，只有步驟 3 會遞迴。</p>
 <h3>步驟 2：十個和與差</h3>
-$$\begin{array}{ll}
+<div class="x-scroll">$$\begin{array}{ll}
 S_1=B_{12}-B_{22} &amp; S_6=B_{11}+B_{22}\\
 S_2=A_{11}+A_{12} &amp; S_7=A_{12}-A_{22}\\
 S_3=A_{21}+A_{22} &amp; S_8=B_{21}+B_{22}\\
 S_4=B_{21}-B_{11} &amp; S_9=A_{11}-A_{21}\\
 S_5=A_{11}+A_{22} &amp; S_{10}=B_{11}+B_{12}
-\end{array}$$
+\end{array}$$</div>
 <h3>步驟 3：七個遞迴乘積</h3>
-$$\begin{array}{ll}
+<div class="x-scroll">$$\begin{array}{ll}
 P_1=A_{11}\cdot S_1 &amp; P_5=S_5\cdot S_6\\
 P_2=S_2\cdot B_{22} &amp; P_6=S_7\cdot S_8\\
 P_3=S_3\cdot B_{11} &amp; P_7=S_9\cdot S_{10}\\
 P_4=A_{22}\cdot S_4 &amp;
-\end{array}$$
+\end{array}$$</div>
+<p>這七個 $P_i$ 是整個演算法中<strong>僅有的</strong>矩陣乘法。例如 $P_1=A_{11}\cdot S_1=A_{11}\cdot B_{12}-A_{11}\cdot B_{22}$，但演算法從不真的算出這樣的展開式，展開只是幫助我們驗證正確性。</p>
 <h3>步驟 4：更新結果</h3>
-$$\begin{aligned}
+<div class="x-scroll">$$\begin{aligned}
 C_{11}&amp;=C_{11}+P_5+P_4-P_2+P_6\\
 C_{12}&amp;=C_{12}+P_1+P_2\\
 C_{21}&amp;=C_{21}+P_3+P_4\\
 C_{22}&amp;=C_{22}+P_5+P_1-P_3-P_7
-\end{aligned}$$
-<p>當初始 $C=0$ 時，上式恰好算出式 (4.5)–(4.8) 的結果。遞迴式為</p>
-$$T(n)=7T(n/2)+\Theta(n^2).\tag{4.10}$$
-<p>利用 §4.5 主定理可得 $T(n)=\Theta(n^{\lg 7})$，其中 $\lg 7\approx 2.807$。</p>
+\end{aligned}$$</div>
+<p>先驗證最短的一條。$C_{12}$ 增加的是</p>
+<div class="x-scroll">$$P_1+P_2=(A_{11}B_{12}-A_{11}B_{22})+(A_{11}B_{22}+A_{12}B_{22})=A_{11}B_{12}+A_{12}B_{22},$$</div>
+<p>正是式 (4.6)。另外三條也成立（下方講義補充有完整展開）。若 $C$ 一開始是零，步驟 4 只要 8 次加法，連同步驟 2 的 10 次，一共 $10+8=18$ 次。我們用一次矩陣乘法換來常數次的矩陣加法，遞迴式變成</p>
+<div class="x-scroll">$$T(n)=7T(n/2)+\Theta(n^2).\tag{4.10}$$</div>
+<p>第 4.5 節的主定理（情形 1）給出 $T(n)=\Theta(n^{\lg 7})$，其中 $\lg 7\approx 2.807$。</p>
 <h3>代數驗證 <span class="sec-badge supp">講義補充</span></h3>
-<p>將 $A_{11},A_{12},A_{21},A_{22}$ 依序記為 $a,b,c,d$，將 $B$ 的對應區塊記為 $e,f,g,h$。展開七個乘積（矩陣乘法的次序保持不變）：</p>
-$$\begin{aligned}
+<p>將 $A_{11},A_{12},A_{21},A_{22}$ 依序記為 $a,b,c,d$，將 $B_{11},B_{12},B_{21},B_{22}$ 依序記為 $e,f,g,h$，每個乘積都保持「$A$ 的區塊乘 $B$ 的區塊」這個次序。展開七個乘積：</p>
+<div class="x-scroll">$$\begin{aligned}
 P_1&amp;=af-ah &amp; P_2&amp;=ah+bh\\
 P_3&amp;=ce+de &amp; P_4&amp;=dg-de\\
 P_5&amp;=ae+ah+de+dh &amp; P_6&amp;=bg+bh-dg-dh\\
 P_7&amp;=ae+af-ce-cf
-\end{aligned}$$
+\end{aligned}$$</div>
 <p>分別代回四個 $C$ 區塊的增量，括號內的相反項會互相消去：</p>
-$$\begin{aligned}
+<div class="x-scroll">$$\begin{aligned}
 P_5+P_4-P_2+P_6&amp;=ae+(ah-ah)+(de-de)\\
 &amp;\quad+(dh-dh)+(dg-dg)+(bh-bh)+bg\\
 &amp;=ae+bg\\
@@ -279,10 +324,17 @@ P_3+P_4&amp;=ce+de+dg-de=ce+dg\\
 P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
 &amp;\quad+dh+(af-af)+(ce-ce)+cf\\
 &amp;=cf+dh
-\end{aligned}$$
-<p>因此七個乘積足以復原直接分治所需的四個區塊結果。</p>
+\end{aligned}$$</div>
+<p>這四個結果依序是 $A_{11}B_{11}+A_{12}B_{21}$、$A_{11}B_{12}+A_{12}B_{22}$、$A_{21}B_{11}+A_{22}B_{21}$、$A_{21}B_{12}+A_{22}B_{22}$，正是式 (4.5)–(4.8) 的右邊。因此七個乘積足以復原直接分治所需的四個區塊結果。注意整個推導從未交換任何乘積的左右次序，所以它對矩陣區塊同樣成立。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>加法到底有幾次。</strong>步驟 2 做 10 次 $n/2\times n/2$ 矩陣加法。照上面寫法，步驟 4 還要再做 12 次，因為每條更新也要加上 $C_{ij}$ 原本的值。若 $C$ 從零開始，那四次「加進 $C$」就可省去，步驟 4 只需 $3+1+1+3=8$ 次，這就是 CLRS 所數的 7 次乘法與 18 次加法。不論哪種數法，每次呼叫的加法成本都是 $\Theta(n^2)$，所以式 (4.10) 的驅動函數是 $\Theta(n^2)$。</p></div>
+<h3>手算一次：Exercise 4.2-1</h3>
+<p>用上一節那對 $2\times2$ 矩陣實際跑一遍。這時每個「區塊」都只是一個數：$A_{11}=1$、$A_{12}=3$、$A_{21}=7$、$A_{22}=5$，$B_{11}=6$、$B_{12}=8$、$B_{21}=4$、$B_{22}=2$。</p>
+<p>步驟 2 算出十個和與差：$S_1=8-2=6$，$S_2=1+3=4$，$S_3=7+5=12$，$S_4=4-6=-2$，$S_5=1+5=6$，$S_6=6+2=8$，$S_7=3-5=-2$，$S_8=4+2=6$，$S_9=1-7=-6$，$S_{10}=6+8=14$。</p>
+<p>步驟 3 做七次乘法：$P_1=1\cdot6=6$，$P_2=4\cdot2=8$，$P_3=12\cdot6=72$，$P_4=5\cdot(-2)=-10$，$P_5=6\cdot8=48$，$P_6=(-2)\cdot6=-12$，$P_7=(-6)\cdot14=-84$。</p>
+<p>步驟 4 從 $C=0$ 開始組合：$C_{11}=48-10-8-12=18$，$C_{12}=6+8=14$，$C_{21}=72-10=62$，$C_{22}=48+6-72+84=66$。結果正是先前算出的乘積，兩列為 $(18,14)$ 與 $(62,66)$，只是這次用了七次乘法而不是八次。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>用程式核對手算。</strong>講義另有一個程式格，用 Python 整數重做上面的計算，並斷言每個中間值：十個 $S_i$ 依序為 <code>[6, 4, 12, -2, 6, 8, -2, 6, -6, 14]</code>，七個 $P_i$ 依序為 <code>[6, 8, 72, -10, 48, -12, -84]</code>，最後的 $C$ 與 <code>matrix_multiply</code> 的結果 <code>[[18, 14], [62, 66]]</code> 相同。這正是 CLRS Exercise 4.2-1 要求的計算。</p></div>
 <h3>實作與純量乘法次數</h3>
-<p>Python 範例以切片複製區塊，每次遞迴呼叫的複製成本是 $\Theta(n^2)$，與區塊加減法同階。兩個版本都用計數器記錄實際執行的矩陣元素乘法次數；不計加減法中的符號運算。</p>
+<p>本頁的 Python 版 <code>strassen(A, B, count)</code> 不是把乘積加進 $C$，而是回傳一個新的乘積矩陣；只有一個元素的串列 <code>count</code> 用來計算基本情況做了幾次純量乘法。輔助函式負責區塊的簿記：<code>mat_add(X, Y, sign)</code> 逐項計算 $X+Y$（<code>sign=-1</code> 時是 $X-Y$），<code>split</code> 把矩陣切成四塊。和 pseudocode 不同的是，<code>split</code> 用切片<strong>複製</strong>區塊，每次呼叫花 $\Theta(n^2)$。這和區塊加法同階，所以式 (4.10) 依然成立；先前「複製或索引計算」的討論在這裡同樣適用。</p>
 
 <div class="code-tabs" id="ctStrassen"><div class="ct-bar">
 <button class="ct-btn ct-pseudo" onclick="tabShow('ctStrassen','pseudo',this)">Pseudocode</button>
@@ -485,8 +537,19 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
 
 </div>
 </div>
-<p>當 $n=2^k$ 時，Strassen 的乘法次數是 $7^k$，三重迴圈為 $8^k$；下表取自上方程式的實跑計數，每個大小均比較 20 組輸入。</p><table class="cmp-table"><thead><tr><th>n</th><th>k</th><th>Strassen</th><th>三重迴圈</th></tr></thead><tbody><tr><td>1</td><td>0</td><td class="best">1</td><td>1</td></tr><tr><td>2</td><td>1</td><td class="best">7</td><td>8</td></tr><tr><td>4</td><td>2</td><td class="best">49</td><td>64</td></tr><tr><td>8</td><td>3</td><td class="best">343</td><td>512</td></tr><tr><td>16</td><td>4</td><td class="best">2401</td><td>4096</td></tr></tbody></table>
-<div class="info-box"><strong>Python 易錯點：共用列參照</strong><p>若用 <code>[[0] * 2] * 2</code> 建立矩陣，外層串列裡的兩個元素會指向同一個內層串列。改寫其中一列會同時改變另一列。應用 <code>[[0] * n for _ in range(n)]</code> 配置彼此獨立的列。</p><p>以 §4.1 的 $A,B$ 為例，共用列的版本得到 <code>[[80, 80], [80, 80]]</code>，正確結果為 <code>[[18, 14], [62, 66]]</code>。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>逐行說明。</strong><code>split</code> 依 $X_{11},X_{12},X_{21},X_{22}$ 的次序回傳四個區塊：<code>M[:h]</code> 取上半的列，<code>row[:h]</code> 取每列左半的元素。<code>mat_add</code> 先用 <code>zip</code> 把兩個矩陣的列配對，再把每列的元素配對，對 $m\times m$ 的輸入花 $\Theta(m^2)$ 建出新矩陣。<code>strassen</code> 本體中，基本情況把 <code>count[0]</code> 加一並回傳 $1\times1$ 的乘積，對應步驟 1。七次遞迴呼叫的引數裡，十次 <code>mat_add</code> 依序就是 $S_1,\ldots,S_{10}$，例如 <code>mat_add(B12, B22, -1)</code> 就是 $S_1=B_{12}-B_{22}$。接著四行從零開始算出步驟 4 的四個區塊 <code>C11</code>、<code>C12</code>、<code>C21</code>、<code>C22</code>；<code>top</code> 與 <code>bot</code> 再把左右兩塊的列接起來（<code>r1 + r2</code>），最後回傳上半疊在下半之上的結果。用串列當計數器，是因為函式可以修改它收到的串列；若傳入整數再重新賦值，呼叫端是看不到的。</p></div>
+<p>測試以 <code>random.seed(212)</code> 對 $n=2^k$（$k=0,\ldots,4$）各做 20 對隨機矩陣，斷言結果和三重迴圈相同，而且 Strassen 的計數恰為 $7^k$、三重迴圈恰為 $8^k$。100 組乘積全部一致。當 $n=2^k$ 時，Strassen 的乘法次數是 $7^k$，三重迴圈是 $8^k$，計數表如下：</p>
+<div style="overflow-x:auto"><table class="cmp-table"><thead><tr><th>$n$</th><th>Strassen 的純量乘法</th><th>三重迴圈的純量乘法</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td></tr><tr><td>2</td><td>7</td><td>8</td></tr><tr><td>4</td><td>49</td><td>64</td></tr><tr><td>8</td><td>343</td><td>512</td></tr><tr><td>16</td><td>2401</td><td>4096</td></tr>
+</tbody></table></div>
+<p>$n=16$ 時，Strassen 做 2401 次純量乘法，三重迴圈做 $16^3=4096$ 次。每多一層遞迴，優勢就再乘上 $8/7$，所以兩者的比值 $(7/8)^{\lg n}=n^{\lg 7-3}$ 會趨近於零，只是趨近得很慢。拿一次乘積換 18 次加法之所以划算，是因為加法只讓驅動函數變大（從 $\Theta(1)$ 變成 $\Theta(n^2)$），而分支數從 8 降到 7；在遞迴樹裡，分支數決定葉節點的數目 $n^{\log_2 a}$，影響遠比驅動函數大。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>講義版本的命名。</strong>講義的 <code>strassen(X, Y, count)</code> 把輔助函式拆成 <code>add</code>、<code>sub</code>、<code>split</code>、<code>join</code> 四個：<code>add</code> 與 <code>sub</code> 逐項相加減，<code>join</code> 用 <code>x + y</code> 把左右區塊的列接起來，再把上半疊在下半之上。區塊名稱則沿用代數驗證中的記號：<code>X</code> 的四塊叫 <code>a, b, c, d</code>，<code>Y</code> 的四塊叫 <code>e, f, g, h</code>，所以 <code>sub(f, h)</code> 就是 $S_1$。最後的 <code>join</code> 從零開始計算步驟 4 的四條更新，再用 $3+1+1+3=8$ 次加法，總共 18 次。演算法與本頁程式完全相同，只是寫法不同。</p></div>
+<h3>常見錯誤：<code>[[0] * 2] * 2</code></h3>
+<p><code>[[0] * 2] * 2</code> 看起來就是一個 $2\times2$ 的零矩陣。講義刻意拿它來當三重迴圈的結果矩陣：</p>
+<div class="pseudo-code" style="font-size:.72rem;"><span class="line">X = [[1, 3], [7, 5]]</span><span class="line">Y = [[6, 8], [4, 2]]</span><span class="line">bad = [[0] * 2] * 2</span><span class="line">for i in range(2):</span><span class="line">    for j in range(2):</span><span class="line">        for k in range(2):</span><span class="line">            bad[i][j] += X[i][k] * Y[k][j]</span></div>
+<p>執行後 <code>bad</code> 是 <code>[[80, 80], [80, 80]]</code>，而正確的乘積是 <code>[[18, 14], [62, 66]]</code>，兩者不相等。原因是 <code>[[0] * 2] * 2</code> 把<strong>同一個</strong>列物件的參考重複放了兩次，<code>bad[0]</code> 和 <code>bad[1]</code> 是同一個串列，所有寫進第 1 列的更新也同時落在第 0 列。於是每個位置累加了真正乘積中同一行的兩個元素，各列一個：$18+62=80$，$14+66=80$。</p>
+<p>要配置彼此獨立的列，請寫 <code>[[0] * n for _ in range(n)]</code>，就像 <code>matrix_multiply</code> 與 <code>matrix_recursive</code> 的寫法。這個錯誤一和可信的結果比對就立刻現形，這也是為什麼每個實作都附有和三重迴圈對照的隨機測試。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>為什麼會共用同一列。</strong>內層的 <code>[0] * 2</code> 建出一個串列 <code>[0, 0]</code>。外層把串列 <code>[row]</code> 乘以 2 時，複製的是<em>參考</em> <code>row</code>，不是串列本身，所以外層串列裝了兩次同一個物件，<code>bad[0] is bad[1]</code> 為 <code>True</code>。整數是不可變的，所以 <code>[0] * 2</code> 本身無害：重新賦值 <code>row[0]</code> 只會替換其中一個元素。在三重迴圈裡，<code>i = 0</code> 與 <code>i = 1</code> 的迭代都寫進那唯一的一列。如果 <code>strassen</code> 的輔助函式也用這種方式配置結果矩陣，同樣會悄悄出錯，而和 <code>matrix_multiply</code> 比對的隨機測試會抓到它。</p></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測 · 乘法次數</div><p>當 $n=8$，Strassen 需要多少次基本情況的純量乘法？</p>
 <div class="quiz-options" id="qStr1Options">
 <div class="quiz-opt" data-correct="false" data-fb="512 = 8³，是三重迴圈的乘法次數。" onclick="quizCheck('qStr1', this)"><span class="opt-letter">(A)</span> 512</div>
@@ -499,48 +562,66 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
 <div class="quiz-opt" data-correct="true" data-fb="七個乘積需遞迴求解，十個區塊和與差及結果更新均為二次時間。" onclick="quizCheck('qStr2', this)"><span class="opt-letter">(B)</span> $7T(n/2)+\Theta(n^2)$</div>
 <div class="quiz-opt" data-correct="false" data-fb="矩陣的加減法須逐項處理，不能用常數時間完成。" onclick="quizCheck('qStr2', this)"><span class="opt-letter">(C)</span> $7T(n/2)+\Theta(1)$</div>
 </div><div class="quiz-feedback" id="qStr2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 加速從哪裡來</div><p>Strassen 演算法在漸近意義上勝過 MATRIX-MULTIPLY-RECURSIVE，關鍵是什麼？</p>
+<div class="quiz-options" id="qStr3Options">
+<div class="quiz-opt" data-correct="false" data-fb="Strassen 的加法成本是 Θ(n²)，反而比 MATRIX-MULTIPLY-RECURSIVE 的 Θ(1) 大。" onclick="quizCheck('qStr3', this)"><span class="opt-letter" style="flex-shrink:0">(A)</span> 把每次呼叫的加法成本從 $\Theta(n^2)$ 降到 $\Theta(n)$</div>
+<div class="quiz-opt" data-correct="true" data-fb="分支數從 8 降到 7，葉節點從 n³ 個降到 n^(lg 7) 個；多出的 Θ(n²) 加法只影響驅動函數，仍在主定理情形 1 之內。" onclick="quizCheck('qStr3', this)"><span class="opt-letter" style="flex-shrink:0">(B)</span> 把 $n/2\times n/2$ 的遞迴乘積從 8 個減為 7 個，代價是 $\Theta(n^2)$ 的區塊加法</div>
+<div class="quiz-opt" data-correct="false" data-fb="Strassen 仍把矩陣切成四個 n/2 × n/2 的區塊。" onclick="quizCheck('qStr3', this)"><span class="opt-letter" style="flex-shrink:0">(C)</span> 把矩陣切成邊長 $n/4$ 的區塊，只做 4 次遞迴呼叫</div>
+</div><div class="quiz-feedback" id="qStr3Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 共用的列</div><p>以 <code>bad = [[0] * 2] * 2</code> 當結果矩陣，用三重迴圈計算 $\begin{pmatrix}1&amp;3\\7&amp;5\end{pmatrix}\begin{pmatrix}6&amp;8\\4&amp;2\end{pmatrix}$，最後 <code>bad</code> 是什麼？</p>
+<div class="quiz-options" id="qStr4Options">
+<div class="quiz-opt" data-correct="false" data-fb="這是正確的乘積；但 bad 的兩列是同一個串列物件，第 1 列的更新也會落在第 0 列。" onclick="quizCheck('qStr4', this)"><span class="opt-letter" style="flex-shrink:0">(A)</span> <code>[[18, 14], [62, 66]]</code></div>
+<div class="quiz-opt" data-correct="false" data-fb="若只保留最後寫入的列，才會得到第 1 列的值；實際上兩列的貢獻都累加進同一個串列。" onclick="quizCheck('qStr4', this)"><span class="opt-letter" style="flex-shrink:0">(B)</span> <code>[[62, 66], [62, 66]]</code></div>
+<div class="quiz-opt" data-correct="true" data-fb="兩列共用一個串列，每個位置累加同一行的兩個元素：18 + 62 = 80，14 + 66 = 80。" onclick="quizCheck('qStr4', this)"><span class="opt-letter" style="flex-shrink:0">(C)</span> <code>[[80, 80], [80, 80]]</code></div>
+</div><div class="quiz-feedback" id="qStr4Feedback"></div></div>
 </section>
 
 <section id="substitution">
   <h2>代換法 <span class="sec-badge">§CLRS 4.3</span></h2>
   <p>漸近符號的正式定義請參考 <a href="foundations.html#asymptotic">演算法基礎 §3.1–3.3</a>。</p>
-  <p>代換法（substitution method）先猜測解的形式，再用數學歸納法證明猜測並找出常數。求 Θ 緊界時，通常分別證明 O 上界與 Ω 下界。</p>
+  <p>現在我們會寫遞迴式了，接下來要學怎麼解它們，先從最通用的方法開始。<strong>代換法</strong>（substitution method）分兩個階段：先<strong>提出</strong>一個含有未知常數的界，再用數學歸納法<strong>證明</strong>它，過程中挑出能讓歸納成立的常數值。名稱的由來是：證明時把猜測的界「代入」遞迴式中較小的引數。</p>
+  <p>通常最好把 $O$ 上界和 $\Omega$ 下界分開證明，而不是一次證 $\Theta$；兩者合起來依 Theorem 3.1 就得到 $\Theta$。第一個例子是帶有向下取整的合併排序遞迴式，取整讓 $T$ 保持定義在整數上。</p>
   <h3>證明合併排序型遞迴式的上界</h3>
-  <p>對整數輸入考慮</p>
-  <div class="formula-box">$$T(n)=2T(\lfloor n/2\rfloor)+\Theta(n).\tag{4.11}$$</div>
+  <p>考慮</p>
+  <div class="formula-box"><div class="x-scroll">$$T(n)=2T(\lfloor n/2\rfloor)+\Theta(n).\tag{4.11}$$</div></div>
+  <p>我們猜 $O(n\lg n)$，並採用歸納假設 $T(n)\le cn\lg n$ 對所有 $n\ge n_0$ 成立，常數 $c,n_0\gt0$ 稍後再選。這個假設裡沒有任何漸近符號，每個常數都有名字，這一點非常重要，本節最後會看到原因。</p>
   <div class="thm-box proof">
     <div class="thm-label">歸納證明</div>
-    <p>猜測 $T(n)\le cn\lg n$ 對所有 $n\ge n_0$ 成立，其中 $c&gt;0$ 和 $n_0$ 待定。令 $dn$ 為非遞迴成本的上界，適當放大 $d$ 使該上界在 $n\ge 4$ 成立。</p>
-    <p>歸納步驟：假設從 $n_0$ 到 $n-1$ 的所有整數都滿足猜測。當 $n\ge2n_0$ 時，$\lfloor n/2\rfloor\ge n_0$，故</p>
-    $$\begin{aligned}
-    T(n)&\le2c\lfloor n/2\rfloor\lg\lfloor n/2\rfloor+dn\\
-    &\le cn\lg(n/2)+dn\\
-    &=cn\lg n-cn+dn\\
-    &\le cn\lg n.
-    \end{aligned}$$
-    <p>最後一步只需 $c\ge d$。歸納的基本情況為 $n_0\le n&lt;2n_0$。取 $n_0=2$，則 $n\lg n&gt;0$，且 $T(2),T(3)$ 都是常數。取 $c\ge\max\{d,T(2),T(3)\}$，便有 $T(2)\le c&lt;2c\lg2$、$T(3)\le c&lt;3c\lg3$（$c&gt;0$）。</p>
+    <p>令 $dn$ 為 $\Theta(n)$ 那一項的上界（對夠大的 $n$ 成立；有限個例外可以靠放大 $d$ 吸收）。</p>
+    <p>歸納步驟：假設從 $n_0$ 到 $n-1$ 的所有整數都滿足猜測。當 $n\ge2n_0$ 時，$\lfloor n/2\rfloor\ge n_0$，假設可以套用在 $\lfloor n/2\rfloor$ 上，故</p>
+    <div class="x-scroll">$$\begin{aligned}
+    T(n)&amp;\le2c\lfloor n/2\rfloor\lg\lfloor n/2\rfloor+dn\\
+    &amp;\le cn\lg(n/2)+dn\\
+    &amp;=cn\lg n-cn+dn\\
+    &amp;\le cn\lg n.
+    \end{aligned}$$</div>
+    <p>第二行用到 $\lfloor n/2\rfloor\le n/2$，而 $x\lg x$ 隨 $x$ 遞增；第三行用到 $\lg(n/2)=\lg n-1$。最後一步只需 $c\ge d$。</p>
+    <p>基本情況是歸納步驟碰不到的那些值，也就是 $n_0\le n\lt2n_0$。我們需要 $n_0\gt1$，因為 $n=1$ 時 $n\lg n=0$，任何正的 $T(1)$ 都不可能小於等於 0。取 $n_0=2$。遞迴式是演算法遞迴式，所以 $T(2)$ 與 $T(3)$ 都是常數；取 $c\ge\max\{d,T(2),T(3)\}$，便有 $T(2)\le c\lt2c\lg2$、$T(3)\le c\lt3c\lg3$。</p>
     <p>因此對所有 $n\ge2$，$T(n)\le cn\lg n$，即 $T(n)=O(n\lg n)$。</p>
   </div>
+  <p>這個證明的核心只有一句話：最後一步需要 $c\ge d$，也就是說，因為每一半都比較小而賺到的 $-cn$，必須足以吸收這一層的驅動成本 $dn$。論文裡很少把基本情況寫得這麼仔細，因為只要常數夠大，有限個小輸入總是蓋得住。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>常數的細節。</strong>上面的論證藏了兩個門檻。第一個是 $\Theta(n)$ 那一項的門檻：驅動成本只有在 $n$ 超過某個值之後才保證不超過 $dn$，我們把 $n_0$ 選得夠大，使 $2n_0$ 超過那個值；若在有限個小 $n$ 上不成立，放大 $d$ 就能蓋過它們。第二個是基本情況的範圍。一般而言，我們挑一個方便的常數 $n_0$ 和一個更大的常數 $n_0'$，使得每個 $n\ge n_0'$ 往下遞迴時都會落進 $[n_0,n_0')$。這裡 $n_0'=2n_0=4$：當 $n\ge4$ 時 $\lfloor n/2\rfloor\ge2$；而 $n=2$ 與 $n=3$ 會遞迴到 1，那裡假設不成立，所以它們必須當作基本情況。最後讓 $c$ 至少等於有限多個常數中最大的那個，就在 $[n_0,n_0')$ 上建立了假設。一般人通常把這一步略過不寫。</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>用數值檢查一下。</strong>若取具體的基本情況 $T(1)=1$，驅動項恰為 $n$，遞迴式 $T(n)=2T(\lfloor n/2\rfloor)+n$ 就能精確算出來。對 $n=2^k$，可得 $T(n)=n(k+1)=n\lg n+n$，所以 $T(n)/n=\lg n+1$ 會無限增大，這已經排除了 $T(n)=O(n)$ 的可能。講義的程式格驗證了這個公式：$n=2^4,2^8,2^{12},2^{16},2^{20}$ 時，$T(n)/n$ 依序為 5、9、13、17、21。它也確認了對 $2\le n\le4999$ 的每個 $n$ 都有 $T(n)\le2n\lg n$，也就是說 $c=2$ 是一個可行的常數。</p></div>
   <h3>如何猜測解的形式？</h3>
-  <ul>
-    <li>類比熟悉的遞迴式，例如 $2T(n/2+17)+\Theta(n)$ 很接近合併排序，猜 $O(n\lg n)$，再證明。</li>
-    <li>先找較寬鬆的上下界，再逐漸縮小範圍。式 (4.11) 的下界至少為 Ω(n)，可先嘗試證明 $O(n^2)$ 上界。</li>
-    <li>畫遞迴樹，觀察每層成本及層數，再以歸納法驗證。</li>
-  </ul>
+  <p>猜測從哪裡來？沒有一般的公式，但經驗很有幫助。如果眼前的遞迴式長得像某個已經解過的遞迴式，就猜一個類似的答案。例如 $T(n)=2T(n/2+17)+\Theta(n)$ 看起來就是引數平移過的合併排序：$n$ 很大時，$n/2$ 和 $n/2+17$ 都差不多把問題切成一半，所以猜 $O(n\lg n)$，再去驗證它（Exercise 4.3-1d）。</p>
+  <p>另一種做法是把答案夾住：對式 (4.11)，先從容易證明的下界 $\Omega(n)$ 與上界 $O(n^2)$ 開始，逐步把下界往上推、上界往下壓，直到兩者在 $\Theta(n\lg n)$ 會合。第三個猜測來源是下一節的遞迴樹：畫出各層成本，看看加起來大約是多少。</p>
   <h3>減去低階項</h3>
-  <p>考慮 $T(n)=2T(n/2)+\Theta(1)$（4.12，實數輸入）。令 $d&gt;0$ 為非遞迴成本的常數上界。猜 $T(n)\le cn$ 只會得到 $T(n)\le cn+d$，歸納步驟還差一個常數。</p>
-  <p>改用更強的猜測 $T(n)\le cn-e$，其中 $e\ge d$。</p>
-  $$T(n)\le2(cn/2-e)+d=cn-2e+d\le cn-e.$$
-  <p>取足夠大的 $c$ 讓基本情況也成立，便證得 $O(n)$。兩次遞迴呼叫各帶來一次減項，因此可以抵消非遞迴成本。</p>
+  <p>有時候猜對了，歸納卻做不下去。考慮</p>
+  <div class="x-scroll">$$T(n)=2T(n/2)+\Theta(1),\tag{4.12}$$</div>
+  <p>這裡的 $T$ 定義在實數上。令 $e\gt0$ 為 $\Theta(1)$ 那一項的常數上界。答案應該是 $O(n)$，所以猜 $T(n)\le cn$。歸納步驟卻只得到 $T(n)\le2c(n/2)+e=cn+e$，這<strong>不是</strong> $\le cn$。$cn+e$ 當然是 $O(n)$，但歸納法要求證出的必須是假設本身，一個常數都不能多。</p>
+  <p>解法是從猜測中<em>減去</em>一個低階項：改用更強的假設 $T(n)\le cn-d$，其中 $d\ge0$ 是常數。代入得</p>
+  <div class="x-scroll">$$T(n)\le2\Big(c\,\frac n2-d\Big)+e=cn-d-(d-e)\le cn-d\qquad\text{只要 } d\ge e.$$</div>
+  <p>再取足夠大的 $c$ 處理基本情況，便證得 $T(n)=O(n)$。減掉一項感覺像在把事情變難，其實不然：每次遞迴呼叫各減去一次 $d$，兩次呼叫一共賺到 $2d$，其中一個 $d$ 留給結論，另一個用來吸收非遞迴成本 $e$。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>為什麼不改猜更大的界？</strong>第一次嘗試失敗時，很容易想改猜一個較弱的界，例如 $O(n^2)$。對式 (4.12)，這個證明確實會成功，但得到的只是一個鬆的界。若反過來在猜測中<em>加上</em>低階項，例如 $T(n)\le cn+d$，情況只會更糟：兩次遞迴呼叫各自貢獻一個 $+d$，歸納步驟得到 $cn+2d+e$，離目標 $cn+d$ 比原來更遠。減去低階項的效果剛好相反，所以當一個正確的猜測不肯被歸納證出時，這是標準技巧。Exercise 4.3-2 與 4.3-3 分別在 $4T(n/2)+n$ 與 $2T(n-1)+1$ 上練習它。</p></div>
   <h3>常見錯誤：把漸近符號放進歸納假設</h3>
   <div class="thm-box">
     <div class="thm-label">錯誤示範 · Avoiding pitfalls</div>
-    <p>若對式 (4.11) 假設 $T(n)=O(n)$，可寫出以下錯誤的推論。</p>
-    $$T(n)\le2\cdot O(\lfloor n/2\rfloor)+\Theta(n)=O(n).$$
-    <p>改用明確的常數，假設 $T(n)\le cn$，則只得到</p>
-    $$T(n)\le2c\lfloor n/2\rfloor+\Theta(n)\le cn+\Theta(n)=O(n).$$
-    <p>式中的 $O(n)$ 隱藏了可能大於原先 $c$ 的常數。歸納必須推出原本的 $T(n)\le cn$，使用同一個固定的 $c$。這個推論沒有建立所需的不等式。</p>
+    <p>對式 (4.11)，假設 $T(n)\le cn$，然後計算</p>
+    <div class="x-scroll">$$T(n)\le2c\lfloor n/2\rfloor+\Theta(n)\le cn+\Theta(n)=O(n).\qquad\text{錯！}$$</div>
+    <p>$cn+\Theta(n)$ 確實是 $O(n)$，但它的常數<strong>比 $c$ 大</strong>，因為 $\Theta(n)$ 那一項是正的。我們需要的是一模一樣的不等式 $T(n)\le cn$，而這個推論並沒有得到它。</p>
   </div>
+  <p>教訓是：歸納假設裡不要放漸近符號，把每個常數都命名出來，並且證出和假設完全相同的敘述。下方的第三題是某位同學版本的同一個錯誤，試著找出漏洞。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>換個寫法的同一個錯誤。</strong>如果直接拿 $T(n)=O(n)$ 當歸納假設，漏洞藏得更深：「$T(n)\le2\cdot O(\lfloor n/2\rfloor)+\Theta(n)=2\cdot O(n)+\Theta(n)=O(n)$」。每一步看起來都沒問題，但 $O$ 裡面隱藏的常數在歸納的每一層都會變大，經過 $\lg n$ 層之後，它已經不再是常數了。歸納法只有在假設中寫明一個<em>固定的</em>常數時才有效。前面的精確數值也顯示這個結論其實是錯的：$T(n)/n=\lg n+1$ 沒有上界。</p></div>
   <div class="quiz-box">
     <div class="quiz-label">自我檢測 · 基本情況</div>
     <p>為何證明式 (4.11) 時取 $n_0=2$ 而不直接取 1？</p>
@@ -553,21 +634,33 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
   </div>
   <div class="quiz-box">
     <div class="quiz-label">自我檢測 · 加強歸納假設</div>
-    <p>若 $T(n)=2T(n/2)+5$，使用 $T(n)\le cn-e$ 證明線性上界，哪個 e 能使歸納步驟成立？</p>
+    <p>若 $T(n)=2T(n/2)+5$，使用 $T(n)\le cn-d$ 證明線性上界，哪個 d 能使歸納步驟成立？</p>
     <div class="quiz-options" id="qSubTermOptions">
-      <div class="quiz-opt" data-correct="false" data-fb="得到 cn−2+5=cn+3，超過目標 cn−1。" onclick="quizCheck('qSubTerm',this)"><span class="opt-letter">(A)</span> e=1</div>
-      <div class="quiz-opt" data-correct="true" data-fb="得到 cn−10+5=cn−5，符合猜測；仍須選 c 處理基本情況。" onclick="quizCheck('qSubTerm',this)"><span class="opt-letter">(B)</span> e=5</div>
-      <div class="quiz-opt" data-correct="false" data-fb="得到 cn+5，超過 cn，原來的困難沒有解決。" onclick="quizCheck('qSubTerm',this)"><span class="opt-letter">(C)</span> e=0</div>
+      <div class="quiz-opt" data-correct="false" data-fb="得到 cn−2+5=cn+3，超過目標 cn−1。" onclick="quizCheck('qSubTerm',this)"><span class="opt-letter">(A)</span> d=1</div>
+      <div class="quiz-opt" data-correct="true" data-fb="得到 cn−10+5=cn−5，符合猜測；仍須選 c 處理基本情況。" onclick="quizCheck('qSubTerm',this)"><span class="opt-letter">(B)</span> d=5</div>
+      <div class="quiz-opt" data-correct="false" data-fb="得到 cn+5，超過 cn，原來的困難沒有解決。" onclick="quizCheck('qSubTerm',this)"><span class="opt-letter">(C)</span> d=0</div>
     </div>
     <div class="quiz-feedback" id="qSubTermFeedback"></div>
+  </div>
+  <div class="quiz-box">
+    <div class="quiz-label">自我檢測 · 找出漏洞</div>
+    <p>某位同學要證明 $T(n)=2T(\lfloor n/2\rfloor)+n$ 是 $O(n)$：假設對所有 $k\lt n$ 有 $T(k)\le ck$，於是 $T(n)\le cn+n=O(n)$。漏洞在哪裡？</p>
+    <div class="quiz-options" id="qSubFlawOptions">
+      <div class="quiz-opt" data-correct="false" data-fb="向下取整滿足 2⌊n/2⌋ ≤ n，不會讓不等式反向。" onclick="quizCheck('qSubFlaw',this)"><span class="opt-letter" style="flex-shrink:0">(A)</span> $2\lfloor n/2\rfloor\gt n$，使不等式反向</div>
+      <div class="quiz-opt" data-correct="true" data-fb="歸納步驟必須推出同一個常數的 T(n) ≤ cn；cn + n = (c+1)n，常數每一層都在變大。" onclick="quizCheck('qSubFlaw',this)"><span class="opt-letter" style="flex-shrink:0">(B)</span> 證出的是 $T(n)\le(c+1)n$，而不是同一個 $c$ 的 $T(n)\le cn$</div>
+      <div class="quiz-opt" data-correct="false" data-fb="本節的 (4.11) 就帶有向下取整，代換法照樣處理。" onclick="quizCheck('qSubFlaw',this)"><span class="opt-letter" style="flex-shrink:0">(C)</span> 代換法不能處理帶有向下取整的遞迴式</div>
+    </div>
+    <div class="quiz-feedback" id="qSubFlawFeedback"></div>
   </div>
 </section>
 
 <section id="rectree">
   <h2>遞迴樹法 <span class="sec-badge">§CLRS 4.4</span></h2>
-  <p>遞迴樹（recursion tree）中，每個節點表示該次呼叫自身的非遞迴成本。先逐層加總，再利用樹深度與葉節點成本求出所有呼叫的總成本。若只用樹估計解的形式，須再用代換法驗證。</p>
+  <p>代換法需要一個猜測，而<strong>遞迴樹</strong>（recursion tree）是找猜測的標準工具。樹中每個節點代表一個子問題，節點上標的是<em>那一次呼叫本身</em>的成本，不含它的遞迴呼叫。先把同一層的成本加起來，再把各層的總和加起來，就是所有呼叫的總成本。上一章分析合併排序時其實已經這樣做過（見<a href="foundations.html#mergesort">演算法基礎 §2.3</a>）：每一層的成本都是 $cn$，共有 $\lg n+1$ 層，所以總成本為 $\Theta(n\lg n)$。</p>
+  <p>如果加總做得仔細，遞迴樹本身就是一個證明。更常見的用法是粗略地加一加，得到猜測之後，再用代換法驗證。</p>
   <h3>互動：比較四種遞迴式</h3>
-  <p>選擇遞迴式，單步展開各層。為了展示整棵樹，動畫取 c=1 並指定小型輸入。葉節點成本固定為 1，節點內數值為子問題規模；每一層的總成本另列於表中。</p>
+  <p>動畫逐層展開遞迴樹。預設是合併排序；選單中另外有本節的主要例子 $3T(n/4)+cn^2$（CLRS 圖 4.1）、Strassen 的式 (4.10) $7T(n/2)+cn^2$，以及不平衡的式 (4.14)。為了畫得下整棵樹，動畫取 $c=1$、規模小於 2 時成為葉節點，並各指定一個小輸入。葉節點成本固定為 1，節點內的數值是子問題規模，每一層的總成本列在右側表中。</p>
+  <p>請特別比較三種走勢。合併排序（$n=16$）每層都是 16，各層一樣重。$3T(n/4)+cn^2$（$n=64$）的層成本依序是 4096、768、144，再加上 27 個葉節點，一層比一層輕，根部最重。$7T(n/2)+cn^2$（$n=4$）的層成本是 16、28，最後一層是 49 個葉節點，一層比一層重，葉節點最重。這三種走勢，正對應第 4.5 節主定理的三種情形。</p>
   <div class="viz-layout foundations-animation-layout">
     <div class="viz-panel">
       <label for="rtPreset">選擇遞迴式</label>
@@ -594,8 +687,9 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
     </div>
   </div>
   <h3>根部成本主導的例子</h3>
-  $$T(n)=3T(n/4)+\Theta(n^2).\tag{4.13}$$
-  <p>以 $c n^2$ 為非遞迴成本上界，先假設 n 為 4 的冪。</p>
+  <p>本節的主要例子是</p>
+  <div class="x-scroll">$$T(n)=3T(n/4)+\Theta(n^2).\tag{4.13}$$</div>
+  <p>畫樹時把驅動項寫成 $cn^2$，其中 $c\gt0$ 是它的上界常數，並假設 $n$ 恰好是 4 的冪，讓每次除以 4 都得到整數。CLRS 圖 4.1 一步步建出這棵樹：根節點的成本是 $cn^2$，它展開成三個規模 $n/4$ 的子節點；每個子節點的成本是 $c(n/4)^2$，再各自展開成三個規模 $n/16$ 的子節點，如此繼續，直到規模降為 1。逐層整理如下：</p>
   <div style="overflow-x:auto">
   <table class="cmp-table">
     <thead><tr><th>深度</th><th>節點數</th><th>單一節點成本</th><th>整層成本上界</th></tr></thead>
@@ -608,21 +702,34 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
     </tbody>
   </table>
   </div>
-  <p>內部節點總成本可用無窮等比級數上界</p>
-  $$cn^2\sum_{i=0}^{\infty}(3/16)^i=\frac{16}{13}cn^2.$$
-  <p>葉節點共有 $3^{\log_4 n}=n^{\log_4 3}$ 個，成本為 $o(n^2)$。根節點本身已花 $\Theta(n^2)$，所以猜測 $T(n)=\Theta(n^2)$。</p>
+  <p>往下走一層，節點數變成三倍，而每個節點的規模變成四分之一、成本（規模的平方）變成十六分之一，所以每層的總成本是上一層的 $3/16$。深度 $i$ 的子問題規模是 $n/4^i$，在深度 $\log_4 n$ 降為 1；那一層有 $3^{\log_4 n}=n^{\log_4 3}$ 個葉節點，每個花 $\Theta(1)$。</p>
+  <p>把所有層加起來，並把等比級數延伸到無窮多項，得到</p>
+  <div class="x-scroll">$$T(n)\lt\sum_{i=0}^{\infty}\Big(\frac{3}{16}\Big)^i cn^2+\Theta(n^{\log_4 3})=\frac{16}{13}\,cn^2+\Theta(n^{\log_4 3})=O(n^2).$$</div>
+  <p>遞減的等比級數由第一項主導，也就是根節點：即使把無窮多層都算進來，總和也不過是根成本的 $16/13$ 倍。這個上界是緊的，因為光是根節點就要花 $\Theta(n^2)$，所以 $T(n)=\Theta(n^2)$。</p>
   <div class="thm-box proof">
     <div class="thm-label">代換驗證</div>
     <p>假設較小輸入 $m$ 滿足 $T(m)\le dm^2$。</p>
-    $$T(n)\le3d(n/4)^2+cn^2\le dn^2$$
-    <p>只要 $d\ge16c/13$。再把 d 放大到足以涵蓋基本情況。由根部的成本下界可得 $\Theta(n^2)$ 緊界。</p>
+    <div class="x-scroll">$$T(n)\le3d(n/4)^2+cn^2=\tfrac{3}{16}dn^2+cn^2\le dn^2$$</div>
+    <p>只要 $d\ge16c/13$。再把 $d$ 放大到足以涵蓋基本情況。由根部的成本下界可得 $\Theta(n^2)$ 緊界。</p>
   </div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>完整的加總。</strong>內部節點位於深度 $0,\ldots,\log_4 n-1$，所以</p>
+  <div class="x-scroll">$$T(n)=\sum_{i=0}^{\log_4 n-1}\Big(\frac{3}{16}\Big)^i cn^2+\Theta(n^{\log_4 3})\lt\sum_{i=0}^{\infty}\Big(\frac{3}{16}\Big)^i cn^2+\Theta(n^{\log_4 3})=\frac{1}{1-3/16}\,cn^2+\Theta(n^{\log_4 3}),$$</div>
+  <p>這裡用到等比級數公式 $\sum_{i\ge0}x^i=1/(1-x)$（$|x|\lt1$，式 (A.7)），而 $1/(1-3/16)=16/13$。葉節點貢獻 $\Theta(n^{\log_4 3})=O(n^{0.8})$，當然是 $O(n^2)$。葉節點的個數用到恆等式 $3^{\log_4 n}=n^{\log_4 3}$（式 (3.21)），其中 $\log_4 3=0.792\ldots$</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>完整的代換證明。</strong>我們證明存在常數 $d\gt0$ 使 $T(n)\le dn^2$，其中的 $c$ 與樹中相同。歸納步驟為 $T(n)\le3T(n/4)+cn^2\le3d(n/4)^2+cn^2=\frac{3}{16}dn^2+cn^2$，而它不超過 $dn^2$ 恰好等價於 $\frac{13}{16}d\ge c$。至於基本情況，取門檻 $n_0\ge4$，大到讓遞迴式定義良好，且對 $n\lt n_0$ 有 $T(n)=\Theta(1)$；$n_0\ge4$ 保證從任何 $n\ge n_0$ 走到的引數 $n/4$ 都至少是 1。再讓 $d$ 至少等於那個 $\Theta(1)$ 中隱藏的常數，就對 $1\le n\lt n_0$ 有 $dn^2\ge d\ge T(n)$。兩個常數的角色不同：$c$ 是 $\Theta(n^2)$ 那一項交給我們的（換更大的值也行），$d$ 則由我們自己挑選，而且可以依賴 $c$。</p></div>
   <h3>不平衡的遞迴樹</h3>
-  $$T(n)=T(n/3)+T(2n/3)+\Theta(n).\tag{4.14}$$
-  <p>最短路徑每次選 n/3 子問題，深度約 $\log_3 n$；最長路徑每次選 2n/3 子問題，深度約 $\log_{3/2} n$。兩者都是 Θ(lg n)。每一個完整內部層的子問題規模總和為 n，後續不完整層的規模總和至多 n。因此內部成本至多 $O(n\lg n)$，而最早的 Θ(lg n) 個完整層已提供 $\Omega(n\lg n)$ 的下界。這裡使用足夠大的常數門檻 $n_0$，使每個內部節點的非遞迴成本均有線性上下界。</p>
-  <p>令 $L(n)$ 為葉節點數，基本情況門檻固定為 $n_0&gt;0$。</p>
-  $$L(n)=\begin{cases}1&n&lt;n_0,\\L(n/3)+L(2n/3)&n\ge n_0.\end{cases}\tag{4.15}$$
-  <p>父節點規模等於兩個子節點規模之和，因此所有葉節點規模加總仍為 n。當 $n\ge n_0$ 時，每個葉節點的規模介於 $n_0/3$ 與 $n_0$（不含上界），故 $L(n)=\Theta(n)$，葉成本為 Θ(n)。加上內部節點，得到 $T(n)=\Theta(n\lg n)$。</p>
+  <p>遞迴樹也能處理大小不同的子問題，這是主定理做不到的。考慮</p>
+  <div class="x-scroll">$$T(n)=T(n/3)+T(2n/3)+\Theta(n),\tag{4.14}$$</div>
+  <p>驅動項寫成 $cn$。往左走，規模除以 3；往右走，規模乘以 $2/3$（CLRS 圖 4.2）。這棵樹不再是每層都填滿的完整樹，葉節點散落在不同的深度。</p>
+  <p>最長的路徑沿著右邊緣一路往下，在 $h=\lfloor\log_{3/2}(n/n_0)\rfloor+1=\Theta(\lg n)$ 層後才到達基本情況；最短的路徑沿著左邊緣，大約 $\log_3(n/n_0)$ 層就結束。每一個完整的層都恰好花 $cn$，因為同一層的子問題規模加起來恰為 $n$（父節點的規模等於兩個子節點規模之和）；下方不完整的層，規模總和至多 $n$，成本至多 $cn$。所以內部節點的總成本是 $O(n\lg n)$。</p>
+  <p>動畫中的 $n=18$（門檻 2）正好可以核對這兩個深度：左邊緣 $18\to6\to2\to2/3$，在深度 3 成為葉節點，即 $\lfloor\log_3 9\rfloor+1=3$；右邊緣 $18\to12\to8\to\cdots$，在深度 6 才降到 2 以下，即 $\lfloor\log_{3/2}9\rfloor+1=6$。深度 0 到 2 是完整的層，每層成本都是 18。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>樹高的細節。</strong>右邊緣深度 $h$ 的節點規模為 $(2/3)^hn$。它是第一個低於門檻的節點，條件是 $(2/3)^hn\lt n_0\le(2/3)^{h-1}n$。令 $x=\log_{3/2}(n/n_0)$，於是 $(2/3)^xn=n_0$。取 $h=\lfloor x\rfloor+1$，則 $h\gt x$，故 $(2/3)^hn\lt n_0$；又 $h-1\le x$，故 $(2/3)^{h-1}n\ge n_0$。左邊緣是最短的路徑：它的規模是 $n/3^i$，大約 $\log_3(n/n_0)$ 層後就到達門檻。兩者都是 $\Theta(\lg n)$，但相差一個常數倍，所以樹的底部參差不齊。</p></div>
+  <h3>數葉節點</h3>
+  <p>葉節點要花多少？若用高度 $h$ 的完整二元樹的 $2^h$ 個葉節點來估計，會得到 $O(n^{1.71})$，多得離譜，甚至比 $n\lg n$ 還大。改用遞迴式直接數葉節點：令 $L(n)$ 為葉節點數，基本情況門檻固定為 $n_0\gt0$，</p>
+  <div class="x-scroll">$$L(n)=\begin{cases}1&amp;n\lt n_0,\\L(n/3)+L(2n/3)&amp;n\ge n_0.\end{cases}\tag{4.15}$$</div>
+  <p>更直接的論證是看規模。每個葉節點的規模都小於 $n_0$，但至少是 $n_0/3$，因為它的父節點規模至少是 $n_0$，而子節點至少是父節點的三分之一。另一方面，所有葉節點的規模加起來恰為 $n$。總和為 $n$、每個都介於兩個正常數之間，葉節點的個數只能是 $\Theta(n)$，所以 $L(n)=\Theta(n)$，葉節點的總成本為 $\Theta(n)$。</p>
+  <p>於是 $T(n)=O(n\lg n)+\Theta(n)=O(n\lg n)$。反過來，樹頂那些完整的層單獨就要花 $\Omega(n\lg n)$，所以 $T(n)=\Theta(n\lg n)$。下方第三題考的是兩條路徑的長度。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>兩種方式數葉節點。</strong>CLRS 用代換法給 $L(n)$ 上界：假設較小的 $m$ 滿足 $L(m)\le dm$，則 $L(n)=L(n/3)+L(2n/3)\le dn/3+2dn/3=dn$，對每個 $d\gt0$ 都成立；而 $d\ge3/n_0$ 就能涵蓋基本情況 $L(n)=1$，因為實際出現的葉節點規模都至少是 $n_0/3$。下界 $L(n)=\Omega(n)$ 是 Exercise 4.4-2。上面的規模論證一次就給出兩個方向的界，因為樹中的規模都是實數，而每次分割都保持規模總和不變。為什麼完整二元樹的估計這麼差？高度 $h=\lfloor\log_{3/2}(n/n_0)\rfloor+1$ 的完整二元樹有 $2^h\le2(n/n_0)^{\log_{3/2}2}=O(n^{\log_{3/2}2})$ 個葉節點，其中 $\log_{3/2}2\approx1.71$；但實際的樹中，大多數從根到葉的路徑都往左走了夠多次，遠在深度 $h$ 之前就停了，所以真正的樹稀疏得多。</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>下界的證明</strong>（對應 Exercise 4.4-3；課本習題要求用代換法，這裡改用遞迴樹論證）。令 $c'\gt0$ 為 $\Theta(n)$ 那一項的下界常數。深度 $i$ 的節點規模至少是 $n/3^i$，所以深度 $i\le\log_3(n/n_0)$ 的節點都是內部節點，這些層都是完整的。每個完整的層規模總和為 $n$，成本至少 $c'n$。這樣的層共有 $\lfloor\log_3(n/n_0)\rfloor+1=\Omega(\lg n)$ 個，所以 $T(n)=\Omega(n\lg n)$。配合上界即得 $T(n)=\Theta(n\lg n)$。第 4.7 節的 Akra–Bazzi 方法可以直接得到同樣的答案。</p></div>
   <div class="quiz-box">
     <div class="quiz-label">自我檢測 · 逐層成本</div>
     <p>對式 (4.13)，若 n=64、c=1，深度 2 的內部節點總成本為何？</p>
@@ -643,15 +750,27 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
     </div>
     <div class="quiz-feedback" id="qTreeLeafFeedback"></div>
   </div>
+  <div class="quiz-box">
+    <div class="quiz-label">自我檢測 · 兩條路徑</div>
+    <p>在 $T(n)=T(n/3)+T(2n/3)+cn$ 的遞迴樹中，最短與最長的根到葉路徑大約多長？$T(n)$ 的界又是什麼？</p>
+    <div class="quiz-options" id="qTreePathOptions">
+      <div class="quiz-opt" data-correct="false" data-fb="路徑長度正確，但每層成本至多 cn、共 Θ(lg n) 層，總成本不會到 n²。" onclick="quizCheck('qTreePath',this)"><span class="opt-letter" style="flex-shrink:0">(A)</span> 最短 $\log_3 n$，最長 $\log_{3/2} n$，$T(n)=\Theta(n^2)$</div>
+      <div class="quiz-opt" data-correct="true" data-fb="左邊緣每次除以 3，右邊緣每次乘以 2/3；完整的層各花 cn，樹高 Θ(lg n)，葉節點 Θ(n) 個。" onclick="quizCheck('qTreePath',this)"><span class="opt-letter" style="flex-shrink:0">(B)</span> 最短 $\log_3 n$，最長 $\log_{3/2} n$，$T(n)=\Theta(n\lg n)$</div>
+      <div class="quiz-opt" data-correct="false" data-fb="兩個子問題不一樣大，左右兩條邊緣的長度相差一個常數倍，並不都是 lg n。" onclick="quizCheck('qTreePath',this)"><span class="opt-letter" style="flex-shrink:0">(C)</span> 兩條路徑都是 $\lg n$，$T(n)=\Theta(n\lg n)$</div>
+    </div>
+    <div class="quiz-feedback" id="qTreePathFeedback"></div>
+  </div>
 </section>
 
 <section id="master">
   <h2>主定理 <span class="sec-badge">§CLRS 4.5</span></h2>
-  <p>主方法（master method）適用於 $T(n)=aT(n/b)+f(n)$。其中 a 為子問題數目（或權重），b 為規模縮小倍率，$f(n)$ 為分割與合併等非遞迴工作的成本，稱為驅動函數（driving function）。比較 $f(n)$ 與分水嶺函數（watershed function）$n^{\log_b a}$，即可判斷總成本由哪一部分主導。</p>
+  <p>代換法與遞迴樹法幾乎什麼遞迴式都能處理，但每次都要花力氣。對最常見的那一種遞迴式，則有一本現成的「食譜」。<strong>主遞迴式</strong>（master recurrence）的形式是</p>
+  <div class="x-scroll">$$T(n)=aT(n/b)+f(n),\tag{4.16}$$</div>
+  <p>其中 $a\gt0$ 與 $b\gt1$ 是常數，$f(n)$ 是驅動函數（driving function）。它描述的是：把規模 $n$ 的問題拆成 $a$ 個規模 $n/b$ 的子問題，分割與合併共花 $f(n)$ 時間。Strassen 的式 (4.10) 就是一例，$a=7$、$b=2$、$f(n)=\Theta(n^2)$。$n/b$ 不論向上或向下取整，都不影響定理給出的答案。<strong>主方法</strong>（master method）就是拿 $f(n)$ 和<strong>分水嶺函數</strong>（watershed function）$n^{\log_b a}$ 比大小，從而判斷總成本由哪一部分主導。</p>
   <div class="thm-box">
-    <div class="thm-label">定理 4.1 · 主定理（CLRS 4e）</div>
+    <div class="thm-label">Theorem 4.1 · 主定理（CLRS 4e）</div>
     <p>設 $a&gt;0$ 與 $b&gt;1$ 為常數，$f(n)$ 是定義在所有充分大的實數上且非負的驅動函數。對 $n\in\mathbb N$ 定義遞迴式</p>
-    $$T(n)=aT(n/b)+f(n),\tag{4.17}$$
+    <div class="x-scroll">$$T(n)=aT(n/b)+f(n),\tag{4.17}$$</div>
     <p>其中 $aT(n/b)$ 實際表示 $a'T(\lfloor n/b\rfloor)+a''T(\lceil n/b\rceil)$，常數 $a'\ge0$、$a''\ge0$ 且 $a=a'+a''$。則 $T(n)$ 的漸近行為可分為下列情形。</p>
     <ol>
       <li>若存在常數 $\epsilon&gt;0$ 使 $f(n)=O(n^{\log_b a-\epsilon})$，則 $T(n)=\Theta(n^{\log_b a})$。</li>
@@ -659,22 +778,31 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
       <li>若存在常數 $\epsilon&gt;0$ 使 $f(n)=\Omega(n^{\log_b a+\epsilon})$，且 $f(n)$ 另外滿足正則性條件（regularity condition）$af(n/b)\le cf(n)$，其中 c 為小於 1 的常數且不等式對所有充分大的 n 成立，則 $T(n)=\Theta(f(n))$。</li>
     </ol>
   </div>
-  <p>情形 1 與 3 都需要多項式級距，即相差一個 $n^\epsilon$ 因子，其中 $\epsilon&gt;0$ 固定。情形 1 由葉節點主導，情形 2 把對數因子的次方提高一次，情形 3 在正則性條件下由根部主導。</p>
+  <h3>分水嶺函數與三種情形的直觀</h3>
+  <p>三種情形都在拿 $f(n)$ 和分水嶺函數 $n^{\log_b a}$ 比較。分水嶺函數反映的是葉節點的個數：遞迴樹深 $\log_b n$，每往下一層節點數乘以 $a$，所以共有 $a^{\log_b n}=n^{\log_b a}$ 個葉節點，每個花 $\Theta(1)$。根節點則花 $f(n)$。定理在問：從根到葉，各層成本是怎麼變化的？</p>
+  <p>在<strong>情形 1</strong>，$f(n)$ 比分水嶺函數小了一個多項式因子，各層成本往葉節點方向呈等比增加，總和由最後一層、也就是葉節點主導，答案是 $\Theta(n^{\log_b a})$。在<strong>情形 2</strong>，$f(n)$ 只比分水嶺函數多一個 $\lg^k n$ 因子，每一層的成本都大約是 $n^{\log_b a}\lg^k n$，$\Theta(\lg n)$ 層加起來就多出一個 $\lg n$；最常見的是 $k=0$，也就是 $f(n)$ 與分水嶺函數同階，例如合併排序。<strong>情形 3</strong> 與情形 1 對稱：$f(n)$ 大了一個多項式因子，各層成本往下呈等比遞減，根節點主導，答案就是 $\Theta(f(n))$。前面動畫中的三種走勢，正是這三種情形的縮影。</p>
+  <p>「<strong>多項式地</strong>」（polynomially）這個詞很要緊。情形 1 與 3 都要求相差一個 $n^\epsilon$ 因子，$\epsilon\gt0$ 是某個固定常數。這個差距可以很小，例如 $T(n)=4T(n/2)+n^{1.99}$ 的分水嶺函數是 $n^2$，取 $\epsilon=0.01$ 情形 1 就成立；但差距一定要存在。</p>
+  <p>情形 3 另外要求<strong>正則性條件</strong>：對某個常數 $c\lt1$，$af(n/b)\le cf(n)$。直觀地說，它保證 $a$ 個子問題的驅動成本加起來，確實比父節點的驅動成本小一個固定比例，各層成本才會等比遞減。大多數多項式有界的函數都滿足它；當 $f$ 整體成長得很快、但在某些區段成長得很慢時，它就可能失效。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>正則性可能失效</strong>（Exercise 4.5-4、4.5-5）。取 $f(n)=\lg n$，$a=1$、$b=2$。則 $af(n/b)/f(n)=(\lg n-1)/\lg n$ 趨近於 1，沒有任何常數 $c\lt1$ 能成立，即使對每個 $n\gt1$ 都有 $f(n/2)\lt f(n)$。不過這個例子本來就不屬於情形 3，因為對任何 $\epsilon\gt0$，$\lg n$ 都不是 $\Omega(n^{\epsilon})$；事實上 $f(n)=\Theta(n^0\lg^1 n)$，用情形 2（$k=1$）得 $\Theta(\lg^2n)$。Exercise 4.5-5 則說明，像 $f(n)=2^{\lceil\lg n\rceil}$ 這種只在 2 的冪處跳升的函數，可以滿足情形 3 除了正則性以外的所有條件。</p></div>
   <h3>課本例題</h3>
+  <p><strong>情形 1。</strong>對 $T(n)=9T(n/3)+n$，$a=9$、$b=3$，分水嶺函數是 $n^{\log_3 9}=n^2$。驅動函數 $n$ 是 $O(n^{2-\epsilon})$，取 $\epsilon=1$ 即可，所以葉節點主導，$T(n)=\Theta(n^2)$。</p>
+  <p><strong>情形 2。</strong>對 $T(n)=T(2n/3)+1$，$a=1$、$b=3/2$，分水嶺函數是 $n^{\log_{3/2}1}=n^0=1$。驅動函數 $1=\Theta(n^0\lg^0 n)$，情形 2（$k=0$）給出 $T(n)=\Theta(\lg n)$：對數多層，每層只做常數量的工作。注意 $b$ 不必是整數，只要大於 1。</p>
+  <p><strong>情形 3。</strong>對 $T(n)=3T(n/4)+n\lg n$，分水嶺函數是 $n^{\log_4 3}=O(n^{0.793})$，而 $n\lg n=\Omega(n^{\log_4 3+\epsilon})$，$\epsilon$ 可取到大約 0.2。正則性也成立，取 $c=3/4$：因為 $\lg(n/4)\le\lg n$，所以 $3(n/4)\lg(n/4)\le(3/4)n\lg n$。故 $T(n)=\Theta(n\lg n)$。</p>
+  <p><strong>帶對數的情形 2。</strong>對 $T(n)=2T(n/2)+n\lg n$，分水嶺函數是 $n$，$f(n)=\Theta(n\lg^1 n)$，情形 2（$k=1$）給出 $T(n)=\Theta(n\lg^2 n)$。CLRS 第 4 版允許情形 2 中任何 $k\ge0$，正是這一點讓這條遞迴式可以用定理解出：$n\lg n$ 比 $n$ 大，但沒有大到一個多項式因子，不屬於情形 3。</p>
   <div style="overflow-x:auto">
   <table class="cmp-table">
     <thead><tr><th>遞迴式</th><th>分水嶺函數</th><th>套用條件</th><th>解</th></tr></thead>
     <tbody>
       <tr><td>$9T(n/3)+n$</td><td>$n^2$</td><td>情形 1，$\epsilon=1$</td><td>$\Theta(n^2)$</td></tr>
       <tr><td>$T(2n/3)+1$</td><td>1</td><td>情形 2，k=0</td><td>$\Theta(\lg n)$</td></tr>
-      <tr><td>$3T(n/4)+n\lg n$</td><td>$n^{\log_4 3}$</td><td>情形 3，$\epsilon=0.2$，正則性見下方</td><td>$\Theta(n\lg n)$</td></tr>
+      <tr><td>$3T(n/4)+n\lg n$</td><td>$n^{\log_4 3}$</td><td>情形 3，$\epsilon=0.2$，$c=3/4$</td><td>$\Theta(n\lg n)$</td></tr>
       <tr><td>$2T(n/2)+n\lg n$</td><td>n</td><td>情形 2，k=1</td><td>$\Theta(n\lg^2 n)$</td></tr>
       <tr><td>$4T(n/2)+n^{1.99}$</td><td>$n^2$</td><td>情形 1，$\epsilon=0.01$</td><td>$\Theta(n^2)$</td></tr>
     </tbody>
   </table>
   </div>
-  <p>第三個例子的指數 $\log_4 3\approx0.79248$，取 $\epsilon=0.2$ 即滿足多項式級距。再檢驗正則性：$3(n/4)\lg(n/4)\le(3/4)n\lg n$，故可取 $c=3/4$。</p>
   <h3>回到本章的演算法</h3>
+  <p>現在可以解出本章各演算法的遞迴式了：</p>
   <table class="cmp-table">
     <thead><tr><th>演算法</th><th>遞迴式</th><th>情形</th><th>解</th></tr></thead>
     <tbody>
@@ -683,18 +811,24 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
       <tr><td>Strassen</td><td>$7T(n/2)+\Theta(n^2)$</td><td>1 ($\epsilon=0.8$)</td><td>$\Theta(n^{\lg7})$</td></tr>
     </tbody>
   </table>
+  <p>合併排序的分水嶺函數是 $n^{\log_2 2}=n$，$f(n)=\Theta(n)$ 與它同階，是 $k=0$ 的情形 2。式 (4.9) 的分水嶺函數是 $n^{\log_2 8}=n^3$，而 $\Theta(1)=O(n^{3-\epsilon})$ 對任何 $0\lt\epsilon\lt3$ 都成立，是情形 1。Strassen 的分水嶺函數是 $n^{\lg 7}$，$\lg 7=2.807\ldots$，所以 $\Theta(n^2)=O(n^{\lg 7-\epsilon})$，取 $\epsilon=0.8$ 即可，同樣是情形 1。這也再次說明 Strassen 為什麼划算：多出來的加法讓 $f(n)$ 從 $\Theta(1)$ 變成 $\Theta(n^2)$，但它仍然比分水嶺函數小一個多項式因子，答案完全由分水嶺函數決定，而分水嶺函數的指數從 3 降成了 $\lg 7$。</p>
   <h3>主定理不適用的情形</h3>
-  <ul>
-    <li>子問題規模不相等，或 a、b 依賴 n。</li>
-    <li>驅動函數與分水嶺函數的成長階無法比較。</li>
-    <li>函數落在三種情形之間的空隙，例如 $n/\lg n$ 與 n 的差距僅為對數倍。</li>
-    <li>情形 3 的正則性條件無法成立。</li>
-  </ul>
+  <p>主定理並不涵蓋所有遞迴式。它要求所有子問題一樣大，所以不平衡的式 (4.14) 超出它的範圍，必須改用遞迴樹或 Akra–Bazzi 方法。驅動函數與分水嶺函數也可能根本無法比較：$f(n)$ 在無窮多個 $n$ 上比較大，又在另外無窮多個 $n$ 上比較小。</p>
+  <p>即使兩者可以比較，也可能掉進三種情形之間的<strong>空隙</strong>（gap）：$f(n)$ 比分水嶺函數小，但沒有小到一個多項式因子；或者比分水嶺函數大，超過任何 $\lg$ 的次方，卻又不到一個多項式因子。正則性條件不成立時，情形 3 也不能用。遇到這些情形，就回頭用代換法、遞迴樹，或第 4.7 節的 Akra–Bazzi 方法。</p>
   <div class="thm-box">
     <div class="thm-label">錯誤示範 · 對數級距</div>
-    <p>$T(n)=2T(n/2)+n/\lg n$ 的分水嶺函數為 n。雖然 $n/\lg n=o(n)$，但對所有固定 $\epsilon&gt;0$，皆有 $n^\epsilon/\lg n\to\infty$，故不存在 $\epsilon&gt;0$ 使 $n/\lg n=O(n^{1-\epsilon})$，情形 1 不適用。情形 2 要求 $k\ge0$，此例 $k=-1$ 亦不適用。</p>
-    <p>依 Exercise 4.6-3，實際解為 $\Theta(n\lg\lg n)$。例如令 $n=2^m$，在規模至少 2 的每層，總成本為 $n/(m-i)$，故內部成本為 $n\sum_{j=1}^{m}1/j=\Theta(n\lg m)$，再加上 Θ(n) 的葉成本。</p>
+    <p>一個典型的誤用：$T(n)=2T(n/2)+n/\lg n$ 的分水嶺函數是 $n$。有人會這樣推論：「$n/\lg n=o(n)$，所以情形 1 適用，$T(n)=\Theta(n)$。」<strong>這是錯的。</strong>情形 1 要求對某個固定的 $\epsilon\gt0$，$n/\lg n=O(n^{1-\epsilon})$，也就是 $n^\epsilon/\lg n$ 必須有界。</p>
+    <p>但對每個 $\epsilon\gt0$ 都有 $\lg n=o(n^\epsilon)$，所以 $n^\epsilon/\lg n$ 無限增大，沒有任何 $\epsilon$ 行得通。情形 2 也不適用，因為 $n/\lg n=\Theta(n\lg^k n)$ 只在 $k=-1$ 時成立，而情形 2 要求 $k\ge0$。</p>
   </div>
+  <p>講義用程式在 $n=2^m$ 處計算 $\epsilon=0.1$ 時的比值 $n^\epsilon/\lg n=2^{0.1m}/m$：</p>
+  <div style="overflow-x:auto"><table class="cmp-table"><thead><tr><th>$\lg n=m$</th><th>16</th><th>64</th><th>256</th><th>1024</th></tr></thead><tbody>
+  <tr><td>$n^{0.1}/\lg n$</td><td>0.189</td><td>1.32</td><td>$1.99\times10^{5}$</td><td>$6.53\times10^{27}$</td></tr></tbody></table></div>
+  <p>在 $n=2^{16}$ 時比值是 0.189，看起來好像支持情形 1。但到了 $n=2^{64}$ 它已經超過 1，到 $n=2^{1024}$ 更是約 $6.53\times10^{27}$。換一個更小的 $\epsilon$ 只是延後成長的時間點，所以 $n/\lg n$ 確實落在情形 1 與情形 2 之間的空隙。正確的解是 $\Theta(n\lg\lg n)$（Exercise 4.6-3）。下方的前兩題練習套用定理，第三題請你找出一條定理解不了的遞迴式。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>$n\lg\lg n$ 從哪裡來。</strong>設 $n$ 是 2 的冪。遞迴樹深度 $j$ 有 $2^j$ 個規模 $n/2^j$ 的節點，每個花 $(n/2^j)/\lg(n/2^j)$，所以整層成本是 $n/(\lg n-j)$。對內部層 $j=0,\ldots,\lg n-1$ 加總，並令 $i=\lg n-j$，得到</p>
+  <div class="x-scroll">$$\sum_{j=0}^{\lg n-1}\frac{n}{\lg n-j}=n\sum_{i=1}^{\lg n}\frac1i=nH_{\lg n}=\Theta(n\lg\lg n),$$</div>
+  <p>因為調和數 $H_m=\ln m+O(1)$。$n$ 個葉節點只多貢獻 $\Theta(n)$。這裡的層成本往葉節點方向是<em>增加</em>的，從根的 $n/\lg n$ 增加到葉節點正上方的 $n$，但增加得遠比等比慢，各層也不全相等；在樹的內部看，「落在情形 1 與 2 之間的空隙」就是這個樣子。</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>一個教學輔助函式。</strong>當 $f(n)$ 恰好是 $n^d\lg^k n$ 時，情形可以機械式地讀出來。講義的 <code>master_case(a, b, d, k)</code> 是<strong>教學輔助</strong>，不是求解器：它先排除定理範圍外的參數（$a\le0$ 或 $b\le1$），以 <code>log2(a) / log2(b)</code> 算出 $p=\log_b a$，再用浮點數比較 $d$ 與 $p$。若 $d\lt p$，不論 $k$ 的正負，$n^d\lg^k n=O(n^{p-\epsilon})$ 對任何介於 0 與 $p-d$ 之間的 $\epsilon$ 都成立，回報情形 1；對稱地，$d\gt p$ 回報情形 3。若 $d=p$，情形 2 需要 $k\ge0$，負的 $k$ 落在空隙裡，回報「outside theorem」。容許誤差 <code>1e-10</code> 用來吸收浮點對數的捨入誤差，例如 $\log_3 9$ 算出來只在誤差範圍內等於 2；若用精確的相等比較，這類邊界情形就會被誤判。</p>
+  <p>對四組參數，它回報 $(9,3,1,0)$ 為情形 1，因為 $1\lt\log_3 9=2$；$(2,2,1,1)$ 為情形 2，即上面的 $n\lg n$ 例子；$(3,4,1,1)$ 為情形 3，因為 $n\lg n$ 勝過 $n^{0.793}$；$(2,2,1,-1)$ 為 outside theorem，即上面的空隙例子。若 $f(n)$ 恰好等於 $n^d\lg^k n$ 而且 $d\gt\log_b a$，那麼當 $n\to\infty$ 時，比值 $af(n/b)/f(n)$ 趨近於 $a/b^d\lt1$，所以正則性自動成立。但若驅動函數只是 $\Theta(n^d\lg^k n)$，情形 3 仍然必須檢查實際函數的正則性；函式不會替你檢查。</p></div>
   <div class="quiz-box">
     <div class="quiz-label">自我檢測 · 帶對數因子的情形 2</div>
     <p>$T(n)=4T(n/2)+n^2\lg^2 n$ 的解為何？</p>
@@ -715,17 +849,37 @@ P_5+P_1-P_3-P_7&amp;=(ae-ae)+(ah-ah)+(de-de)\\
     </div>
     <div class="quiz-feedback" id="qMasterRegularFeedback"></div>
   </div>
+  <div class="quiz-box">
+    <div class="quiz-label">自我檢測 · 定理解不了的遞迴式</div>
+    <p>CLRS 4e 的主定理（Theorem 4.1）<strong>不能</strong>解下列哪一條遞迴式？</p>
+    <div class="quiz-options" id="qMasterGapOptions">
+      <div class="quiz-opt" data-correct="false" data-fb="分水嶺函數為 n²，f(n) = n = O(n^(2−1))，情形 1 給出 Θ(n²)。" onclick="quizCheck('qMasterGap',this)"><span class="opt-letter" style="flex-shrink:0">(A)</span> $T(n)=4T(n/2)+n$</div>
+      <div class="quiz-opt" data-correct="false" data-fb="分水嶺函數為 n，f(n) = Θ(n lg² n)，情形 2（k = 2）給出 Θ(n lg³ n)。" onclick="quizCheck('qMasterGap',this)"><span class="opt-letter" style="flex-shrink:0">(B)</span> $T(n)=2T(n/2)+n\lg^2 n$</div>
+      <div class="quiz-opt" data-correct="true" data-fb="n/lg n 比 n 小，但沒有小到一個多項式因子，也不是 k ≥ 0 的 n lg^k n，落在情形 1 與 2 之間的空隙；正確解為 Θ(n lg lg n)。" onclick="quizCheck('qMasterGap',this)"><span class="opt-letter" style="flex-shrink:0">(C)</span> $T(n)=2T(n/2)+n/\lg n$</div>
+      <div class="quiz-opt" data-correct="false" data-fb="這是本節情形 3 的例題，正則性取 c = 3/4，解為 Θ(n lg n)。" onclick="quizCheck('qMasterGap',this)"><span class="opt-letter" style="flex-shrink:0">(D)</span> $T(n)=3T(n/4)+n\lg n$</div>
+    </div>
+    <div class="quiz-feedback" id="qMasterGapFeedback"></div>
+  </div>
   <h3>連續主定理的證明概要 <span class="sec-badge supp">講義補充</span> <span class="sec-badge">§CLRS 4.6</span></h3>
-  <p>連續主定理在實數上定義遞迴式。Lemma 4.2 先取基本情況門檻為 1，展開樹得式 (4.18)。</p>
-  $$T(n)=\Theta(n^{\log_b a})+\sum_{j=0}^{\lfloor\log_b n\rfloor}a^jf(n/b^j).$$
-  <p>第一項為葉成本，第二項為內部各層成本。Lemma 4.3 比較驅動函數與分水嶺函數，用等比級數或對數次方的加總，依主定理的三種情形為第二項建立漸近界。Theorem 4.4 將結果推廣至任意正常數的基本情況門檻。</p>
+  <p>主定理為什麼成立？要在帶有向下、向上取整的完整一般性下證明 Theorem 4.1，超出了 CLRS 的範圍。第 4.6 節改為證明<strong>連續主定理</strong>（continuous master theorem，Theorem 4.4）：三種情形完全相同，只是遞迴式定義在正實數上，並且對 $0\lt n\lt n_0$ 有一個不寫出來的基本情況。證明分三步。</p>
+  <p><strong>Lemma 4.2</strong> 先把門檻固定為 $n_0=1$：若對 $0\le n\lt1$ 有 $T(n)=\Theta(1)$，對 $n\ge1$ 有 $T(n)=aT(n/b)+f(n)$，則</p>
+  <div class="x-scroll">$$T(n)=\Theta(n^{\log_b a})+\sum_{j=0}^{\lfloor\log_b n\rfloor}a^jf(n/b^j).\tag{4.18}$$</div>
+  <p>證明就是讀遞迴樹（CLRS 圖 4.3）：深度 $j$ 有 $a^j$ 個節點，每個花 $f(n/b^j)$，這給出第二項；樹高為 $\lfloor\log_b n\rfloor+1$，所以有 $a^{\lfloor\log_b n\rfloor+1}=\Theta(n^{\log_b a})$ 個葉節點，每個花 $\Theta(1)$，這給出第一項。換句話說，第一項是葉節點，第二項是所有內部層。</p>
+  <p><strong>Lemma 4.3</strong> 為式 (4.19) 的和 $g(n)=\sum_{j=0}^{\lfloor\log_b n\rfloor}a^jf(n/b^j)$ 建立界，分成和主定理平行的三種情形。</p>
+  <p>第一種，若 $f(n)=O(n^{\log_b a-\epsilon})$，把它代入每一項，可以提出 $n^{\log_b a-\epsilon}$，剩下一個公比為 $b^\epsilon$ 的等比級數，其和為 $O(n^\epsilon)$，因此 $g(n)=O(n^{\log_b a})$。</p>
+  <p>第二種，若 $f(n)=\Theta(n^{\log_b a}\lg^k n)$，深度 $j$ 的那一項是 $a^j\,\Theta\big((n/b^j)^{\log_b a}\lg^k(n/b^j)\big)=\Theta\big(n^{\log_b a}\lg^k(n/b^j)\big)$，因為 $a^j/b^{j\log_b a}=1$：每層節點數的增加恰好抵消了每個節點規模的縮小。提出 $n^{\log_b a}$ 後剩下 $\lg^k(n/b^j)$ 的和，它正比於 $(\log_b n-j)^k$。這些項往葉節點方向遞減，但 $\sum_{j=0}^{\lfloor\log_b n\rfloor}(\log_b n-j)^k=\Theta(\log_b^{k+1}n)$，所以 $g(n)=\Theta(n^{\log_b a}\lg^{k+1}n)$。</p>
+  <p>第三種，引理只假設正則性，形式為對所有 $n\ge1$ 有 $0\lt af(n/b)\le cf(n)$，常數 $0\lt c\lt1$；正值保證 $g$ 的每一項都為正。把它套用 $j$ 次得 $a^jf(n/b^j)\le c^jf(n)$，所以 $g(n)\le f(n)/(1-c)$；而光是 $j=0$ 那一項就說明 $g(n)\ge f(n)$。因此 $g(n)=\Theta(f(n))$。</p>
+  <p><strong>Theorem 4.4</strong> 最後去掉門檻 1 的限制。對任意門檻 $n_0\gt0$，定義 $T'(n)=T(n_0n)$ 與 $f'(n)=f(n_0n)$。$T'$ 滿足 Lemma 4.2 形式的遞迴式，驅動函數為 $f'$；而 $f'$ 和 $f$ 屬於同一種情形，因為把引數乘上一個常數，相關函數只差常數倍。再換回原來的尺度，就得到 $T$ 的三種情形。這個論證也清楚顯示每種情形的來源：情形 1 是式 (4.18) 的葉節點那一項勝出，情形 2 是各層貢獻大致相同，情形 3 是根節點的 $f(n)$ 勝出。</p>
   <h3>Akra–Bazzi 遞迴式 <span class="sec-badge supp">講義補充</span> <span class="sec-badge">§CLRS 4.7</span></h3>
-  <p>Akra–Bazzi 方法可處理子問題規模不同的遞迴式。在適當假設下，取整數 $k&gt;0$、常數 $a_i&gt;0$、$b_i&gt;1$，且 $f(n)$ 定義在充分大的非負實數上並為非負。</p>
-  $$T(n)=f(n)+\sum_{i=1}^k a_i T(n/b_i).\tag{4.22}$$
-  <p>求唯一實數 p 使 $\sum_{i=1}^k a_i/b_i^p=1$，便有</p>
-  $$T(n)=\Theta\left(n^p\left(1+\int_1^n\frac{f(u)}{u^{p+1}}\,du\right)\right).\tag{4.23}$$
-  <p>採用此式需符合定理假設，例如基本情況為 Θ(1)，驅動函數滿足適當的多項式成長條件。CLRS 的 Theorem 4.5 保證把 $T(n/b_i)$ 換成 $T(\lceil n/b_i\rceil)$ 或 $T(\lfloor n/b_i\rfloor)$ 不改變漸近解；定理後的正文再說明，滿足 $|h_i(n)|=O(n/\lg^{1+\epsilon}n)$ 的擾動 $T(n/b_i+h_i(n))$ 同樣不影響。</p>
-  <p>套用於式 (4.14)，有 $a_1=a_2=1$、$b_1=3$、$b_2=3/2$ 且 $p=1$，因 $1/3+2/3=1$。因此 $T(n)=\Theta(n(1+\int_1^n du/u))=\Theta(n\lg n)$。</p>
+  <p>子問題大小不同時怎麼辦？<strong>Akra–Bazzi 遞迴式</strong>的形式是</p>
+  <div class="x-scroll">$$T(n)=f(n)+\sum_{i=1}^k a_i T(n/b_i),\tag{4.22}$$</div>
+  <p>其中 $k$ 是正整數，每個 $a_i$ 是正實數，每個 $b_i$ 是大於 1 的實數，驅動函數 $f(n)$ 在充分大的實數上非負。它把主遞迴式推廣到大小不同的子問題，例如式 (4.14) 就是 $a_1=a_2=1$、$b_1=3$、$b_2=3/2$ 的情形。</p>
+  <p>代價是驅動函數必須滿足一個條件，忽略取整與使用下面的解公式都需要它。若存在常數 $\hat n\gt0$，使得對每個常數 $\phi\ge1$，都有某個常數 $d\gt1$ 讓 $f(n)/d\le f(\psi n)\le df(n)$ 對所有 $1\le\psi\le\phi$ 與 $n\ge\hat n$ 成立，就說 $f$ 滿足<strong>多項式成長條件</strong>（polynomial-growth condition）。粗略地說，這就是 $f(\Theta(n))=\Theta(f(n))$：引數只差常數倍時，函數值也只差常數倍。形如 $\Theta(n^\alpha\lg^\beta n\,(\lg\lg n)^\gamma)$ 的函數都滿足它，而 $2^n$ 不滿足，因為 $2^{2n}$ 與 $2^n$ 差的不是常數倍。</p>
+  <p><strong>Theorem 4.5</strong>（CLRS 未附證明）說：若 $f$ 滿足多項式成長條件，把每個 $T(n/b_i)$ 換成 $T(\lceil n/b_i\rceil)$ 或 $T(\lfloor n/b_i\rfloor)$，解至多改變一個常數倍。更大的擾動也無妨：CLRS 在定理之後說明，只要 $|h_i(n)|=O(n/\lg^{1+\epsilon}n)$，把 $T(n/b_i)$ 換成 $T(n/b_i+h_i(n))$ 同樣不影響漸近解，所以分治演算法的分割步驟可以相當粗糙。這也正是我們在本章開頭放心省略取整的理由。</p>
+  <p><strong>Akra–Bazzi 方法</strong>先找出唯一滿足 $\sum_{i=1}^k a_i/b_i^{\,p}=1$ 的實數 $p$。這樣的 $p$ 一定存在且唯一，因為當 $p$ 從 $-\infty$ 增加到 $\infty$ 時，左邊的和從 $\infty$ 連續遞減到 0。解為</p>
+  <div class="x-scroll">$$T(n)=\Theta\left(n^p\left(1+\int_1^n\frac{f(x)}{x^{p+1}}\,dx\right)\right).\tag{4.23}$$</div>
+  <p>這個公式同樣要求 $f$ 表現良好，例如滿足多項式成長條件；否則可能出錯。例如 $T(n)=T(n/2)+2^n$ 的 $p=0$，式 (4.23) 給出 $\Theta\big(\int_1^n 2^x/x\,dx\big)=\Theta(2^n/n)$，但實際上 $T(n)=2^n+2^{n/2}+2^{n/4}+\cdots=\Theta(2^n)$。</p>
+  <p><strong>兩個例子。</strong>對式 (4.14)，$(1/3)^p+(2/3)^p=1$ 在 $p=1$ 時成立，而 $\int_1^n x/x^2\,dx=\ln n$，所以 $T(n)=\Theta(n(1+\ln n))=\Theta(n\lg n)$，和遞迴樹得到的答案一致。對式 (4.24) $T(n)=T(n/5)+T(7n/10)+n$（它很像第 9 章選擇演算法的遞迴式），指數滿足 $(1/5)^p+(7/10)^p=1$。$p=0$ 時左邊是 2，$p=1$ 時是 $9/10$，所以 $0\lt p\lt1$；CLRS 給出 $p=0.83978\ldots$，講義用二分法驗證了這個值，算到小數第五位正是 0.83978。接著 $\int_1^n x^{-p}\,dx=(n^{1-p}-1)/(1-p)=\Theta(n^{1-p})$，式 (4.23) 給出 $\Theta(n^p\cdot n^{1-p})=\Theta(n)$。只要知道 $p\lt1$ 就夠了，$p$ 的精確值根本用不上。</p>
 </section>
 <script>
 const rtPresets = {
@@ -794,14 +948,28 @@ rtPlayer.reset();
 
 <section id="inversions">
 <h2>逆序數 <span class="sec-badge">§CLRS Problem 2-4 · KT 5.3</span></h2>
-<p>若陣列中兩個索引 $(i,j)$ 滿足 $i&lt;j$ 且 $A[i]&gt;A[j]$，就稱這一對索引為一個<strong>逆序（inversion）</strong>。CLRS Problem 2-4(a) 的陣列 $\langle2,3,8,6,1\rangle$ 共有五個逆序（索引從 1 開始）。</p>
+<p>同樣 $n$ 個項目的兩份排名，差異有多大？Kleinberg 與 Tardos 用推薦系統來引出這個問題：推薦系統想找出評分習慣和你相近的人，再把他們喜歡的東西推薦給你。做法是把項目依<em>你的</em>排名標成 $1,\ldots,n$，再依另一個人的排名把這些標號列出來。順序顛倒的項目對越多，兩份排名就越不一致。</p>
+<p>正式的定義（CLRS Problem 2-4）：令 $A[1:n]$ 存放 $n$ 個相異的數。若一對索引 $(i,j)$ 滿足 $i\lt j$ 且 $A[i]\gt A[j]$，就稱它為 $A$ 的一個<strong>逆序</strong>（inversion）。已排序的陣列沒有任何逆序，陣列越亂，逆序越多。</p>
+<p>Problem 2-4(a) 要找出 $\langle2,3,8,6,1\rangle$ 的逆序。以 1 起算的位置，共有五個：</p>
 <p>$$(1,5),\ (2,5),\ (3,4),\ (3,5),\ (4,5).$$</p>
-<p>嚴格遞減的 $n$ 個相異元素達到最大值 $n(n-1)/2$，而已排序的陣列逆序數為 0。相等元素不構成逆序。</p>
+<p>其中 $(1,5)$、$(2,5)$、$(3,5)$、$(4,5)$ 四個，是因為最後一個元素 1 比它前面的每個元素都小；$(3,4)$ 則是因為 $8\gt6$。</p>
+<p>由 $1,\ldots,n$ 組成的陣列中，哪一個逆序最多？是遞減的 $\langle n,n-1,\ldots,1\rangle$：它的 $n(n-1)/2$ 對索引全部都是逆序（Problem 2-4(b)），而任何陣列的逆序都不可能超過索引對的總數。相等的元素不構成逆序，因為定義要求嚴格的 $A[i]\gt A[j]$。</p>
 <h3>與插入排序的關係（2-4(c)）</h3>
-<p>插入排序每次把比 key 大的元素向右移時，key 就跨過一個原本位於其左邊且比它大的元素，消除恰好一個逆序。其他索引對的相對順序沒有改變。排序完成時逆序數為零，因此若初始逆序數為 $I$，總右移次數恰為 $I$。加上外層迴圈、每輪最後一次判斷及放回 key 的成本，可得 $T(n)=\Theta(n+I)$。</p>
+<p>逆序數恰好衡量了插入排序（見<a href="foundations.html#insertion">演算法基礎 §2.1</a>）的工作量。內層迴圈每把一個元素向右移一格，key 就越過一個原本在它前面、而且比它大的元素。這恰好消除一個逆序，而且不會產生新的逆序，其他索引對的相對順序也沒有改變。排序完成時逆序數為零，所以若輸入有 $I$ 個逆序，就恰好會右移 $I$ 次。再加上外層迴圈、每輪最後一次判斷及放回 key 的 $\Theta(n)$ 成本，得到</p>
+<div class="x-scroll">$$T(n)=\Theta(n+I).$$</div>
+<p>已排序的輸入 $I=0$，花 $\Theta(n)$ 時間；遞減的輸入 $I=n(n-1)/2$，花 $\Theta(n^2)$ 時間（Problem 2-4(c)）。所以插入排序在「接近排好」的輸入上很快，這個說法現在有了精確的意義：快慢取決於逆序數。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>右移次數等於逆序數的證明。</strong>看插入 key $x=A[i]$ 到已排序前綴 $A[1:i-1]$ 的那一輪。這個前綴恰好由輸入中排在 $x$ 之前的元素組成，內層迴圈右移的正是其中比 $x$ 大的那些，所以這一輪的右移次數，等於第二個元素為 $x$ 的逆序 $(j,i)$ 的個數。把 $x$ 移過它們，不會改變任何其他索引對的相對順序。把所有輪加起來，輸入的每個逆序都恰好被數到一次，就是在插入它後一個元素的那一輪。外層迴圈跑 $n-1$ 次，除了右移之外每輪只做常數量的工作，因此得到 $\Theta(n+I)$。特別地，任何只交換相鄰元素的演算法至少需要 $I$ 次交換，因為每次相鄰交換至多消除一個逆序；這也是這類演算法在最壞情況下需要平方時間的原因。</p></div>
 <h3>合併時一起計數（2-4(d)）</h3>
-<p>先遞迴求左半與右半各自的逆序數，再把兩段合併並計算跨越兩半的逆序。若 $L[i]\le R[j]$，取左段目前最小元素，沒有新增跨段逆序。若 $R[j]&lt;L[i]$，左段尚未取走的 $n_L-i$ 個元素都比 $R[j]$ 大，取右段元素的同時一次加上這麼多個逆序。每個跨段逆序只有在取其右段元素時被計數一次，因此各處計數相加即為總逆序數。</p>
-<p>以下 MERGE-COUNT 保留 CLRS MERGE 的 1–27 行及原始行號，以「新增」標記計數的初始化、累加與回傳三行。動畫以 CLRS 的 1-index 標示 A，而暫存陣列 L、R 的索引從 0 開始。</p>
+<p>直接計算逆序數，要檢查全部 $n(n-1)/2$ 對索引，花 $\Theta(n^2)$ 時間。逆序本身可能多達平方個，所以更快的演算法必須<em>成批地</em>數，不能一個一個看。Problem 2-4(d) 要求 $\Theta(n\lg n)$ 時間，並提示：修改合併排序。</p>
+<p>從中點把陣列切開。每個逆序的兩個元素，要嘛都在左半，要嘛都在右半，要嘛一個在左、一個在右；最後一種稱為<strong>跨段逆序</strong>（cross inversion）。前兩種交給遞迴去數。關鍵技巧在第三種：讓每次遞迴呼叫在數完之後順便把它那一半<strong>排序</strong>，這樣跨段逆序就能在合併時一起數出來。</p>
+<p>照常合併已排序的兩段 $L$ 與 $R$，比較 $L[i]$ 與 $R[j]$（從 0 起算）。若 $L[i]\le R[j]$，就複製 $L[i]$；它不大於 $R$ 中剩下的任何元素，所以不會帶來跨段逆序。若 $R[j]\lt L[i]$，那麼 $R[j]$ 比 $L[i]$ 小，也比 $L$ 中排在 $L[i]$ 之後的每個元素小，而這些元素在原陣列中都排在 $R[j]$ 前面。所以<strong>取出 $R[j]$ 時，一次就產生 $|L|-i$ 個跨段逆序</strong>。</p>
+<p>比較時用 $\le$ 而不是 $\lt$，保證相等的元素永遠不會被計數，符合定義的要求。一次比較就能在常數時間內處理許多個逆序，所以計數只在 $\Theta(n)$ 合併的每一步多加 $O(1)$ 的工作。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>為什麼每個跨段逆序恰好被數一次。</strong>設 $x$ 在左半、$y$ 在右半，且 $x\gt y$。兩半都已排序，所以合併會在 $x$ 還留在 $L$ 中時就複製 $y$：在 $y$ 之前從 $L$ 複製出去的元素都不大於 $y$，而 $x$ 大於 $y$。因此在複製 $y$ 時，$x$ 一定在為 $y$ 計數的那 $|L|-i$ 個剩餘元素之中。反過來，為 $y$ 計數的每個元素都是 $L$ 中剩下的元素，比 $y$ 大，而且在原陣列中排在 $y$ 前面，所以和 $y$ 構成一個跨段逆序。於是每個跨段逆序都恰好被數一次，就在它的右元素被複製的時候。兩次遞迴呼叫會排序各自的一半，但只在同一半<em>內部</em>重排元素，所以原陣列的跨段逆序正是上面那些 $(x,y)$；排序一半會改變它的內部逆序，但那些逆序在排序之前就已經數過了。</p></div>
+<h3>手算一次：$\langle2,3,8,6,1\rangle$</h3>
+<p>中點把陣列切成 $\langle2,3,8\rangle$ 與 $\langle6,1\rangle$。左半本來就已排序，沒有逆序；右半在排序時找到一個逆序 $(6,1)$，排序後變成 $\langle1,6\rangle$。最後合併 $\langle2,3,8\rangle$ 與 $\langle1,6\rangle$：1 比 $L$ 中剩下的三個元素都小，先被複製，加 3；接著複製 2 和 3，不加；然後 6 比剩下的 8 小，先被複製，加 1；最後複製 8。</p>
+<p>總數 $0+1+(3+1)=5$，和上面列出的五個逆序相符。</p>
+<p>下面的 MERGE-COUNT 保留 CLRS MERGE 的第 1–27 行及原始行號，只以「新增」標記三行：第 10a 行把計數器 inv 設為 0；第 17a 行在 else 分支（取出 $R[j]$）中加上 $n_L-i$，正是上面的計數規則；第 28 行回傳 inv。其餘各行和普通的 MERGE 完全一樣：第 1–7 行把兩段複製到 $L$、$R$，第 12–18 行反覆取兩段中較小的剩餘元素，第 20–27 行在其中一段用完後抄完另一段。抄剩餘元素時不必計數：剩下的若是 $R$ 的元素，它們都不小於 $L$ 的所有元素；剩下的若是 $L$ 的元素，它們和 $R$ 構成的逆序在 $R$ 的元素越過它們時就已經數過了。</p>
+<p>動畫以 CLRS 的 1-index 標示 A，暫存陣列 L、R 的索引則從 0 開始。預設輸入就是上面手算的 $\langle2,3,8,6,1\rangle$，可以逐步核對每次「本次合併的逆序數」：左半的兩次合併都加 0，右半 $\langle6,1\rangle$ 的合併加 1，最後一次合併加 4。選單中另有 CLRS 圖 2.4 的陣列 $\langle12,3,7,9,14,6,11,2\rangle$；動畫的最後一步會並列合併計數的總和與暴力逐對比較的結果。</p>
 <div class="viz-layout foundations-animation-layout"><div class="side-panel">
 <div class="clrs-code pseudo-code foundations-animation-code" id="invCode" style="background:#fffdf7;color:var(--ink);">
 <div class="cc-title" style="font-variant:small-caps">MERGE-COUNT(A, p, q, r)</div>
@@ -860,7 +1028,7 @@ rtPlayer.reset();
 </div>
 </div></div>
 <h3>程式與暴力法對照</h3>
-<p>合併排序的分治流程只需把兩次遞迴結果和 MERGE-COUNT 的回傳值相加。Python 與 C++ 實作都使用 0-index，且保留首尾索引 p、r 的閉區間慣例。兩種語言各將隨機陣列的分治計數與逐對比較的暴力法對照，並檢查最後的排序結果。</p>
+<p>Python 的 <code>merge_count(A, p, q, r)</code> 就是上一章的 <code>merge</code> 多了一個敘述：每次取 <code>R[j]</code> 時，把 <code>len(L) - i</code> 加進 <code>count</code>。它把兩段 $A[p:q]$ 與 $A[q+1:r]$（含端點、從 0 起算）複製到 <code>L</code> 與 <code>R</code>，最後一行把還有剩的那一段抄回去。<code>sort_and_count(A, p, r)</code> 的結構和 <code>merge_sort</code> 一樣，一邊就地排序 <code>A</code>，一邊把兩次遞迴呼叫與合併的計數相加。Python 與 C++ 實作都使用 0-index，且保留首尾索引 p、r 的閉區間慣例；兩者都先對 Problem 2-4(a) 的陣列印出暴力法與分治法的結果，再拿隨機陣列與逐對比較的暴力法對照，並檢查最後的排序結果。</p>
 <div class="code-tabs" id="ctInv"><div class="ct-bar">
 <button class="ct-btn ct-pseudo" onclick="tabShow('ctInv','pseudo',this)">Pseudocode</button>
 <button class="ct-btn active" onclick="tabShow('ctInv','py',this)">Python</button>
@@ -1037,7 +1205,12 @@ inversions: 5
 sorted: 1 2 3 6 8
 1000 random inversion tests passed</pre></div>
 </div></div>
-<p>逐對比較需要檢查 $n(n-1)/2$ 個索引對，成本為 $\Theta(n^2)$。分治版本的每次合併只需線性掃描兩段，額外計數是常數時間操作，故 $T(n)=2T(n/2)+\Theta(n)=\Theta(n\lg n)$（主定理第二情形，$k=0$）。</p>
+<p>對 $\langle2,3,8,6,1\rangle$，程式回報 5 個逆序，並把陣列排成 <code>[1, 2, 3, 6, 8]</code>，和手算一致。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>逐行說明。</strong>在 <code>merge_count</code> 中，切片 <code>A[p:q + 1]</code> 與 <code>A[q + 1:r + 1]</code> 複製兩段，因為 Python 的切片不含結束位置。迴圈在兩個串列都還有元素時繼續，和 <code>merge</code> 完全相同，唯一新增的是 <code>else</code> 分支裡的 <code>count += len(L) - i</code>。<code>merge</code> 最後的兩個迴圈，在這裡換成一個切片賦值 <code>A[k:r + 1] = L[i:] + R[j:]</code>，一次抄完剩餘元素；兩個切片中至多一個非空。剩下的若來自 <code>R</code>，它們都不小於 <code>L</code> 的所有元素；剩下的若來自 <code>L</code>，它們在 <code>R</code> 的元素越過時已經被數過，所以兩者都不再增加逆序。<code>sort_and_count</code> 用和 <code>merge_sort</code> 相同的中點 <code>q = (p + r) // 2</code>，所以遞迴走的是完全相同的樹。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>逐次核對手算與隨機測試。</strong>講義另有一個程式格，逐次重做手算：<code>sort_and_count([2, 3, 8], 0, 2)</code> 回傳 0，<code>sort_and_count([6, 1], 0, 1)</code> 回傳 1；把排序後的兩半接成 <code>[2, 3, 8, 1, 6]</code> 再呼叫 <code>merge_count(both, 0, 2, 4)</code>，回傳 4，陣列變成 <code>[1, 2, 3, 6, 8]</code>。隨機測試以 <code>random.seed(213)</code> 產生 1000 個長度 0 到 40、元素介於 $-10$ 到 10 的陣列。這麼窄的範圍讓重複值很常見，雖然 Problem 2-4 假設元素相異。每個陣列都拿 <code>sort_and_count</code> 和 <code>brute_count</code> 比較；後者以兩層迴圈檢查所有索引對，花 $\Theta(n^2)$ 時間。程式也檢查陣列最後確實排好了序。1000 組測試全部通過，這也確認了相等的元素從未被計數。</p></div>
+<p>執行時間方面，不論找到多少個逆序，合併仍然只花 $\Theta(n)$ 時間，計數只是每一步多做常數量的工作，所以遞迴式和合併排序一模一樣：</p>
+<div class="x-scroll">$$T(n)=2T(n/2)+\Theta(n).$$</div>
+<p>主定理情形 2（$k=0$）給出 $\Theta(n\lg n)$，遠快於逐對比較的 $\Theta(n^2)$。逆序可能多達 $n(n-1)/2$ 個，而我們只用 $\Theta(n\lg n)$ 時間就把它們全部數完，正是因為每一次比較都一次處理了一整批逆序。做下面的題目時請記住：取出 $R[j]$ 時，只計算 $L$ 中<em>還沒取走</em>的元素。</p>
 <div class="quiz-box"><div class="quiz-label">自我檢測 · 合併計數</div><p>已排序的兩段 L = ⟨2, 3, 8⟩、R = ⟨1, 6⟩ 合併時，共產生多少個跨段逆序？</p>
 <div class="quiz-options" id="qInvCrossOptions">
 <div class="quiz-opt" data-correct="false" data-fb="取出 1 時新增三個，但取出 6 時，還有 8 未合併。" onclick="quizCheck('qInvCross',this)"><span class="opt-letter">(A)</span> 3</div>
@@ -1050,6 +1223,12 @@ sorted: 1 2 3 6 8
 <div class="quiz-opt" data-correct="false" data-fb="完全遞減的四個元素才有 6 個逆序。" onclick="quizCheck('qInvShift',this)"><span class="opt-letter">(B)</span> 6</div>
 <div class="quiz-opt" data-correct="true" data-fb="右移一次消除一個逆序，四個逆序恰需要四次右移。" onclick="quizCheck('qInvShift',this)"><span class="opt-letter">(C)</span> 4</div>
 </div><div class="quiz-feedback" id="qInvShiftFeedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 一次取出</div><p>合併已排序的兩段 $L=\langle2,5,8\rangle$ 與 $R=\langle1,4,6\rangle$ 以計算逆序。1 和 2 已放好之後，下一步從 $R$ 取出 4。這一步增加幾個逆序？</p>
+<div class="quiz-options" id="qInvStepOptions">
+<div class="quiz-opt" data-correct="false" data-fb="4 這次只和 5 直接比較，但 L 已排序，8 也一定比 4 大，同樣構成逆序。" onclick="quizCheck('qInvStep',this)"><span class="opt-letter" style="flex-shrink:0">(A)</span> 1</div>
+<div class="quiz-opt" data-correct="true" data-fb="L 中還沒取走的是 5 與 8，都比 4 大，所以加上 |L| − i = 3 − 1 = 2。" onclick="quizCheck('qInvStep',this)"><span class="opt-letter" style="flex-shrink:0">(B)</span> 2</div>
+<div class="quiz-opt" data-correct="false" data-fb="2 已經被取走，它比 4 小，不和 4 構成逆序；只計算 L 中剩下的元素。" onclick="quizCheck('qInvStep',this)"><span class="opt-letter" style="flex-shrink:0">(C)</span> 3</div>
+</div><div class="quiz-feedback" id="qInvStepFeedback"></div></div>
 </section>
 
 <script>
@@ -1139,7 +1318,8 @@ invPlayer.reset();
 <tr><td>遞迴樹例 (4.13)</td><td>$3T(n/4)+\Theta(n^2)$</td><td>$\Theta(n^2)$</td></tr>
 <tr><td>不平衡分治</td><td>$T(n/3)+T(2n/3)+\Theta(n)$</td><td>$\Theta(n\lg n)$</td></tr>
 <tr><td>對數差距</td><td>$2T(n/2)+n/\lg n$</td><td>$\Theta(n\lg\lg n)$</td></tr>
-</tbody></table></div><p>代換法以歸納證明猜測；遞迴樹法逐層加總成本；主定理比較分水嶺函數與驅動函數，先檢查適用條件。</p>
+</tbody></table></div><p>分治法把問題拆成較小的實例，遞迴求解，再把結果組合起來，它的執行時間很自然地就是一條遞迴式。在方陣乘法上，簡單的遞迴方法得到 $8T(n/2)+\Theta(1)=\Theta(n^3)$，和三重迴圈一樣；Strassen 用七個乘積換掉八個，得到 $7T(n/2)+\Theta(n^2)=\Theta(n^{\lg 7})$。在逆序計數上，修改過的合併排序在 $\Theta(n\lg n)$ 時間內完成，勝過逐對比較的 $\Theta(n^2)$。</p>
+<p>解遞迴式有三種主要工具：代換法先猜再用歸納法證明，常數要明確寫出，必要時減去低階項；遞迴樹法逐層加總成本，看各層是遞減、持平還是遞增；主定理比較驅動函數與分水嶺函數 $n^{\log_b a}$，但使用前要先確認子問題等大、差距是多項式級，情形 3 還要檢查正則性。下一章的排序與選擇（CLRS 第 5–9 章）會把這些工具派上用場。</p>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪種方法可直接用來證明一個已猜出的上界？</p><div class="quiz-options" id="d2RefAOptions"><div class="quiz-opt" data-correct="true" data-fb="將猜測設為歸納假設，明確選定常數並驗證基本情況。" onclick="quizCheck('d2RefA', this)"><span class="opt-letter">(A)</span> 代換法</div><div class="quiz-opt" data-correct="false" data-fb="還須考慮所有子問題。" onclick="quizCheck('d2RefA', this)"><span class="opt-letter">(B)</span> 只算根的成本</div><div class="quiz-opt" data-correct="false" data-fb="每層總成本也會影響結果。" onclick="quizCheck('d2RefA', this)"><span class="opt-letter">(C)</span> 只算樹深</div></div><div class="quiz-feedback" id="d2RefAFeedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>不等大的子問題應優先考慮哪種分析方法？</p><div class="quiz-options" id="d2RefBOptions"><div class="quiz-opt" data-correct="false" data-fb="主定理要求相同縮小比例。" onclick="quizCheck('d2RefB', this)"><span class="opt-letter">(A)</span> 主定理 Case 2</div><div class="quiz-opt" data-correct="true" data-fb="可分別追蹤不同大小的子問題與各層成本。" onclick="quizCheck('d2RefB', this)"><span class="opt-letter">(B)</span> 遞迴樹法</div><div class="quiz-opt" data-correct="false" data-fb="子問題仍需遞迴求解。" onclick="quizCheck('d2RefB', this)"><span class="opt-letter">(C)</span> 直接把所有子問題當作常數</div></div><div class="quiz-feedback" id="d2RefBFeedback"></div></div></section>
 <section id="cards"><h2>關鍵詞彙卡 <span class="sec-badge">ch2.json · 18 張</span></h2>
 <p>先回想定義，再翻面核對。<span class="sec-badge supp">講義補充</span> 換變數與最大跨中點子陣列為詞彙卡所列的延伸主題。</p><div class="fc-controls"><button id="fcShuffle">🔀 洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>分水嶺函數的成長階來自哪裡？</p><div class="quiz-options" id="d2CardAOptions"><div class="quiz-opt" data-correct="true" data-fb="每層分支數為 a、深度約為 log_b n，葉層成本為 Θ(n^(log_b a))。" onclick="quizCheck('d2CardA', this)"><span class="opt-letter">(A)</span> 葉層總成本</div><div class="quiz-opt" data-correct="false" data-fb="根部的 f(n) 是驅動函數。" onclick="quizCheck('d2CardA', this)"><span class="opt-letter">(B)</span> 根部的 f(n)</div><div class="quiz-opt" data-correct="false" data-fb="單一基本情況只需 Θ(1)。" onclick="quizCheck('d2CardA', this)"><span class="opt-letter">(C)</span> 單一葉節點成本</div></div><div class="quiz-feedback" id="d2CardAFeedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>逆序數為 0 的陣列具有哪種性質？</p><div class="quiz-options" id="d2CardBOptions"><div class="quiz-opt" data-correct="false" data-fb="嚴格遞減的相異元素具有最大逆序數。" onclick="quizCheck('d2CardB', this)"><span class="opt-letter">(A)</span> 嚴格遞減</div><div class="quiz-opt" data-correct="true" data-fb="任一前面的元素均不大於後面的元素。" onclick="quizCheck('d2CardB', this)"><span class="opt-letter">(B)</span> 非遞減</div><div class="quiz-opt" data-correct="false" data-fb="相等元素也不形成逆序。" onclick="quizCheck('d2CardB', this)"><span class="opt-letter">(C)</span> 所有元素必須相異</div></div><div class="quiz-feedback" id="d2CardBFeedback"></div></div></section>
