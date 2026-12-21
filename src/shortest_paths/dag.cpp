@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <map>
 #include <string>
@@ -21,9 +22,10 @@ int main() {
     function<void(char)> visit = [&](char u) {
         seen[u] = true;
         for (auto [v, w] : G[u]) if (!seen[v]) visit(v);
-        order.insert(order.begin(), u);                // finished: insert at front
+        order.push_back(u);                            // finished: append
     };
     for (auto& [u, adj] : G) if (!seen[u]) visit(u);
+    reverse(order.begin(), order.end());               // decreasing finish time
 
     map<char, double> d; map<char, char> pi;           // line 2
     for (auto& [v, adj] : G) { d[v] = INF; pi[v] = '-'; }
