@@ -18,15 +18,50 @@
 <a href="#cards"><span class="toc-num">06</span>關鍵詞彙卡</a>
 </div></div>
 <section id="activity"><h2>15.1 活動選擇 <span class="sec-badge">§CLRS 15.1</span></h2>
-<p>活動 $a_i$ 佔用半開區間 $[s_i,f_i)$，其中 $0\le s_i&lt;f_i$。兩個活動相容若且唯若 $s_i\ge f_j$ 或 $s_j\ge f_i$。在單一資源上選出數量最多的相容活動。</p><h3>圖 15.1 的活動</h3>
+<style>.quiz-opt .opt-letter{flex-shrink:0;}</style>
+<p>上一章的動態規劃有一個固定節奏：先把所有子問題解出來，再從中挑出最好的組合。這一章要看另一種更直接的策略。<strong>貪婪演算法</strong>（greedy algorithm）每一步都只做「眼前看起來最好」的選擇，做了就不再反悔，也不回頭去比較其他可能。這樣的演算法通常寫起來很短、跑得很快，但不一定得到最佳解；真正的功夫在於證明「這一步選得安全」，或是找出反例說明它不安全。本節先用 CLRS 的第一個例子，活動選擇問題，把整套推理從頭走一遍。</p>
+<h3>問題：一間會議室，最多的預約</h3>
+<p>想像你負責管理一間會議室，手上有 $n$ 筆借用申請 $S=\{a_1,\ldots,a_n\}$。申請 $a_i$ 要從<strong>開始時間</strong>（start time）$s_i$ 用到<strong>結束時間</strong>（finish time）$f_i$，其中 $0\le s_i\lt f_i\lt\infty$，也就是佔用半開區間 $[s_i,f_i)$。同一時間只能有一個活動使用會議室，而你希望核准的申請越多越好。</p>
+<p>兩個活動 $a_i$ 與 $a_j$ 的區間不重疊時，稱它們<strong>相容</strong>（compatible），寫成式子就是 $s_i\ge f_j$ 或 $s_j\ge f_i$。因為區間是半開的，一個活動可以在另一個活動結束的那一刻立刻開始：$[3,5)$ 與 $[5,7)$ 是相容的。<strong>活動選擇問題</strong>（activity-selection problem）要求找出一個最大的、兩兩相容的活動子集。注意目標是「活動的個數」最多，不是使用時間最長，也不是收入最高。</p>
+<h3>圖 15.1 的活動</h3>
 <div class="x-scroll"><table class="cmp-table"><thead><tr><th>i</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th></tr></thead><tbody><tr><td>開始</td><td>1</td><td>3</td><td>0</td><td>5</td><td>3</td><td>5</td><td>6</td><td>7</td><td>8</td><td>2</td><td>12</td></tr><tr><td>結束</td><td>4</td><td>5</td><td>6</td><td>7</td><td>9</td><td>9</td><td>10</td><td>11</td><td>12</td><td>14</td><td>16</td></tr></tbody></table></div>
-<h3>先建立動態規劃式 (15.2)</h3><p>按結束時間排序。令 $S_{ij}$ 為開始不早於 $f_i$、結束不晚於 $s_j$ 的活動集合。選 $a_k\in S_{ij}$ 後，剩下的活動分為 $S_{ik}$ 與 $S_{kj}$。任一側若有更大的相容集合，就可以替換原解的那一側，與原解最佳矛盾。</p><div class="x-scroll">$$c[i,j]=\begin{cases}0&S_{ij}=\varnothing,\\\max_{a_k\in S_{ij}}\{c[i,k]+c[k,j]+1\}&\text{其他情況}.\end{cases}$$</div><h3>Theorem 15.1</h3><div class="info-box green"><p>對任何非空子問題 $S_k=\{a_i:s_i\ge f_k\}$，其中最早結束的活動 $a_m$ 屬於某個最大相容子集。</p></div><p>證明：取最佳解 $A_k$，令 $a_j$ 為其中最早結束的活動。若 $a_j=a_m$ 即得結論。否則以 $a_m$ 替換 $a_j$，其餘活動開始時間至少為 $f_j\ge f_m$，仍然相容，數量也不變。最早結束活動之前不可能再安排其他相容活動，因為所有結束時間至少為 $f_m&gt;s_m$。因此只剩 $S_m$ 一個子問題。</p><h3>逐步選擇活動（圖 15.1 的資料；CLRS 圖 15.2 是遞迴版的追蹤）</h3>
+<p>圖 15.1 列出 11 個活動，編號已經按結束時間排好，滿足 $f_1\le f_2\le\cdots\le f_n$。這是 CLRS 的假設 (15.1)，後面會看到它讓演算法變得非常簡單；若輸入沒有排好，先花 $O(n\lg n)$ 排序即可。在這組資料中，$\{a_1,a_4,a_8,a_{11}\}$ 是一個最大的相容集合，$\{a_2,a_4,a_9,a_{11}\}$ 是另一個，可見最佳解不一定唯一。$\{a_3,a_9,a_{11}\}$ 也兩兩相容，但只有三個活動，少了一個。</p>
+<h3>先建立動態規劃式 (15.2)</h3>
+<p>不試遍全部 $2^n$ 個子集，要怎麼找出這樣的集合？CLRS 先從上一章熟悉的動態規劃下手。令 $S_{ij}$ 是「在 $a_i$ 結束之後才開始、並在 $a_j$ 開始之前就結束」的活動所成的集合。假設 $S_{ij}$ 的某個最大相容集合 $A_{ij}$ 含有活動 $a_k$，那麼 $a_k$ 把 $A_{ij}$ 切成兩部分：在 $a_k$ 開始前結束的落在 $S_{ik}$，在 $a_k$ 結束後才開始的落在 $S_{kj}$。用上一章的剪貼論證（cut-and-paste）可以說明這兩部分各自也必須是最大的：若其中一邊還能換成更大的相容集合，整體就會比 $A_{ij}$ 更大，矛盾。</p>
+<p>以 $c[i,j]$ 表示 $S_{ij}$ 最佳解的大小，就得到遞迴式 (15.2)。我們不知道哪個 $a_k$ 是正確的切點，所以只能對 $S_{ij}$ 裡每個候選活動都試一次，取最大值：</p>
+<div class="x-scroll">$$c[i,j]=\begin{cases}0&\text{若 }S_{ij}=\varnothing,\\ \max\{c[i,k]+c[k,j]+1: a_k\in S_{ij}\}&\text{若 }S_{ij}\ne\varnothing.\end{cases}$$</div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>最佳子結構的細節。</strong>令 $A_{ik}=A_{ij}\cap S_{ik}$ 是 $A_{ij}$ 中在 $a_k$ 開始前就結束的活動，$A_{kj}=A_{ij}\cap S_{kj}$ 是在 $a_k$ 結束後才開始的活動。於是 $A_{ij}=A_{ik}\cup\{a_k\}\cup A_{kj}$，大小為 $|A_{ik}|+|A_{kj}|+1$。假設 $S_{kj}$ 中有一個相容集合 $A'_{kj}$ 比 $A_{kj}$ 更大。它的活動都在 $a_k$ 結束之後才開始，所以與 $a_k$ 相容，也與 $A_{ik}$ 中每個活動相容。把 $A_{kj}$ 換成 $A'_{kj}$，就得到 $S_{ij}$ 中一個比 $A_{ij}$ 更大的相容子集，這不可能；對 $A_{ik}$ 也是同樣的論證。因此對正確的 $k$ 而言 $c[i,j]=c[i,k]+c[k,j]+1$，而因為不知道是哪個 $k$，(15.2) 才要對所有候選者取最大值。</p>
+<p><strong>這個動態規劃要花多少時間（CLRS Exercise 15.1-1）。</strong>加入兩個哨兵活動：$a_0$ 的 $f_0=0$，$a_{n+1}$ 的 $s_{n+1}=\infty$，這樣 $S_{0,n+1}$ 就是整個輸入。若 $a_k\in S_{ij}$，則 $f_i\le s_k\lt f_k\le s_j\lt f_j$，由排序假設 (15.1) 可知 $i\lt k\lt j$。所以只有 $i\lt j$ 的子問題可能非空，由下而上填表時依 $j-i$ 由小到大填即可。表格有 $\Theta(n^2)$ 格，每格要在最多 $n$ 個候選 $a_k$ 中取最大值，直接實作需要 $O(n^3)$ 時間。請記住這個數字：等一下的貪婪演算法在輸入排好之後只需要 $\Theta(n)$。</p></div>
+<h3>做出貪婪選擇</h3>
+<p>遞迴式 (15.2) 把每個活動都當成切點試一遍。能不能在解任何子問題之前，就先挑出一個「一定屬於某個最佳解」的活動？直覺告訴我們：選最早讓出會議室的那一個，因為它留給其他活動的時間最多。在排序假設 (15.1) 之下，這個活動就是 $a_1$；若有好幾個活動同時最早結束，任選其一都可以。</p>
+<p>這個選擇還有一個好處：做完之後只剩一個子問題。不可能有活動在 $a_1$ 開始之前就結束，因為 $s_1\lt f_1$，而每個活動的結束時間都至少是 $f_1$。所以「$a_1$ 左邊」的子問題是空的，我們只需要在 $S_1$ 中繼續。一般地，記 $S_k=\{a_i\in S: s_i\ge f_k\}$ 為在 $a_k$ 結束後才開始的活動。和 (15.2) 需要兩個子問題、還要試遍所有切點相比，這是很大的簡化。</p>
+<h3>Theorem 15.1</h3>
+<div class="info-box green"><p><strong>Theorem 15.1</strong>　設 $S_k$ 是任一非空子問題，$a_m$ 是 $S_k$ 中結束時間最早的活動。則 $S_k$ 的某一個最大相容子集包含 $a_m$。</p></div>
+<p>這個直覺是對的，證明方法是<strong>交換</strong>（exchange）。任取 $S_k$ 的一個最大相容集合 $A_k$，令 $a_j$ 是其中最早結束的成員。若 $a_j=a_m$，就不必做什麼。否則把 $a_j$ 拿掉、換上 $a_m$。$A_k$ 的其他成員都在 $f_j$ 或之後才開始，而 $f_j\ge f_m$，所以它們也都和 $a_m$ 相容；新集合仍然相容，大小也沒變，因此同樣是最大的。請留意定理的措辭是「某一個」最佳解含有 $a_m$，而不是「每一個」：$\{a_2,a_4,a_9,a_{11}\}$ 就是一個不含 $a_1$ 的最佳解。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>Theorem 15.1 的完整證明。</strong>令 $A_k$ 是 $S_k$ 中一個最大的兩兩相容活動集合，$a_j$ 是 $A_k$ 中結束時間最早的活動。若 $a_j=a_m$，$A_k$ 已經包含 $a_m$。否則令 $A'_k=(A_k-\{a_j\})\cup\{a_m\}$。$A_k$ 的任何其他成員 $a_x$ 都與 $a_j$ 相容，而且結束得不比 $f_j$ 早，所以它不可能整個落在 $a_j$ 之前；因此 $s_x\ge f_j\ge f_m$，也就是 $a_x$ 與 $a_m$ 相容。特別地，$a_m$ 本身不在 $A_k-\{a_j\}$ 中：否則由 $a_j$ 是 $A_k$ 中最早結束者可得 $f_m=f_j$，而兩個同時結束的活動都包含 $f_j$ 之前的那一小段時間，必然重疊。所以 $A'_k$ 是 $S_k$ 的相容子集，且 $|A'_k|=|A_k|$：它是一個包含 $a_m$ 的最大子集。∎</p></div>
+<h3>遞迴貪婪演算法</h3>
+<p>Theorem 15.1 讓我們可以跳過整個動態規劃：選最早結束的活動，丟掉與它重疊的活動，然後在剩下的部分重複同樣的事。大多數貪婪演算法都是這種<strong>由上而下</strong>（top-down）的結構：先做選擇，再去解選擇之後剩下的那唯一一個子問題；動態規劃則是先把子問題解完才做選擇。</p>
+<p>RECURSIVE-ACTIVITY-SELECTOR 接收陣列 $s$ 與 $f$、一個代表子問題 $S_k$ 的索引 $k$，以及活動數 $n$。為了讓第一次呼叫也符合這個格式，加入一個<strong>虛擬活動</strong>（fictitious activity）$a_0$，令 $f_0=0$，這樣 $S_0$ 就是全部的輸入，最初的呼叫是 RECURSIVE-ACTIVITY-SELECTOR$(s,f,0,n)$。虛擬碼放在下方程式分頁的 Pseudocode 頁籤裡（與迭代版並列）。第 1–3 行從 $a_{k+1},a_{k+2},\ldots$ 依序往後找，略過所有 $s[m]\lt f[k]$ 的活動，停在第一個滿足 $s[m]\ge f[k]$ 的 $a_m$；由於活動依結束時間排序，這個 $a_m$ 正是 $S_k$ 中最早結束的活動。第 4 行檢查是否真的找到了；找到的話，第 5 行把 $a_m$ 加入答案，並遞迴處理子問題 $S_m$；否則第 6 行回傳空集合。</p>
+<p>為什麼掃描可以從 $a_{k+1}$ 開始，不必回頭看編號較小的活動？因為 $i\le k$ 的活動都不在 $S_k$ 中：由 (15.1)，$s_i\lt f_i\le f_k$，它們都在 $a_k$ 結束前就開始了。</p>
+<p>現在照 CLRS 圖 15.2 的做法，在圖 15.1 的資料上執行一次。$k=0$ 的呼叫立刻選中 $a_1$，因為 $s_1=1\ge f_0=0$。$k=1$ 的呼叫要找在時間 $f_1=4$ 之後開始的活動：$a_2$ 與 $a_3$ 分別在時間 3 與 0 開始，都太早，被略過；$a_4$ 在時間 5 開始，被選中。接下來 $k=4$ 的呼叫選中 $a_8$，$k=8$ 的呼叫選中 $a_{11}$，而 $k=11$ 的呼叫找不到任何剩下的活動。所以結果是 $\{a_1,a_4,a_8,a_{11}\}$，也就是前面列出的那一組最大相容集合。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>追蹤的其餘步驟。</strong>$k=4$ 的呼叫略過 $a_5$、$a_6$、$a_7$，它們分別在時間 3、5、6 開始，都早於 $f_4=7$；接著選中 $a_8$，它的開始時間 7 恰好等於 $f_4$，半開區間允許這樣銜接。$k=8$ 的呼叫略過 $a_9$ 與 $a_{10}$，它們在時間 8 與 2 開始，早於 $f_8=11$；接著選中在時間 12 開始的 $a_{11}$。$k=11$ 的呼叫令 $m=12>n$，所以第 6 行回傳 $\varnothing$。整個過程中，11 個活動每一個都恰好被檢查一次。</p></div>
+<p>最後一句話其實就是執行時間的分析。把所有遞迴呼叫合起來看，每個活動在第 2 行恰好被測試一次：掃描位置只會往右移、從不回頭，每次遞迴呼叫都從上一次選中的活動的下一個位置接著掃，所以每個 $a_i$ 只會被看過一次。因此對已排序的輸入，最初的呼叫花 $\Theta(n)$ 時間；若需要先排序，總時間是 $O(n\lg n)$。</p>
+<p>在 Python 裡，活動 $a_i$ 是序對 <code>activities[i-1]</code> $=(s_i,f_i)$。內層函式 <code>visit(m, finish)</code> 收到的是掃描起點的 0-based 索引（對應 $a_{k+1}$），以及 $f[k]$ 這個結束時間本身，所以虛擬活動 $a_0$ 就變成呼叫 <code>visit(0, 0)</code>。第 2–3 行成了它的 <code>while</code> 迴圈，第 5 行的聯集則改寫為先 <code>chosen.append(m)</code> 再遞迴。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>逐行看 <code>recursive_selector</code>。</strong>串列 <code>chosen</code> 由所有遞迴呼叫共用，所以程式從不真的去建第 5 行的聯集；它依遞增順序附加 0-based 索引，這個順序也正是結束時間的順序。Python 的 0-based <code>m</code> 等於 1-based 虛擬碼中的 $m-1$，所以測試 <code>m &lt; len(activities)</code> 就是第 2 行的 $m\le n$，而 <code>activities[m][0] &lt; finish</code> 就是 $s[m]\lt f[k]$。沒有活動剩下時，<code>visit</code> 直接返回，扮演第 6 行「回傳 $\varnothing$」的角色。遞迴深度比選中的活動數多一，所以 Python 預設 1000 層的遞迴上限只有在輸入非常大時才會碰到；迭代版則完全不用遞迴。</p></div>
+<h3>迭代貪婪演算法</h3>
+<p>遞迴程序的最後一步是一次遞迴呼叫再接一個聯集，所以它「幾乎」是<strong>尾遞迴</strong>（tail recursive，見 CLRS Problem 7-5），這類程序很容易改寫成迴圈。GREEDY-ACTIVITY-SELECTOR 用變數 $k$ 記住最近一次加入 $A$ 的活動。因為活動是依結束時間依序處理的，$f_k$ 就是 $A$ 中最大的結束時間：</p>
+<div class="x-scroll">$$f_k=\max\{f_i: a_i\in A\}.\qquad(15.3)$$</div>
+<p>這個等式是迭代版正確的關鍵：要判斷 $a_m$ 是否與目前選中的<em>每一個</em>活動相容，只需要做第 4 行那一次比較 $s[m]\ge f[k]$。$a_m$ 若在 $A$ 中最晚結束的活動之後才開始，自然也在其他所有活動之後。逐行來看：第 1–2 行選 $a_1$ 並讓 $k$ 指向它；第 3–6 行的迴圈依序看 $a_2,\ldots,a_n$ 各一次，當 $a_m$ 的開始時間不早於 $f[k]$ 時把它加入 $A$，並把 $k$ 更新為 $m$；第 7 行回傳 $A$。它的結果與遞迴版相同，迴圈恰好執行 $n-1$ 次、每次常數時間，所以是 $\Theta(n)$，而且除了輸出之外只用常數額外空間。</p>
+<h3>逐步選擇活動（圖 15.1 的資料；CLRS 圖 15.2 是遞迴版的追蹤）</h3>
+<p>下面的動畫逐行執行 GREEDY-ACTIVITY-SELECTOR，程式面板會標出目前執行的行。紅色虛線是目前的 $f[k]$，也就是最後選中活動的結束時間；橘色長條是正在檢查的 $a_m$，它的左端若落在虛線右側或恰好在線上，就會被選中（綠色），否則被略過（灰色）。請特別注意 $a_8$：它的左端恰好碰到虛線，這就是半開區間的效果。</p>
 <div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div class="x-scroll" id="actView"></div><div class="legend anim-legend">
 <span class="legend-item"><span class="lg-swatch" style="background:#1a6b4a"></span>已選</span>
 <span class="legend-item"><span class="lg-swatch" style="background:#f39c12"></span>目前檢查</span>
 <span class="legend-item"><span class="lg-swatch" style="background:#b4bac1"></span>略過</span>
 </div><div class="status-banner" id="actStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="actPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="actPlayer.step()">單步</button><button class="btn btn-reset" onclick="actPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="actCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">GREEDY-ACTIVITY-SELECTOR(s, f, n)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">A = {a₁}</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">k = 1</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for m = 2 to n</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    if s[m] ≥ f[k] // is aₘ in Sₖ?</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:8ch;">        A = A ∪ {aₘ} // yes, so choose it</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:8ch;">        k = m // and continue from there</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:0ch;">return A</span></span></div></div></div>
-<p>結果 $\{a_1,a_4,a_8,a_{11}\}$，另一個最佳解是 $\{a_2,a_4,a_9,a_{11}\}$。已排序時兩種程序皆為 $\Theta(n)$，排序需 $O(n\lg n)$。遞迴版以虛擬活動 $a_0$（$f_0=0$）開始，堆疊最差需 $O(n)$；迭代版額外空間為常數（不含輸出）。Python 使用 0-index，記錄最後結束時間，不需要虛擬活動，空輸入也可處理。</p>
+<p>動畫最後回傳 $\{a_1,a_4,a_8,a_{11}\}$，和遞迴版的追蹤完全一致，而 Theorem 15.1 保證四個已經是最多。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>迭代版的 Python 翻譯。</strong><code>greedy_selector(activities)</code> 不記索引 $k$，而是直接記住最後選中活動的結束時間 <code>finish</code>，所以 <code>finish</code> 就是 $f[k]$。它從 <code>chosen = []</code>、<code>finish = 0</code> 開始，<code>0</code> 正是虛擬活動 $a_0$ 的結束時間，接著從索引 0 開始掃過所有活動。因為每個 $s_i\ge0$，第一輪一定會選中 $a_1$，等於完成了虛擬碼第 1–2 行的工作；而且空輸入會回傳空串列，虛擬碼第 1 行則假設 $n\ge1$。迴圈變數 <code>i</code> 是 0-based 的 $m-1$。</p></div>
+<p>下方 Python 頁籤依序定義兩個版本，用圖 15.1 的 11 個 <code>(start, finish)</code> 序對執行，並用 <code>assert</code> 確認兩個版本都回傳 0-based 索引 <code>[0, 3, 7, 10]</code>，最後以書上的 1-based 名稱印出 <code>['a1', 'a4', 'a8', 'a11']</code>。C++ 頁籤是同樣的兩個程序，輸出相同的四個活動。</p>
 <div class="code-tabs" id="ctActivity"><div class="ct-bar">
 <button class="ct-btn" onclick="tabShow('ctActivity','pseudo',this)">Pseudocode</button>
 <button class="ct-btn active" onclick="tabShow('ctActivity','py',this)">Python</button>
@@ -146,9 +181,16 @@ conflicts 3 4</pre></div>
 <div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>greedy/<wbr>activity_d5.cpp）</span><pre>a1 a4 a8 a11 </pre></div>
 </div>
 </div>
-<h3>三種錯誤選法</h3><p>依指定準則排序，每次只接受與所有已選活動相容的區間。程式窮舉所有子集確認最佳數量。</p>
-<div class="x-scroll"><table class="cmp-table"><thead><tr><th>準則</th><th>區間</th><th>貪婪／最佳</th></tr></thead><tbody><tr><td>最早開始</td><td>[0,10), [1,3), [3,5), [5,7)</td><td>1／3</td></tr><tr><td>最短</td><td>[0,4), [4,8), [3,5)</td><td>1／2</td></tr><tr><td>衝突最少</td><td>A=[0,2), B=[2,4), C=[4,6), D=[6,8), X=[3,5)<br>L1=[0.5,2.5), L2=[1,3), L3=[1.5,2.8)<br>R1=[5.5,7.5), R2=[5,7), R3=[5.2,6.5)</td><td>3／4</td></tr></tbody></table></div>
-<p>X 只與 B、C 衝突，其餘各活動至少有三個衝突。先選 X 後左右至多各選一個，最佳解 A、B、C、D 則有四個。</p>
+<p>程式接著定義 <code>brute_activity</code> 作為獨立的對照：它用 <code>combinations</code> 試遍每一個子集，回傳最大的相容子集大小。這需要指數時間，但對小輸入而言是可靠的裁判，下一節還會再用到它。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>暴力法的說明與隨機測試。</strong><code>compatible</code> 先把區間依開始時間排序，再檢查每個區間都在下一個區間開始前結束；對半開區間而言，這恰好等於兩兩相容。<code>brute_activity</code> 對每個大小 $k$ 用 <code>itertools.combinations</code> 列出所有子集，回傳存在相容子集的最大 $k$。它最多要檢查 $2^n$ 個子集，只適用於小輸入。</p><p>接下來的程式產生 200 個隨機實例，每個最多 9 個活動、端點取自 $0,\ldots,14$，先依結束時間排序以符合 (15.1)，再把兩個選擇器的結果和 <code>brute_activity</code> 比較：選出的活動必須相容，而且數量必須等於最佳值。它印出 <code>200 instances, 400 brute-force comparisons passed</code>。隨機測試是證據而不是證明，但它能很快抓出錯誤的規則或索引錯誤。</p></div>
+<h3>常見錯誤</h3>
+<p>第一個陷阱是忘了排序。兩個程序都靠 (15.1) 才成立：沒有排序，第一個活動就不一定最早結束，(15.3) 也不再成立，只和最後選中的活動比較就會漏掉衝突。第二個陷阱是比較運算子：條件是 $s[m]\ge f[k]$，寫成 $>$ 會錯失像 $a_8$ 這樣恰好銜接的活動，在圖 15.1 上就只選得到三個。第三，最佳解不唯一，所以檢查程式時應該比較「選出的個數」與相容性，而不是要求和某一組特定答案完全相同。最後，遞迴版在活動很多時可能撞到 Python 的遞迴上限，實務上請用迭代版。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>活動 a₁=[1,4)、a₂=[3,5)、a₃=[4,7)、a₄=[0,8)。哪個規則保證得到最大相容子集？它選出什麼？</p><div class="quiz-options" id="g1Options">
+<div class="quiz-opt" data-correct="false" data-fb="a₄=[0,8) 與其他每個活動都重疊，只得到 1 個，最佳是 2 個。" onclick="quizCheck('g1', this)"><span class="opt-letter">(A)</span> 最早開始，選出 {a₄}</div>
+<div class="quiz-opt" data-correct="true" data-fb="依結束時間：選 a₁=[1,4)，略過 a₂（3 &lt; 4），選 a₃=[4,7)，略過 a₄。" onclick="quizCheck('g1', this)"><span class="opt-letter">(B)</span> 最早結束，選出 {a₁, a₃}</div>
+<div class="quiz-opt" data-correct="false" data-fb="a₂=[3,5) 最短，但同時擋住 a₁ 與 a₃，只得到 1 個。" onclick="quizCheck('g1', this)"><span class="opt-letter">(C)</span> 最短者先，選出 {a₂}</div>
+<div class="quiz-opt" data-correct="false" data-fb="a₂ 在時間 3 開始，早於 f₁=4，與 a₁ 不相容，會被略過。" onclick="quizCheck('g1', this)"><span class="opt-letter">(D)</span> 最早結束，選出 {a₁, a₂, a₃}</div>
+</div><div class="quiz-feedback" id="g1Feedback"></div></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Theorem 15.1 保證什麼？</p><div class="quiz-options" id="a1Options">
 <div class="quiz-opt" data-correct="false" data-fb="最佳解可能有多個。" onclick="quizCheck('a1', this)"><span class="opt-letter">(A)</span> 每個最佳解都含最早結束者</div>
 <div class="quiz-opt" data-correct="true" data-fb="交換第一個活動即可得到這樣的最佳解。" onclick="quizCheck('a1', this)"><span class="opt-letter">(B)</span> 至少一個最佳解含最早結束者</div>
@@ -161,7 +203,30 @@ conflicts 3 4</pre></div>
 </div><div class="quiz-feedback" id="a2Feedback"></div></div>
 </section>
 <section id="proof"><h2>證明模式 <span class="sec-badge">§KT 4.1–4.2</span></h2>
-<h3>領先論證（KT 4.1）</h3><p>令貪婪解依序選 $i_1,\ldots,i_k$，最佳解為 $j_1,\ldots,j_m$。歸納證明 $f(i_r)\le f(j_r)$（$1\le r\le\min(k,m)$）。第一個活動由最早結束性質成立。若前一步成立，則 $s(j_r)\ge f(j_{r-1})\ge f(i_{r-1})$，故 $j_r$ 是可選活動，貪婪選擇的結束時間不晚於它。若 $m&gt;k$，則 $j_{k+1}$ 仍可選，與貪婪法已停止矛盾。因此 $k=m$（空集合情況直接成立）。</p><h3>交換論證：最小化最大延遲（KT 4.2）</h3><p>所有工作在時間 0 可用，不可中斷。工作 $i$ 耗時 $t_i&gt;0$，截止時間 $d_i$，完成時間 $f_i$，延遲 $\ell_i=\max(0,f_i-d_i)$。目標 $L=\max_i\ell_i$ 最小。依截止時間遞增安排工作（EDF）。</p><p>將工作向左移除空閒時間，不增加延遲。若排程中有截止時間逆序，必有一對相鄰工作 $i,j$ 滿足 $d_i&gt;d_j$。設兩工作從 $u$ 開始、最後完成於 $v=u+t_i+t_j$。交換後 $j$ 提早完成，$i$ 的新延遲 $\max(0,v-d_i)\le\max(0,v-d_j)$，其他工作完成時間不變。每次交換消去一個逆序，從最佳排程出發最後得到 EDF，故 EDF 最佳。截止時間平手可任意排列。排序需 $O(n\lg n)$。</p>
+<p>Theorem 15.1 用的是交換：把一個最佳解改造成一個做了貪婪選擇的最佳解。Kleinberg 與 Tardos（以下簡稱 KT）把證明貪婪演算法最佳的方法歸納成三種。<strong>領先論證</strong>（greedy stays ahead）說明在每一步之後，貪婪法的部分解都至少和任何其他解一樣好。<strong>交換論證</strong>（exchange argument）把一個最佳解一步一步改造成貪婪解，而且每一步都不會變差。<strong>結構界</strong>（structural bound；本頁速查表稱區間分割的這種界為「深度下界」）先證明每個解的成本都至少是某個量，再證明貪婪法恰好達到這個量。本節每種方法各用一個問題示範：區間排程（interval scheduling，也就是活動選擇）、最小化最大延遲，以及區間分割。</p>
+<h3>為什麼需要證明：三種錯誤選法</h3>
+<p>首先，為什麼一定要證明？因為看起來很自然的貪婪規則經常是錯的。下面每條規則都先依某個鍵排序區間，然後依序檢查，只要某個區間和已接受的區間都相容就接受它。依<strong>最早開始</strong>排序，在 $[0,10),[1,3),[3,5),[5,7)$ 上會失敗：長區間排在最前面，一口氣擋住了三個短區間。依<strong>最短長度</strong>排序，在 $[0,4),[4,8),[3,5)$ 上會失敗：短區間 $[3,5)$ 同時和另外兩個區間重疊，而那兩個區間彼此其實相容。上一節程式分頁的最後一段，正是照 CLRS Exercise 15.1-3 的建議，把每條規則和 <code>brute_activity</code> 比較。</p>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>準則</th><th>區間</th><th>貪婪／最佳</th></tr></thead><tbody><tr><td>最早開始</td><td>[0,10), [1,3), [3,5), [5,7)</td><td>1／3</td></tr><tr><td>最短</td><td>[0,4), [4,8), [3,5)</td><td>1／2</td></tr><tr><td>衝突最少</td><td>A=[0,2), B=[2,4), C=[4,6), D=[6,8), X=[3,5)<br>L1=[0.5,2.5), L2=[1,3), L3=[1.5,2.8)<br>R1=[5.5,7.5), R2=[5,7), R3=[5.2,6.5)</td><td>3／4</td></tr></tbody></table></div>
+<p>程式的 <code>by_rule(intervals, key)</code> 依 <code>key</code> 排序後逐一檢查，用 <code>compatible(chosen + [a])</code> 判斷新區間是否與所有已接受的區間相容。輸出 <code>start 1 3</code>、<code>duration 1 2</code>、<code>conflicts 3 4</code>，每一列依序是規則名稱、貪婪法接受的個數與暴力法找到的最佳個數，並用 <code>assert got &lt; best</code> 確認三條規則都輸了。講義的版本另外把正確的規則「最早結束」套用在第一組資料上，得到 3 個，與最佳值 3 相同。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>為什麼 <code>by_rule</code> 要檢查每個已接受的區間。</strong>它不能像 <code>greedy_selector</code> 那樣只和最後接受的區間比較：在「最短者先」這類順序下，最後接受的區間不一定最晚結束，所以 (15.3) 不成立。（在「最早開始」順序下其實還成立，因為依開始時間排序的相容區間，結束時間也是遞增的。）講義的版本用 <code>all(...)</code> 逐一比對每個已接受的區間，總共 $O(n^2)$ 時間；本頁程式改呼叫 <code>compatible(chosen + [a])</code>，每次都重新排序，稍慢一些。兩者對示範用的小例子都無關緊要。</p></div>
+<p>還有一條比較細緻的規則：每次選<strong>衝突最少</strong>的區間，也就是和其他區間重疊次數最少的那一個。它能修好剛才「最短者先」的反例，因為在那裡 $[3,5)$ 有兩個衝突，另外兩個各只有一個。要構造它的反例得多花點工夫，表格最後一列就是這樣的例子（改編自 KT 圖 4.1(c)）：$X$ 只和 $B$、$C$ 重疊，其他每個區間都至少有三個衝突。先選 $X$ 之後，左右兩邊各只放得下一個區間，總共三個；而 $A,B,C,D$ 四個區間彼此相容。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>逐一數衝突。</strong>區間 $X=[3,5)$ 只與 $B$、$C$ 重疊。$A$ 與 $D$ 各與三個區間重疊（$A$ 與 $L_1,L_2,L_3$，$D$ 與 $R_1,R_2,R_3$），而 $B$、$C$ 與其餘六個區間 $L_1,L_2,L_3,R_1,R_2,R_3$ 各與四個區間重疊。所以規則先取 $X$，並因此丟掉 $B$ 與 $C$。在 $X$ 的兩側，剩下的區間彼此全部重疊：左邊是 $A$ 與 $L_1,L_2,L_3$，右邊是 $D$ 與 $R_1,R_2,R_3$。不論平手時怎麼選，每一側都只能再加一個區間，最後共三個。$A,B,C,D$ 兩兩相容，所以最佳值至少是四。</p></div>
+<h3>領先論證（KT 4.1）</h3>
+<p>現在用 KT 的記號證明「最早結束」規則最佳。令 $i_1,\ldots,i_k$ 是貪婪法依序接受的區間，$j_1,\ldots,j_m$ 是某個最佳解的區間，由左到右排列。貪婪法的區間彼此相容（KT (4.1)），所以 $k\le m$。貪婪法的第一個區間比所有區間都早結束；KT 的命題 (4.2) 說，貪婪法在每一步都保持領先：對 $1\le r\le k$，</p>
+<div class="x-scroll">$$f(i_r)\le f(j_r).$$</div>
+<p>比較的量是「第 $r$ 個區間的結束時間」，因為它決定了下一個區間最早可以從什麼時候開始；結束得越早，留給後面的空間就越多。對 $r$ 做歸納：$r=1$ 的情況就是貪婪規則本身。假設 $f(i_{r-1})\le f(j_{r-1})$，因為最佳解的區間彼此相容，</p>
+<div class="x-scroll">$$s(j_r)\ge f(j_{r-1})\ge f(i_{r-1}).$$</div>
+<p>所以貪婪法在選第 $r$ 個區間時，$j_r$ 仍然是可選的；而貪婪法會從可選的區間中挑最早結束的，於是 $f(i_r)\le f(j_r)$。最佳性 (4.3) 隨之而來：如果 $m>k$，那麼 $j_{k+1}$ 在 $f(j_k)\ge f(i_k)$ 之後才開始，貪婪法根本不會在 $i_k$ 停下來，矛盾。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>(4.2) 與 (4.3) 的完整證明。</strong>貪婪法只接受與已接受區間相容的區間，所以它的集合相容（KT (4.1)）；又因 $j_1,\ldots,j_m$ 是最佳解，$k\le m$，因此每個 $r\le k$ 都有對應的 $j_r$。對 $r$ 歸納。$r=1$ 時，貪婪法接受的是所有區間中結束時間最小者，所以 $f(i_1)\le f(j_1)$。設 $r>1$ 且 $f(i_{r-1})\le f(j_{r-1})$。最佳解的區間相容且已排序，所以 $s(j_r)\ge f(j_{r-1})\ge f(i_{r-1})$。貪婪法的區間 $i_1,\ldots,i_{r-1}$ 都在 $f(i_{r-1})$ 之前結束，因此 $j_r$ 與它們每一個都相容，在貪婪法做第 $r$ 次選擇時仍可選。貪婪法接受可選區間中結束時間最小者，故 $f(i_r)\le f(j_r)$。</p><p>對 (4.3)，假設 $m>k$。由 (4.2) 取 $r=k$，得 $f(i_k)\le f(j_k)\le s(j_{k+1})$，所以 $j_{k+1}$ 與貪婪法接受的每個區間都相容，從未被丟棄。但貪婪法只有在沒有可選區間時才會停止，矛盾。所以 $m\le k$，再加上 $k\le m$ 得到 $k=m$，貪婪法的集合是最佳的。∎</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>領先論證比較哪個量？</p><div class="quiz-options" id="p1Options">
+<div class="quiz-opt" data-correct="false" data-fb="開始更早可能結束更晚。" onclick="quizCheck('p1', this)"><span class="opt-letter">(A)</span> 第 r 個活動的開始時間</div>
+<div class="quiz-opt" data-correct="true" data-fb="這決定下一活動可以何時開始。" onclick="quizCheck('p1', this)"><span class="opt-letter">(B)</span> 第 r 個活動的結束時間</div>
+<div class="quiz-opt" data-correct="false" data-fb="最短活動可能阻擋兩個活動。" onclick="quizCheck('p1', this)"><span class="opt-letter">(C)</span> 活動長度</div>
+</div><div class="quiz-feedback" id="p1Feedback"></div></div>
+<h3>交換論證：最小化最大延遲（KT 4.2）</h3>
+<p>換一個問題。現在有一台機器要處理 $n$ 件工作，所有工作在時間 0 都已就緒。工作 $i$ 需要連續 $t_i>0$ 個時間單位，並有一個<strong>截止時間</strong>（deadline）$d_i$。若它在時間 $f_i$ 完成，它的<strong>延遲</strong>（lateness）是 $\ell_i=\max(0,f_i-d_i)$：準時完成延遲為 0，晚了多少就是多少。每件工作都必須做完，目標是讓<strong>最大延遲</strong> $L=\max_i\ell_i$ 越小越好。</p>
+<p>有兩條自然的規則會失敗。「最短工作先做」在 $(t,d)=(1,100)$ 與 $(10,10)$ 兩件工作上，先做短的會讓長工作在時間 11 完成、晚了 1，得 $L=1$；先做長的則兩件都準時，$L=0$。「<strong>寬裕時間</strong>（slack）$d_i-t_i$ 最小者先做」在 $(1,2)$ 與 $(10,10)$ 上，長工作的寬裕時間是 0，被排在前面，於是短工作在時間 11 才完成，晚了 9，$L=9$；另一種順序只晚 1。</p>
+<p>KT 的規則是<strong>最早截止先做</strong>（earliest deadline first，簡稱 EDF）。MINIMIZE-LATENESS 的第 1 行依截止時間由小到大排序；第 2 行令 <code>time = 0</code>；第 3–6 行依序處理每件工作，第 4 行記下它的開始時間、第 5 行算出完成時間，第 6 行把 <code>time</code> 推進到這個完成時間，所以工作一件接一件、中間沒有空檔。第 7 行回傳每件工作的開始與完成時間。乍看之下很可疑：這條規則完全不看 $t_i$。</p>
 <div class="code-tabs" id="ctLate"><div class="ct-bar">
 <button class="ct-btn" onclick="tabShow('ctLate','pseudo',this)">Pseudocode</button>
 <button class="ct-btn active" onclick="tabShow('ctLate','py',this)">Python</button>
@@ -227,7 +292,29 @@ EDF equals the brute-force optimum on 100 instances</pre></div>
 L = 1</pre></div>
 </div>
 </div>
-<h3>區間分割（KT 4.1）</h3><p>給定所有區間，要將它們全部安排到最少的教室。深度是任一時間點同時存在的區間數之最大值，因此教室數至少為深度。依開始時間排序，每次用最小優先佇列找最早空出的教室；若其結束時間不晚於目前開始時間便重用，否則開新教室。</p><p>當開第 $d$ 間教室時，其他 $d-1$ 間皆有活動在目前開始時間 $s$ 尚未結束，且已開始。因此 $s$ 同時有至少 $d$ 個活動，深度至少 $d$。教室數既不小於深度也不大於深度，故等於深度，時間 $O(n\lg n)$。</p>
+<p>程式在六件 <code>(duration, deadline)</code> 工作上執行，輸出 <code>([0, 1, 2, 3, 4, 5], 1)</code>。這些工作本來就依截止時間列出，所以順序不變。下表逐件算出完成時間與延遲：只有第四件工作（截止時間 9）在時間 10 完成，晚了一個單位，所以 $L=1$。</p>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>工作（0-based）</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>耗時 t</td><td>3</td><td>2</td><td>1</td><td>4</td><td>3</td><td>2</td></tr><tr><td>截止 d</td><td>6</td><td>8</td><td>9</td><td>9</td><td>14</td><td>15</td></tr><tr><td>完成 f</td><td>3</td><td>5</td><td>6</td><td>10</td><td>13</td><td>15</td></tr><tr><td>延遲 ℓ</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>執行時間很容易算：第 1 行排序花 $O(n\lg n)$，第 3–6 行的迴圈每件工作常數時間、共 $\Theta(n)$，所以整個演算法是 $O(n\lg n)$。C++ 頁籤用 <code>stable_sort</code> 排索引，印出同樣的順序與 <code>L = 1</code>。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>Python 翻譯。</strong><code>minimize_lateness(jobs)</code> 接收 <code>(duration, deadline)</code> 序對的串列，<code>jobs[i-1]</code> 是排序前輸入中的第 $i$ 件工作。它不直接排序工作本身，而是把索引依截止時間排序成串列 <code>order</code> 並回傳，所以第 3–6 行的第 $i$ 件工作是 <code>jobs[order[i-1]]</code>。變數 <code>end</code> 扮演第 6 行之後的 <code>time</code>，也就是 $f[i]$。函式不回傳 $s$ 與 $f$，而是維護 <code>end - deadline</code> 的累計最大值 <code>L</code>；讓 <code>L</code> 從 0 開始，就實現了延遲定義中的 $\max(0,\cdot)$。Python 的 <code>sorted</code> 是穩定排序，所以截止時間相同的工作保持輸入順序。</p></div>
+<h3>EDF 為什麼最佳</h3>
+<p>能不能有某個順序做得比 EDF 更好？證明從一個簡單的事實開始（KT (4.7)）：存在一個沒有<strong>閒置時間</strong>（idle time）的最佳排程。所謂閒置時間，就是還有工作在等、機器卻空著的空檔；把空檔之後的工作往前挪，不會讓任何工作更晚完成，所以空檔可以全部消除。</p>
+<p>若一對工作中，截止時間較晚的那件反而先做，就稱這對工作是一個<strong>逆序</strong>（inversion）。EDF 排出的排程沒有逆序。KT (4.8) 說：所有沒有逆序也沒有閒置時間的排程，最大延遲都相同。理由是這些排程彼此只差在「截止時間相同的工作之間怎麼排」，而同一個截止時間的工作總是佔據同一段時間，其中最後一件的完成時間不會因內部順序而改變。以上表為例，工作 2 與 3 的截止時間都是 9；若改成先做工作 3 再做工作 2，工作 3 在時間 9 完成、工作 2 在時間 10 完成，這一段的最後完成時間仍是 10，$L$ 仍是 1。</p>
+<p>所以只要證明「存在一個沒有逆序的最佳排程」就夠了。第一個觀察：若一個排程有逆序，它一定有一個<em>相鄰</em>的逆序。從逆序對中先做的那件工作走到後做的那件，截止時間由大變小，所以途中一定有某一步，截止時間從一件工作到下一件工作下降了。</p>
+<p>在一個沒有閒置時間的最佳排程中，交換這樣一對相鄰工作 $i$ 與 $j$，其中 $d_i>d_j$。其他工作的完成時間都不變，而 $j$ 現在更早完成。工作 $i$ 現在在時間 $v$ 完成，$v$ 正是 $j$ 原本完成的時間；由於 $d_i>d_j$，它的新延遲不超過 $j$ 原本的延遲：</p>
+<div class="x-scroll">$$\max(0,v-d_i)\le\max(0,v-d_j).$$</div>
+<p>每次交換消去一個逆序，而且不會讓 $L$ 變大。一個排程最多有 $\binom n2$ 個逆序，所以至多 $\binom n2$ 次交換之後，就得到一個沒有逆序的最佳排程（KT (4.9)）；再由 (4.8)，EDF 的排程和它的最大延遲相同，因此 EDF 是最佳的（KT (4.10)）。這就是交換論證的典型形狀：從任意最佳解出發，逐步把它改得「更像貪婪解」，而每一步都不變差。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>(4.7)–(4.10) 的完整證明。</strong>(4.7)：若某個最佳排程有閒置時間，把第一個空檔之後的每件工作都提前空檔的長度。沒有任何完成時間變晚，所以沒有延遲變大；重複這個動作即可消除所有空檔。(4.8)：兩個沒有逆序、沒有閒置時間的排程，只可能在截止時間相同的工作之間順序不同。在兩個排程中，截止時間為 $d$ 的工作都填滿同一段時間，緊接在所有截止時間更早的工作之後。其中最後一件的延遲是這一段裡最大的，而不論段內順序如何，它都在這一段的末尾完成。</p><p>(4.9)：從一個沒有閒置時間的最佳排程 $O$ 開始。若 $O$ 有逆序，就有相鄰的逆序：工作 $i$ 緊接著工作 $j$，且 $d_j\lt d_i$。交換 $i$ 與 $j$ 消去這個逆序，而且不產生新的逆序，因為其他每一對工作的相對順序都沒變。這一對仍佔據同一段時間，所以其他工作的完成時間不變，而 $j$ 比之前更早完成。工作 $i$ 現在在 $j$ 原本的完成時間 $f(j)$ 完成；若它遲到，延遲是 $f(j)-d_i\lt f(j)-d_j$，不超過 $j$ 原本的延遲。所以最大延遲不會增加。一個排程最多有 $\binom n2$ 個逆序，因此至多這麼多次交換後，就得到一個沒有逆序、也沒有閒置時間的最佳排程。(4.10)：由 (4.8)，貪婪排程與這個排程的最大延遲相同，所以它是最佳的。∎</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>證明在哪裡用到「所有工作在時間 0 就緒」？</strong>在 (4.7) 以及每一次交換裡：之所以能把工作往前挪，是因為沒有任何限制禁止它提早開始。KT 指出，若每件工作有<strong>釋放時間</strong>（release time），也就是最早可以開始的時間，這個問題就難得多，很難求得最佳解（KT 第 8 章）。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>暴力驗證。</strong>講義用 <code>max_lateness(jobs, order)</code> 重播一個排程並回傳它的最大延遲，再把 <code>minimize_lateness</code> 和所有順序中的最佳值比較：100 個隨機實例、每個最多 6 件工作，也就是每個實例最多 $6!=720$ 種順序。程式印出 <code>EDF equals the brute-force optimum on 100 instances</code>（Python 頁籤中也有這段）。講義隨後再用 <code>max_lateness</code> 重播前面兩條失敗規則，印出 <code>1 0</code> 與 <code>9 1</code>：最短者先得 1、EDF 得 0；寬裕時間最小者先得 9、EDF 得 1，並以四個 <code>assert</code> 確認這四個數值。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>最小化最大延遲時，選擇何種順序？</p><div class="quiz-options" id="p3Options">
+<div class="quiz-opt" data-correct="false" data-fb="耗時短不代表截止時間早。" onclick="quizCheck('p3', this)"><span class="opt-letter">(A)</span> 最短工作先</div>
+<div class="quiz-opt" data-correct="true" data-fb="交換截止時間逆序不增加最大延遲。" onclick="quizCheck('p3', this)"><span class="opt-letter">(B)</span> 最早截止先</div>
+<div class="quiz-opt" data-correct="false" data-fb="會把急迫工作延後。" onclick="quizCheck('p3', this)"><span class="opt-letter">(C)</span> 最晚截止先</div>
+</div><div class="quiz-feedback" id="p3Feedback"></div></div>
+<h3>結構界：區間分割（KT 4.1）</h3>
+<p>現在換成另一種要求：每個區間都必須排進去，而且要用最少的教室（CLRS Exercise 15.1-4 稱之為演講廳）。一組區間的<strong>深度</strong>（depth）是「同時包含某個時間點的區間」最多有幾個。包含同一個時間點的區間必須分在不同教室，所以<strong>任何排法用的教室數都至少等於深度</strong>（KT (4.4)）。這是一個對所有解都成立的下界，與演算法無關。</p>
+<p>深度一定夠用嗎？改編自 KT 4.1 的貪婪演算法說：夠。它依開始時間掃描所有區間，每遇到一個區間，就給它一間在它開始時已經空出來的教室；只有在沒有空教室時，才開一間新的。</p>
+<p>INTERVAL-PARTITION 依照 KT 的做法，用一個最小優先佇列 $Q$ 存放所有已開的教室，鍵是該教室最後一個區間的結束時間。第 1 行依開始時間排序；第 2 行令 $Q$ 為空。迴圈中，第 4 行問：最早空出的那間教室，是否在 $s_i$ 之前（或恰好在 $s_i$）就空了？若是，第 5 行把它從 $Q$ 取出重複使用；否則第 6 行開一間新教室。第 7 行把區間 $i$ 分到教室 $r$，第 8 行把 $r$ 的結束時間更新為 $f_i$，第 9 行再把它放回 $Q$。只看「最早空出」的那間教室就夠了：如果連它都還沒空，其他教室更不可能空。</p>
 <div class="code-tabs" id="ctPartition"><div class="ct-bar">
 <button class="ct-btn" onclick="tabShow('ctPartition','pseudo',this)">Pseudocode</button>
 <button class="ct-btn active" onclick="tabShow('ctPartition','py',this)">Python</button>
@@ -298,26 +385,37 @@ rooms used = depth on 300 random instances</pre></div>
 rooms = 2</pre></div>
 </div>
 </div>
-<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>領先論證比較哪個量？</p><div class="quiz-options" id="p1Options">
-<div class="quiz-opt" data-correct="false" data-fb="開始更早可能結束更晚。" onclick="quizCheck('p1', this)"><span class="opt-letter">(A)</span> 第 r 個活動的開始時間</div>
-<div class="quiz-opt" data-correct="true" data-fb="這決定下一活動可以何時開始。" onclick="quizCheck('p1', this)"><span class="opt-letter">(B)</span> 第 r 個活動的結束時間</div>
-<div class="quiz-opt" data-correct="false" data-fb="最短活動可能阻擋兩個活動。" onclick="quizCheck('p1', this)"><span class="opt-letter">(C)</span> 活動長度</div>
-</div><div class="quiz-feedback" id="p1Feedback"></div></div>
+<p>程式在 $[0,3),[1,4),[3,5)$ 上執行，輸出 <code>([0, 1, 0], 2)</code>，意思是 $[0,3)$ 與 $[3,5)$ 共用教室 0，$[1,4)$ 用教室 1。逐步來看：$[0,3)$ 到達時 $Q$ 是空的，開教室 0；$[1,4)$ 在時間 1 到達，最早空出的教室 0 要到時間 3 才空，只好開教室 1；$[3,5)$ 在時間 3 到達，教室 0 恰好在時間 3 空出，半開區間允許直接接手。兩間教室等於深度，因為時間 1 同時落在兩個區間裡。C++ 頁籤用 <code>priority_queue</code> 加上 <code>greater</code> 做成最小堆積，印出相同的分配與 <code>rooms = 2</code>。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>Python 翻譯。</strong>在 <code>partition(intervals)</code> 中，堆積 <code>rooms</code> 就是 $Q$：每間教室存一個 <code>(finish, room)</code> 序對，所以 <code>rooms[0][0]</code> 是最小的結束時間，測試 <code>rooms[0][0] &lt;= s</code> 就是第 4 行。迴圈依開始時間排序後的 0-based 索引走訪（第 1 行），<code>heappop</code> 是第 5 行的 EXTRACT-MIN。第 6 行的新教室編號是 <code>len(rooms)</code>；這行得通，是因為此刻堆積恰好包含目前開過的每間教室各一次。<code>assignment[i] = room</code> 是第 7 行，推入 <code>(f, room)</code> 則同時完成第 8、9 行。函式回傳分配結果與教室數。</p></div>
+<p>為什麼貪婪法恰好達到深度？假設它在處理一個從時間 $s$ 開始的區間時，開了第 $d$ 間教室。這表示其他 $d-1$ 間教室在時間 $s$ 都還有區間沒結束；又因為區間是依開始時間掃描的，那些區間都在 $s$ 或更早就開始了。連同新區間，共有 $d$ 個區間同時包含時間 $s$，所以深度至少是 $d$。也就是說，貪婪法用的教室數從不超過深度；而由下界，任何排法都不能比深度更少：<strong>貪婪法是最佳的</strong>（KT (4.6)）。這就是結構界（深度下界）的模式：先找到一個所有解都逃不過的下界，再證明演算法碰到這個下界。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>KT (4.5) 與 (4.6) 在我們版本上的證明。</strong>重疊的區間從不共用教室：區間只有在教室 $r$ 的最後一個區間不晚於它開始時結束，才會被放進 $r$，而 $r$ 中更早的區間結束得更早，所以新區間與它們都相容。現在假設貪婪法為區間 $I=[s,f)$ 開了第 $d$ 間教室。此時堆積中有其他 $d-1$ 間教室，而最小的結束時間大於 $s$，所以每間教室最後一個區間 $[s',f')$ 都滿足 $f'>s$。那個區間比 $I$ 更早被掃描，所以 $s'\le s$，它包含時間 $s$。連同 $I$，共 $d$ 個區間包含 $s$，所以深度至少是 $d$。因此貪婪法至多用深度那麼多間教室，而由 (4.4)，沒有任何排法用得更少。∎</p><p>KT 自己的演算法是給每個區間任選一個「尚未被與它重疊的較早區間使用」的標籤，同樣的計數論證也適用。我們的版本總是重複使用最早空出的教室，好處是可以用堆積快速找到一間空教室。</p></div>
+<p>執行時間：排序花 $O(n\lg n)$；每個區間做一次堆積推入、至多一次取出，各 $O(\lg n)$，所以整個演算法是 $O(n\lg n)$。常見的錯誤是把第 4 行的 $\le$ 寫成 $\lt$：那樣 $[3,5)$ 就不能接手在時間 3 結束的教室，例子會用掉三間教室，超過深度。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>計算深度並對照。</strong><code>depth</code> 依序掃過 $2n$ 個端點，遇到開始加 1、遇到結束減 1，並記錄累計值的最大值。平手時 <code>(t, -1)</code> 排在 <code>(t, 1)</code> 前面，所以在時間 $t$ 結束的區間會先離開，再讓在 $t$ 開始的區間進來，這正符合半開區間。程式接著在 300 個隨機實例上檢查 <code>partition</code> 的教室數等於 <code>depth</code>，印出 <code>rooms used = depth on 300 random instances</code>。</p></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>[0,3)、[1,4)、[3,5) 最少需要幾間教室？</p><div class="quiz-options" id="p2Options">
 <div class="quiz-opt" data-correct="false" data-fb="時間 1 有兩個活動。" onclick="quizCheck('p2', this)"><span class="opt-letter">(A)</span> 1</div>
 <div class="quiz-opt" data-correct="true" data-fb="第三個活動可重用第一間。" onclick="quizCheck('p2', this)"><span class="opt-letter">(B)</span> 2</div>
 <div class="quiz-opt" data-correct="false" data-fb="半開區間在時間 3 可以交接。" onclick="quizCheck('p2', this)"><span class="opt-letter">(C)</span> 3</div>
 </div><div class="quiz-feedback" id="p2Feedback"></div></div>
-<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>最小化最大延遲時，選擇何種順序？</p><div class="quiz-options" id="p3Options">
-<div class="quiz-opt" data-correct="false" data-fb="耗時短不代表截止時間早。" onclick="quizCheck('p3', this)"><span class="opt-letter">(A)</span> 最短工作先</div>
-<div class="quiz-opt" data-correct="true" data-fb="交換截止時間逆序不增加最大延遲。" onclick="quizCheck('p3', this)"><span class="opt-letter">(B)</span> 最早截止先</div>
-<div class="quiz-opt" data-correct="false" data-fb="會把急迫工作延後。" onclick="quizCheck('p3', this)"><span class="opt-letter">(C)</span> 最晚截止先</div>
-</div><div class="quiz-feedback" id="p3Feedback"></div></div>
 </section>
 <section id="elements"><h2>15.2 貪婪策略的要素 <span class="sec-badge">§CLRS 15.2</span></h2>
-<p><strong>貪婪選擇性質</strong>指可先做一個局部最佳選擇，仍存在包含此選擇的全域最佳解。<strong>最佳子結構</strong>指最佳解包含子問題的最佳解。動態規劃先求子問題再選擇，貪婪法先做安全選擇再解剩下的單一子問題。</p><div class="info-box green"><p>CLRS 六步驟：找最佳子結構、寫遞迴解、指出貪婪選擇後只剩一個子問題、證明選擇安全、寫遞迴貪婪法、轉成迭代法。實際設計可濃縮為三步：建立單一子問題、證明某最佳解包含貪婪選擇、證明該選擇加上最佳剩餘解仍為最佳。</p></div><h3>圖 15.3：分數背包與 0/1 背包</h3><p>容量 $W=50$。</p>
+<p>貪婪演算法透過一連串選擇建出解答，每次都選當下看起來最好的那一個。這樣做不一定得到最佳解，但在活動選擇問題上它做到了。回頭看 15.1 節，我們其實走了六個步驟：找出最佳子結構、寫出遞迴解、說明貪婪選擇之後只剩一個子問題、證明這個選擇是安全的、寫出遞迴的貪婪演算法，最後把它改寫成迴圈。</p>
+<p>這六步是為了讓貪婪法和動態規劃的關係看得清楚，實際設計時通常走一條更短的路，如下框所示。</p>
+<div class="info-box green"><p><strong>設計貪婪演算法的三個步驟。</strong>(1) 把問題表述成「做一個選擇之後，只剩一個子問題要解」。(2) 證明原問題總有某個最佳解做了這個貪婪選擇，所以這個選擇是安全的。(3) 證明這個貪婪選擇，加上剩下子問題的任一最佳解，合起來就是原問題的最佳解。</p></div>
+<h3>貪婪選擇性質</h3>
+<p>貪婪法可能成功的第一個徵兆，是<strong>貪婪選擇性質</strong>（greedy-choice property）：一連串局部最佳的選擇，可以組成全域最佳的解。一個選擇可以依賴先前做過的選擇，但絕不依賴之後才會做的選擇，也不依賴子問題的解。</p>
+<p>這正是貪婪法和動態規劃的分野。動態規劃要先解出子問題才能做選擇，所以通常由下而上進行；貪婪法先做選擇，再去解剩下的那一個子問題，是由上而下的。證明貪婪選擇性質時，做法通常和 Theorem 15.1 一樣：拿一個最佳解，把它的某個選擇換成貪婪的選擇，並說明解沒有變差。貪婪選擇通常也很便宜：先把輸入排序，或把候選者放進優先佇列，每一次選擇就都很快。活動選擇靠的是排序，稍後的 Huffman 編碼靠的則是優先佇列。</p>
+<h3>最佳子結構</h3>
+<p>第二個徵兆是<strong>最佳子結構</strong>（optimal substructure），我們在動態規劃那一章（<a href="dp.html#elements">14.3 動態規劃的要素</a>）已經見過：一個最佳解包含子問題的最佳解。對貪婪演算法來說，這個論證比較簡單，因為我們可以假設子問題是「做了貪婪選擇之後」得到的。</p>
+<p>我們只需要證明：貪婪選擇加上剩餘子問題的一個最佳解，就是整個問題的最佳解。在每一步套用這個事實，就是對子問題做歸納，從而證明整串貪婪選擇都是最佳的。</p>
+<h3>貪婪法與動態規劃：兩種背包問題</h3>
+<p>兩種策略都依賴最佳子結構，所以很容易選錯。兩個背包問題可以清楚看出差別。一個小偷最多能背 $W$ 磅，眼前有 $n$ 件物品，第 $i$ 件價值 $v_i$、重 $w_i$ 磅。在 <strong>0/1 背包問題</strong>（0-1 knapsack problem）中，每件物品只能整件拿走或留下，就像金條。在<strong>分數背包問題</strong>（fractional knapsack problem）中，小偷可以拿走一件物品的任意一部分，就像金沙。</p>
+<p>兩個問題都有最佳子結構：從一個最佳的背包中拿掉一件物品（或在分數版本中拿掉該物品的那一部分），剩下的內容對於剩下的容量和剩下的物品而言，也必須是最佳的。差別在於貪婪選擇性質：分數背包有，0/1 背包沒有。</p>
+<h3>圖 15.3：分數背包與 0/1 背包</h3>
+<p>CLRS 圖 15.3 用容量 $W=50$ 和下表三件物品。物品 1 的單位重量價值最高，每磅 6；其次是物品 2 的 5 與物品 3 的 4。</p>
 <div class="x-scroll"><table class="cmp-table"><thead><tr><th>物品</th><th>重量</th><th>價值</th><th>單位重量價值</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>60</td><td>6</td></tr><tr><td>2</td><td>20</td><td>100</td><td>5</td></tr><tr><td>3</td><td>30</td><td>120</td><td>4</td></tr></tbody></table></div>
-<p>分數背包按價值密度遞減取物品 1、2 及物品 3 的 $2/3$，得 $60+100+80=240$。若最佳解尚未取盡高密度物品卻拿了低密度物品，可交換等重 $\delta$，價值增加 $\delta(\rho_{high}-\rho_{low})\ge0$。反覆交換得到密度順序的最佳解，排序時間 $O(n\lg n)$。</p><p>0/1 背包不允許切割。密度貪婪拿 1、2 得 160，剩 20 放不下物品 3。拿 1、3 可得 180，最佳是 2、3 得 220。應使用 <a href="dp.html#knapsack">上一章 0/1 背包的動態規劃</a>，比較拿與不拿。</p>
+<p>對分數背包，依單位重量價值由高到低拿：物品 1 與物品 2 整件拿走，共 30 磅、價值 160；剩下 20 磅的容量，拿物品 3 的 30 磅中的 20 磅，也就是它的 $2/3$，價值 80。整個背包價值 $60+100+80=240$。</p>
+<p>為什麼依單位重量價值拿是最佳的？假設某個最佳背包留下了某件高密度物品的一部分，卻帶著某件低密度物品的一些重量。拿 $\delta$ 磅低密度物品去換 $\delta$ 磅高密度物品，重量不變，價值改變 $\delta(\rho_{\text{high}}-\rho_{\text{low}})\ge0$，其中 $\rho$ 表示單位重量價值。反覆做這樣的交換，就得到一個依貪婪順序裝填的最佳背包（CLRS Exercise 15.2-1）。主要的工作是依單位重量價值排序，所以演算法的時間是 $O(n\lg n)$。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>貪婪選擇性質的證明（CLRS Exercise 15.2-1）。</strong>把物品編號成 $\rho_1\ge\rho_2\ge\cdots\ge\rho_n$，其中 $\rho_i=v_i/w_i>0$。貪婪法首先拿 $g=\min(w_1,W)$ 磅的物品 1。考慮一個只拿了 $q\lt g$ 磅物品 1 的最佳背包。若這個背包重量不到 $W$，多拿一些物品 1 就能提高價值，所以它一定是滿的，而且至少有 $\delta=g-q$ 磅來自其他物品。拿掉這些物品中的 $\delta$ 磅，因為它們的密度都不超過 $\rho_1$，損失至多 $\delta\rho_1$；再放入 $\delta$ 磅物品 1，恰好增加 $\delta\rho_1$。新背包重量相同、價值不減，所以它也是最佳的，而且和貪婪法的第一個選擇一致。由最佳子結構，它其餘的部分是剩下物品在容量 $W-g$ 下的最佳分數背包，對物品數歸納即完成證明。∎</p><p><strong>關於 <code>fractional_knapsack</code>。</strong>物品是 <code>(w, v)</code> 序對，所以物品 $i$ 是 <code>items[i-1]</code> $=(w_i,v_i)$。鍵 <code>-x[1]/x[0]</code> 讓排序依單位重量價值遞減。<code>take = min(W, w)</code> 是目前物品還放得下的重量，<code>take*v/w</code> 是這部分的價值。<code>W</code> 變成 0 之後，後面的物品貢獻都是 0；加一個 <code>break</code> 可以省時間，但不會改變答案。</p></div>
 <div class="code-tabs" id="ctKnapsack"><div class="ct-bar">
 <button class="ct-btn" onclick="tabShow('ctKnapsack','pseudo',this)">Pseudocode</button>
 <button class="ct-btn active" onclick="tabShow('ctKnapsack','py',this)">Python</button>
@@ -383,7 +481,10 @@ rooms = 2</pre></div>
 160 220</pre></div>
 </div>
 </div>
-<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>容量 50 的 0/1 背包最佳價值？</p><div class="quiz-options" id="k1Options">
+<p>分數背包的輸出是 <code>240.0</code>，因為有除法所以是浮點數（C++ 頁籤印出 <code>240</code>）。對 0/1 背包，同一條規則就失敗了。它先拿物品 1，而含有物品 1 的裝法只有兩種：物品 1 和 2，價值 160；物品 1 和 3，價值 180（三件全拿重 60 磅，超過容量）。最佳解反而把物品 1 留下，拿物品 2 和 3，正好 50 磅，價值 220。</p>
+<p>問題出在物品 1 讓容量空了下來，而空著的容量會拉低整個背包的單位重量價值。0/1 背包的每件物品都需要比較「放它」與「不放它」兩種情況下的最佳裝法，這就導向動態規劃（見<a href="dp.html#knapsack">上一章的 0/1 背包（KT 6.4）</a>）。程式中「刻意的錯誤」那段依密度貪婪地裝整件物品，得到 160；表格 <code>d</code> 則找到 220，<code>assert</code> 確認了這兩個數字。在 CLRS 假設的整數重量與容量之下，表格 <code>d</code> 就是 CLRS Exercise 15.2-2 要求的 $O(nW)$ 動態規劃：<code>d[i][c]</code> 是只用前 <code>i</code> 件物品、容量 <code>c</code> 時的最佳價值，取「不拿物品 <code>i</code>」與「拿物品 <code>i</code>」兩者中較大者。C++ 頁籤用一維陣列、容量由大到小更新，得到同樣的 220。</p>
+<p>這個例子的教訓是：最佳子結構只說明「可以分解」，不保證「可以貪婪」。要用貪婪法，必須另外證明貪婪選擇性質；證明不出來時，先試著找一個小反例，往往比硬寫證明更快看清問題。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 15.3 的三件物品，容量 50 的 0/1 背包最佳價值是多少？</p><div class="quiz-options" id="k1Options">
 <div class="quiz-opt" data-correct="false" data-fb="這是密度貪婪值。" onclick="quizCheck('k1', this)"><span class="opt-letter">(A)</span> 160</div>
 <div class="quiz-opt" data-correct="true" data-fb="物品 2 與 3 恰好裝滿。" onclick="quizCheck('k1', this)"><span class="opt-letter">(B)</span> 220</div>
 <div class="quiz-opt" data-correct="false" data-fb="需切割物品 3。" onclick="quizCheck('k1', this)"><span class="opt-letter">(C)</span> 240</div>
@@ -393,16 +494,52 @@ rooms = 2</pre></div>
 <div class="quiz-opt" data-correct="false" data-fb="重量大不代表密度高。" onclick="quizCheck('k2', this)"><span class="opt-letter">(B)</span> 每次都拿最重的</div>
 <div class="quiz-opt" data-correct="false" data-fb="密度平手可能有多解。" onclick="quizCheck('k2', this)"><span class="opt-letter">(C)</span> 每個最佳解必唯一</div>
 </div><div class="quiz-feedback" id="k2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>一個最佳化問題具有最佳子結構，下列何者正確？</p><div class="quiz-options" id="e1Options">
+<div class="quiz-opt" data-correct="false" data-fb="0/1 背包有最佳子結構，但密度貪婪在圖 15.3 上只得 160，最佳是 220。" onclick="quizCheck('e1', this)"><span class="opt-letter">(A)</span> 一定可以用貪婪法求出最佳解</div>
+<div class="quiz-opt" data-correct="true" data-fb="貪婪法與動態規劃都需要最佳子結構；貪婪法還需要貪婪選擇性質。" onclick="quizCheck('e1', this)"><span class="opt-letter">(B)</span> 還需要貪婪選擇性質，貪婪法才保證最佳</div>
+<div class="quiz-opt" data-correct="false" data-fb="活動選擇已排序後只需 Θ(n)，比 O(n³) 的動態規劃快得多。" onclick="quizCheck('e1', this)"><span class="opt-letter">(C)</span> 只能用動態規劃，不可能更快</div>
+</div><div class="quiz-feedback" id="e1Feedback"></div></div>
 </section>
 <section id="huffman"><h2>15.3 Huffman 編碼 <span class="sec-badge">§CLRS 15.3</span></h2>
-<p>已知字元頻率，求最少總位元的編碼。前綴碼中任何碼字都不是另一碼字的前綴，因此可從左到右唯一解碼。編碼樹的葉為字元，左邊 0、右邊 1。正頻率字元的最佳樹是滿二元樹：若內部節點只有一個子節點，縮短該邊會減少成本。因此 $n$ 個葉有 $n-1$ 個內部節點。</p><h3>圖 15.4–15.5</h3>
+<p>本章最後一個貪婪演算法用來壓縮資料，CLRS 指出它通常能省下 20% 到 90% 的空間。假設一個檔案有 100,000 個字元，只用到 a 到 f 六種字元，頻率如圖 15.4：a 出現 45,000 次、b 出現 13,000 次，依此類推。我們要設計一種<strong>二元字元碼</strong>（binary character code），用一個專屬的位元字串表示每個字元，這個字串稱為該字元的<strong>碼字</strong>（codeword），目標是讓整個檔案越短越好。</p>
+<h3>固定長度碼與變動長度碼</h3>
+<p><strong>固定長度碼</strong>（fixed-length code）對 $n\ge2$ 個字元需要 $\lceil\lg n\rceil$ 個位元，六個字元要 3 個位元，所以整個檔案要 $100{,}000\cdot3=300{,}000$ 個位元。能不能做得更好？<strong>變動長度碼</strong>（variable-length code）讓常見的字元用短碼字、罕見的字元用長碼字。下表最後一列就是這樣的碼：a 只用一個位元 0，f 則用 1100。</p>
+<h3>圖 15.4–15.5</h3>
 <div class="x-scroll"><table class="cmp-table"><thead><tr><th>字元</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th></tr></thead><tbody><tr><td>頻率（千次）</td><td>45</td><td>13</td><td>12</td><td>16</td><td>9</td><td>5</td></tr><tr><td>固定長度</td><td>000</td><td>001</td><td>010</td><td>011</td><td>100</td><td>101</td></tr><tr><td>Huffman</td><td>0</td><td>101</td><td>100</td><td>111</td><td>1101</td><td>1100</td></tr></tbody></table></div>
-<p>固定長度需 $100,000\cdot3=300,000$ 位元，Huffman 需 224,000 位元，節省約 25%：</p><div class="x-scroll">$$(45\cdot1+13\cdot3+12\cdot3+16\cdot3+9\cdot4+5\cdot4)\cdot1000=224{,}000.$$</div><p>例如 face 編為 1100 · 0 · 100 · 1101 = 110001001101；100011001101 解成 cafe。</p><div class="x-scroll">$$B(T)=\sum_{c\in C}c.\mathrm{freq}\cdot d_T(c)\qquad(15.4)$$</div><p>$d_T(c)$ 是字元葉的深度，即碼字長度。成本亦等於各內部節點頻率的總和，因為每次合併讓子樹內的每個葉深度增加一。</p><h3>圖 15.6：由下而上建樹</h3>
+<p>逐個字元把位元數加起來，變動長度碼需要</p>
+<div class="x-scroll">$$(45\cdot1+13\cdot3+12\cdot3+16\cdot3+9\cdot4+5\cdot4)\cdot1{,}000=224{,}000$$</div>
+<p>個位元，比 300,000 少了約 25%。稍後會證明，對這個檔案而言，沒有任何前綴碼能做得更好。但碼字長短不一，讀取位元串的人怎麼知道一個碼字在哪裡結束、下一個從哪裡開始？答案是這個碼的一個特殊性質。</p>
+<h3>前綴碼</h3>
+<p>在<strong>前綴碼</strong>（prefix-free code）中，沒有任何碼字是另一個碼字的前綴。把注意力限制在前綴碼上不會有損失：CLRS 提到（未附證明），前綴碼的壓縮效果總能和任何字元碼一樣好。編碼只要把碼字串接起來，例如檔案 face 的四個碼字是 <code>1100</code>、<code>0</code>、<code>100</code>、<code>1101</code>，於是變成 <code>110001001101</code>。</p>
+<p>解碼也很容易，因為位元串的第一個碼字沒有歧義：一路讀取位元，直到它們湊成一個碼字，輸出對應的字元，再對剩下的位元重複同樣的步驟。例如 <code>100011001101</code> 只能切成 <code>100</code>、<code>0</code>、<code>1100</code>、<code>1101</code>，拼出 cafe。若碼不是前綴碼，例如 a=0、b=01，讀到 0 時就無法確定它是 a 還是 b 的開頭。</p>
+<h3>編碼樹與成本 B(T)</h3>
+<p>CLRS 圖 15.5(b) 把這個碼存成一棵二元樹。字元放在葉節點，碼字就是從根走到葉的路徑，往左記 0、往右記 1；每個內部節點標示它底下所有葉的頻率總和。因為字元只出現在葉上，從根往下走時不可能在途中經過另一個字元，這正是前綴碼的樹狀說法。</p>
+<p>當所有頻率都是正數、且 $|C|\ge2$ 時，最佳的碼一定對應一棵<strong>滿二元樹</strong>（full binary tree），也就是每個內部節點都恰有兩個子節點（CLRS Exercise 15.3-2）。固定長度碼的樹就不是滿的：有碼字以 10 開頭（e 與 f），卻沒有任何碼字以 11 開頭，所以代表前綴 1 的節點只有一個子節點。字母表 $C$ 的滿二元樹有 $|C|$ 個葉與 $|C|-1$ 個內部節點。令 $c.\mathit{freq}$ 為字元 $c$ 的頻率，$d_T(c)$ 為它的葉在樹 $T$ 中的深度，也就是碼字長度，則檔案需要</p>
+<div class="x-scroll">$$B(T)=\sum_{c\in C}c.\mathit{freq}\cdot d_T(c)\qquad(15.4)$$</div>
+<p>個位元，稱為樹 $T$ 的<strong>成本</strong>（cost）。我們的目標就是在所有前綴碼樹中找出成本最小的一棵。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>為什麼最佳樹是滿的（CLRS Exercise 15.3-2）。</strong>假設編碼樹的某個內部節點 $u$ 只有一個子節點 $w$。把 $u$ 換成 $w$，讓 $w$ 的子樹整個上移一層。$u$ 底下的每個葉都變淺一層，碼字少一個位元，而碼仍然是前綴碼。只要 $u$ 底下有某個葉的頻率為正，$B(T)$ 就嚴格下降，所以有單子節點的樹不可能是最佳的。若有字元頻率為 0，下降量可能是 0，這就是命題要假設頻率為正的原因。</p></div>
+<h3>建構 Huffman 碼</h3>
+<p>Huffman 的貪婪演算法由下而上建出一棵最佳樹，它產生的碼稱為 <strong>Huffman 碼</strong>（Huffman code）。演算法從每個字元一片葉開始，總共做 $|C|-1$ 次合併。每次合併從以 $\mathit{freq}$ 為鍵的最小優先佇列 $Q$ 中取出頻率最小的兩個物件，再插入一個新節點，它的頻率是兩者之和。這一次我們先看虛擬碼再看證明，因為先看到演算法，它的貪婪選擇會更清楚：每一步都合併目前最不常出現的兩棵樹。</p>
+<p>HUFFMAN 的虛擬碼就在下方動畫的程式面板裡。第 1 行令 $n=|C|$，第 2 行把所有葉放進 $Q$。第 3–10 行的迴圈執行 $n-1$ 次：第 4 行配置新節點 $z$，第 5–6 行取出最輕的兩個節點 $x$ 與 $y$，第 7–8 行讓它們成為 $z$ 的左、右子節點，第 9 行令 $z$ 的頻率為兩者之和，第 10 行把 $z$ 插回 $Q$。每一輪 $Q$ 的大小減一，所以 $n-1$ 輪之後只剩一個節點，第 11 行把它取出並回傳，那就是樹根。</p>
+<h3>圖 15.6：由下而上建樹</h3>
+<p>CLRS 圖 15.6 在圖 15.4 的頻率上執行 HUFFMAN，單位是千次。下表列出每次合併後佇列中的頻率。</p>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>步驟</th><th>合併</th><th>佇列中的頻率（千次）</th></tr></thead><tbody><tr><td>0</td><td>—</td><td>5, 9, 12, 13, 16, 45</td></tr><tr><td>1</td><td>5 + 9 = 14</td><td>12, 13, 14, 16, 45</td></tr><tr><td>2</td><td>12 + 13 = 25</td><td>14, 16, 25, 45</td></tr><tr><td>3</td><td>14 + 16 = 30</td><td>25, 30, 45</td></tr><tr><td>4</td><td>25 + 30 = 55</td><td>45, 55</td></tr><tr><td>5</td><td>45 + 55 = 100</td><td>100</td></tr></tbody></table></div>
+<p>最小的兩個頻率是 f 的 5 和 e 的 9，先合併成 14；接著是 c 和 b 的 12 與 13，合併成 25。下一步最小的兩個是 14 和 16，於是 f、e 組成的子樹和 d 一起併成 30。然後 25 與 30 合併成 55，最後 a 的 45 和 55 在根節點 100 會合。注意第 3 步：新做出來的節點 14 和原始字元 d 一起競爭，佇列並不區分葉和內部節點。得到的樹正是圖 15.5(b)：根節點 100 的左子是 a（45），右子是 55；55 的左子是 25（c 與 b），右子是 30（14 與 d）；14 的兩個子節點是 f 與 e。把左邊記 0、右邊記 1，邊標記就給出圖 15.4 的變動長度碼。動畫重播這五次合併，下方的狀態列會累計合併成本。</p>
 <div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div class="x-scroll" id="hufView"></div><div class="legend anim-legend">
 <span class="legend-item"><span class="lg-swatch" style="background:#f39c12"></span>抽出的節點</span>
 <span class="legend-item"><span class="lg-swatch" style="background:#1a6b4a"></span>新合併節點</span>
 </div><div class="status-banner" id="hufStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="hufPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="hufPlayer.step()">單步</button><button class="btn btn-reset" onclick="hufPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="hufCode" style="background:#fffdf7;color:var(--ink);"><div class="cc-title" style="font-variant:small-caps">HUFFMAN(C)</div><span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">n = |C|</span></span><span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">Q = C</span></span><span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 1 to n - 1</span></span><span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:4ch;">    allocate a new node z</span></span><span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    x = EXTRACT-MIN(Q)</span></span><span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:4ch;">    y = EXTRACT-MIN(Q)</span></span><span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.left = x</span></span><span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.right = y</span></span><span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    z.freq = x.freq + y.freq</span></span><span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:4ch;">    INSERT(Q, z)</span></span><span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">return EXTRACT-MIN(Q) // the root of the tree is the only node left</span></span></div></div></div>
-<p>最小優先佇列以頻率為鍵，建堆積 $O(n)$，每次兩次抽取、一次插入，各 $O(\lg n)$，共 $n-1$ 次合併，建樹時間 $O(n\lg n)$、空間 $O(n)$。輸出所有碼字另需與碼字總長度相稱的時間。Python 用 heapq 的 (frequency, counter, node)，C++ 用 priority_queue。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>在圖 15.4 的頻率 45、13、12、16、9、5（千次）上執行 HUFFMAN，第一次合併的是哪兩個頻率？</p><div class="quiz-options" id="h1Options">
+<div class="quiz-opt" data-correct="false" data-fb="還有更小的 5、9。" onclick="quizCheck('h1', this)"><span class="opt-letter">(A)</span> 12+13</div>
+<div class="quiz-opt" data-correct="true" data-fb="取兩個最小值。" onclick="quizCheck('h1', this)"><span class="opt-letter">(B)</span> 5+9</div>
+<div class="quiz-opt" data-correct="false" data-fb="應取兩個最小值。" onclick="quizCheck('h1', this)"><span class="opt-letter">(C)</span> 45+5</div>
+</div><div class="quiz-feedback" id="h1Feedback"></div></div>
+<h3>Python 實作</h3>
+<p>Python 版本先定義一個 <code>Node</code> 類別表示樹的節點，只有 <code>char</code>、<code>left</code>、<code>right</code> 三個欄位；內部節點的 <code>char</code> 是空字串。接著講義故意示範一個錯誤：用裸的 <code>(freq, node)</code> 序對當堆積元素。執行 <code>Q = [(5, Node("e")), (5, Node("f"))]</code> 再 <code>heapq.heapify(Q)</code>，會得到</p>
+<div class="expected-out"><span class="eo-tag">講義執行輸出（刻意的錯誤）</span><pre>TypeError: '&lt;' not supported between instances of 'Node' and 'Node'</pre></div>
+<p>原因是 Python 逐項比較序對。兩個元素的頻率都是 5，<code>heapify</code> 只好接著比較 <code>Node</code> 物件本身，而 dataclass 預設沒有定義 <code>&lt;</code>，於是丟出 <code>TypeError</code>。CLRS 只用 $\mathit{freq}$ 當 $Q$ 的鍵；我們用 <code>(frequency, serial, node)</code> 三元組達到同樣效果，其中序號來自 <code>itertools.count</code>，絕不重複，所以平手會在比較節點之前就被分出先後。</p>
+<p>接下來 <code>huffman</code> 不斷合併，直到只剩一個節點；<code>codewords</code> 走訪樹，往左加 0、往右加 1；最後以圖 15.4 的頻率（單位改為「次」）執行兩者。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>HUFFMAN 的 Python 翻譯。</strong><code>huffman(freq)</code> 接收一個從字元對應到頻率的字典。堆積元素 <code>(frequency, serial, node)</code> 所成的串列 <code>Q</code> 就是最小優先佇列，<code>heapq.heapify(Q)</code> 在線性時間內建好它，對應第 2 行。頻率存在堆積元素而不是節點裡，所以 <code>Node</code> 只需要 <code>char</code>、<code>left</code>、<code>right</code>。迴圈不寫成 <strong>for</strong> $i=1$ <strong>to</strong> $n-1$，而是 <code>while len(Q) &gt; 1</code>；每一輪移除兩個元素、加入一個，所以同樣恰好執行 $n-1$ 輪。兩次 <code>heappop</code> 是第 5–6 行，<code>Node(left=x, right=y)</code> 涵蓋第 4、7、8 行，和 <code>fx+fy</code> 是第 9 行，<code>heappush</code> 是第 10 行。最後 <code>Q[0][2]</code> 取代最後一次 EXTRACT-MIN 回傳樹根。</p></div>
 <div class="code-tabs" id="ctHuffman"><div class="ct-bar">
 <button class="ct-btn" onclick="tabShow('ctHuffman','pseudo',this)">Pseudocode</button>
 <button class="ct-btn active" onclick="tabShow('ctHuffman','py',this)">Python</button>
@@ -521,13 +658,45 @@ d 111
 cost = 224000</pre></div>
 </div>
 </div>
-<h3>Lemma 15.2：貪婪選擇性質</h3><p>對字母表 $C$ 中頻率最低的兩個字元 $x,y$，存在一個最佳前綴碼，使兩者碼字等長且只在最後一個位元不同。</p><div class="info-box"><span class="sec-badge supp">講義補充</span><p>證明：在任意最佳樹 $T$ 中選最深的一對兄弟葉 $a,b$，令 $a.freq\le b.freq$、$x.freq\le y.freq$。則 $x.freq\le a.freq$、$y.freq\le b.freq$。若 $x.freq=b.freq$，四者頻率相等，可任意置換這些葉而保持成本；否則 $x\ne b$。先交換 $a,x$ 得 $T'$，成本差為</p><div class="x-scroll">$$B(T)-B(T')=(a.freq-x.freq)(d_T(a)-d_T(x))\ge0.$$</div><p>再交換 $b,y$ 得 $T''$，同理成本不增（若 $y=a$，第一次交換後其位置仍不深於 $b$）。所以 $B(T'')\le B(T)$，由最佳性必相等，且 $x,y$ 成為最深的兄弟葉。</p></div><h3>Lemma 15.3：最佳子結構</h3><p>合併最低頻率字元 $x,y$ 成 $z$，令 $C'=(C-\{x,y\})\cup\{z\}$，$z.freq=x.freq+y.freq$。若 $T'$ 是 $C'$ 任一最佳前綴碼樹，把 $z$ 展開為子葉 $x,y$ 得 $T$，則 $T$ 是 $C$ 的最佳樹。</p><div class="info-box"><span class="sec-badge supp">講義補充</span><p>證明：其他葉深度不變，$x,y$ 比原 $z$ 深一層，因此</p><div class="x-scroll">$$B(T)=B(T')+x.freq+y.freq.$$</div><p>假如存在更佳的樹 $T''$，依 Lemma 15.2 可取其中 $x,y$ 為兄弟葉。將其縮為 $z$ 得 $T'''$，則</p><div class="x-scroll">$$B(T''')=B(T'')-x.freq-y.freq&lt;B(T'),$$</div><p>與 $T'$ 最佳矛盾。</p></div><h3>Theorem 15.4</h3><p>HUFFMAN 產生最佳前綴碼。對字母表大小歸納，單一字元的樹只有一個葉。Lemma 15.2 保證第一次合併安全，Lemma 15.3 保證較小字母表的最佳樹展開後仍最佳。</p><div class="info-box"><span class="sec-badge supp">講義補充</span><p>平手時不同合併順序或左右子樹交換可能得到不同的最佳碼。Python 若只存 (freq, node)，頻率相同時 heapq 會比較不可排序的 Node 而引發 TypeError；序號可避免此問題。程式假設至少兩個字元；空字母表沒有樹，單一字元理論上可用空碼字（需另知字元數），實務常用 0。</p></div>
-<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>第一個合併的頻率為何？</p><div class="quiz-options" id="h1Options">
-<div class="quiz-opt" data-correct="false" data-fb="還有更小的 5、9。" onclick="quizCheck('h1', this)"><span class="opt-letter">(A)</span> 12+13</div>
-<div class="quiz-opt" data-correct="true" data-fb="取兩個最小值。" onclick="quizCheck('h1', this)"><span class="opt-letter">(B)</span> 5+9</div>
-<div class="quiz-opt" data-correct="false" data-fb="應取兩個最小值。" onclick="quizCheck('h1', this)"><span class="opt-letter">(C)</span> 45+5</div>
-</div><div class="quiz-feedback" id="h1Feedback"></div></div>
-<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖中的 Huffman 總位元數？</p><div class="quiz-options" id="h2Options">
+<p>輸出的碼字與長度和圖 15.4 一致，成本是 224,000 位元，相對於固定長度碼的 300,000，兩個 <code>assert</code> 都通過。就像虛擬碼第 7–8 行，先取出的節點成為左子節點，所以重現了圖 15.6 的那棵樹。C++ 頁籤的 <code>walk</code> 依深度優先順序印出葉節點，所以字元順序是 a、c、b、f、e、d，但每個字元的碼字與總成本 224000 都相同。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>關於 <code>codewords</code>。</strong>它是遞迴的深度優先走訪。前綴在往下走時增長，往左是 <code>prefix+"0"</code>、往右是 <code>prefix+"1"</code>；葉節點回傳 <code>{char: prefix}</code>，內部節點在兩次遞迴呼叫都返回後，用 <code>|</code> 合併兩個子節點的字典。每次 <code>|</code> 都會複製底下的字典，所以走訪的時間和葉深度的總和成正比。對平衡的樹而言是 $O(n\lg n)$，但最差情況（極度歪斜的樹）是 $\Theta(n^2)$，對小字母表仍然沒問題。測試 <code>if node.char</code> 能辨認葉節點，因為內部節點的 <code>char</code> 是空字串。</p></div>
+<p>這棵樹也能拿來解碼。程式中的 <code>encode</code> 把碼字串接起來；<code>decode</code> 從根往下走，遇 0 往左、遇 1 往右，每到一片葉就輸出一個字元並回到根。它用前綴碼一節的檔案 face 檢查，印出 <code>110001001101 face</code>：前半是我們手算出的位元，後半是從中還原的單字。每到一片葉就回到根之所以行得通，正是因為沒有碼字是另一個碼字的前綴。若位元串停在某個碼字的中間，<code>decode</code> 會丟出 <code>ValueError</code>。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>解碼與編碼的時間。</strong>每個位元讓 <code>decode</code> 在樹上往下走一步，每輸出一個字元要回到根一次，所以 <code>decode</code> 的時間和位元數成線性。<code>encode</code> 的時間和輸出長度成線性，因為 <code>"".join</code> 一次就建好結果。</p></div>
+<p>HUFFMAN 本身的時間：用二元最小堆積，BUILD-MIN-HEAP 在 $O(n)$ 時間內填好 $Q$（見<a href="sorting.html#heapsort">堆積排序一章的 6.3 建堆積</a>）。迴圈執行 $n-1$ 次，每次三個堆積操作，各花 $O(\lg n)$，所以 HUFFMAN 是 $O(n\lg n)$；我們的 <code>heapq</code> 版本做的正是同樣的呼叫。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>在頻率 a:3、b:4、c:5、d:6、e:10 上執行 HUFFMAN，最佳樹的成本 B(T) 是多少？</p><div class="quiz-options" id="h4Options">
+<div class="quiz-opt" data-correct="true" data-fb="合併 3+4=7、5+6=11、7+10=17、11+17=28；成本為 7+11+17+28=63。" onclick="quizCheck('h4', this)"><span class="opt-letter">(A)</span> 63</div>
+<div class="quiz-opt" data-correct="false" data-fb="這是把每個新節點都接到下一個最小的原字元（7+5=12、12+6=18、18+10=28）得到的鏈狀樹，成本 7+12+18+28=65；第一步之後佇列最小的兩個應是 5 與 6。" onclick="quizCheck('h4', this)"><span class="opt-letter">(B)</span> 65</div>
+<div class="quiz-opt" data-correct="false" data-fb="28×3 是固定長度 3 位元碼的成本。" onclick="quizCheck('h4', this)"><span class="opt-letter">(C)</span> 84</div>
+<div class="quiz-opt" data-correct="false" data-fb="28 只是根節點的總頻率，沒有乘上深度。" onclick="quizCheck('h4', this)"><span class="opt-letter">(D)</span> 28</div>
+</div><div class="quiz-feedback" id="h4Feedback"></div></div>
+<h3>Huffman 演算法的正確性</h3>
+<p>證明沿用 15.2 節的架構：一個貪婪選擇引理，加上一個最佳子結構引理。</p>
+<h3>Lemma 15.2：貪婪選擇性質</h3>
+<div class="info-box green"><p><strong>Lemma 15.2</strong>　令 $x$ 與 $y$ 是字母表 $C$ 中頻率最低的兩個字元。則 $C$ 有某個最佳前綴碼，使 $x$ 與 $y$ 的碼字等長，而且只在最後一個位元不同。</p></div>
+<p>換成樹的語言：$x$ 與 $y$ 可以是最深的一對兄弟葉，而這恰好就是 HUFFMAN 第一次合併所做出來的形狀。證明的想法如 CLRS 圖 15.7：在一棵最佳樹 $T$ 中取深度最大的一對兄弟葉 $a$ 與 $b$。把 $a$ 和 $x$ 對調得到 $T'$，再把 $b$ 和 $y$ 對調得到 $T''$，此時 $x$ 與 $y$ 成了最深的兄弟。</p>
+<p>每次對調都把頻率較低的字元往下移、頻率較高的往上移。由 (15.4)，第一次對調只改變 $a$ 與 $x$ 兩項：</p>
+<div class="x-scroll">$$B(T)-B(T')=(a.\mathit{freq}-x.\mathit{freq})\,(d_T(a)-d_T(x))\ge0.$$</div>
+<p>兩個因子都不是負的：$x$ 的頻率最低，所以第一個因子 $\ge0$；$a$ 的深度最大，所以第二個因子 $\ge0$。第二次對調同理，所以 $T''$ 的成本不超過最佳的 $T$，因此 $T''$ 也是最佳的。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>Lemma 15.2 的完整證明。</strong>令 $T$ 是一棵最佳樹，$a$ 是深度最大的葉，$b$ 是它的兄弟。因為最佳樹是滿的，$b$ 一定存在；而且 $b$ 也是葉，否則 $b$ 的子節點會比 $a$ 更深。取名使 $a.\mathit{freq}\le b.\mathit{freq}$，並使頻率最低的兩個字元滿足 $x.\mathit{freq}\le y.\mathit{freq}$。於是 $x.\mathit{freq}\le a.\mathit{freq}$ 且 $y.\mathit{freq}\le b.\mathit{freq}$。若 $x.\mathit{freq}=b.\mathit{freq}$，則四個頻率全部相等（CLRS Exercise 15.3-1），引理顯然成立；所以假設 $x.\mathit{freq}\ne b.\mathit{freq}$，這蘊含 $x\ne b$，保證第一次對調不會動到 $b$。對調葉 $a$ 與 $x$ 得到 $T'$。在 (15.4) 中只有 $a$ 與 $x$ 兩項改變，而且是深度互換，所以</p><div class="x-scroll">$$\begin{aligned}B(T)-B(T')&amp;=x.\mathit{freq}\cdot d_T(x)+a.\mathit{freq}\cdot d_T(a)-x.\mathit{freq}\cdot d_T(a)-a.\mathit{freq}\cdot d_T(x)\\&amp;=(a.\mathit{freq}-x.\mathit{freq})(d_T(a)-d_T(x)),\end{aligned}$$</div><p>因為 $x$ 頻率最低、$a$ 深度最大，這個量非負。在 $T'$ 中對調 $b$ 與 $y$ 得到 $T''$，同樣的計算給出 $B(T')-B(T'')\ge0$。因此 $B(T'')\le B(T)$，又因 $T$ 是最佳的，$B(T'')=B(T)$。所以 $T''$ 是一棵最佳樹，其中 $x$ 與 $y$ 是最深的兄弟葉，它們的碼字等長且只在最後一個位元不同。∎</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>為什麼稱它為貪婪？</strong>把一次合併的成本定義為被合併的兩個頻率之和。CLRS Exercise 15.3-4 要你證明 $B(T)$ 等於所有合併成本的總和：每片葉 $c$ 恰好位於 $d_T(c)$ 個內部節點之下，而每個這樣的內部節點都把 $c.\mathit{freq}$ 算進一次。以圖 15.6 為例，五次合併的成本是 $14+25+30+55+100=224$ 千，正是程式算出的成本。在所有可能的合併中，HUFFMAN 每次都做成本最低的那一次；兩個引理的作用，就是證明這個局部選擇在全域上也是安全的。講義用一個程式格驗證這個總和，印出 <code>[14, 25, 30, 55, 100] 224</code>，並確認 224 乘以 1000 等於前面的 <code>cost</code>。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Lemma 15.2 中，(a.freq − x.freq)(d_T(a) − d_T(x)) 為什麼 ≥ 0？</p><div class="quiz-options" id="h5Options">
+<div class="quiz-opt" data-correct="false" data-fb="兩個因子都不可能是負的：x 的頻率不會超過 a，x 也不會比最深的 a 更深。" onclick="quizCheck('h5', this)"><span class="opt-letter">(A)</span> 兩個因子都嚴格為負，乘積為正</div>
+<div class="quiz-opt" data-correct="true" data-fb="x 頻率最低，所以 a.freq ≥ x.freq；a 深度最大，所以 d_T(a) ≥ d_T(x)。" onclick="quizCheck('h5', this)"><span class="opt-letter">(B)</span> 兩個因子都非負</div>
+<div class="quiz-opt" data-correct="false" data-fb="對調兩片葉不改變樹的形狀，內部節點數不變。" onclick="quizCheck('h5', this)"><span class="opt-letter">(C)</span> 對調後內部節點少了一個</div>
+<div class="quiz-opt" data-correct="false" data-fb="最佳樹不唯一，x 原本可能比 a 淺。" onclick="quizCheck('h5', this)"><span class="opt-letter">(D)</span> 最佳樹唯一，所以 a 與 x 本來就等深</div>
+</div><div class="quiz-feedback" id="h5Feedback"></div></div>
+<h3>Lemma 15.3：最佳子結構</h3>
+<div class="info-box green"><p><strong>Lemma 15.3</strong>　令 $x$ 與 $y$ 是 $C$ 中頻率最低的兩個字元，$C'=(C-\{x,y\})\cup\{z\}$，其中新字元 $z$ 的頻率 $z.\mathit{freq}=x.\mathit{freq}+y.\mathit{freq}$。若 $T'$ 是 $C'$ 的某個最佳前綴碼樹，則把 $T'$ 中的葉 $z$ 換成一個以 $x$、$y$ 為子節點的內部節點，得到的樹 $T$ 是 $C$ 的最佳前綴碼樹。</p></div>
+<p>關鍵的等式是</p>
+<div class="x-scroll">$$B(T)=B(T')+x.\mathit{freq}+y.\mathit{freq},$$</div>
+<p>因為 $x$ 與 $y$ 恰好位在原本的葉 $z$ 下一層，其他字元的深度都不變。直觀地說，把 $z$ 展開成兩片葉，只讓 $x$ 與 $y$ 的碼字各多一個位元。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>Lemma 15.3 的證明。</strong>除了 $x$ 與 $y$，每個字元在 $T$ 與 $T'$ 中深度相同，而 $d_T(x)=d_T(y)=d_{T'}(z)+1$。所以 (15.4) 中 $x$ 與 $y$ 兩項的和是 $(x.\mathit{freq}+y.\mathit{freq})(d_{T'}(z)+1)=z.\mathit{freq}\cdot d_{T'}(z)+x.\mathit{freq}+y.\mathit{freq}$，這就給出上面的等式。現在假設 $T$ 對 $C$ 不是最佳的，令 $T''$ 是一棵最佳樹，所以 $B(T'')\lt B(T)$。由 Lemma 15.2，可以選擇讓 $x$ 與 $y$ 在 $T''$ 中是兄弟。把它們的父節點換成頻率為 $x.\mathit{freq}+y.\mathit{freq}$ 的葉 $z$，得到 $C'$ 的一棵樹 $T'''$，滿足</p><div class="x-scroll">$$B(T''')=B(T'')-x.\mathit{freq}-y.\mathit{freq}\lt B(T)-x.\mathit{freq}-y.\mathit{freq}=B(T'),$$</div><p>與 $T'$ 的最佳性矛盾。∎</p></div>
+<h3>Theorem 15.4</h3>
+<div class="info-box green"><p><strong>Theorem 15.4</strong>　HUFFMAN 產生一個最佳前綴碼。</p></div>
+<p>Lemma 15.2 保證第一次合併是安全的，Lemma 15.3 則把剩下的工作化約成較小字母表 $C'$ 上的同一個問題，所以對 $|C|$ 做歸納就證明了定理。這正是 15.2 節三步驟中的第 (2)、(3) 步。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>Theorem 15.4 的歸納證明。</strong>對 $n=|C|\ge2$ 歸納。$n=2$ 時，HUFFMAN 讓兩個字元成為根的子節點，碼字是 0 與 1，而任何碼的每個字元都至少要用一個位元。$n>2$ 時，第一輪把兩個頻率最低的字元 $x$ 與 $y$ 合併成頻率 $x.\mathit{freq}+y.\mathit{freq}$ 的節點 $z$。從此以後，佇列恰好裝著 $C'$ 的字元，所以剩下的 $n-2$ 輪就是 HUFFMAN 在 $C'$ 上會做的事，由歸納假設，它們建出 $C'$ 的一棵最佳樹 $T'$。最後的樹是把 $T'$ 中的 $z$ 展開成 $x$ 與 $y$，由 Lemma 15.3 它是最佳的。∎</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span><p><strong>平手與極小的字母表。</strong>頻率平手時，不同的選擇會產生不同的樹，但兩個引理對「任意兩個頻率最低的字元」都成立，所以每一棵這樣的樹都是最佳的。對調任一內部節點的左右子節點，也會得到另一個成本相同的碼。所以 Huffman 碼並不唯一，題目問「碼字是什麼」時，答案可能不只一種，但成本一定相同。我們堆積元素中的序號讓結果可以重現。程式假設至少有兩個字元，而且輸入的位元串格式正確：只有一個字元時，樹只是一片葉，碼字是空字串，需要另訂慣例，例如給它一個 1 位元的碼字。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>圖 15.4 的檔案改用 Huffman 碼，總共需要多少位元？</p><div class="quiz-options" id="h2Options">
 <div class="quiz-opt" data-correct="false" data-fb="這是固定長度。" onclick="quizCheck('h2', this)"><span class="opt-letter">(A)</span> 300,000</div>
 <div class="quiz-opt" data-correct="true" data-fb="合併成本 (14+25+30+55+100)×1000。" onclick="quizCheck('h2', this)"><span class="opt-letter">(B)</span> 224,000</div>
 <div class="quiz-opt" data-correct="false" data-fb="字元數不等於位元數。" onclick="quizCheck('h2', this)"><span class="opt-letter">(C)</span> 100,000</div>
@@ -540,6 +709,7 @@ cost = 224000</pre></div>
 </section>
 <section id="reference"><h2>本章速查表 <span class="sec-badge">§CLRS 15；KT 4</span></h2>
 <div class="x-scroll"><table class="cmp-table"><thead><tr><th>問題</th><th>貪婪選擇</th><th>證法</th><th>時間</th></tr></thead><tbody><tr><td>活動選擇</td><td>最早結束</td><td>交換／領先</td><td>Θ(n)（已排序）</td></tr><tr><td>最小化最大延遲</td><td>最早截止</td><td>交換</td><td>O(n lg n)</td></tr><tr><td>區間分割</td><td>最早開始、重用最早空出教室</td><td>深度下界</td><td>O(n lg n)</td></tr><tr><td>分數背包</td><td>最高價值密度</td><td>交換</td><td>O(n lg n)</td></tr><tr><td>Huffman</td><td>合併最低頻率兩節點</td><td>交換及最佳子結構</td><td>O(n lg n)</td></tr></tbody></table></div>
+<p>本章每個演算法都做一個便宜的局部選擇，而且做了就不再回頭；真正的工作在於證明這個選擇安全，或像 0/1 背包那樣找出反例。證明的工具不外乎三種：交換論證（Theorem 15.1、EDF、分數背包、Lemma 15.2）、領先論證（區間排程），以及結構界（區間分割的深度）。貪婪法在後面還會出現：<a href="mst.html#prim">21.2 節的 Prim 演算法</a>與 <a href="shortest_paths.html#dijkstra">22.3 節的 Dijkstra 演算法</a>，屆時不妨回頭對照本章的三種證明模式。</p>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪個問題用深度下界？</p><div class="quiz-options" id="r1Options">
 <div class="quiz-opt" data-correct="true" data-fb="同時活動必須各有教室。" onclick="quizCheck('r1', this)"><span class="opt-letter">(A)</span> 區間分割</div>
 <div class="quiz-opt" data-correct="false" data-fb="使用兩個最低頻率的交換。" onclick="quizCheck('r1', this)"><span class="opt-letter">(B)</span> Huffman</div>
