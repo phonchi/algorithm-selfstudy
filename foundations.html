@@ -565,42 +565,45 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
 </div>
 
 <div class="container"><div class="study-guide"><div class="sg-title">本頁導讀（D1）</div><p>依講義六節順序閱讀，先預測動畫結果再單步驗證。程式分頁預設 Python，可切換課本 pseudocode 及 C++。各節練習後可用詞彙卡複習。</p><div class="sg-links"><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/01_Foundations.pdf" target="_blank" rel="noopener">講義 PDF</a><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/01_Foundations.ipynb" target="_blank" rel="noopener">講義 notebook</a><a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/Ch1.ipynb" target="_blank" rel="noopener">練習 Ch1</a><a href="https://github.com/cormen/clrsPython" target="_blank" rel="noopener">clrsPython</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#problem"><span class="toc-num">01</span>演算法與演算法是一種技術</a><a href="#insertion"><span class="toc-num">02</span>插入排序與迴圈不變量</a><a href="#analysis"><span class="toc-num">03</span>分析演算法</a><a href="#mergesort"><span class="toc-num">04</span>設計演算法：合併排序</a><a href="#asymptotic"><span class="toc-num">05</span>漸近符號</a><a href="#stable"><span class="toc-num">06</span>穩定婚姻問題</a><a href="#reference"><span class="toc-num">07</span>本章速查表</a><a href="#cards"><span class="toc-num">08</span>關鍵詞彙卡</a></div></div><section id="problem"><h2>演算法與演算法是一種技術 <span class="sec-badge">§CLRS 1.1–1.2</span></h2>
+  <h3>課程總覽 <span class="sec-badge">The Course at a Glance</span></h3>
+  <p>這門課一學期十六週，章節順序跟著 CLRS 第四版走。前三週打地基：先是本章的排序、正確性證明與分析工具，接著是分治法、排序與選擇。第四到六週學兩種設計技巧，動態規劃與貪婪演算法。期中考之後轉進圖論，依序是圖的搜尋、最小生成樹、最短路徑，再加上攤還分析；再來是最大流；最後兩週談 NP 完備性，以及在找不到有效率演算法時退而求其次的近似演算法。</p>
+  <div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>週次</th><th>主題</th><th>CLRS 章節</th></tr></thead><tbody>
+    <tr><td>1–3</td><td>基礎、分治法、排序與選擇</td><td>1–9</td></tr>
+    <tr><td>4–6</td><td>動態規劃、貪婪演算法</td><td>14–15</td></tr>
+    <tr><td>8</td><td><strong>期中考</strong></td><td></td></tr>
+    <tr><td>9–12</td><td>圖的搜尋、最小生成樹、最短路徑、攤還分析</td><td>16、19–23</td></tr>
+    <tr><td>13</td><td>最大流</td><td>24</td></tr>
+    <tr><td>14–15</td><td>NP 完備性、近似演算法</td><td>34–35</td></tr>
+    <tr><td>16</td><td><strong>期末考</strong></td><td></td></tr>
+  </tbody></table></div>
+  <p>第 7 週不上課。期中考考第 1–6 週，期末考考第 9–15 週。成績的組成是期中考 35%、期末考 35%、三次程式作業 20%，出席與兩次帶回家的小考合計 10%。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>教材怎麼搭配。</strong>每週的上課內容有四樣東西：講義 notebook、練習檔 <code>ChN.ipynb</code>、你正在讀的這個中文自學網站，以及課程函式庫 <code>algo211</code>。講義 notebook 本身就能從頭讀到尾：投影片放映時看得到的部分是上課內容，放映時隱藏的儲存格則補上完整證明、較長的追蹤過程與程式說明。本站把後者標成「講義補充」，方便你分辨哪些是上課主線、哪些是延伸閱讀。</p>
+  <p>每個演算法我們都寫兩次。<strong>pseudocode</strong> 依照 CLRS 第四版的寫法：陣列從 1 開始編號（1-indexed），$A[i:j]$ 表示 $A[i],A[i+1],\dots,A[j]$，<em>兩端都包含</em>。<strong>Python</strong> 版本則作用在從 0 開始編號（0-indexed）的串列上。每一講的第一個演算法都會仔細示範兩者之間怎麼翻譯，本章就是插入排序。<code>algo211</code> 收錄了測試過的 CLRS 程序 Python 版，改編自 CLRS 官方的 Python 程式碼，我們用它來核對自己寫的程式。考試時請用 CLRS 風格的 pseudocode 作答，寫出正確的 Python 也接受。</p>
+  <p>本章替整學期鋪路：先定義什麼是演算法、什麼叫正確；用迴圈不變量證明插入排序正確；在 RAM 模型裡數它的步數；用分治法設計合併排序；把「成長速率」這個說法變成精確的數學語言；最後以一個配對問題上的演算法收尾。</p></div>
+
+  <h3>什麼是演算法 <span class="sec-badge">§CLRS 1.1</span></h3>
   <p>資料結構課問「資料怎麼放」；演算法課問「問題怎麼解、解得多快、能不能證明它對」。
-  CLRS 給的定義很乾脆：<strong>演算法（algorithm）是一個定義明確的計算程序，
-  接受某些值作為輸入（input），在有限時間內產生某些值作為輸出（output）</strong>。</p>
-  <p>談演算法之前要先把「問題」說清楚。一個<strong>計算問題（computational problem）</strong>描述的是
-  輸入與輸出之間「應該滿足」的關係。以貫穿 Ch 2 的排序問題為例：</p>
+  非正式地說，<strong>演算法（algorithm）是一個定義明確的計算程序，接受某些值作為輸入（input），在有限步之內產生某些值作為輸出（output）</strong>。演算法是用來解決<strong>計算問題（computational problem）</strong>的；問題的敘述規定輸入與輸出之間「應該滿足」的關係，演算法則給出一套具體步驟，讓這個關係真的成立。以貫穿第 2 章的排序問題為例：</p>
   <div class="info-box">
     <span class="info-label">排序問題（sorting problem）</span>
     <strong>輸入</strong>：n 個數的序列 ⟨a₁, a₂, …, aₙ⟩。<br>
     <strong>輸出</strong>：輸入序列的一個重排 ⟨a′₁, a′₂, …, a′ₙ⟩，使得 a′₁ ≤ a′₂ ≤ … ≤ a′ₙ。
   </div>
-  <p>給定一組具體的輸入（例如 ⟨5, 2, 4, 6, 1, 3⟩）就得到這個問題的一個<strong>實例（instance）</strong>。
-  演算法<strong>正確（correct）</strong>的意思是：對<em>每一個</em>實例都會停機（halt）、且輸出正確答案。
-  「對大部分輸入都對」在這門課不及格——我們要的是證明，而證明的主力工具就是本頁的 loop invariant。</p>
+  <p>給定一組具體的輸入，例如 ⟨31, 41, 59, 26, 41, 58⟩，就得到這個問題的一個<strong>實例（instance）</strong>。一個實例包含計算出答案所需的全部資料，而問題本身是所有實例的集合。</p>
+  <p>演算法<strong>正確（correct）</strong>的意思是：對<em>每一個</em>實例都會停機（halt），而且輸出正確答案。注意「每一個」這三個字：對大部分輸入都對、對我們試過的輸入都對，在這門課都不算正確。所以面對每個演算法，我們固定問兩個問題：<strong>它為什麼正確？它的時間與空間隨輸入變大怎麼成長？</strong>第一個問題要靠證明回答，本頁的主力工具是迴圈不變量；第二個問題要靠分析回答，本頁介紹 RAM 模型與漸近符號。</p>
   <div class="info-box warm">
     <span class="info-label">和資料結構課的關係</span>
     你在資結課已經寫過 bubble／selection／insertion／shell／merge／quick 六種排序。
     這門課把其中兩個（insertion、merge）重新拿出來，但問的問題不一樣：
     <strong>不再只是「會動」，而是「為什麼一定對？成本函數長什麼樣？」</strong>
   </div>
-
-  <h3>演算法是一種「技術」：比硬體還有力的加速器 <span class="sec-badge">§1.2</span></h3>
-  <p>好演算法值多少？CLRS §1.2 的經典對決：讓<strong>快 1000 倍的電腦跑爛演算法</strong>、
-  <strong>慢電腦跑好演算法</strong>，各排 1000 萬個數字：</p>
-  <div style="overflow-x:auto;">
-  <table class="cmp-table" style="width:100%;font-size:.85rem;">
-    <thead><tr><th></th><th>電腦 A（快）</th><th>電腦 B（慢 1000 倍）</th></tr></thead>
-    <tbody>
-      <tr><td>算力</td><td class="best">10¹⁰ 指令/秒</td><td class="worst">10⁷ 指令/秒</td></tr>
-      <tr><td>演算法</td><td class="worst">insertion sort，成本 2n² 條指令</td><td class="best">merge sort，成本 50 n lg n 條指令</td></tr>
-      <tr><td>n = 10⁷ 時的指令數</td><td>2·(10⁷)² = 2×10¹⁴</td><td>50·10⁷·lg 10⁷ ≈ 1.16×10¹⁰</td></tr>
-      <tr><td>耗時</td><td class="worst">2×10¹⁴ / 10¹⁰ = 20000 秒 ≈ <strong>5.5 小時</strong></td><td class="best">1.16×10¹⁰ / 10⁷ ≈ 1163 秒 ≈ <strong>20 分鐘</strong></td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p style="font-size:.9rem;color:var(--muted);">硬體快 1000 倍、常數還小 25 倍（2 vs 50），照樣被演算法翻盤 17 倍——而且 n 越大差距越懸殊（n 再乘 10，A 要 23 天、B 只要 3.7 小時）。
-  這就是整門課的立足點：<strong>演算法和硬體一樣是「技術」，而且是規模越大越值錢的那種</strong>。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>正確性再多說一點。</strong>正確的演算法稱為<em>解決</em>了它的問題。不正確的演算法可能在某個實例上永遠跑不完，也可能停下來卻給出錯誤答案，而且只要有一個這樣的實例，它就不正確。不正確的演算法偶爾也有用處，前提是錯誤率能夠控制；CLRS 第 31 章測試大數是否為質數就是這樣的例子。不過這門課只接受正確的演算法。以上面的實例來說，正確的排序演算法必須輸出 ⟨26, 31, 41, 41, 58, 59⟩，兩個 41 都要保留。至於實務上哪一種排序最好，取決於資料筆數、資料原本已經排好多少、數值有沒有特別的限制，以及執行的電腦與儲存裝置。</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>為什麼需要巧妙的演算法。</strong>拿一張標出相鄰路口距離的道路地圖，問兩個路口之間的最短路線。即使規定路線不能自己交叉，可能的路線數量仍然大得驚人，一條一條檢查是不可能的。把地圖建模成圖之後，這個問題就成了最短路徑問題，第 8 講會有效率地解決它（見第 8 講的 22.3 節 Dijkstra 演算法）。再看另一個例子：有 n 個零件，要排出一個順序，讓每個零件都排在所有用到它的零件前面。候選順序有 n! 種，拓撲排序卻能在線性時間內找到一個合格的順序（見第 6 講的 20.4 節）。這兩個問題有共同的特徵：候選解非常多，其中幾乎全都不對，而且都有實際的應用。</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>資料結構、設計技巧與困難的問題。</strong><strong>資料結構（data structure）</strong>是組織資料的方式，讓存取與修改都有效率；沒有一種資料結構適合所有用途。CLRS 同樣重視<em>技巧</em>：遇到一個沒有現成演算法可用的新問題時，分治法、動態規劃、貪婪選擇這些設計方法讓你自己造一個，並且證明它正確、分析它的成本。另一方面，第 11 講的 <strong>NP 完備（NP-complete）</strong>問題目前沒有已知的有效率演算法，也沒有人證明不存在；而且只要其中任何一個有有效率的演算法，全部就都有。面對這類問題，我們改用<strong>近似演算法（approximation algorithm）</strong>，它給出的答案可以證明離最佳解不遠。還有兩種計算模型不在本課範圍：多核心電腦上的演算法，以及<strong>線上演算法（online algorithm）</strong>，後者的輸入隨時間陸續抵達，必須在不知道未來的情況下做決定。</p></div>
 
   <div class="quiz-box">
     <div class="quiz-label">自我檢測 · 正確性</div>
@@ -612,12 +615,65 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
     <div class="quiz-feedback" id="q00Feedback"></div>
   </div>
+  <h3>演算法是一種「技術」：比硬體還有力的加速器 <span class="sec-badge">§CLRS 1.2</span></h3>
+  <p>電腦越來越快，演算法還重要嗎？CLRS 安排了一場對決來回答：讓<strong>快 1000 倍的電腦跑較差的演算法</strong>、
+  <strong>慢電腦跑較好的演算法</strong>，看誰先排好 n 個數字。</p>
+  <div style="overflow-x:auto;">
+  <table class="cmp-table" style="width:100%;font-size:.85rem;">
+    <thead><tr><th></th><th>電腦 A（快）</th><th>電腦 B（慢 1000 倍）</th></tr></thead>
+    <tbody>
+      <tr><td>算力</td><td class="best">10¹⁰ 指令/秒</td><td class="worst">10⁷ 指令/秒</td></tr>
+      <tr><td>演算法</td><td class="worst">insertion sort，成本 2n² 條指令</td><td class="best">merge sort，成本 50 n lg n 條指令</td></tr>
+      <tr><td>n = 10⁷ 時的指令數</td><td>2·(10⁷)² = 2×10¹⁴</td><td>50·10⁷·lg 10⁷ ≈ 1.16×10¹⁰</td></tr>
+      <tr><td>耗時</td><td class="worst">2×10¹⁴ / 10¹⁰ = 20000 秒 ≈ <strong>5.5 小時</strong></td><td class="best">1.16×10¹⁰ / 10⁷ ≈ 1163 秒 ≈ <strong>20 分鐘</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>計算方式很單純：指令數除以每秒能執行的指令數，就是秒數。這裡的 $\lg n$ 是以 2 為底的對數 $\log_2 n$。排 $n=10^7$ 個數時</p>
+  <div class="x-scroll">$$\text{A：}\frac{2\cdot(10^7)^2}{10^{10}}=20{,}000\text{ 秒},\qquad \text{B：}\frac{50\cdot10^7\lg10^7}{10^7}\approx1163\text{ 秒}.$$</div>
+  <p>快電腦要花五個半小時以上，慢電腦不到二十分鐘就做完了。電腦 A 的硬體快 1000 倍，程式的常數還比較小（2 對 50），照樣輸給演算法。下面的程式把兩個公式在 $n=10^6$、$10^7$、$10^8$ 各算一次：</p>
+  <div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">import</span> math</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">seconds_A</span>(n):            <span class="com"># insertion sort on the fast computer</span></span>
+<span class="line">    <span class="kw">return</span> <span class="num">2</span> * n**<span class="num">2</span> / <span class="num">1e10</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">seconds_B</span>(n):            <span class="com"># merge sort on the slow computer</span></span>
+<span class="line">    <span class="kw">return</span> <span class="num">50</span> * n * math.log2(n) / <span class="num">1e7</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> n in (<span class="num">10</span>**<span class="num">6</span>, <span class="num">10</span>**<span class="num">7</span>, <span class="num">10</span>**<span class="num">8</span>):</span>
+<span class="line">    a, b = seconds_A(n), seconds_B(n)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">n = </span><span class="str">{</span>n<span class="str">:</span><span class="str">&gt;11,</span><span class="str">}</span><span class="str">   A: </span><span class="str">{</span>a<span class="str">:</span><span class="str">&gt;11,.0f</span><span class="str">}</span><span class="str"> s   B: </span><span class="str">{</span>b<span class="str">:</span><span class="str">&gt;7,.0f</span><span class="str">}</span><span class="str"> s</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（與講義 notebook 相同）</span><pre>n =   1,000,000   A:         200 s   B:     100 s
+n =  10,000,000   A:      20,000 s   B:   1,163 s
+n = 100,000,000   A:   2,000,000 s   B:  13,288 s</pre></div>
+  <p>在 $n=10^6$ 時，電腦 A 要 200 秒、電腦 B 要 100 秒，慢電腦已經快了一倍。到 $10^7$，差距超過 17 倍。到 $10^8$，電腦 A 需要 2,000,000 秒，超過 23 天；電腦 B 只要 13,288 秒，不到四小時。輸入每放大 10 倍，A 的時間乘上 100，B 的時間只乘上十倍多一點。</p>
+  <p>原因在於<strong>成長速率</strong>。把兩個成本改寫成 $2n\cdot n$ 與 $50n\cdot\lg n$，共同的因子 $n$ 抵銷之後，比的其實是 $n$ 與 $\lg n$ 這兩個因子，而 $n$ 等於一百萬時 $\lg n$ 才大約 20。常數 2 和 50 的差距是固定的，$n$ 與 $\lg n$ 的差距卻會無限擴大。這就是整門課的立足點：<strong>演算法和硬體一樣是一種技術（technology）</strong>，系統的效能取決於演算法的程度不亞於硬體，而且問題規模越大，好演算法越值錢。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>如果電腦無限快。</strong>即使如此，我們仍然想知道一個方法會不會停機、答案對不對；但只要方法正確，哪一個都行，大概會挑最容易寫的那個。現實中的電腦很快，卻不是無限快；記憶體便宜，卻不是免費。所以計算時間與空間都是有限的資源，要花在刀口上。CLRS 把上面的比較寫成一般形式：插入排序約需 $c_1n^2$ 的時間，合併排序約需 $c_2n\lg n$，兩個常數都與 $n$ 無關，而且通常 $c_1&lt;c_2$。不論 $c_1$ 多小，總存在一個<strong>交叉點（crossover point）</strong>，超過它之後合併排序就比較快。</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>電腦 A 與 B 的交叉點在哪裡？</strong>電腦 A 至少和電腦 B 一樣快，恰好是在</p>
+  <div class="x-scroll">$$\frac{2n^2}{10^{10}}\le\frac{50\,n\lg n}{10^7}$$</div>
+  <p>的時候。兩邊同除以 $2n/10^{10}$，不等式化簡成 $n\le 25{,}000\lg n$。下面的程式逐一檢查 $n$，找出滿足條件的最大值 471,145；驗算一下，$25{,}000\lg 471{,}145\approx 471{,}145.3$，確實剛好大於 471,145。只要輸入再大一點，配上合併排序的慢電腦就勝出，而且領先幅度越拉越大。</p>
+  <div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># seconds_A, seconds_B: see the cell above</span></span>
+<span class="line"><span class="com"># largest n for which computer A (insertion sort) is still at least as fast</span></span>
+<span class="line">a_wins = [n <span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">2</span>, <span class="num">10</span>**<span class="num">6</span>) <span class="kw">if</span> seconds_A(n) &lt;= seconds_B(n)]</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">computer A is at least as fast up to n =</span><span class="str">"</span>, <span class="fn">max</span>(a_wins))</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">max</span>(a_wins) == <span class="num">471_145</span> and seconds_A(<span class="num">471_146</span>) &gt; seconds_B(<span class="num">471_146</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（與講義 notebook 相同）</span><pre>computer A is at least as fast up to n = 471145</pre></div></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>輸入 10⁷ 個數，電腦 B 約需幾秒？</p><div class="quiz-options" id="qTechOptions"><div class="quiz-opt" data-correct="true" data-fb="50 × 10⁷ × lg(10⁷) / 10⁷ ≈ 1163。" onclick="quizCheck('qTech', this)"><span class="opt-letter">(A)</span> 1163 秒</div><div class="quiz-opt" data-correct="false" data-fb="這是電腦 A 的時間。" onclick="quizCheck('qTech', this)"><span class="opt-letter">(B)</span> 20000 秒</div><div class="quiz-opt" data-correct="false" data-fb="10⁷ 是 B 每秒執行的指令數。" onclick="quizCheck('qTech', this)"><span class="opt-letter">(C)</span> 10⁷ 秒</div></div><div class="quiz-feedback" id="qTechFeedback"></div></div></section>
 <section id="insertion"><h2>插入排序與迴圈不變量 <span class="sec-badge">§CLRS 2.1</span></h2>
-  <p>insertion sort 是<strong>漸增法（incremental method）</strong>的代表：
-  維持「左手牌永遠排好」這個狀態，每次從桌上抽一張新牌（key），
-  在已排好的牌裡<strong>從右往左</strong>找位置插進去。
-  下面的動畫直接對照 pseudocode 行號——按「單步」時，先猜下一步陣列會變成什麼樣。</p>
+  <p><strong>插入排序（insertion sort）</strong>的做法和很多人整理手上撲克牌的方式一樣。左手拿著已經排好的牌，右手從桌上摸一張新牌，然後由右往左逐一和手上的牌比較：比新牌大的牌往右挪一格，遇到第一張不比它大的牌，就把新牌插在那張牌的右邊；如果一路都比新牌大，新牌就放到最左邊。因為每次插入都維持順序，左手的牌<strong>永遠是排好的</strong>。這種「一次把已處理的部分擴大一個元素」的設計方式稱為<strong>漸增法（incremental method）</strong>。</p>
+  <p>我們照 CLRS 圖 2.2，把 ⟨5, 2, 4, 6, 1, 3⟩ 排一次。一開始左手只有 5。新牌 2 比 5 小，5 往右挪，2 放到最前面，得到 ⟨2, 5, 4, 6, 1, 3⟩。新牌 4 只越過 5，停在 2 的右邊，得到 ⟨2, 4, 5, 6, 1, 3⟩。新牌 6 比 5 大，原地不動。新牌 1 比前面四張都小，6、5、4、2 各往右挪一格，1 放到最前面，得到 ⟨1, 2, 4, 5, 6, 3⟩。最後的 3 越過 6、5、4，停在 2 的右邊，陣列變成 ⟨1, 2, 3, 4, 5, 6⟩。整個過程一共挪了 1 + 1 + 0 + 4 + 3 = 9 次。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>鍵值與記錄。</strong>CLRS 把要排序的數稱為<strong>鍵值（key）</strong>，存放在陣列 $A[1:n]$ 中。實務上每個鍵值通常帶著<strong>附屬資料（satellite data）</strong>，例如學生成績記錄裡除了用來排序的學號之外的其他欄位；鍵值加上它的附屬資料合起來稱為一筆<strong>記錄（record）</strong>。排序演算法只比較鍵值，但移動鍵值時，整筆記錄要跟著一起移動。</p></div>
+
+  <h3>INSERTION-SORT 逐行說明</h3>
+  <p>下方動畫旁的程式框就是 CLRS 的 INSERTION-SORT pseudocode。第 1 行的 <strong>for</strong> 迴圈依序處理 $A[2],\dots,A[n]$，每一輪處理一張「新牌」。第 2 行把目前這張牌存進變數 key，等於把位置 $i$ 空出來，所以接下來的右移可以放心覆寫 $A[i]$。第 3 行是註解，不花任何時間。第 4 行令 $j=i-1$，從已排好前綴 $A[1:i-1]$ 的最右端開始往左找。</p>
+  <p>第 5–7 行的 <strong>while</strong> 迴圈負責騰出位置：只要 $j&gt;0$ 而且 $A[j]&gt;\text{key}$，就把 $A[j]$ 複製到 $A[j+1]$（右移一格），再把 $j$ 減 1。迴圈在兩種情況下停止：$j=0$，表示整個前綴都比 key 大；或 $A[j]\le\text{key}$，表示找到了第一個不比 key 大的元素。不論哪一種，key 的正確位置都是 $j+1$，第 8 行把它放進去。</p>
+  <p>INSERTION-SORT 是<strong>就地（in place）</strong>排序：它只在陣列 $A$ 內部搬動元素，除了 key、$i$、$j$、$n$ 這幾個變數之外，不需要額外的儲存空間。另外，第 5 行只讓<em>嚴格大於</em> key 的元素右移，與 key 相等的元素會擋住它，所以相等的鍵值保持原來的先後順序；具有這個性質的排序稱為<strong>穩定的（stable）</strong>。</p>
+  <p>下面的動畫在 ⟨5, 2, 4, 6, 1, 3⟩ 上逐行執行 pseudocode，並標出目前執行的行號。按「單步」之前，先猜猜下一步陣列會變成什麼樣子。</p>
 
   <div class="viz-layout foundations-animation-layout">
     <div class="viz-panel">
@@ -653,6 +709,10 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
   </div>
   <p style="font-size:.9rem;color:var(--muted);">▲ 深藍＝未處理；綠＝已排序前綴；橘＝正在右移比較的元素；紅框＝key 落點。</p>
+
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>本課採用的 CLRS pseudocode 慣例。</strong>區塊結構只靠縮排表示：<strong>for</strong> 迴圈的本體是第 2–8 行，<strong>while</strong> 迴圈的本體只有第 6–7 行。符號 // 開始一段註解，註解不花時間。<strong>for</strong> 迴圈結束之後，迴圈計數器保留「第一個超過上限的值」，所以第 1 行的迴圈跑完時 $i=n+1$，下面的正確性證明正好用到這件事。Python 的行為不同：<code>for i in range(1, n)</code> 結束後，<code>i</code> 停在範圍的最後一個值 $n-1$。key、$i$、$j$ 這些變數都是區域變數；陣列參數以指標傳遞，所以程序裡對元素的修改，呼叫者看得到，這和把 Python 串列傳進函式後就地修改是一樣的。</p>
+  <p>運算子 <strong>and</strong> 與 <strong>or</strong> 採<strong>短路求值（short-circuit evaluation）</strong>：在「$x$ <strong>and</strong> $y$」中，只有 $x$ 為真時才會計算 $y$。因此一旦 $j=0$，第 5 行就不會去讀 $A[0]$，而 1-indexed 的陣列根本沒有這一格。Python 的 <code>and</code> 也短路，所以 <code>j &gt;= 0 and A[j] &gt; key</code> 不會讀到 <code>A[-1]</code>；如果沒有短路，Python 會默默讀到串列的最後一個元素，而不是報錯。記號 $A[i:j]$ 表示 $A[i],\dots,A[j]$，和 Python 切片不同，它<em>包含</em> $A[j]$。最後，如 pseudocode 下方的說明，插入排序是就地排序：除了陣列本身，只需要 key、$i$、$j$、$n$ 這些常數量的額外空間。</p></div>
 
   <h3>三種程式表示法與索引轉換</h3>
   <div class="code-tabs" id="ctIns"><div class="ct-bar">
@@ -739,9 +799,12 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
     <div class="quiz-feedback" id="q02Feedback"></div>
   </div>
-<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>CLRS（1-index）</th><th>Python（0-index）</th></tr></thead><tbody><tr><td>INSERTION-SORT(A, n)</td><td>def insertion_sort(A)，n = len(A)</td></tr><tr><td>for i = 2 to n</td><td>for i in range(1, n)</td></tr><tr><td>while j > 0 and A[j] > key</td><td>while j >= 0 and A[j] > key</td></tr><tr><td>A[1 : i − 1]</td><td>A[0:i]</td></tr><tr><td>A[j + 1] = key</td><td>A[j + 1] = key</td></tr></tbody></table></div><p>CLRS 索引 k 對應 Python 的 k−1。若照抄 <code>j &gt; 0</code>，就永遠不會比較 A[0]。上方 Python 反例輸入 [5, 2, 4, 6, 1, 3]，實際輸出 [5, 1, 2, 3, 4, 6]，程式正常結束卻排序錯誤。</p><h3>迴圈不變量與正確性</h3>
-  <p>怎麼<em>證明</em> insertion sort 一定對？CLRS 的答案是<strong>迴圈不變量（loop invariant）</strong>：
-  一句在迴圈每一輪開始前都成立的敘述。對 insertion sort：</p>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>CLRS（1-index）</th><th>Python（0-index）</th></tr></thead><tbody><tr><td>INSERTION-SORT(A, n)</td><td>def insertion_sort(A)，n = len(A)</td></tr><tr><td>for i = 2 to n</td><td>for i in range(1, n)</td></tr><tr><td>while j &gt; 0 and A[j] &gt; key</td><td>while j &gt;= 0 and A[j] &gt; key</td></tr><tr><td>A[1 : i − 1]（已排好的前綴）</td><td>A[0:i]</td></tr><tr><td>A[j + 1] = key</td><td>A[j + 1] = key（不變）</td></tr></tbody></table></div>
+  <p>翻譯的規則只有兩條：CLRS 的範圍與子陣列<em>包含</em>右端點，Python 的 <code>range</code> 與切片<em>不包含</em>；而 Python 的每個索引都比 CLRS 少 1。所以「<strong>for</strong> $i=2$ <strong>to</strong> $n$」變成 <code>range(1, n)</code>，處理的是同一批鍵值。已排好的前綴 $A[1:i-1]$ 是前 $i-1$ 個鍵值，到了 Python 寫成 <code>A[0:i]</code>，因為 Python 的 <code>i</code> 本身就少 1，而切片又不含右端。左端從 0 開始，所以「$j&gt;0$」要改成 <code>j &gt;= 0</code>。最後一行 <code>A[j + 1] = key</code> 兩邊的位移剛好抵銷，寫法不變。</p>
+  <p>上方 Python 分頁的第一段程式定義 <code>insertion_sort</code>，它先算 <code>n = len(A)</code>，然後就地排序；拿 1.1 節的實例 ⟨31, 41, 59, 26, 41, 58⟩ 去跑，印出 ⟨26, 31, 41, 41, 58, 59⟩，兩個 41 都在。講義接著拿 1000 個隨機串列和 Python 內建的 <code>sorted</code> 比對，長度從 0 到 30、數值落在 −50 到 50 之間，重複值很多，結果全部通過（程式碼見下一節的隨機測試）。</p>
+  <p>測試能抓到很多錯誤，但永遠抓不完。這裡有一個很容易犯的錯：把 CLRS 的條件 <code>j &gt; 0</code> 原封不動抄進 0-indexed 的 Python。分頁裡的 <code>insertion_sort_bug</code> 在 ⟨5, 2, 4, 6, 1, 3⟩ 上印出 <code>[5, 1, 2, 3, 4, 6]</code>，而且不報任何錯誤。追蹤一下就明白：while 迴圈在 $j=0$ 時就停了，從來不和 <code>A[0]</code> 比較。key = 2 那一輪一開始 $j=0$，條件立刻不成立，2 留在原地；之後每個 key 最多只能往左走到索引 1。結果程式把 <code>A[1:]</code> 排好了，最前面的 5 卻從頭到尾沒動過，1 也就無法越過它。這種「程式正常結束、答案卻錯」的錯誤，只有靠測試或證明才能發現。</p>
+<h3>迴圈不變量與正確性</h3>
+  <p>正確的版本為什麼對？測試只能說「試過的輸入都對」，要涵蓋<em>每一個</em>實例，必須證明。CLRS 的工具是<strong>迴圈不變量（loop invariant）</strong>：一句關於程式狀態的敘述，在迴圈每一輪開始之前都成立。撲克牌的比喻其實已經告訴我們該用哪一句：左手的牌永遠是排好的，而且就是最早摸到的那幾張。對第 1–8 行的 <strong>for</strong> 迴圈寫成：</p>
   <div class="info-box green">
     <span class="info-label">INSERTION-SORT 的 loop invariant</span>
     在外圈 <strong>for</strong> 迴圈每輪開始時（索引為 i），子陣列 A[1:i−1] 由「原本就在 A[1:i−1] 裡的元素」組成，
@@ -782,12 +845,23 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     <p>為什麼 invariant 必須包含「A[1:i−1] 的元素就是原本 A[1:i−1] 那些元素（的重排）」這句話？</p>
     <div class="quiz-options" id="q03Options">
       <div class="quiz-opt" data-correct="false" data-fb="初始化不受影響——單一元素怎樣都成立。問題出在 termination 收割不到想要的結論。" onclick="quizCheck('q03', this)"><span class="opt-letter">(A)</span> 否則初始化那段會失敗</div>
-      <div class="quiz-opt" data-correct="true" data-fb="正確。若只要求「有序」，一個把陣列全部改成 0 的錯誤程式也滿足 invariant；termination 時就只能得到「輸出有序」卻不能保證「輸出是輸入的重排」。invariant 太弱，證不出正確性。" onclick="quizCheck('q03', this)"><span class="opt-letter">(B)</span> 否則終止時推不出「輸出是輸入的重排」</div>
+      <div class="quiz-opt" data-correct="true" data-fb="正確。若只要求「有序」，一個把陣列全部改成 0 的錯誤程式也滿足 invariant；termination 時就只能得到「輸出有序」卻不能保證「輸出是輸入的重排」。invariant 太弱，證不出正確性。" onclick="quizCheck('q03', this)"><span class="opt-letter">(B)</span> 否則推不出輸出是輸入的重排</div>
       <div class="quiz-opt" data-correct="false" data-fb="迴圈當然還是會停——invariant 的強弱不影響停機，影響的是停機後能推出什麼。" onclick="quizCheck('q03', this)"><span class="opt-letter">(C)</span> 否則迴圈不會終止</div>
     </div>
     <div class="quiz-feedback" id="q03Feedback"></div>
   </div>
-<p>空陣列亦不需任何排序操作，直接結束。</p><h3>用斷言檢查不變量 <span class="sec-badge supp">講義補充</span></h3><p>每輪前檢查原前綴的排序結果，最後檢查整個陣列。這是測試用程式，斷言及原始資料副本會增加成本。</p><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">insertion_sort_checked</span>(A):</span>
+<p>空陣列或只有一個元素的陣列不需要任何搬動，迴圈一輪也不執行就結束。</p>
+  <p>上面的維持步驟用一句話帶過了內圈 while 迴圈：「把比 key 大的元素逐一右移，再插入 key」。這句話直覺上沒問題，但嚴格來說它本身也是一個需要證明的迴圈。講義的隱藏儲存格替內圈另立一個不變量，把維持步驟寫成正式證明，整理在下面兩個補充方塊。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>INSERTION-SORT 的正確性證明。</strong>我們證明不變量「每次執行第 1 行的測試之前，$A[1:i-1]$ 由原本在 $A[1:i-1]$ 的元素組成，而且已排序」。</p>
+  <p><em>初始化。</em>第一次測試發生在 $i$ 剛被設成 2 的時候，此時 $A[1:i-1]=A[1:1]$ 只有一個元素，就是原本的 $A[1]$，單一元素自然是排好的。</p>
+  <p><em>維持。</em>假設對某個 $i\le n$，這一輪開始前不變量成立。下面的內圈不變量會證明：執行完第 8 行之後，$A[1:i]$ 由原本在 $A[1:i]$ 的元素組成，而且已排序。接著 <strong>for</strong> 迴圈把 $i$ 加 1，這句話就變成新的 $i$ 所對應的不變量。</p>
+  <p><em>終止。</em>計數器從 2 開始，每輪加 1，所以迴圈結束時 $i=n+1$。代入不變量得到：$A[1:n]$ 由原本在 $A[1:n]$ 的元素組成，而且已排序，也就是整個陣列排好了。∎</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>內圈 while 迴圈的不變量。</strong>固定外圈的某一輪，令 $s_1\le s_2\le\dots\le s_{i-1}$ 是這一輪開始時 $A[1:i-1]$ 的內容，由外圈不變量知道它們已排序。我們證明：每次執行第 5 行的測試之前，</p>
+  <div class="x-scroll">$$A[1:j]=\langle s_1,\dots,s_j\rangle,\qquad A[j+2:i]=\langle s_{j+1},\dots,s_{i-1}\rangle,\qquad A[j+2:i]\text{ 的每個元素都大於 key}.$$</div>
+  <p>一開始 $j=i-1$，第二段子陣列是空的，敘述成立。若測試成立，則 $A[j]=s_j&gt;\text{key}$；第 6 行把 $s_j$ 複製到位置 $j+1$，第 7 行把 $j$ 減 1，於是右移的部分多了一個大於 key 的元素，敘述對新的 $j$ 仍然成立。</p>
+  <p>若測試不成立，只有兩種可能：$j=0$，或 $A[j]=s_j\le\text{key}$。兩種情況下，由排序性，$A[1:j]$ 的每個元素都不大於 key，而 $A[j+2:i]$ 的每個元素都大於 key。所以第 8 行把 key 寫進位置 $j+1$ 之後，$A[1:i]$ 依序是 $s_1,\dots,s_j,\text{key},s_{j+1},\dots,s_{i-1}$，是排好的；因為 key 就是原本的 $A[i]$，這些元素正好是原本 $A[1:i]$ 的元素。內圈一定會停：每輪 $j$ 減 1，最晚在 $j=0$ 時測試失敗。</p></div><h3>用斷言檢查不變量 <span class="sec-badge supp">講義補充</span></h3><p>下面的 <code>insertion_sort_checked</code> 在每一輪開始時用 assert 檢查外圈不變量，寫成 0-indexed 的形式就是 <code>A[:i] == sorted(original[:i])</code>；迴圈結束後再檢查終止時應得的結論，也就是整個串列等於排序後的原資料。這類檢查是很好用的除錯工具，能讓錯誤在第一個出問題的地方就現形。但它不是證明：它只檢查我們實際餵進去的輸入，而且複製原資料與每輪排序都會額外花時間，只適合在測試時使用。</p><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">insertion_sort_checked</span>(A):</span>
 <span class="line">    <span class="str">"""Insertion sort that asserts the loop invariant before every iteration."""</span></span>
 <span class="line">    original = A[:]</span>
 <span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(A)):</span>
@@ -807,19 +881,16 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
 <div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>insertion_sort_checked.py）</span><pre>invariant held at every iteration</pre></div>
 </section>
 <section id="analysis"><h2>分析演算法 <span class="sec-badge">§CLRS 2.2</span></h2>
-  <p>說「這個演算法比較快」之前，得先講好用什麼機器量。CLRS 採用
-  <strong>RAM（random-access machine）模型</strong>：一台單處理器的抽象機器，指令一條接一條執行（不平行）。</p>
+  <p>插入排序要花多少時間？最直接的做法是寫成程式、在電腦上計時。可是一次計時只描述了「這支程式、這台電腦、這組輸入」，換一台機器、換一種寫法、換一組輸入，數字就不一樣了，對下一次執行幾乎沒有預測力。所以我們改成在一個抽象的計算模型裡<em>數步數</em>。CLRS 採用的模型是<strong>隨機存取機（random-access machine，RAM）</strong>。</p>
   <div class="viz-layout">
-    <div>
-      <p>RAM 模型的三條家規：</p>
-      <p>① <strong>基本指令花常數時間</strong>：算術（＋−×÷、取餘、floor/ceiling）、資料搬移（load/store/copy）、控制（分支、副程式呼叫、return），每條都是 O(1)。<br>
-      ② <strong>整數字組寬度有限</strong>：存 n 個東西時索引用 c·lg n 位元的字組表示（c ≥ 1 常數）——不能把整個大陣列塞進一個字組裡作弊。<br>
-      ③ <strong>沒有的東西就是沒有</strong>：沒有向量指令、沒有快取階層假設、沒有「一次排序一整列」的魔法指令。</p>
-      <p>在這個模型下，<strong>執行時間 = 執行的基本指令條數</strong>。
-      實際執行秒數會隨機器不同，
-      但可在同一模型下比較成長速率——我們數的是指令條數對輸入大小 n 的函數。</p>
+    <div style="min-width:0">
+      <p>RAM 模型的規則很簡單：指令一條接一條執行，沒有同時進行的運算；每一條指令、每一次資料存取都花常數時間，<em>包括用索引讀寫陣列的任何一格</em>，這正是「隨機存取」這個名字的由來。在這個模型裡，演算法在某個輸入上的<strong>執行時間（running time）</strong>就是它執行的指令與資料存取的次數，寫成<strong>輸入大小（input size）</strong>$n$ 的函數。</p>
+      <p>實際的秒數會隨機器不同，但「$n$ 加倍、時間變成四倍」這種關係在哪台機器上都成立，而這正是我們想比較的。分析插入排序時沿用 CLRS 的記號：pseudocode 第 $k$ 行每執行一次花常數 $c_k$ 的時間；對每個 $i=2,\dots,n$，令 $t_i$ 為這一輪第 5 行 <strong>while</strong> 測試被執行的次數。</p>
+      <div class="info-box"><span class="sec-badge supp">講義補充</span>
+      <p><strong>RAM 模型的細節。</strong>它的指令就是真實電腦都有的那些：四則運算加上取餘數、floor 與 ceiling；資料的載入、儲存與複製；以及分支、副程式呼叫與返回這類控制指令。整數與浮點數存放在 $c\lg n$ 位元的字組（word）裡，$c\ge1$ 是常數。要求 $c\ge1$，是為了讓一個字組裝得下輸入的索引；要求 $c$ 是常數，則是不讓一個字組塞進大量資料、讓一條指令一次處理掉。模型不能濫用：如果 RAM 有一條內建的「排序」指令，排序就只要一步，可是真實電腦沒有這種指令。</p>
+      <p>有些指令位於灰色地帶。一般整數的 $x^n$ 需要與 $n$ 成對數關係的時間，但 $2^k$ 只是把整數 1 左移 $k$ 位，所以只要結果裝得進一個字組，CLRS 就把它當成常數時間。RAM 模型也不考慮快取與虛擬記憶體等記憶體階層；儘管如此，用它做出的分析對真實效能的預測相當準確。</p></div>
     </div>
-    <div class="side-panel">
+<div class="side-panel">
       <div class="info-card">
         <div class="ic-title">O(1) 一條指令 <span class="ic-badge">RAM</span></div>
         <div class="ic-row"><span class="ic-label">x + y、x % y、⌊x/y⌋</span><span class="ic-value">✓</span></div>
@@ -837,7 +908,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
   </div>
 
-  <div class="quiz-box">
+<div class="quiz-box">
     <div class="quiz-label">自我檢測 · RAM 模型</div>
     <p>下列哪個操作<strong>不能</strong>當成 RAM 模型的一條常數時間指令？</p>
     <div class="quiz-options" id="q01Options">
@@ -848,20 +919,22 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     <div class="quiz-feedback" id="q01Feedback"></div>
   </div>
 
-  <p>RAM 模型下，把每行 pseudocode 的「單次成本 × 執行次數」加總就是總時間 T(n)。
-  insertion sort 的關鍵在第 5–7 行 while 迴圈：令 tᵢ 為外圈第 i 輪 while 條件被測試的次數，則</p>
-  <div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>行號</th><th>單次成本</th><th>執行次數</th></tr></thead><tbody><tr><td>1</td><td>c₁</td><td>n</td></tr><tr><td>2</td><td>c₂</td><td>n−1</td></tr><tr><td>3</td><td>0</td><td>n−1</td></tr><tr><td>4</td><td>c₄</td><td>n−1</td></tr><tr><td>5</td><td>c₅</td><td>Σᵢ₌₂ⁿ tᵢ</td></tr><tr><td>6</td><td>c₆</td><td>Σᵢ₌₂ⁿ (tᵢ−1)</td></tr><tr><td>7</td><td>c₇</td><td>Σᵢ₌₂ⁿ (tᵢ−1)</td></tr><tr><td>8</td><td>c₈</td><td>n−1</td></tr></tbody></table></div><div class="info-box">
-    <span class="info-label">T(n) 的形狀</span>
-    T(n) = c₁n + c₂(n−1) + c₄(n−1) + c₅ Σᵢ₌₂ⁿ tᵢ + c₆ Σᵢ₌₂ⁿ (tᵢ−1) + c₇ Σᵢ₌₂ⁿ (tᵢ−1) + c₈(n−1)
-    <br>一切取決於 <strong>Σ tᵢ</strong>——減去 n−1 就是總右移次數。
-  </div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>輸入大小與成本怎麼算。</strong>輸入大小該用什麼量，要看問題而定：排序用元素個數；兩個整數相乘用輸入的總位元數；圖則用兩個數，頂點數與邊數。一行成本為 $c_k$ 的程式執行 $m$ 次，對總時間的貢獻就是 $c_km$。注意迴圈的測試比迴圈本體多執行一次，因為最後一次測試失敗才讓迴圈結束。這就是為什麼第 1 行執行 $n$ 次，而 <strong>for</strong> 迴圈的本體只執行 $n-1$ 次；同理，對每個 $i$，第 5 行執行 $t_i$ 次，第 6–7 行只執行 $t_i-1$ 次。</p></div>
+
+  <p>把每一行的「單次成本 × 執行次數」列成一張表。第 3 行是註解，成本為 0；第 2、4、8 行在每輪外圈各執行一次；第 5–7 行的次數取決於 $t_i$，也就取決於輸入長什麼樣子。</p>
+  <div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>行號</th><th>單次成本</th><th>執行次數</th></tr></thead><tbody><tr><td>1</td><td>c₁</td><td>n</td></tr><tr><td>2</td><td>c₂</td><td>n−1</td></tr><tr><td>3</td><td>0</td><td>n−1</td></tr><tr><td>4</td><td>c₄</td><td>n−1</td></tr><tr><td>5</td><td>c₅</td><td>Σᵢ₌₂ⁿ tᵢ</td></tr><tr><td>6</td><td>c₆</td><td>Σᵢ₌₂ⁿ (tᵢ−1)</td></tr><tr><td>7</td><td>c₇</td><td>Σᵢ₌₂ⁿ (tᵢ−1)</td></tr><tr><td>8</td><td>c₈</td><td>n−1</td></tr></tbody></table></div>
+  <p>全部加起來，就得到在 $n$ 個數上的執行時間：</p>
+  <div class="x-scroll">$$\begin{aligned} T(n) = {} &amp; c_1 n + c_2(n-1) + c_4(n-1) + c_5 \textstyle\sum_{i=2}^{n} t_i \\ &amp; + c_6 \textstyle\sum_{i=2}^{n} (t_i-1) + c_7 \sum_{i=2}^{n} (t_i-1) + c_8(n-1). \end{aligned}$$</div>
+  <p>一切取決於 $\sum t_i$。它減去 $n-1$，就是第 6 行一共右移了幾次。即使 $n$ 固定，不同的輸入也會有不同的 $t_i$，所以我們分情況討論。</p>
   <div class="viz-layout">
-    <div>
-      <p><strong>最佳情況（best case）</strong>：輸入已排序。每輪 while 第一次測試就失敗（tᵢ = 1），
-      T(n) = an + b 是 <strong>n 的線性函數 Θ(n)</strong>。</p>
-      <p><strong>最差情況（worst case）</strong>：輸入嚴格遞減。每個 key 都要一路移到最前面（tᵢ = i），
-      Σᵢ₌₂ⁿ i = n(n+1)/2 − 1，T(n) = an² + bn + c 是 <strong>n 的二次函數 Θ(n²)</strong>。</p>
-      <p>這門課預設報告<strong>最差情況</strong>：① 它是對任何輸入的保證上限；② 對很多演算法而言最差情況並不罕見；③「平均情況」需要假設輸入分布（Ch 5 的機率分析），而且 insertion sort 的平均仍是 Θ(n²)——平均每個 key 要移過一半的前綴。</p>
+    <div style="min-width:0">
+      <p><strong>最佳情況（best case）</strong>發生在輸入已經排好的時候。每一輪 key 都不小於它左邊的元素，第 5 行的測試第一次就失敗，所以 $t_i=1$，第 6–7 行完全不執行。代入 $T(n)$：</p>
+      <div class="x-scroll">$$T(n)=(c_1+c_2+c_4+c_5+c_8)\,n-(c_2+c_4+c_5+c_8)=an+b\qquad(2.1)$$</div>
+      <p>其中 $a$、$b$ 是由各行成本決定的常數，所以最佳情況的執行時間是 <strong>$n$ 的線性函數</strong>。</p>
+      <p><strong>最差情況（worst case）</strong>發生在輸入完全反序的時候。每個 key 都比前綴裡所有元素小，必須一路走到最前面，第 5 行要測試到 $j=0$ 才失敗，所以 $t_i=i$。利用</p>
+      <div class="x-scroll">$$\sum_{i=2}^{n} i=\frac{n(n+1)}{2}-1,\qquad \sum_{i=2}^{n}(i-1)=\frac{n(n-1)}{2},$$</div>
+      <p>代入後整理成 $T(n)=an^2+bn+c$，這是 CLRS 的式 (2.2)，執行時間是 <strong>$n$ 的二次函數</strong>。</p>
       <div style="overflow-x:auto;">
       <table class="cmp-table" style="width:100%;font-size:.85rem;">
         <thead><tr><th>情況</th><th>輸入長相</th><th>tᵢ（while 測試次數）</th><th>Σᵢ₌₂ⁿ tᵢ</th><th>T(n)</th></tr></thead>
@@ -872,10 +945,10 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
         </tbody>
       </table>
       </div>
-      <p>按右邊按鈕，比較兩種極端輸入下「右移總次數」的實測值。</p>
+      <p>按右邊（手機上在下方）的按鈕，比較三種輸入下「右移總次數」的實測值。</p>
     </div>
     <div class="side-panel">
-      <div class="info-card">
+<div class="info-card">
         <div class="ic-title">右移次數實驗 <span class="sec-badge supp">講義補充</span> <span class="ic-badge">n = 30</span></div>
         <div class="controls-bar" style="border:none;margin:0;padding:0 0 .5rem;">
           <button class="btn btn-step" onclick="shiftExp('sorted')">已排序</button>
@@ -890,8 +963,60 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
       </div>
     </div>
   </div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>式 (2.2) 的常數。</strong>把 $t_i=i$ 代入 $T(n)$，第 5 行用第一個和式、第 6–7 行用第二個和式，整理後得到</p>
+  <div class="x-scroll">$$a=\frac{c_5+c_6+c_7}{2},\qquad b=c_1+c_2+c_4+\frac{c_5-c_6-c_7}{2}+c_8,\qquad c=-(c_2+c_4+c_5+c_8).$$</div>
+  <p>兩個和式都來自 CLRS 附錄的算術級數公式 $\sum_{i=1}^{n} i=n(n+1)/2$（附錄的式 (A.1)；CLRS 2.2 節正文引作 (A.2)）：第一個和式去掉 $i=1$ 那一項，第二個和式把 $i-1$ 換成新的 $i$。對成長速率而言，真正重要的只有 $a&gt;0$ 這件事。</p></div>
 
-  <div class="quiz-box">
+  <p>理論說完，實際數一數。下面的程式先重跑講義的 1000 組隨機測試，再用 <code>count_tests</code> 在每次執行第 5 行的測試時加 1，回傳 $\sum t_i$，分別對已排序、隨機、反序三種串列計數。執行之前，先預測「已排序」與「反序」兩欄會是什麼數字。</p>
+  <div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">import</span> random</span>
+<span class="line"><span class="com"># insertion_sort: see the code tab above</span></span>
+<span class="line"> </span>
+<span class="line">random.seed(<span class="num">211</span>)</span>
+<span class="line"><span class="kw">for</span> trial in <span class="fn">range</span>(<span class="num">1000</span>):</span>
+<span class="line">    n = random.randint(<span class="num">0</span>, <span class="num">30</span>)</span>
+<span class="line">    data = [random.randint(-<span class="num">50</span>, <span class="num">50</span>) <span class="kw">for</span> _ in <span class="fn">range</span>(n)]</span>
+<span class="line">    A = data[:]</span>
+<span class="line">    insertion_sort(A)</span>
+<span class="line">    <span class="kw">assert</span> A == <span class="fn">sorted</span>(data), data</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">1000 random tests passed</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">count_tests</span>(A):</span>
+<span class="line">    <span class="str">"""Return the sum of t_i (evaluations of the line-5 test)."""</span></span>
+<span class="line">    A, tests = A[:], <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(A)):</span>
+<span class="line">        key, j = A[i], i - <span class="num">1</span></span>
+<span class="line">        <span class="kw">while</span> <span class="kw">True</span>:</span>
+<span class="line">            tests += <span class="num">1</span>                   <span class="com"># one evaluation of the test</span></span>
+<span class="line">            <span class="kw">if</span> not (j &gt;= <span class="num">0</span> and A[j] &gt; key):</span>
+<span class="line">                <span class="kw">break</span></span>
+<span class="line">            A[j + <span class="num">1</span>] = A[j]</span>
+<span class="line">            j -= <span class="num">1</span></span>
+<span class="line">        A[j + <span class="num">1</span>] = key</span>
+<span class="line">    <span class="kw">return</span> tests</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">     n  sorted  random  reversed  n(n+1)/2-1</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> n in (<span class="num">8</span>, <span class="num">64</span>, <span class="num">512</span>):</span>
+<span class="line">    data = random.sample(<span class="fn">range</span>(<span class="num">10</span> * n), n)</span>
+<span class="line">    rev = <span class="fn">sorted</span>(data, reverse=<span class="kw">True</span>)</span>
+<span class="line">    row = (n, count_tests(<span class="fn">sorted</span>(data)), count_tests(data),</span>
+<span class="line">           count_tests(rev), n * (n + <span class="num">1</span>) // <span class="num">2</span> - <span class="num">1</span>)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">"</span><span class="str">%6d</span><span class="str"> </span><span class="str">%7d</span><span class="str"> </span><span class="str">%7d</span><span class="str"> </span><span class="str">%9d</span><span class="str"> </span><span class="str">%11d</span><span class="str">"</span> % row)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（與講義 notebook 相同）</span><pre>1000 random tests passed
+     n  sorted  random  reversed  n(n+1)/2-1
+     8       7      24        35          35
+    64      63    1134      2079        2079
+   512     511   66543    131327      131327</pre></div>
+  <p>已排序的輸入分別測試了 7、63、511 次，正好是 $n-1$。反序的輸入恰好是 $n(n+1)/2-1$，和最右欄的公式值一模一樣。隨機輸入大約是反序的一半（24 對 35、1134 對 2079、66543 對 131327），因為一個隨機的 key 平均要越過前綴的一半。隨機那一欄的數字取決於亂數，換一個種子就會不同，但「大約一半」不會變。</p>
+  <p>這門課通常分析<strong>最差情況執行時間（worst-case running time）</strong>，也就是所有大小為 $n$ 的輸入中最長的執行時間。它是一個<strong>保證</strong>：不論輸入是什麼，都不會比它更慢。</p>
+  <p>再進一步簡化。$n$ 很大時，$an^2+bn+c$ 裡只有首項 $an^2$ 重要，連它的係數 $a$ 也不太重要，因為 $a$ 取決於機器與寫法，而我們關心的是 $n$ 變大時時間怎麼長。這種只保留首項、拿掉係數的描述稱為<strong>成長階（order of growth）</strong>，記號 $\Theta$ 記錄的就是它：插入排序的最差情況執行時間是 $\Theta(n^2)$，最佳情況是 $\Theta(n)$。兩個演算法比較時，最差情況成長階較低的那一個，只要輸入夠大，在最差情況下一定比較快。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>為什麼看最差情況。</strong>CLRS 給了三個理由。第一，最差情況執行時間是所有輸入的上界，對有截止期限的即時系統尤其重要。第二，最差情況其實常常發生，例如在資料庫裡搜尋一筆不存在的資料，每次都要找到底。第三，平均情況往往差不多一樣糟，上面的隨機欄就是證據：隨機的 key 平均比左邊大約一半的元素小，$t_i$ 大約是 $i/2$，總和仍然是二次的。平均情況分析還需要假設輸入的機率分布，而「平均的輸入」長什麼樣子並不總是清楚；隨機化演算法自己做隨機選擇，可以避開這個問題（見第 3 講的 7.3 節隨機化快速排序）。</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>成長階的一個例子。</strong>假設某程式花 $n^2/100+100n+17$ 微秒。三個係數差了四個數量級，但只要 $n&gt;10{,}000$，就有 $n^2/100&gt;100n$，從此二次項主導整個式子。這就是只留首項、拿掉係數的理由。在小輸入上，常數因子與低次項可能讓成長階較高的演算法反而比較快；但總存在某個大小 $n_0$，超過之後，例如 $\Theta(n^2)$ 的演算法在最差情況下一定贏過 $\Theta(n^3)$ 的演算法。目前請先把 $\Theta(g(n))$ 讀成「$n$ 很大時大致與 $g(n)$ 成正比」，3.2 節會給出正式定義。</p></div>
+
+<div class="quiz-box">
     <div class="quiz-label">自我檢測 · 情況分析</div>
     <p>輸入是「幾乎排好、只有常數 k 個元素放錯位置（每個錯位距離 ≤ d，k、d 都是常數）」。insertion sort 跑多快？</p>
     <div class="quiz-options" id="q04Options">
@@ -901,14 +1026,133 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
     <div class="quiz-feedback" id="q04Feedback"></div>
   </div>
-<h3>RAM 模型套到 Python</h3><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>操作（串列長度 n）</th><th>成本</th></tr></thead><tbody><tr><td>A[i]、A[i] = x、len(A)</td><td>Θ(1)</td></tr><tr><td>A.append(x)</td><td>均攤 Θ(1)</td></tr><tr><td>A.insert(0, x)、A.pop(0)</td><td>Θ(n)</td></tr><tr><td>x in A、A.index(x)</td><td>最差 Θ(n)</td></tr><tr><td>A[i:j]</td><td>Θ(j−i)，切片會複製</td></tr></tbody></table></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>對長度 n 的 Python 串列執行 A.insert(0, x)，成本為何？</p><div class="quiz-options" id="qRAMpyOptions"><div class="quiz-opt" data-correct="false" data-fb="要將原有 n 個元素往後移。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(A)</span> Θ(1)</div><div class="quiz-opt" data-correct="true" data-fb="必須移動原有 n 個元素。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(B)</span> Θ(n)</div><div class="quiz-opt" data-correct="false" data-fb="單次插入只有線性搬移。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(C)</span> Θ(n²)</div></div><div class="quiz-feedback" id="qRAMpyFeedback"></div></div></section>
-<section id="mergesort"><h2>設計演算法：合併排序 <span class="sec-badge">§CLRS 2.3</span></h2>
-  <p>漸增法之外的另一條路：<strong>分治法（divide-and-conquer）</strong>。
-  遞迴結構固定三步——<strong>Divide</strong> 把問題切成子問題、<strong>Conquer</strong> 遞迴解子問題、
-  <strong>Combine</strong> 把子解合併成原問題的解。merge sort 把陣列對半切到只剩單元素（天然有序），
-  再用 MERGE 逐層「兩疊已排序的牌合併成一疊」。</p>
 
-  <div class="code-tabs" id="ctMs"><div class="ct-bar">
+<h3>RAM 模型套到 Python</h3>
+  <p>逐行計數的方法要搬到 Python 上，前提是每一行真的只花常數時間。可是 Python 有些看起來只有一行的操作，背後藏著一個迴圈：</p>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>操作（串列長度 n）</th><th>最差情況成本</th></tr></thead><tbody><tr><td>A[i]、A[i] = x、len(A)</td><td>Θ(1)</td></tr><tr><td>A.append(x)</td><td>攤還 Θ(1)（第 12 週）</td></tr><tr><td>x in A、A.index(x)、A.insert(0, x)、A.pop(0)</td><td>Θ(n)</td></tr><tr><td>A[i:j]（切片會複製）</td><td>Θ(j−i)</td></tr></tbody></table></div>
+  <p>講義用一個小實驗示範差別：分別用 <code>insert(0, x)</code> 與 <code>append(x)</code> 建出長度 $n$ 的串列，$n$ 取 10,000、20,000、40,000。講義那次執行的結果是 <code>insert(0, x)</code> 花 0.006、0.027、0.104 秒，<code>append</code> 花 0.0001、0.0003、0.0005 秒。$n$ 每加倍一次，<code>insert(0, x)</code> 的時間大約變成四倍；<code>append</code> 的時間一直很小，小到接近計時器的解析度，看不出乾淨的比例。</p>
+  <p>原因是每次插到最前面，都要把整個串列往後挪一格，就像插入排序的第 6 行。所以第一個迴圈總共挪了 $0+1+\dots+(n-1)=n(n-1)/2$ 個元素，是二次的。秒數每次執行都不一樣，二次的趨勢卻不會變。兩支程式都正確，只是其中一支慢得多。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>更多隱藏的成本。</strong><code>x in A</code> 與 <code>A.index(x)</code> 從頭掃描串列，最差情況要看完全部 $n$ 個元素。<code>A.pop(0)</code> 要把剩下的元素往左挪，所以用串列實作佇列，每次取出都要 $\Theta(n)$；<code>collections.deque</code> 從任一端取出都只要 $\Theta(1)$，這就是本章最後 Gale–Shapley 程式使用它的原因。「攤還」的意思是：一長串 append 平均下來每次是常數時間，第 9 講會證明（見第 9 講的 16.4 節動態表格）。切片 <code>A[i:j]</code> 會把 $j-i$ 個參照複製到一個新串列。2.3 節的 <code>merge</code> 用兩次切片建出 $L$ 與 $R$，花 $\Theta(n)$ 時間，和 MERGE 第 1–7 行的成本相同，所以分析不受影響。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>對長度 n 的 Python 串列執行 A.insert(0, x)，成本為何？</p><div class="quiz-options" id="qRAMpyOptions"><div class="quiz-opt" data-correct="false" data-fb="要將原有 n 個元素往後移。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(A)</span> Θ(1)</div><div class="quiz-opt" data-correct="true" data-fb="必須移動原有 n 個元素。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(B)</span> Θ(n)</div><div class="quiz-opt" data-correct="false" data-fb="單次插入只有線性搬移。" onclick="quizCheck('qRAMpy', this)"><span class="opt-letter">(C)</span> Θ(n²)</div></div><div class="quiz-feedback" id="qRAMpyFeedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 數右移</div><p>對 ⟨4, 2, 5, 1⟩ 執行插入排序，第 6 行（右移）一共執行幾次？</p><div class="quiz-options" id="qShiftOptions"><div class="quiz-opt" data-correct="false" data-fb="key = 2 時 4 右移 1 次；key = 5 不動；key = 1 時 5、4、2 各右移 1 次。合計不是 3。" onclick="quizCheck('qShift', this)"><span class="opt-letter">(A)</span> 3 次</div><div class="quiz-opt" data-correct="true" data-fb="正確。key = 2：4 右移（1 次）；key = 5：5 不小於 4，不動（0 次）；key = 1：5、4、2 依序右移（3 次）。合計 1 + 0 + 3 = 4，恰好等於這個輸入的逆序個數。" onclick="quizCheck('qShift', this)"><span class="opt-letter">(B)</span> 4 次</div><div class="quiz-opt" data-correct="false" data-fb="6 = 4·3/2 是完全反序時的最大值；這個輸入並非完全反序，5 那一輪一次也不用移。" onclick="quizCheck('qShift', this)"><span class="opt-letter">(C)</span> 6 次</div></div><div class="quiz-feedback" id="qShiftFeedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 數測試</div><p>對一個已排序、長度為 n 的陣列執行插入排序，第 5 行的 while 測試一共執行幾次？</p><div class="quiz-options" id="qTestsOptions"><div class="quiz-opt" data-correct="false" data-fb="已排序時沒有任何右移，但測試本身仍會執行：每輪外圈至少要測試一次才知道不必移動。" onclick="quizCheck('qTests', this)"><span class="opt-letter">(A)</span> 0 次</div><div class="quiz-opt" data-correct="true" data-fb="正確。外圈對 i = 2, …, n 共 n − 1 輪，每輪測試第一次就失敗（tᵢ = 1），合計 n − 1 次；講義實測 n = 8、64、512 時分別是 7、63、511。" onclick="quizCheck('qTests', this)"><span class="opt-letter">(B)</span> n − 1 次</div><div class="quiz-opt" data-correct="false" data-fb="n(n+1)/2 − 1 是反序輸入（最差情況）的測試次數。" onclick="quizCheck('qTests', this)"><span class="opt-letter">(C)</span> n(n+1)/2 − 1 次</div></div><div class="quiz-feedback" id="qTestsFeedback"></div></div></section>
+<section id="mergesort"><h2>設計演算法：合併排序 <span class="sec-badge">§CLRS 2.3</span></h2>
+  <p>插入排序是<strong>漸增的（incremental）</strong>：它讓排好的前綴一次長大一個元素。另一種設計方式是<strong>分治法（divide-and-conquer）</strong>：夠小的實例直接解決，較大的實例分三步處理。<strong>分割（divide）</strong>：把問題切成幾個較小、但同一種類的子問題；<strong>征服（conquer）</strong>：遞迴地解決這些子問題；<strong>合併（combine）</strong>：把子問題的解組合成原問題的解。遞迴到子問題小到可以直接解決時就停下來，這個最小的情形稱為<strong>基本情況（base case）</strong>。</p>
+  <p><strong>合併排序（merge sort）</strong>正是這個樣子。要排序子陣列 $A[p:r]$，它在中點 $q$ 把陣列切成兩半，遞迴地排好 $A[p:q]$ 與 $A[q+1:r]$，再呼叫 MERGE$(A,p,q,r)$ 把兩段已排好的子陣列合成一段。只有一個元素的子陣列本來就是排好的，這就是基本情況。所以整個演算法真正的工作都在 MERGE 裡。</p>
+  <p>合併的想法就像整理桌上兩疊面朝上、各自排好的牌，每疊最小的牌在最上面。每一步比較兩疊頂端的牌，把較小的那張拿走、面朝下放到輸出那一疊；某一疊拿完之後，就把另一疊剩下的牌整疊搬過去。每次比較恰好送走一張牌，所以合併 $n$ 張牌大約只要 $n$ 步。</p>
+
+  <h3>MERGE 程序</h3>
+  <p>MERGE 的 pseudocode 在下方「MERGE-SORT 程序」程式分頁的 Pseudocode 頁（第二段），也在下面動畫旁的程式框裡。第 1–2 行算出兩段的長度 $n_L=q-p+1$ 與 $n_R=r-q$；第 3 行配置兩個新陣列 $L$ 與 $R$，注意 CLRS 第四版的這兩個暫存陣列<em>從 0 開始編號</em>。第 4–7 行把 $A[p:q]$ 抄進 $L$、把 $A[q+1:r]$ 抄進 $R$。第 8–10 行設定三個索引：$i$ 與 $j$ 分別指向 $L$ 與 $R$ 中最小的、尚未抄回 $A$ 的元素，$k$ 指向 $A$ 中下一個要填的位置。</p>
+  <p>第 12–18 行是主迴圈：只要 $L$ 與 $R$ 都還有沒抄回去的元素，就比較 $L[i]$ 與 $R[j]$，把較小的抄進 $A[k]$，並把它所在那一邊的索引與 $k$ 各加 1。平手時第 13 行的條件 $L[i]\le R[j]$ 成立，取的是 $L$ 的元素；$L$ 的元素原本就排在 $R$ 的前面，所以相等的鍵值保持原來的順序，合併排序因此是穩定的。某一邊用完之後，第 20–23 行或第 24–27 行把另一邊剩下的元素依序抄回去；這兩個迴圈之中，一定有一個執行零次。</p>
+  <p>看 CLRS 圖 2.3 的例子：呼叫 MERGE$(A,9,12,16)$ 時，$A[9:16]=\langle2,4,6,7,1,2,3,5\rangle$，所以 $L=\langle2,4,6,7\rangle$、$R=\langle1,2,3,5\rangle$。第一次比較 2 與 1，抄回 $R$ 的 1。接著 2 對 2 平手，抄回 $L$ 的 2。再來四步依序抄回 2、3、4、5，這時 $R$ 用完了，第 20–23 行把 $L$ 剩下的 6 和 7 接在後面，$A[9:16]$ 變成 ⟨1, 2, 2, 3, 4, 5, 6, 7⟩。下面的動畫逐步重播這個例子。</p>
+  <h3>MERGE 的逐步合併動畫</h3>
+<div class="viz-layout foundations-animation-layout">
+    <div class="side-panel">
+      <div class="clrs-code pseudo-code foundations-animation-code" id="mgCode" style="background:#fffdf7;color:var(--ink);">
+<div class="cc-title" style="font-variant:small-caps">MERGE(A, p, q, r)</div>
+<span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">nL = q - p + 1           // length of A[p : q]</span></span>
+<span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">nR = r - q               // length of A[q + 1 : r]</span></span>
+<span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">let L[0 : nL - 1] and R[0 : nR - 1] be new arrays</span></span>
+<span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 0 to nL - 1      // copy A[p : q] into L[0 : nL - 1]</span></span>
+<span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    L[i] = A[p + i]</span></span>
+<span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">for j = 0 to nR - 1      // copy A[q + 1 : r] into R[0 : nR - 1]</span></span>
+<span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    R[j] = A[q + j + 1]</span></span>
+<span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:0ch;">i = 0                    // i indexes the smallest remaining element in L</span></span>
+<span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:0ch;">j = 0                    // j indexes the smallest remaining element in R</span></span>
+<span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">k = p                    // k indexes the location in A to fill</span></span>
+<span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">// As long as each of the arrays L and R contains an unmerged element,</span></span>
+<span class="line"><span class="ln"></span><span class="foundations-code-text" style="--code-indent:0ch;">//      copy the smallest unmerged element back into A[p : r].</span></span>
+<span class="line" data-l="12"><span class="ln">12</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; nL and j &lt; nR</span></span>
+<span class="line" data-l="13"><span class="ln">13</span><span class="foundations-code-text" style="--code-indent:4ch;">    if L[i] ≤ R[j]</span></span>
+<span class="line" data-l="14"><span class="ln">14</span><span class="foundations-code-text" style="--code-indent:8ch;">        A[k] = L[i]</span></span>
+<span class="line" data-l="15"><span class="ln">15</span><span class="foundations-code-text" style="--code-indent:8ch;">        i = i + 1</span></span>
+<span class="line" data-l="16"><span class="ln">16</span><span class="foundations-code-text" style="--code-indent:4ch;">    else A[k] = R[j]</span></span>
+<span class="line" data-l="17"><span class="ln">17</span><span class="foundations-code-text" style="--code-indent:8ch;">        j = j + 1</span></span>
+<span class="line" data-l="18"><span class="ln">18</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span>
+<span class="line" data-l="19"><span class="ln">19</span><span class="foundations-code-text" style="--code-indent:0ch;">// Having gone through one of L and R entirely, copy the</span></span>
+<span class="line"><span class="ln"></span><span class="foundations-code-text" style="--code-indent:0ch;">//      remainder of the other to the end of A[p : r].</span></span>
+<span class="line" data-l="20"><span class="ln">20</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; nL</span></span>
+<span class="line" data-l="21"><span class="ln">21</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[k] = L[i]</span></span>
+<span class="line" data-l="22"><span class="ln">22</span><span class="foundations-code-text" style="--code-indent:4ch;">    i = i + 1</span></span>
+<span class="line" data-l="23"><span class="ln">23</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span>
+<span class="line" data-l="24"><span class="ln">24</span><span class="foundations-code-text" style="--code-indent:0ch;">while j &lt; nR</span></span>
+<span class="line" data-l="25"><span class="ln">25</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[k] = R[j]</span></span>
+<span class="line" data-l="26"><span class="ln">26</span><span class="foundations-code-text" style="--code-indent:4ch;">    j = j + 1</span></span>
+<span class="line" data-l="27"><span class="ln">27</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span></div></div>
+    <div class="viz-panel">
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.2rem;">L（左疊）</div>
+      <div class="bq-row" id="mgL"></div>
+      <div style="font-size:.78rem;color:var(--muted);margin:.4rem 0 .2rem;">R（右疊）</div>
+      <div class="bq-row" id="mgR"></div>
+      <div style="font-size:.78rem;color:var(--muted);margin:.4rem 0 .2rem;">A[p:r]（合併輸出）</div>
+      <div class="bq-row" id="mgOut"></div>
+      <div class="status-banner" id="mgStatus"><span class="status-icon">▸</span><span class="status-text">CLRS 圖 2.3：MERGE(A, 9, 12, 16)，L = ⟨2,4,6,7⟩、R = ⟨1,2,3,5⟩。按「單步」。</span></div>
+      <div class="controls-bar">
+        <button class="btn btn-play" onclick="mgPlayer.play()">▶ 播放</button>
+        <button class="btn btn-step" onclick="mgPlayer.step()">單步</button>
+        <button class="btn btn-reset" onclick="mgPlayer.reset()">↺ 重來</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>圖 2.3 的完整追蹤。</strong>下表的 $k$ 是 CLRS 的 1-indexed 位置。平手之後，4 對 2 抄回 $R$ 的 2，4 對 3 抄回 3，4 對 5 抄回 4，6 對 5 抄回 5。此時 $j=n_R=4$，主迴圈一共跑了六次、做了六次比較，接著第 20–23 行把 $L[2:3]=\langle6,7\rangle$ 抄進 $A[15:16]$，這兩步不需要比較。</p>
+  <div style="overflow-x:auto;">
+  <table class="cmp-table" style="width:100%;font-size:.84rem;">
+    <thead><tr><th>k</th><th>比較</th><th>取誰</th><th>i, j（取完後）</th><th>A[9:k]（已合併部分）</th></tr></thead>
+    <tbody>
+      <tr><td>9</td><td>L[0]=2 vs R[0]=1</td><td>R 的 1</td><td>i=0, j=1</td><td>⟨1⟩</td></tr>
+      <tr><td>10</td><td>L[0]=2 vs R[1]=2</td><td class="best">平手 → L 的 2（≤ 取左）</td><td>i=1, j=1</td><td>⟨1, 2⟩</td></tr>
+      <tr><td>11</td><td>L[1]=4 vs R[1]=2</td><td>R 的 2</td><td>i=1, j=2</td><td>⟨1, 2, 2⟩</td></tr>
+      <tr><td>12</td><td>L[1]=4 vs R[2]=3</td><td>R 的 3</td><td>i=1, j=3</td><td>⟨1, 2, 2, 3⟩</td></tr>
+      <tr><td>13</td><td>L[1]=4 vs R[3]=5</td><td>L 的 4</td><td>i=2, j=3</td><td>⟨1, 2, 2, 3, 4⟩</td></tr>
+      <tr><td>14</td><td>L[2]=6 vs R[3]=5</td><td>R 的 5</td><td>i=2, j=4</td><td>⟨1, 2, 2, 3, 4, 5⟩</td></tr>
+      <tr><td>15</td><td>R 已用完（j = n<sub>R</sub>）</td><td>第 21 行抄回 L 的 6</td><td>i=3, j=4</td><td>⟨1, 2, 2, 3, 4, 5, 6⟩</td></tr>
+      <tr><td>16</td><td>—</td><td>第 21 行抄回 L 的 7</td><td>i=4, j=4</td><td>⟨1, 2, 2, 3, 4, 5, 6, 7⟩</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>我們的 Python <code>merge</code> 是 0-indexed、兩端都包含的寫法，所以 CLRS 的位置 $9,\dots,16$ 對應 Python 的索引 $8,\dots,15$，呼叫就變成 <code>merge(A23, 8, 11, 15)</code>。下面的程式在串列前面補八個 0 讓索引對齊，執行這次合併，並用 assert 檢查結果是 ⟨1, 2, 2, 3, 4, 5, 6, 7⟩。</p>
+  <div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="com"># merge: see the code tab above</span></span>
+<span class="line">A23 = [<span class="num">0</span>] * <span class="num">8</span> + [<span class="num">2</span>, <span class="num">4</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">5</span>]  <span class="com"># A23[8:16] is CLRS A[9:16]</span></span>
+<span class="line">merge(A23, <span class="num">8</span>, <span class="num">11</span>, <span class="num">15</span>)                     <span class="com"># CLRS: MERGE(A, 9, 12, 16)</span></span>
+<span class="line"><span class="fn">print</span>(A23[<span class="num">8</span>:])</span>
+<span class="line"><span class="kw">assert</span> A23[<span class="num">8</span>:] == [<span class="num">1</span>, <span class="num">2</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">7</span>]</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（與講義 notebook 相同）</span><pre>[1, 2, 2, 3, 4, 5, 6, 7]</pre></div></div>
+
+  <p><strong>MERGE 的執行時間。</strong>令 $n=r-p+1$ 為兩段的總長度。三個 <strong>while</strong> 迴圈每跑一輪就把一個元素抄回 $A$，而每個元素恰好被抄回一次，所以三個迴圈合計正好 $n$ 輪；第 4–7 行的兩個複製迴圈也合計 $n$ 輪。每一輪都是常數時間，所以 <strong>MERGE 花 $\Theta(n)$ 時間</strong>。比較次數則至多 $n-1$：主迴圈每次比較送出一個元素，而最後剩下的那一段不必再比較。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>MERGE 的 Python 翻譯。</strong>切片 <code>A[p:q + 1]</code> 與 <code>A[q + 1:r + 1]</code> 各用一行建出 $L$ 與 $R$，扮演第 1–7 行的角色；雖然只有一行，複製仍然要花 $\Theta(n_L)$ 與 $\Theta(n_R)$ 的時間。之後用 <code>len(L)</code> 與 <code>len(R)</code> 代替 $n_L$ 與 $n_R$。因為 Python 切片不含右端點，包含式的上界 $q$ 要寫成 <code>q + 1</code>。索引 <code>i</code>、<code>j</code>、<code>k</code> 的初值是 0、0、<code>p</code>，對應第 8–10 行；三個 <code>while</code> 迴圈依序是第 12–18、20–23、24–27 行。條件 <code>L[i] &lt;= R[j]</code> 就是第 13 行，所以平手時和 pseudocode 一樣先取 $L$ 的元素。</p></div>
+
+  <h3>MERGE 的迴圈不變量（習題 2.3-3）</h3>
+  <div class="thm-box">
+    <div class="thm-label">MERGE 主迴圈（第 12–18 行）的不變量</div>
+    <div style="font-size:.88rem;line-height:1.75;">每輪開始時，子陣列 $A[p:k-1]$ 依序放著 $L$ 與 $R$ 中最小的 $k-p=i+j$ 個元素，也就是 $L[0:i-1]$ 與 $R[0:j-1]$ 的全部元素；而且若 $i&lt;n_L$（或 $j&lt;n_R$），則 $L[i]$（或 $R[j]$）是它所在陣列中尚未抄回 $A$ 的最小元素。</div>
+  </div>
+  <p>這個不變量說明了 MERGE 為什麼正確：每一步抄回去的都是所有尚未抄回的元素中最小的那個，所以已填好的前綴 $A[p:k-1]$ 一直是排好的，而且裝的正是最小的那些元素。迴圈結束時一邊已經用完，另一邊剩下的元素都不比前綴小，依序接上就完成了。完整的三段式證明（CLRS 習題 2.3-3）在下面的補充方塊。</p>
+  <div class="thm-box proof"><div class="thm-label"><span class="sec-badge supp">講義補充</span> MERGE 的正確性證明</div>
+    <div style="font-size:.88rem;line-height:1.75;">
+    <strong>初始化（Initialization）</strong>：第 8–10 行令 $i=j=0$、$k=p$，所以 $k-p=i+j=0$，$A[p:k-1]$、$L[0:i-1]$、$R[0:j-1]$ 都是空的。$L$ 與 $R$ 各自已排序，所以 $L[0]$ 與 $R[0]$ 分別是兩個陣列的最小元素。<br>
+    <strong>維持（Maintenance）</strong>：設 $L[i]\le R[j]$。$L$ 中其他尚未抄回的元素都不小於 $L[i]$，$R$ 中尚未抄回的元素都不小於 $R[j]\ge L[i]$，所以 $L[i]$ 是所有尚未抄回的元素中最小的。由不變量，$A[p:k-1]$ 是最小的 $k-p$ 個元素，$L[i]$ 不在其中，因此 $L[i]$ 不小於前綴的任何元素。第 14 行把它放進 $A[k]$ 後，$A[p:k]$ 依序放著最小的 $k-p+1$ 個元素。第 15 行把 $i$ 加 1、第 18 行把 $k$ 加 1，$k-p=i+j$ 仍然成立；由 $L$ 已排序，若新的 $i&lt;n_L$，新的 $L[i]$ 仍是左邊最小的未抄回元素，而 $j$ 沒有變。$L[i]&gt;R[j]$ 的情形對稱，由第 16–17 行處理。<br>
+    <strong>終止（Termination）</strong>：主迴圈每輪消耗一個元素，所以一定會停，停在 $i=n_L$ 或 $j=n_R$；不妨設 $j=n_R$。此時 $A[p:k-1]$ 依序放著 $R$ 的全部元素與 $L[0:i-1]$，而尚未抄回的 $L[i:n_L-1]$ 本身已排序，且不小於任何已抄回的元素。由 $k-p=i+n_R$ 與 $n_L+n_R=r-p+1$ 可得 $r-k+1=n_L-i$，剩下的空位恰好和剩下的元素一樣多。第 20–23 行把它們依序接上，第 24–27 行一次也不執行。所以 $A[p:r]$ 依序放著全部 $n$ 個元素。$i=n_L$ 的情形同理。∎</div>
+  </div>
+
+<div class="quiz-box">
+    <div class="quiz-label">自我檢測 · 手跑 MERGE</div>
+    <p>在圖 2.3 的合併中（L = ⟨2,4,6,7⟩、R = ⟨1,2,3,5⟩），主迴圈做完<strong>第 4 次</strong>「放回 A」之後，i、j 是多少？</p>
+    <div class="quiz-options" id="q06Options">
+      <div class="quiz-opt" data-correct="true" data-fb="正確。前四步依序取 R:1、L:2（平手取左）、R:2、R:3——L 被取走 1 個（i=1）、R 被取走 3 個（j=3），A 已放 ⟨1,2,2,3⟩。對照上方 trace 表第 4 列。" onclick="quizCheck('q06', this)"><span class="opt-letter">(A)</span> i = 1，j = 3</div>
+      <div class="quiz-opt" data-correct="false" data-fb="i=2, j=2 代表兩疊各被取走兩個——但前四小的元素是 1, 2, 2, 3，其中三個來自 R。合併取誰只看大小，不會輪流。" onclick="quizCheck('q06', this)"><span class="opt-letter">(B)</span> i = 2，j = 2</div>
+      <div class="quiz-opt" data-correct="false" data-fb="i=3, j=1 意味 L 貢獻了前四小之中的三個——但 L 的前三個是 2, 4, 6，而 4 比 R 的 2、3 都大，輪不到它。" onclick="quizCheck('q06', this)"><span class="opt-letter">(C)</span> i = 3，j = 1</div>
+    </div>
+    <div class="quiz-feedback" id="q06Feedback"></div>
+  </div>
+
+  <h3>MERGE-SORT 程序</h3>
+  <p>有了 MERGE，MERGE-SORT 本身只有幾行。第 1 行檢查 $A[p:r]$ 是否最多只有一個元素，是的話第 2 行直接返回，因為它已經排好了。否則第 3 行取中點 $q=\lfloor(p+r)/2\rfloor$，把 $n=r-p+1$ 個元素分成 $\lceil n/2\rceil$ 個與 $\lfloor n/2\rfloor$ 個兩半；第 4–5 行遞迴地排好這兩半；第 7 行呼叫 MERGE 把它們合併。最初的呼叫 MERGE-SORT$(A,1,n)$ 排序整個陣列 $A[1:n]$。</p>
+<div class="code-tabs" id="ctMs"><div class="ct-bar">
  <button class="ct-btn ct-pseudo" onclick="tabShow('ctMs','pseudo',this)">Pseudocode</button>
  <button class="ct-btn active" onclick="tabShow('ctMs','py',this)">Python</button>
  <button class="ct-btn" onclick="tabShow('ctMs','cpp',this)">C++</button></div>
@@ -1016,8 +1260,19 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
 <span class="line"> </span></div>
 <div class="expected-out"><span class="eo-tag">執行輸出（src/<wbr>foundations/<wbr>merge_sort.cpp）</span><pre>2 3 6 7 9 11 12 14</pre></div>
 </div></div>
+  <p>Python 分頁的 <code>merge</code> 與 <code>merge_sort</code> 都採用 0-indexed、兩端都包含的上下界，並以 CLRS 圖 2.4 的輸入 ⟨12, 3, 7, 9, 14, 6, 11, 2⟩ 呼叫 <code>merge_sort(A, 0, len(A) - 1)</code>。輸出 ⟨2, 3, 6, 7, 9, 11, 12, 14⟩，正是圖 2.4 的最後一列。C++ 分頁是同一個演算法，用 <code>std::vector</code> 的區間建構式複製出 $L$ 與 $R$。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>為什麼中點給出 $\lceil n/2\rceil$ 與 $\lfloor n/2\rfloor$。</strong>子陣列有 $n=r-p+1$ 個元素，前半段的元素個數是</p>
+  <div class="x-scroll">$$q-p+1=\left\lfloor\frac{p+r}{2}\right\rfloor-p+1=\left\lfloor\frac{r-p}{2}\right\rfloor+1=\left\lfloor\frac{n-1}{2}\right\rfloor+1=\left\lceil\frac{n}{2}\right\rceil,$$</div>
+  <p>第二個等號用式 (3.9) 把整數 $p$ 移出 floor。後半段是剩下的 $n-\lceil n/2\rceil=\lfloor n/2\rfloor$ 個。當 $n\ge2$ 時兩半的大小都介於 1 與 $n-1$ 之間，所以每次遞迴呼叫處理的子陣列都<em>嚴格變小</em>，遞迴保證會結束。第 1 行寫成 $p\ge r$ 而不是 $p=r$，連空的子陣列也能安全處理。</p>
+  <p><strong>MERGE-SORT 的正確性</strong>，對 $n$ 做強歸納法：$n\le1$ 的子陣列本來就排好了。對 $n\ge2$，兩半都嚴格較小，由歸納假設，第 4–5 行把它們排好；再由 MERGE 的正確性，第 7 行之後 $A[p:r]$ 是排好的。∎</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>用文字描述圖 2.4。</strong>合併排序把 ⟨12, 3, 7, 9, 14, 6, 11, 2⟩ 一路切到單一元素。第一批合併得到 ⟨3, 12⟩、⟨7, 9⟩、⟨6, 14⟩、⟨2, 11⟩，接著得到 ⟨3, 7, 9, 12⟩ 與 ⟨2, 6, 11, 14⟩，最後一次合併得到排好的陣列。呼叫是深度優先進行的：左半邊整個排好之後，右半邊才開始。$n=8$ 時一共呼叫 MERGE 七次：四次長度 2、兩次長度 4、一次長度 8。</p>
+  <p><strong>MERGE-SORT 的 Python 翻譯。</strong>條件 <code>p &gt;= r</code> 就是第 1 行；<code>q = (p + r) // 2</code> 是第 3 行的 floor，因為對非負整數 <code>//</code> 是無條件捨去。上下界維持包含式，所以最上層的呼叫是 <code>merge_sort(A, 0, len(A) - 1)</code>，不是 <code>merge_sort(A, 0, len(A))</code>。函式和 pseudocode 一樣就地排序，回傳 <code>None</code>；遞迴深度大約是 $\lg n$，遠低於 Python 預設的遞迴上限 1000。</p></div>
+
   <h3>逐層合併動畫</h3>
-  <div class="viz-layout">
+  <p>下面的動畫在圖 2.4 的輸入上執行合併排序，每按一次「單步」就完成一次 MERGE 呼叫，綠色與紫色標出被合併的左右兩段。注意七次合併的順序：先把 12 與 3、7 與 9 各自合併，再把 ⟨3, 12⟩ 與 ⟨7, 9⟩ 合併成 ⟨3, 7, 9, 12⟩，然後才輪到右半邊。</p>
+<div class="viz-layout">
     <div class="viz-panel">
       <div id="msLevels"></div>
       <div class="status-banner" id="msStatus"><span class="status-icon">▸</span><span class="status-text">按「單步」看每一次 MERGE 呼叫把哪兩段合併。</span></div>
@@ -1044,8 +1299,25 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
   </div>
 
+  <h3>中點向上取整的反例</h3>
+  <p>來做一個小改動：如果第 3 行改成向上取整，$q=\lceil(p+r)/2\rceil$，會怎樣？當 $r=p+1$（兩個元素）時，$q=\lceil(2p+1)/2\rceil=p+1=r$，於是第 4 行呼叫 MERGE-SORT$(A,p,r)$，處理的子陣列和原來一模一樣，完全沒有變小。下面的程式在 ⟨2, 1⟩ 上執行這個版本：<code>merge_sort_bug(A, 0, 1)</code> 不斷用相同的參數呼叫自己，直到呼叫堆疊滿了，Python 拋出 <code>RecursionError</code>。</p>
+  <div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">merge_sort_bug</span>(A, p, r):</span>
+<span class="line">    <span class="kw">if</span> p &gt;= r:</span>
+<span class="line">        <span class="kw">return</span></span>
+<span class="line">    q = (p + r + <span class="num">1</span>) // <span class="num">2</span>         <span class="com"># rounds up: q == r when r == p + 1</span></span>
+<span class="line">    merge_sort_bug(A, p, q)</span>
+<span class="line">    merge_sort_bug(A, q + <span class="num">1</span>, r)</span>
+<span class="line">    merge(A, p, q, r)</span>
+<span class="line"> </span>
+<span class="line">merge_sort_bug([<span class="num">2</span>, <span class="num">1</span>], <span class="num">0</span>, <span class="num">1</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行結果（最後一行）</span><pre>RecursionError: maximum recursion depth exceeded</pre></div>
+  <p>教訓是：<strong>每一次遞迴呼叫都必須作用在嚴格較小的子問題上</strong>，向下取整正好保證了這一點。向下取整時 $p=0$、$r=1$ 得到 $q=0$，兩邊都是單一元素的基本情況。</p>
+
   <h3>遞迴帳本：為什麼是 Θ(n lg n)</h3>
-  <p>依 CLRS 式 (2.4)，假設 n 是 2 的冪，以兩個正數常數 c₁、c₂ 表示成本。基本情況 T(1) = c₁；當 n &gt; 1，T(n) = 2T(n/2) + c₂n，其中 c₂n 為分割與合併的成本。每往下一層，子問題數翻倍、每個子問題大小減半，因此每個非葉層的總成本都是 c₂n。</p>
+  <p>對半切也決定了執行時間。令 $T(n)$ 為合併排序在 $n$ 個元素上的最差情況執行時間。分割只是算出中點，花 $\Theta(1)$；遞迴排序兩半花 $2T(n/2)$；合併花 $\Theta(n)$。於是得到一條<strong>遞迴式（recurrence）</strong></p>
+  <div class="x-scroll">$$T(n)=2T(n/2)+\Theta(n)\qquad(2.3)$$</div>
+  <p>它用較小輸入上的執行時間來描述 $T(n)$。為了解它，依 CLRS 式 (2.4) 假設 $n$ 是 2 的冪，以兩個正數常數 $c_1$、$c_2$ 表示成本：基本情況 $T(1)=c_1$；當 $n&gt;1$，$T(n)=2T(n/2)+c_2n$，其中 $c_2n$ 是分割加合併的成本。把遞迴展開成 CLRS 圖 2.5 的<strong>遞迴樹（recursion tree）</strong>：第 $i$ 層有 $2^i$ 個節點，每個節點的子問題大小是 $n/2^i$，成本是 $c_2n/2^i$，所以葉子以上的每一層合計都是 $c_2n$；最底層有 $n$ 個葉子，每個成本 $c_1$。</p>
   <div class="clrs-code" style="font-size:.8rem;">
     <div class="cc-title">遞迴展開階梯（n = 8）</div>
     <span class="line">層 0：      [========= n = 8 =========]      c₂·8 = c₂n</span>
@@ -1053,10 +1325,23 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     <span class="line">層 2：      [2]  [2]        [2]  [2]         c₂·2 × 4 = c₂n</span>
     <span class="line">層 3：      [1][1][1][1]  [1][1][1][1]       c₁·1 × 8 = c₁n</span>
   </div>
-  <p>總共有 lg n 個非葉層，每層成本 c₂n；最後一層有 n 個葉節點，每個成本 c₁。因此 <strong>T(n) = c₂n lg n + c₁n = Θ(n lg n)</strong>。</p>
-  <p style="font-size:.9rem;color:var(--muted);">「層數 × 每層總帳」這招叫 recursion tree，下一章會正式化；那裡也會處理「切不平均」「子問題大小不同」的一般情形。</p>
+  <p>葉子以上共有 $\lg n$ 層，每層 $c_2n$；葉子那一層 $c_1n$。全部加起來</p>
+  <div class="x-scroll">$$T(n)=c_2n\lg n+c_1n=\Theta(n\lg n).$$</div>
+  <p>合併排序把插入排序的因子 $n$ 換成了因子 $\lg n$，這是很划算的交換；1.2 節的電腦對決就是這個差別的具體展現。「層數 × 每層總帳」的做法叫遞迴樹法，第 2 講會把它正式化，並處理切得不平均、子問題大小不同的一般情形。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>把遞迴樹整理成表。</strong>當 $n$ 恰好是 2 的冪時：</p>
+  <div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>層</th><th>子問題個數</th><th>每個的大小</th><th>該層成本</th></tr></thead><tbody>
+    <tr><td>0</td><td>1</td><td>n</td><td>c₂n</td></tr>
+    <tr><td>1</td><td>2</td><td>n/2</td><td>c₂n</td></tr>
+    <tr><td>⋮</td><td></td><td></td><td></td></tr>
+    <tr><td>lg n − 1</td><td>n/2</td><td>2</td><td>c₂n</td></tr>
+    <tr><td>lg n（葉子）</td><td>n</td><td>1</td><td>c₁n</td></tr>
+  </tbody></table></div>
+  <p>這棵樹有 $\lg n+1$ 層，可以對 $n=2^i$ 做歸納：$n=1$ 的樹只有一層；有 $2^{i+1}$ 個葉子的樹，是一個根底下接兩棵各有 $2^i$ 個葉子的樹，所以多一層，共 $(i+1)+1=\lg2^{i+1}+1$ 層。第 2 講會把這個草稿變成對所有 $n$ 都成立的證明（見第 2 講的 4.4 節遞迴樹法）。</p></div>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>一般的分治遞迴式。</strong>若把大小為 $n$ 的問題分割要花 $D(n)$ 時間，得到 $a$ 個大小為 $n/b$ 的子問題，合併要花 $C(n)$ 時間，則對夠大的 $n$ 有 $T(n)=D(n)+aT(n/b)+C(n)$，而在某個常數大小 $n_0$ 以下 $T(n)=\Theta(1)$。CLRS 通常省略這個基本情況，並且把 $\lceil n/2\rceil$ 與 $\lfloor n/2\rfloor$ 都寫成 $n/2$；這兩個簡化都不影響成長階。合併排序中 $a=b=2$、$D(n)=\Theta(1)$、$C(n)=\Theta(n)$，而 $\Theta(1)+\Theta(n)$ 仍是 $\Theta(n)$，於是得到式 (2.3)。主定理可以直接解出這類遞迴式（見第 2 講的 4.5 節主方法）。</p></div>
 
-  <div class="quiz-box">
+<div class="quiz-box">
     <div class="quiz-label">自我檢測 · 遞迴帳本</div>
     <p>對 n = 1024 執行 merge sort。從整個陣列算第 0 層，「單一元素」出現在第幾層？合併工作總共發生在幾層？</p>
     <div class="quiz-options" id="q08Options">
@@ -1067,7 +1352,7 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     <div class="quiz-feedback" id="q08Feedback"></div>
   </div>
 
-  <div class="quiz-box">
+<div class="quiz-box">
     <div class="quiz-label">自我檢測 · 分治</div>
     <p>MERGE 合併兩段各 n/2 個元素的已排序子陣列，<strong>最差情況</strong>下元素比較（L[i] ≤ R[j]）大約幾次？</p>
     <div class="quiz-options" id="q05Options">
@@ -1077,128 +1362,141 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
     </div>
     <div class="quiz-feedback" id="q05Feedback"></div>
   </div>
-<h3>中點向上取整的反例</h3><p>若 p=0、r=1，向上取整得到 q=1。左側遞迴仍是 merge_sort(A, 0, 1)，子問題沒有縮小，會一直遞迴直到 Python 拋出 RecursionError。向下取整則得到 q=0，兩側都是基本情況。</p><h3>MERGE 的逐步合併動畫 <span class="sec-badge supp">講義補充</span></h3>
-  <p>merge sort 的所有工作都發生在 MERGE 裡，值得整節解剖。
-  情境：A[p:q] 與 A[q+1:r] 各自已排序（想像桌上兩疊面朝上的牌、每疊最小的在頂端），
-  要把它們合併成一段已排序的 A[p:r]。做法：<strong>先把兩段抄到暫存陣列 L、R，
-  再反覆比較兩疊頂端、把較小者放回 A</strong>——每次比較恰好送一張牌回家。</p>
 
-  <div class="viz-layout foundations-animation-layout">
-    <div class="side-panel">
-      <div class="clrs-code pseudo-code foundations-animation-code" id="mgCode" style="background:#fffdf7;color:var(--ink);">
-<div class="cc-title" style="font-variant:small-caps">MERGE(A, p, q, r)</div>
-<span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">nL = q - p + 1           // length of A[p : q]</span></span>
-<span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">nR = r - q               // length of A[q + 1 : r]</span></span>
-<span class="line" data-l="3"><span class="ln">3</span><span class="foundations-code-text" style="--code-indent:0ch;">let L[0 : nL - 1] and R[0 : nR - 1] be new arrays</span></span>
-<span class="line" data-l="4"><span class="ln">4</span><span class="foundations-code-text" style="--code-indent:0ch;">for i = 0 to nL - 1      // copy A[p : q] into L[0 : nL - 1]</span></span>
-<span class="line" data-l="5"><span class="ln">5</span><span class="foundations-code-text" style="--code-indent:4ch;">    L[i] = A[p + i]</span></span>
-<span class="line" data-l="6"><span class="ln">6</span><span class="foundations-code-text" style="--code-indent:0ch;">for j = 0 to nR - 1      // copy A[q + 1 : r] into R[0 : nR - 1]</span></span>
-<span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:4ch;">    R[j] = A[q + j + 1]</span></span>
-<span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:0ch;">i = 0                    // i indexes the smallest remaining element in L</span></span>
-<span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:0ch;">j = 0                    // j indexes the smallest remaining element in R</span></span>
-<span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">k = p                    // k indexes the location in A to fill</span></span>
-<span class="line" data-l="11"><span class="ln">11</span><span class="foundations-code-text" style="--code-indent:0ch;">// As long as each of the arrays L and R contains an unmerged element,</span></span>
-<span class="line"><span class="ln"></span><span class="foundations-code-text" style="--code-indent:0ch;">//      copy the smallest unmerged element back into A[p : r].</span></span>
-<span class="line" data-l="12"><span class="ln">12</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; nL and j &lt; nR</span></span>
-<span class="line" data-l="13"><span class="ln">13</span><span class="foundations-code-text" style="--code-indent:4ch;">    if L[i] ≤ R[j]</span></span>
-<span class="line" data-l="14"><span class="ln">14</span><span class="foundations-code-text" style="--code-indent:8ch;">        A[k] = L[i]</span></span>
-<span class="line" data-l="15"><span class="ln">15</span><span class="foundations-code-text" style="--code-indent:8ch;">        i = i + 1</span></span>
-<span class="line" data-l="16"><span class="ln">16</span><span class="foundations-code-text" style="--code-indent:4ch;">    else A[k] = R[j]</span></span>
-<span class="line" data-l="17"><span class="ln">17</span><span class="foundations-code-text" style="--code-indent:8ch;">        j = j + 1</span></span>
-<span class="line" data-l="18"><span class="ln">18</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span>
-<span class="line" data-l="19"><span class="ln">19</span><span class="foundations-code-text" style="--code-indent:0ch;">// Having gone through one of L and R entirely, copy the</span></span>
-<span class="line"><span class="ln"></span><span class="foundations-code-text" style="--code-indent:0ch;">//      remainder of the other to the end of A[p : r].</span></span>
-<span class="line" data-l="20"><span class="ln">20</span><span class="foundations-code-text" style="--code-indent:0ch;">while i &lt; nL</span></span>
-<span class="line" data-l="21"><span class="ln">21</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[k] = L[i]</span></span>
-<span class="line" data-l="22"><span class="ln">22</span><span class="foundations-code-text" style="--code-indent:4ch;">    i = i + 1</span></span>
-<span class="line" data-l="23"><span class="ln">23</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span>
-<span class="line" data-l="24"><span class="ln">24</span><span class="foundations-code-text" style="--code-indent:0ch;">while j &lt; nR</span></span>
-<span class="line" data-l="25"><span class="ln">25</span><span class="foundations-code-text" style="--code-indent:4ch;">    A[k] = R[j]</span></span>
-<span class="line" data-l="26"><span class="ln">26</span><span class="foundations-code-text" style="--code-indent:4ch;">    j = j + 1</span></span>
-<span class="line" data-l="27"><span class="ln">27</span><span class="foundations-code-text" style="--code-indent:4ch;">    k = k + 1</span></span></div></div>
-    <div class="viz-panel">
-      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.2rem;">L（左疊）</div>
-      <div class="bq-row" id="mgL"></div>
-      <div style="font-size:.78rem;color:var(--muted);margin:.4rem 0 .2rem;">R（右疊）</div>
-      <div class="bq-row" id="mgR"></div>
-      <div style="font-size:.78rem;color:var(--muted);margin:.4rem 0 .2rem;">A[p:r]（合併輸出）</div>
-      <div class="bq-row" id="mgOut"></div>
-      <div class="status-banner" id="mgStatus"><span class="status-icon">▸</span><span class="status-text">互動範例：L = ⟨2,4,5,7⟩、R = ⟨1,2,3,6⟩。按「單步」。</span></div>
-      <div class="controls-bar">
-        <button class="btn btn-play" onclick="mgPlayer.play()">▶ 播放</button>
-        <button class="btn btn-step" onclick="mgPlayer.step()">單步</button>
-        <button class="btn btn-reset" onclick="mgPlayer.reset()">↺ 重來</button>
-      </div>
-    </div>
-  </div>
-
-  <h3>逐步追蹤 <span class="sec-badge supp">講義補充</span></h3>
-  <div style="overflow-x:auto;">
-  <table class="cmp-table" style="width:100%;font-size:.84rem;">
-    <thead><tr><th>k</th><th>比較</th><th>取誰</th><th>i, j（取完後）</th><th>A[p:k]（已合併部分）</th></tr></thead>
-    <tbody>
-      <tr><td>1</td><td>L[0]=2 vs R[0]=1</td><td>R 的 1</td><td>i=0, j=1</td><td>⟨1⟩</td></tr>
-      <tr><td>2</td><td>L[0]=2 vs R[1]=2</td><td class="best">平手 → L 的 2（≤ 取左）</td><td>i=1, j=1</td><td>⟨1, 2⟩</td></tr>
-      <tr><td>3</td><td>L[1]=4 vs R[1]=2</td><td>R 的 2</td><td>i=1, j=2</td><td>⟨1, 2, 2⟩</td></tr>
-      <tr><td>4</td><td>L[1]=4 vs R[2]=3</td><td>R 的 3</td><td>i=1, j=3</td><td>⟨1, 2, 2, 3⟩</td></tr>
-      <tr><td>5</td><td>L[1]=4 vs R[3]=6</td><td>L 的 4</td><td>i=2, j=3</td><td>⟨1, 2, 2, 3, 4⟩</td></tr>
-      <tr><td>6</td><td>L[2]=5 vs R[3]=6</td><td>L 的 5</td><td>i=3, j=3</td><td>⟨1, 2, 2, 3, 4, 5⟩</td></tr>
-      <tr><td>7</td><td>L[3]=7 vs R[3]=6</td><td>R 的 6</td><td>i=3, j=4</td><td>⟨1, 2, 2, 3, 4, 5, 6⟩</td></tr>
-      <tr><td>8</td><td>R 空了（j = n<sub>R</sub>）</td><td>倒回 L 剩的 7</td><td>i=4, j=4</td><td>⟨1, 2, 2, 3, 4, 5, 6, 7⟩</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p style="font-size:.9rem;color:var(--muted);"><span class="sec-badge supp">講義補充</span> 第 2 步的平手正是「≤」的存在理由：相等元素取左邊的，原本在前面的仍在前面——穩定性一行就決定了。
-  總共 7 次比較送完 8 個元素：每次比較後輸出一個元素、最後一疊無須再比較，所以比較至多 n − 1 次、搬移恰 n 次——<strong>MERGE 是 Θ(n)</strong>。</p>
-
-  <h3>MERGE 的迴圈不變量（習題 2.3-3）</h3>
-  <div class="thm-box proof">
-    <div class="thm-label">MERGE 主迴圈（第 12–18 行）</div>
-    <div style="font-size:.88rem;line-height:1.75;">
-    <strong>敘述</strong>：每輪開始時，k − p = i + j，A[p:k−1] 按序放著 L 與 R 中<strong>最小的 k − p 個元素</strong>，正是 L[0:i−1] 與 R[0:j−1] 的所有元素（保留重複次數）。
-    對尚未耗盡的陣列，L[i]、R[j] 分別是各自陣列中最小的未搬元素。<br>
-    <strong>初始化（Initialization）</strong>：k = p、i = j = 0，故 k − p = i + j = 0。A[p:k−1]、L[0:i−1]、R[0:j−1] 都是空段；由 L、R 各自已排序，若尚有元素，指標 0 指向最小的未搬元素。<br>
-    <strong>維持（Maintenance）</strong>：設 L[i] ≤ R[j]（另一邊對稱）。由 L、R 各自已排序，L[i] 不大於兩疊任何未搬元素；由不變量，A[p:k−1] 是最小的 k − p 個元素，而 L[i] 尚未被複製，因此前綴中所有元素皆不大於 L[i]。把 L[i] 寫入 A[k] 後，A[p:k] 恰是最小的 k − p + 1 個元素且有序。
-    i、k 各加 1，故 k − p = i + j 仍成立，新的前綴正好包含更新後的 L[0:i−1] 與 R[0:j−1]；由 L 已排序，若新的 i &lt; n<sub>L</sub>，新的 L[i] 仍是左疊最小的未搬元素，R 的指標未變。不變量對下一輪成立。<br>
-    <strong>終止（Termination）</strong>：主迴圈每輪消耗一個元素，有限步後至少一疊耗盡。若 j = n<sub>R</sub>，由 n<sub>L</sub> + n<sub>R</sub> = r − p + 1 與 k − p = i + j，可得 r − k + 1 = (n<sub>L</sub> + n<sub>R</sub>) − (i + n<sub>R</sub>) = n<sub>L</sub> − i，恰等於 L 的剩餘元素個數；i = n<sub>L</sub> 時同理，剩餘格數為 n<sub>R</sub> − j。
-    由不變量，所有剩餘元素皆不小於已輸出元素，且剩餘子陣列本身有序。第 20–27 行依序複製剩餘元素，恰好填滿 A[k:r]；每個原元素都恰好複製一次，故 A[p:r] 是原區段的有序重排。∎</div>
-  </div>
-
-  <div class="quiz-box">
-    <div class="quiz-label">自我檢測 · 手跑 MERGE</div>
-    <p>合併 L = ⟨2,4,5,7⟩、R = ⟨1,2,3,6⟩，主迴圈做完<strong>第 4 次</strong>「放回 A」之後，i、j 是多少？</p>
-    <div class="quiz-options" id="q06Options">
-      <div class="quiz-opt" data-correct="true" data-fb="正確。前四步依序取 R:1、L:2（平手取左）、R:2、R:3——L 被取走 1 個（i=1）、R 被取走 3 個（j=3），A 已放 ⟨1,2,2,3⟩。對照上方 trace 表第 4 列。" onclick="quizCheck('q06', this)"><span class="opt-letter">(A)</span> i = 1，j = 3</div>
-      <div class="quiz-opt" data-correct="false" data-fb="i=2, j=2 代表兩疊各被取走兩個——但前四小的元素是 1, 2, 2, 3，其中三個來自 R。合併取誰只看大小，不會輪流。" onclick="quizCheck('q06', this)"><span class="opt-letter">(B)</span> i = 2，j = 2</div>
-      <div class="quiz-opt" data-correct="false" data-fb="i=3, j=1 意味 L 貢獻了前四小之中的三個——但 L 的前三個是 2, 4, 5，而 4 比 R 的 2、3 都大，輪不到它。" onclick="quizCheck('q06', this)"><span class="opt-letter">(C)</span> i = 3，j = 1</div>
-    </div>
-    <div class="quiz-feedback" id="q06Feedback"></div>
-  </div>
-
-
+  <h3>比較次數實測</h3>
+  <p>講義的一張圖在隨機輸入上數了兩種排序的鍵值比較次數。$n=1000$ 時，插入排序比較了 249,578 次，接近 $n^2/4$；合併排序只比較了 8,757 次。插入排序做了將近 30 倍的工作，而且 $n$ 越大，倍數越大。</p>
+  <div class="info-box"><span class="sec-badge supp">講義補充</span>
+  <p><strong>怎麼讀這張比較次數圖。</strong>產生圖的程式在大小為 50、100、…、1000 的隨機輸入上計數。插入排序每右移一次就比較一次，每個 key 最多再多一次失敗的比較，所以它的比較次數很接近<strong>逆序（inversion）</strong>的個數，也就是位置在前、數值卻較大的元素對數。一個隨機排列平均有 $n(n-1)/4$ 個逆序，$n=1000$ 時是 249,750。合併排序每合併 $n$ 個元素最多比較 $n-1$ 次，常常更少，所以它的 8,757 次低於 $n\lg n\approx9966$。不過對很小的輸入，插入排序的常數因子小，反而有競爭力，所以實務上的排序函式庫常在子陣列夠短時改用插入排序。</p></div>
 </section>
-<section id="asymptotic"><h2>漸近符號 <span class="sec-badge">§CLRS 3.1–3.3</span></h2><p>漸近符號描述函數在輸入規模增大時的成長速度。以下定義中，各常數均為正數。</p>
-<h3>正式定義（CLRS 3.2）</h3>
+<section id="asymptotic"><h2>漸近符號 <span class="sec-badge">§CLRS 3.1–3.3</span></h2>
+<h3>O、Ω 與 Θ 記號 <span class="sec-badge">§CLRS 3.1</span></h3>
+<p>第 2 章把插入排序的最差情況 $an^2+bn+c$ 簡化成 $\Theta(n^2)$：丟掉低次項，也丟掉首項的係數。<strong>漸近符號（asymptotic notation）</strong>把這個動作變得精確。以 $f(n)=7n^3+100n^2-20n+6$ 為例，$n$ 夠大時首項 $7n^3$ 主導一切。<strong>$O$ 記號</strong>給出<strong>上界</strong>：$f(n)$ 長得不比 $n^3$ 快，寫成 $f(n)=O(n^3)$；它當然也不比 $n^4$ 快，所以 $f(n)=O(n^4)$ 同樣正確。<strong>$\Omega$ 記號</strong>給出<strong>下界</strong>：$f(n)=\Omega(n^3)$，也有 $f(n)=\Omega(n^2)$。</p>
+<p><strong>$\Theta$ 記號</strong>給出<strong>緊界（tight bound）</strong>，也就是上界與下界同時成立：$f(n)=\Theta(n^3)$。上界與下界可以分開證明。以插入排序為例，外圈跑 $n-1$ 輪，每一輪內圈跑不到 $n$ 次，所以在<em>每一個</em>輸入上執行時間都是 $O(n^2)$。</p>
+<p>最差情況的 $\Omega(n^2)$ 下界則只需要每個大小各找一個壞輸入。CLRS 圖 3.1 的構造是：把最大的 $n/3$ 個數放在最前面。排好之後它們都要落在最後三分之一，所以每一個都必須越過中間那三分之一的每個位置，總共至少右移 $(n/3)(n/3)=n^2/9$ 次。上界與下界合起來，插入排序的<strong>最差情況</strong>執行時間是 $\Theta(n^2)$；而已排序的輸入只要 $\Theta(n)$。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>兩個界的細節。</strong>不論數值是什麼，插入排序的外圈都恰好跑 $n-1$ 次；對固定的 $i$，內圈跑 0 到 $i-1&lt;n$ 次，每次常數時間。所以內圈總共跑不到 $(n-1)(n-1)&lt;n^2$ 次，執行時間在每個輸入上都是 $O(n^2)$。說<strong>最差情況</strong>執行時間是 $\Omega(n^2)$，意思是：存在常數 $c&gt;0$，使得對每個超過某門檻的 $n$，都<em>至少有一個</em>大小為 $n$ 的輸入要花至少 $cn^2$ 的時間；它並沒有說每個輸入都這麼慢。在圖 3.1 的輸入中，設 $n$ 是 3 的倍數，最大的 $n/3$ 個數以任意順序放在 $A[1:n/3]$。排序後它們都位於 $A[2n/3+1:n]$，所以每一個都必須經過中間 $n/3$ 個位置中的每一個，每經過一個位置就執行一次第 6 行，總共至少 $(n/3)(n/3)=n^2/9$ 次。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>實際數一數下界輸入。</strong>下面的程式在 $n=30$、90、300 上計算第 6 行的執行次數，輸入的前三分之一是最大的數，後面接著其餘的數、由小到大排列。每個大數都必須越過全部 $2n/3$ 個較小的數，所以次數恰好是 $(n/3)(2n/3)=2n^2/9$，不小於下界 $n^2/9$：$n=300$ 時印出 20,000 次右移，下界是 10,000。</p>
+<div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">shifts</span>(B):</span>
+<span class="line">    <span class="str">"""Executions of line 6 when INSERTION-SORT runs on a copy of B."""</span></span>
+<span class="line">    B, moves = B[:], <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(B)):</span>
+<span class="line">        key, j = B[i], i - <span class="num">1</span></span>
+<span class="line">        <span class="kw">while</span> j &gt;= <span class="num">0</span> and B[j] &gt; key:</span>
+<span class="line">            B[j + <span class="num">1</span>] = B[j]; j -= <span class="num">1</span>; moves += <span class="num">1</span></span>
+<span class="line">        B[j + <span class="num">1</span>] = key</span>
+<span class="line">    <span class="kw">return</span> moves</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> n in (<span class="num">30</span>, <span class="num">90</span>, <span class="num">300</span>):</span>
+<span class="line">    big_first = <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">2</span> * n // <span class="num">3</span>, n)) + <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">2</span> * n // <span class="num">3</span>))</span>
+<span class="line">    s = shifts(big_first)</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">n = </span><span class="str">{</span>n<span class="str">:</span><span class="str">3</span><span class="str">}</span><span class="str">: </span><span class="str">{</span>s<span class="str">:</span><span class="str">6</span><span class="str">}</span><span class="str"> shifts, bound (n/3)^2 = </span><span class="str">{</span>(n // <span class="num">3</span>)**<span class="num">2</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">    <span class="kw">assert</span> s == <span class="num">2</span> * n * n // <span class="num">9</span> &gt;= (n // <span class="num">3</span>) ** <span class="num">2</span></span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（與講義 notebook 相同）</span><pre>n =  30:    200 shifts, bound (n/3)^2 = 100
+n =  90:   1800 shifts, bound (n/3)^2 = 900
+n = 300:  20000 shifts, bound (n/3)^2 = 10000</pre></div></div>
+
+<h3>正式定義 <span class="sec-badge">§CLRS 3.2</span></h3>
+<p>正式地說，每個漸近記號代表一個<strong>函數的集合</strong>。下面的定義中，$c$、$c_1$、$c_2$、$n_0$ 都是正的常數，而且每個不等式只需要從 $n_0$ 開始成立：</p>
 <div class="info-box">
-<p>$O(g(n))=\{f(n):\exists c,n_0&gt;0,\ \forall n\ge n_0,\ 0\le f(n)\le cg(n)\}$</p>
-<p>$\Omega(g(n))=\{f(n):\exists c,n_0&gt;0,\ \forall n\ge n_0,\ 0\le cg(n)\le f(n)\}$</p>
-<p>$\Theta(g(n))=\{f(n):\exists c_1,c_2,n_0&gt;0,\ \forall n\ge n_0,\ 0\le c_1g(n)\le f(n)\le c_2g(n)\}$</p>
-<p>$o(g(n))=\{f(n):\forall c&gt;0,\ \exists n_0&gt;0,\ \forall n\ge n_0,\ 0\le f(n)&lt;cg(n)\}$</p>
-<p>$\omega(g(n))=\{f(n):\forall c&gt;0,\ \exists n_0&gt;0,\ \forall n\ge n_0,\ 0\le cg(n)&lt;f(n)\}$</p>
+<div class="x-scroll">$$O(g(n))=\{f(n):\ \exists\,c,n_0 \text{ 使得對所有 } n\ge n_0,\ 0\le f(n)\le c\,g(n)\},$$</div>
+<div class="x-scroll">$$\Omega(g(n))=\{f(n):\ \exists\,c,n_0 \text{ 使得對所有 } n\ge n_0,\ 0\le c\,g(n)\le f(n)\},$$</div>
+<div class="x-scroll">$$\Theta(g(n))=\{f(n):\ \exists\,c_1,c_2,n_0 \text{ 使得對所有 } n\ge n_0,\ 0\le c_1g(n)\le f(n)\le c_2g(n)\}.$$</div>
 </div>
-<p>O 是漸近上界，Ω 是漸近下界，Θ 是漸近緊界。o 與 ω 要求對每個正數 c 都成立，分別表示嚴格較慢與嚴格較快的成長。當 g 最終為正且 f 最終非負時，這兩者分別等價於 f/g 趨近 0 與正無窮大。</p>
+<p>在 $n_0$ 之前，$f$ 想怎麼樣都可以，定義只管 $n$ 夠大以後的行為。我們寫 $f(n)=O(g(n))$ 來表示 $f(n)\in O(g(n))$，這裡的等號其實是「屬於」。定義中的 $0\le f(n)$ 也要求 $f$ 從某處起非負。</p>
 <div class="thm-box"><div class="thm-label">Theorem 3.1</div>
-$f(n)=\Theta(g(n))\iff f(n)=O(g(n))\text{ 且 } f(n)=\Omega(g(n))$。
-<p>證明：緊界的兩個不等式直接給出上下界。反向取下界與上界的常數 c₁、c₂，門檻取兩者 n₀ 的最大值，兩個界同時成立。</p></div>
-<h3>用定義證明</h3>
-<p>$3n^2+100n=\Theta(n^2)$。取 c₁=3，c₂=4，n₀=100。當 n≥100，100n≤n²，因此 $3n^2\le 3n^2+100n\le4n^2$。</p>
-<p>$n^2\ne O(n)$。反設存在 c、n₀，使所有 n≥n₀ 都有 n²≤cn。除以 n 得 n≤c，取整數 n&gt;max(c,n₀) 即矛盾。</p>
+<p>對任意兩個函數 $f(n)$ 與 $g(n)$，$f(n)=\Theta(g(n))$ 若且唯若 $f(n)=O(g(n))$ 且 $f(n)=\Omega(g(n))$。</p></div>
+<p>這個定理的實用意義是：要證明緊界，可以把上界與下界分開證，而且兩邊可以用不同的常數、不同的門檻。上面插入排序最差情況的 $\Theta(n^2)$ 就是這樣得到的。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>Theorem 3.1 的證明</strong>（CLRS 習題 3.2-4）。若 $f(n)=\Theta(g(n))$，常數為 $c_1,c_2,n_0$，則對 $n\ge n_0$ 有 $0\le f(n)\le c_2g(n)$，所以取 $c=c_2$ 得 $f(n)=O(g(n))$；又有 $0\le c_1g(n)\le f(n)$，取 $c=c_1$ 得 $f(n)=\Omega(g(n))$。反過來，設對 $n\ge n_1$ 有 $0\le f(n)\le c_2g(n)$，對 $n\ge n_2$ 有 $0\le c_1g(n)\le f(n)$。那麼對 $n\ge n_0=\max(n_1,n_2)$ 兩串不等式同時成立，這正是 $f(n)=\Theta(g(n))$ 的定義。∎</p>
+<p>這些定義也限制了 $g$。因為 $0\le f(n)\le cg(n)$ 或 $0\le cg(n)$ 必須對所有 $n\ge n_0$ 成立，如果 $g$ 不是<strong>漸近非負（asymptotically nonnegative）</strong>的，也就是 $n$ 夠大之後不一定非負，那麼 $O(g(n))$、$\Omega(g(n))$、$\Theta(g(n))$ 都是空集合。所以我們一律假設漸近記號裡的函數都是漸近非負的。</p></div>
+<p>講義用一張圖說明 $f(n)=\Theta(g(n))$ 的樣子：從 $n_0$ 開始，$f$ 的圖形一直夾在 $c_1g(n)$ 與 $c_2g(n)$ 兩條曲線之間；在 $n_0$ 左邊，它可以穿出任何一條。</p>
+<p><strong>用定義證明一個緊界。</strong>證明 $3n^2+100n=\Theta(n^2)$。下界：對所有 $n\ge1$ 都有 $3n^2\le3n^2+100n$，所以取 $c_1=3$。上界：想用 $c_2=4$，需要 $3n^2+100n\le4n^2$，也就是 $100n\le n^2$，這恰好在 $n\ge100$ 時成立，所以 $n_0=100$ 可行。三個常數 $c_1=3$、$c_2=4$、$n_0=100$ 都找到了。</p>
+<p><strong>不是每個函數都放得進 $n^2$ 底下。</strong>假設對所有 $n\ge n_0$ 都有 $n^3\le cn^2$。兩邊除以 $n^2$ 得到 $n\le c$ 對所有 $n\ge n_0$ 成立，但只要取 $n&gt;\max(c,n_0)$ 就矛盾了。所以 $n^3\ne O(n^2)$：不論常數取多大，$n$ 總會追過它。</p>
+<p>數值檢查不是證明，但能很快抓出取錯的常數。下面的程式對 $100\le n&lt;100{,}000$ 檢查上面的常數，並找出 200 以下最後一個讓 $4n^2$ 失守的 $n$：</p>
+<div class="pseudo-code" style="font-size:.72rem;"><span class="line">f = <span class="kw">lambda</span> n: <span class="num">3</span> * n**<span class="num">2</span> + <span class="num">100</span> * n</span>
+<span class="line">ok = <span class="fn">all</span>(<span class="num">3</span> * n**<span class="num">2</span> &lt;= f(n) &lt;= <span class="num">4</span> * n**<span class="num">2</span> <span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">100</span>, <span class="num">100_000</span>))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">holds for 100 &lt;= n &lt; 100000:</span><span class="str">"</span>, ok)</span>
+<span class="line">fails = [n <span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">1</span>, <span class="num">200</span>) <span class="kw">if</span> f(n) &gt; <span class="num">4</span> * n**<span class="num">2</span>]</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">last n that fails:</span><span class="str">"</span>, fails[-<span class="num">1</span>])</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（與講義 notebook 相同）</span><pre>holds for 100 &lt;= n &lt; 100000: True
+last n that fails: 99</pre></div>
+<p>整個範圍都成立，最後一次失敗在 $n=99$，所以對 $c_2=4$ 來說 $n_0=100$ 是最小的門檻。只有代數推導涵蓋了所有 $n\ge100$；不過如果常數取錯，這種檢查會立刻露出破綻。</p>
+<p><strong>精確地陳述執行時間，不要說過頭。</strong>插入排序的<em>最差情況</em>執行時間是 $\Theta(n^2)$，但「插入排序的執行時間是 $\Theta(n^2)$」這句話是<strong>錯的</strong>，因為已排序的輸入只要 $\Theta(n)$。說「它的執行時間是 $O(n^2)$」則是正確的，因為每個輸入都不超過 $n^2$ 的常數倍。相對地，合併排序在<em>每個</em>輸入上都是 $\Theta(n\lg n)$。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>更多用定義的例子。</strong>CLRS 證明 $4n^2+100n+500=O(n^2)$：兩邊除以 $n^2$，需要 $4+100/n+500/n^2\le c$。取 $n_0=1$ 時 $c=604$ 可行，取 $n_0=10$ 時 $c=19$ 可行，取 $n_0=100$ 時 $c=5.05$ 可行；門檻越大，常數可以越小。同一個函數也是 $\Omega(n^2)$，取 $c=4$、任何 $n_0$ 都行。同樣地，$n^3-100n^2$ 雖然有很大的負係數，仍然不是 $O(n^2)$：$n^3-100n^2\le cn^2$ 等價於 $n-100\le c$，在 $n&gt;c+100$ 時就不成立。另外要小心別把 $O$ 讀成緊界：一個「$O(n^2)$ 時間的演算法」實際上可能只要 $\Theta(n)$，所以「$O(n\lg n)$ 的演算法比 $O(n^2)$ 的快」這個推論並不成立。要宣稱緊界，請用 $\Theta$。</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>式子裡的漸近記號。</strong>漸近記號出現在式子中間時，代表某個<strong>匿名函數（anonymous function）</strong>。例如 $2n^2+3n+1=2n^2+\Theta(n)$ 的意思是：存在某個屬於 $\Theta(n)$ 的函數 $h(n)$，使得 $2n^2+3n+1=2n^2+h(n)$；這裡 $h(n)=3n+1$。遞迴式 (2.3) 就是用這種方式把分割與合併的確切成本藏起來。如果等號左邊也有漸近記號，例如 $2n^2+\Theta(n)=\Theta(n^2)$，規則是：不論左邊的匿名函數怎麼選，右邊都有某種選法讓等式成立。一連串的等式從左往右讀，右邊總是比較粗略。匿名函數的個數等於記號出現的次數，所以 $\sum_{i=1}^{n}O(i)$ 只有一個匿名函數，它和意義不明的 $O(1)+O(2)+\dots+O(n)$ 不同。</p>
+<p><strong>合理的濫用。</strong>記號裡的自由變數告訴我們哪個變數趨向無限大：$O(g(m))$ 談的是 $m$ 的成長；$f(n)=O(1)$ 由上下文知道變數是 $n$，意思是 $f$ 被某個常數從上方界住。遞迴式裡 CLRS 會寫「$n&lt;3$ 時 $T(n)=O(1)$」。照字面讀這句話沒有內容，因為定義只限制 $n\ge n_0$；依慣例，它的意思是存在常數 $c$，使得對每個 $n&lt;3$ 都有 $T(n)\le c$。如果函數只在某些 $n$ 上有定義，例如只在 2 的冪上，那麼這些界也只要求在有定義的地方成立。</p></div>
+
+<h3>o 與 ω 記號</h3>
+<p>$2n^2=O(n^2)$ 是緊的，$2n=O(n^2)$ 則不是。<strong>$o$ 記號</strong>專門表示不緊的上界：$f(n)=o(g(n))$ 要求對<strong>每一個</strong>常數 $c&gt;0$（而不只是某一個），從某個 $n_0$ 開始都有 $0\le f(n)&lt;cg(n)$。所以 $2n=o(n^2)$，但 $2n^2\ne o(n^2)$，因為取 $c=1$ 就不成立。對稱地，<strong>$\omega$ 記號</strong>要求對每個 $c&gt;0$，從某處起都有 $0\le cg(n)&lt;f(n)$：$n^2/2=\omega(n)$，但 $n^2/2\ne\omega(n^2)$。五個記號和實數的大小比較可以這樣對照：</p>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>漸近</th><th>f = O(g)</th><th>f = Ω(g)</th><th>f = Θ(g)</th><th>f = o(g)</th><th>f = ω(g)</th></tr></thead><tbody><tr><td>像數字</td><td>a ≤ b</td><td>a ≥ b</td><td>a = b</td><td>a &lt; b</td><td>a &gt; b</td></tr></tbody></table></div>
+<p>對漸近為正的 $f$ 與 $g$，$f=o(g)$ 等價於 $\lim_{n\to\infty}f(n)/g(n)=0$，$f=\omega(g)$ 等價於 $\lim_{n\to\infty}f(n)/g(n)=\infty$；用極限判斷往往比直接找常數方便。但這個類比有它的極限：任兩個實數都能比大小，函數卻不一定，$n$ 與 $n^{1+\sin n}$ 就完全無法比較。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>o 與 ω 的正式定義。</strong></p>
+<div class="x-scroll">$$o(g(n))=\{f(n):\ \text{對每個常數 } c&gt;0 \text{ 都存在 } n_0&gt;0,\ \text{使得對所有 } n\ge n_0,\ 0\le f(n)&lt;c\,g(n)\},$$</div>
+<div class="x-scroll">$$\omega(g(n))=\{f(n):\ \text{對每個常數 } c&gt;0 \text{ 都存在 } n_0&gt;0,\ \text{使得對所有 } n\ge n_0,\ 0\le c\,g(n)&lt;f(n)\}.$$</div>
+<p>等價地，$f(n)=\omega(g(n))$ 若且唯若 $g(n)=o(f(n))$。有些書只用極限來定義 $o$；集合式的定義另外要求函數是漸近非負的。至於 $n^{1+\sin n}$，它的指數在 0 與 2 之間來回擺盪，所以這個函數既不是 $O(n)$，也不是 $\Omega(n)$。</p>
+<p><strong>讓類比成立的性質。</strong>對漸近為正的 $f$、$g$、$h$：<strong>遞移性（transitivity）</strong>對五個記號都成立，例如 $f=O(g)$ 且 $g=O(h)$ 推得 $f=O(h)$；<strong>自反性（reflexivity）</strong>對 $\Theta$、$O$、$\Omega$ 成立，例如 $f=\Theta(f)$；<strong>對稱性（symmetry）</strong>：$f=\Theta(g)$ 若且唯若 $g=\Theta(f)$；<strong>轉置對稱性（transpose symmetry）</strong>：$f=O(g)$ 若且唯若 $g=\Omega(f)$，$f=o(g)$ 若且唯若 $g=\omega(f)$。不成立的是<strong>三一律（trichotomy）</strong>，也就是「$a&lt;b$、$a=b$、$a&gt;b$ 恰有一個成立」。若 $f=o(g)$，我們說 $f$ 漸近地小於 $g$；若 $f=\omega(g)$，則說 $f$ 漸近地大於 $g$。</p></div>
+
 <h3>常見誤解</h3>
-<p>「O 就是最差情況」是錯的。最佳、平均、最差情況各自是一個函數，都可以用 O、Ω、Θ 描述。例如 insertion sort 最佳情況是 O(n)，最差情況是 Ω(n²)。同樣，指數中的常數不能忽略：2ⁿ⁺¹ 與 2ⁿ 同階，但 2²ⁿ/2ⁿ=2ⁿ 趨近無窮大。對數底數只差常數因子。記號 f=O(g) 表示 f 屬於該函數集合，不能任意交換等號兩側。</p>
-<h3>常見函數的成長順序（CLRS 3.3）</h3>
+<p><strong>「$O$ 就是最差情況」。</strong>不對。$O$、$\Omega$、$\Theta$ 界的是<strong>函數</strong>；最差、最佳、平均情況是三個不同的函數，每一個都可以用任何一種記號來界。例如插入排序的最佳情況執行時間是 $O(n)$，最差情況執行時間是 $\Omega(n^2)$。</p>
+<p><strong>「$2^{n+1}=\Theta(2^n)$，所以 $2^{2n}=\Theta(2^n)$」。</strong>前半句對，因為 $2^{n+1}=2\cdot2^n$ 只差常數倍；後半句錯，因為 $2^{2n}/2^n=2^n\to\infty$。乘在函數外面的常數可以忽略，乘在<strong>指數</strong>裡的常數不行。</p>
+<p><strong>「$\log_2n$ 和 $\log_{10}n$ 成長得不一樣」。</strong>不對。$\log_bn=\lg n/\lg b$，換底只差一個常數因子，所以在漸近記號裡不必寫底數，統一寫成 $\lg n$。</p>
+<p><strong>「$O(n)=O(n^2)$，所以 $O(n^2)=O(n)$」。</strong>這裡的等號代表屬於或包含，只能從左往右讀，不能任意交換兩邊。</p>
+
+<h3>標準記號與常見函數 <span class="sec-badge">§CLRS 3.3</span></h3>
+<p>執行時間通常由少數幾種標準函數組成。首項係數為正的 $d$ 次<strong>多項式（polynomial）</strong>是 $\Theta(n^d)$。指數函數長得比任何多項式快，多項式又比任何多對數（polylogarithm）快：對實數常數 $a&gt;1$ 與 $b$，以及（第二式中）任意 $a&gt;0$，</p>
+<div class="x-scroll">$$n^b=o(a^n)\quad\text{(3.13)},\qquad \lg^bn=o(n^a)\quad\text{(3.24)}.$$</div>
+<p>對數換底只改變一個常數因子，$\log_ba=\log_ca/\log_cb$（式 (3.19)），這正是上面「不必寫底數」的理由。floor 與 ceiling 滿足</p>
+<div class="x-scroll">$$x-1&lt;\lfloor x\rfloor\le x\le\lceil x\rceil&lt;x+1\qquad(3.2)$$</div>
+<p>也就是說，取整之後的值與原值相差不到 1。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>記號與恆等式。</strong>我們寫 $\lg n=\log_2n$、$\ln n=\log_en$、$\lg^kn=(\lg n)^k$、$\lg\lg n=\lg(\lg n)$；沒有括號時，對數只作用在緊接的那一項，所以 $\lg n+1$ 是 $(\lg n)+1$。floor $\lfloor x\rfloor$ 是不大於 $x$ 的最大整數，ceiling $\lceil x\rceil$ 是不小於 $x$ 的最小整數；對每個整數 $n$ 與實數 $x$，$\lfloor n+x\rfloor=n+\lfloor x\rfloor$（式 (3.9)），而 $\lceil n/2\rceil+\lfloor n/2\rfloor=n$，正是合併排序兩半的大小。式 (3.24) 可由式 (3.13) 得到：把 $n$ 換成 $\lg n$、把 $a$ 換成 $2^a$。若函數是 $O(n^k)$（$k$ 為某常數），稱它為<strong>多項式有界（polynomially bounded）</strong>。若 $m\le n$ 推得 $f(m)\le f(n)$，稱 $f$ <strong>單調遞增（monotonically increasing）</strong>；若 $m&lt;n$ 推得 $f(m)&lt;f(n)$，則稱<strong>嚴格遞增（strictly increasing）</strong>。</p>
+<p><strong>模運算與另外兩個函數。</strong>對整數 $a$ 與正整數 $n$，$a\bmod n=a-n\lfloor a/n\rfloor$（式 (3.11)）是 $a/n$ 的餘數，即使 $a$ 是負數也有 $0\le a\bmod n&lt;n$（式 (3.12)）；Python 的 <code>%</code> 遵守同樣的規則，所以 <code>-7 % 3</code> 等於 2。<strong>迭代對數（iterated logarithm）</strong>$\lg^*n$ 數的是：從 $n$ 開始反覆取 $\lg$，要幾次值才會降到 1 以下（含 1）。$\lg^*2=1$、$\lg^*4=2$、$\lg^*16=3$、$\lg^*65536=4$、$\lg^*(2^{65536})=5$，所以任何實際的輸入都不會讓它超過 5。<strong>Fibonacci 數</strong>由 $F_0=0$、$F_1=1$、$F_i=F_{i-1}+F_{i-2}$ 定義，依序是 $0,1,1,2,3,5,8,13,21,\dots$，呈指數成長：$F_i$ 等於 $\phi^i/\sqrt5$ 四捨五入到最接近的整數，其中 $\phi=(1+\sqrt5)/2\approx1.61803$ 是黃金比例（式 (3.32)–(3.34)）。</p></div>
+<p>講義有一張圖，以對數刻度畫出五種常見的執行時間，橫軸到 $n=40$ 為止。才到 $n=40$，$2^n$ 就已經超過 $10^{12}$，而 $n^2$ 只有 1600。指數成長在很小的 $n$ 就失控了。</p>
+<p>最後是階乘。顯然 $n!\le n^n$；更精確的估計是 <strong>Stirling 近似（Stirling's approximation）</strong></p>
+<div class="x-scroll">$$n!=\sqrt{2\pi n}\left(\frac{n}{e}\right)^n\left(1+\Theta\!\left(\frac1n\right)\right)\qquad(3.25)$$</div>
+<p>由它可以推出 $\lg(n!)=\Theta(n\lg n)$（式 (3.28)）。這個結果會在比較排序的下界裡再次出現。把以上結果串起來，下面每個函數都是下一個函數的 $o$：</p>
 <div class="info-box" style="overflow-x:auto">$1&lt;\lg\lg n&lt;\lg n&lt;\lg^2 n&lt;\sqrt n&lt;n&lt;n\lg n&lt;n^2&lt;n^3&lt;2^n&lt;n!&lt;n^n$</div>
-<p>上式每一項都是下一項的 o。另有 lg(n!)=Θ(n lg n)，以及任意常數 a&gt;1、b 的 nᵇ=o(aⁿ)。並非所有函數都能比較，例如 f(n)=n、g(n)=n^(1+sin n)，比值會反覆變大及變小。</p><h3>比值數值表 <span class="sec-badge supp">講義補充</span></h3><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>比值</th><th>2^10</th><th>2^20</th><th>2^40</th><th>2^80</th></tr></thead><tbody><tr><td>lg² n / √n</td><td>3.125</td><td>0.3906</td><td>0.001526</td><td>5.821e-09</td></tr><tr><td>n lg n / n²</td><td>0.009766</td><td>1.907e-05</td><td>3.638e-11</td><td>6.617e-23</td></tr><tr><td>n² / (n lg n)</td><td>102.4</td><td>5.243e+04</td><td>2.749e+10</td><td>1.511e+22</td></tr><tr><td>lg(n!) / (n lg n)</td><td>0.8563</td><td>0.9279</td><td>0.9639</td><td>0.982</td></tr></tbody></table></div><p>前兩列趨近 0，第三列趨近無窮大，最後一列趨近 1。數值可用來觀察，正式證明仍須依定義或極限。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>已排序的 insertion sort 可否用 O(n) 描述？</p><div class="quiz-options" id="qAsym1Options"><div class="quiz-opt" data-correct="true" data-fb="其最佳情況是 Θ(n)，自然也滿足 O(n)。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(A)</span> 可以</div><div class="quiz-opt" data-correct="false" data-fb="O 是任意函數的漸近上界。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(B)</span> 不行，O 只能描述最差情況</div><div class="quiz-opt" data-correct="false" data-fb="已排序時沒有右移操作。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(C)</span> 不行，必須用 Ω(n²)</div></div><div class="quiz-feedback" id="qAsym1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>以下何者由慢到快排列？</p><div class="quiz-options" id="qAsym2Options"><div class="quiz-opt" data-correct="true" data-fb="多對數、次線性多項式、二次多項式、指數依序增長。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(A)</span> lg² n、√n、n²、2ⁿ</div><div class="quiz-opt" data-correct="false" data-fb="任何正次方都比多對數長得快。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(B)</span> √n、lg² n、n²、2ⁿ</div><div class="quiz-opt" data-correct="false" data-fb="指數超過固定多項式。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(C)</span> lg² n、√n、2ⁿ、n²</div></div><div class="quiz-feedback" id="qAsym2Feedback"></div></div></section>
-<section id="stable"><h2>穩定婚姻問題 <span class="sec-badge">§CLRS 25.2</span></h2><p>有 n 位女性與 n 位男性，每個人對另一方所有成員給出完整且無平手的偏好排序。<strong>配對（matching）</strong>是每人恰有一名伴侶的雙射。若未配在一起的 w、m 都比起現有伴侶更偏好彼此，便形成<strong>阻擋配對（blocking pair）</strong>。沒有任何阻擋配對的配對稱為<strong>穩定配對（stable matching）</strong>。例如醫師與醫院的媒合問題。</p><h3>CLRS 四人例子</h3><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女方</th><th>偏好（由高至低）</th><th>男方</th><th>偏好（由高至低）</th></tr></thead><tbody><tr><td>Wanda</td><td>Brent, Hank, Oscar, Davis</td><td>Oscar</td><td>Wanda, Karen, Lacey, Emma</td></tr><tr><td>Emma</td><td>Davis, Hank, Oscar, Brent</td><td>Davis</td><td>Wanda, Lacey, Karen, Emma</td></tr><tr><td>Lacey</td><td>Brent, Davis, Hank, Oscar</td><td>Brent</td><td>Lacey, Karen, Wanda, Emma</td></tr><tr><td>Karen</td><td>Brent, Hank, Davis, Oscar</td><td>Hank</td><td>Lacey, Wanda, Emma, Karen</td></tr></tbody></table></div><p>唯一穩定配對為 Lacey–Brent、Wanda–Hank、Karen–Davis、Emma–Oscar。若交換最後兩對的伴侶，Karen 偏好 Davis 勝過 Oscar，Davis 偏好 Karen 勝過 Emma，兩人形成阻擋配對。</p><h3>Gale–Shapley（女方求婚）</h3><p>每次選一位自由女性，向她尚未求婚的最高順位男性求婚。男性可拒絕或改與更偏好的女性訂婚。</p><div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div id="gsPairs"></div><div class="status-banner" id="gsStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="gsPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="gsPlayer.step()">單步</button><button class="btn btn-reset" onclick="gsPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="gsCode" style="background:#fffdf7;color:var(--ink);">
+<p>並非所有函數都能放進這條鏈：$n$ 與 $n^{1+\sin n}$ 的比值會反覆變大又變小，兩者互不為 $O$。</p>
+<h3>比值數值表 <span class="sec-badge supp">講義補充</span></h3>
+<p>要感受上面的 $o$ 關係，可以看比值 $f(n)/g(n)$ 怎麼變化。講義在 $n=2^{10},2^{20},2^{40},2^{80}$ 計算三組比值，並用 <code>math.lgamma(n + 1)</code> 算出 $\ln(n!)$，避免真的去算 $n!$。下表多列了一行 $n^2/(n\lg n)$ 作對照。Stirling 近似也給出 $n!=o(n^n)$ 與 $n!=\omega(2^n)$，即式 (3.26) 與 (3.27)。</p>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>比值</th><th>2^10</th><th>2^20</th><th>2^40</th><th>2^80</th></tr></thead><tbody><tr><td>lg² n / √n</td><td>3.125</td><td>0.3906</td><td>0.001526</td><td>5.821e-09</td></tr><tr><td>n lg n / n²</td><td>0.009766</td><td>1.907e-05</td><td>3.638e-11</td><td>6.617e-23</td></tr><tr><td>n² / (n lg n)</td><td>102.4</td><td>5.243e+04</td><td>2.749e+10</td><td>1.511e+22</td></tr><tr><td>lg(n!) / (n lg n)</td><td>0.8563</td><td>0.9279</td><td>0.9639</td><td>0.982</td></tr></tbody></table></div>
+<p>$\lg^2n/\sqrt n$ 在 $n=2^{10}$ 時是 $100/32=3.125$，可見 $n$ 小的時候多對數反而比較大；到 $2^{40}$ 只剩 0.0015，而且會趨近 0，正如式 (3.24) 所說。$n\lg n/n^2=\lg n/n$ 趨近 0 的速度更快，它的倒數則趨向無限大。$\lg(n!)/(n\lg n)$ 緩慢地經過 0.8563、0.9279、0.9639、0.9820 往 1 靠近，和 $\lg(n!)=\Theta(n\lg n)$ 一致。比值可以提示答案，但真正的證明仍然要靠定義或極限。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>已排序的 insertion sort 可否用 O(n) 描述？</p><div class="quiz-options" id="qAsym1Options"><div class="quiz-opt" data-correct="true" data-fb="其最佳情況是 Θ(n)，自然也滿足 O(n)。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(A)</span> 可以</div><div class="quiz-opt" data-correct="false" data-fb="O 是任意函數的漸近上界。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(B)</span> 不行，O 只能描述最差情況</div><div class="quiz-opt" data-correct="false" data-fb="已排序時沒有右移操作。" onclick="quizCheck('qAsym1', this)"><span class="opt-letter">(C)</span> 不行，必須用 Ω(n²)</div></div><div class="quiz-feedback" id="qAsym1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>以下何者依成長速度由慢到快排列？</p><div class="quiz-options" id="qAsym2Options"><div class="quiz-opt" data-correct="true" data-fb="多對數、次線性多項式、二次多項式、指數依序增長。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(A)</span> lg² n、√n、n²、2ⁿ</div><div class="quiz-opt" data-correct="false" data-fb="任何正次方都比多對數長得快。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(B)</span> √n、lg² n、n²、2ⁿ</div><div class="quiz-opt" data-correct="false" data-fb="指數超過固定多項式。" onclick="quizCheck('qAsym2', this)"><span class="opt-letter">(C)</span> lg² n、√n、2ⁿ、n²</div></div><div class="quiz-feedback" id="qAsym2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 成長鏈</div><p>函數 n^(lg lg n) 應該放在成長鏈的哪個位置？（提示：n^(lg lg n) = 2^(lg n · lg lg n)。）</p><div class="quiz-options" id="qAsym3Options"><div class="quiz-opt" data-correct="false" data-fb="n^(lg lg n) 的指數 lg lg n 會趨向無限大，n 夠大之後超過 2，所以它終究會超過 n²，不會停在 n lg n 與 n² 之間。" onclick="quizCheck('qAsym3', this)"><span class="opt-letter">(A)</span> n lg n 與 n² 之間</div><div class="quiz-opt" data-correct="true" data-fb="正確。對任何常數 k，只要 lg lg n 超過 k，n^(lg lg n) 就超過 n^k，所以它比每個多項式都快；但寫成 2^(lg n · lg lg n) 後，指數 lg n · lg lg n 是 o(n)，所以它比 2ⁿ 慢。它介於所有多項式與 2ⁿ 之間。" onclick="quizCheck('qAsym3', this)"><span class="opt-letter">(B)</span> n³（以及任何多項式）與 2ⁿ 之間</div><div class="quiz-opt" data-correct="false" data-fb="要超過 2ⁿ，指數 lg n · lg lg n 必須至少和 n 同階，但它是 o(n)。" onclick="quizCheck('qAsym3', this)"><span class="opt-letter">(C)</span> 2ⁿ 與 n! 之間</div></div><div class="quiz-feedback" id="qAsym3Feedback"></div></div></section>
+<section id="stable"><h2>穩定婚姻問題 <span class="sec-badge">§CLRS 25.2</span></h2>
+<p>本章最後一個問題要找的是沒有阻擋配對的一對一配對。在<strong>穩定婚姻問題（stable-marriage problem）</strong>中（CLRS 25.2；KT 1.1），有 $n$ 位女性與 $n$ 位男性，每個人都把另一方的所有成員排出一個完整、沒有平手的偏好順序。<strong>配對（matching）</strong>是把 $n$ 位女性與 $n$ 位男性一對一配成 $n$ 對。如果女性 $w$ 與男性 $m$ 沒有被配在一起，但兩人都比較喜歡對方、勝過自己目前的伴侶，他們就形成一個<strong>阻擋配對（blocking pair）</strong>：兩人都有誘因拋下現任，彼此結合。</p>
+<p>沒有任何阻擋配對的配對稱為<strong>穩定配對（stable matching）</strong>。這不只是一個數學遊戲：美國的全國住院醫師媒合計畫（National Resident Matching Program）每年就是解這個問題的一個版本，把醫學院畢業生分發到醫院。這裡有兩個自然的問題：穩定配對一定存在嗎？能不能不必把 $n!$ 種配對一一試過，就找到一個？</p>
+<h3>CLRS 四人例子</h3>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女方</th><th>偏好（由高至低）</th><th>男方</th><th>偏好（由高至低）</th></tr></thead><tbody><tr><td>Wanda</td><td>Brent, Hank, Oscar, Davis</td><td>Oscar</td><td>Wanda, Karen, Lacey, Emma</td></tr><tr><td>Emma</td><td>Davis, Hank, Oscar, Brent</td><td>Davis</td><td>Wanda, Lacey, Karen, Emma</td></tr><tr><td>Lacey</td><td>Brent, Davis, Hank, Oscar</td><td>Brent</td><td>Lacey, Karen, Wanda, Emma</td></tr><tr><td>Karen</td><td>Brent, Hank, Davis, Oscar</td><td>Hank</td><td>Lacey, Wanda, Emma, Karen</td></tr></tbody></table></div>
+<p>配對 Lacey–Brent、Wanda–Hank、Karen–Davis、Emma–Oscar 是穩定的。要確認這件事，得檢查每位女性比現任更喜歡的每位男性。Lacey 配到第一志願，因此沒有更偏好的男性。Wanda 比較喜歡 Brent，但 Brent 已經配到他的第一志願 Lacey。Karen 比較喜歡 Brent 與 Hank，但 Brent 寧可要 Lacey，Hank 寧可要 Wanda，都不會為她離開現任。Emma 比較喜歡 Davis 與 Hank，但 Davis 喜歡 Karen 勝過 Emma，Hank 喜歡 Wanda 勝過 Emma。找不到阻擋配對，所以它是穩定的。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>一個不穩定的配對。</strong>把最後兩對改成 Emma–Davis 與 Karen–Oscar。Karen 喜歡 Davis 勝過 Oscar，Davis 喜歡 Karen 勝過 Emma，所以 Karen 與 Davis 形成阻擋配對，這個配對不穩定。事實上，上面那個配對是這個實例<em>唯一</em>的穩定配對，本節最後的窮舉程式會確認這一點。Gale 與 Shapley 在 1962 年發表了這個問題與它的演算法。KT 1.1 節先用公司與求職者、住院醫師與醫院的例子說明動機，再陳述由男方求婚的版本。</p></div>
+
+<h3>Gale–Shapley（女方求婚）</h3>
+<p>Gale 與 Shapley 的想法是：尚未訂婚（自由）的女性向她<em>還沒求過婚</em>的男性中最喜歡的那一位求婚。自由的男性一定接受；已經訂婚的男性如果比較喜歡這位新的求婚者，就「升級」：解除舊婚約、改和她訂婚，原來的未婚妻重新變成自由的。訂婚只是暫時的，直到最後才定案，所以這個方法也叫<strong>延遲接受（deferred acceptance）</strong>。過程中女性沿著自己的偏好名單往下走，男性的伴侶則只會越換越好。</p>
+<p>pseudocode 在下面動畫旁的程式框裡。第 1 行把所有人設為自由。第 2 行的迴圈在還有自由女性 $w$ 時繼續；第 3 行讓她向名單上第一個還沒求過婚的男性 $m$ 求婚。若 $m$ 是自由的，第 4–5 行讓兩人訂婚。若 $m$ 已和 $w'$ 訂婚，但比較喜歡 $w$，第 6–8 行讓他解除與 $w'$ 的婚約（$w'$ 變回自由），改與 $w$ 訂婚；否則第 9 行由 $m$ 拒絕 $w$，她仍然是自由的。迴圈結束時，第 10 行回傳所有訂婚的配對。</p>
+<p>注意第 2 行可以挑<strong>任何一位</strong>自由女性，所以同一組偏好可能有很多種執行過程；後面會證明它們回傳的都是同一個配對。把男女的角色對調，就得到男方求婚的版本，KT 1.1 節介紹的就是那個版本。</p>
+<p>CLRS 列出的一種執行過程如下表，一共九次求婚：</p>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>步驟</th><th>求婚</th><th>結果</th></tr></thead><tbody>
+<tr><td>1</td><td>Wanda → Brent</td><td>Brent 自由，接受。</td></tr>
+<tr><td>2</td><td>Emma → Davis</td><td>Davis 自由，接受。</td></tr>
+<tr><td>3</td><td>Lacey → Brent</td><td>Brent 喜歡 Lacey 勝過 Wanda，改與 Lacey 訂婚；Wanda 變回自由。</td></tr>
+<tr><td>4</td><td>Karen → Brent</td><td>Brent 喜歡 Lacey 勝過 Karen，拒絕。</td></tr>
+<tr><td>5</td><td>Karen → Hank</td><td>Hank 自由，接受。</td></tr>
+<tr><td>6</td><td>Wanda → Hank</td><td>Hank 喜歡 Wanda 勝過 Karen，改與 Wanda 訂婚；Karen 變回自由。</td></tr>
+<tr><td>7</td><td>Karen → Davis</td><td>Davis 喜歡 Karen 勝過 Emma，改與 Karen 訂婚；Emma 變回自由。</td></tr>
+<tr><td>8</td><td>Emma → Hank</td><td>Hank 喜歡 Wanda 勝過 Emma，拒絕。</td></tr>
+<tr><td>9</td><td>Emma → Oscar</td><td>Oscar 自由，接受。</td></tr>
+</tbody></table></div>
+<p>前兩步，Wanda 得到 Brent、Emma 得到 Davis。接著 Brent 為了 Lacey 拋下 Wanda，又拒絕了 Karen；Karen 先得到 Hank，直到 Hank 為了 Wanda 把她換掉。Karen 於是向第三志願 Davis 求婚，從 Emma 手上搶走 Davis；Emma 向第二志願 Hank 求婚被拒，最後向自由的 Oscar 求婚成功。九次求婚之後沒有人是自由的，迴圈停止，回傳的正是上面那個穩定配對。下面的動畫逐步重播這九次求婚。</p>
+<div class="viz-layout foundations-animation-layout"><div class="viz-panel"><div id="gsPairs"></div><div class="status-banner" id="gsStatus"><span class="status-icon">▸</span><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="gsPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="gsPlayer.step()">單步</button><button class="btn btn-reset" onclick="gsPlayer.reset()">↺ 重來</button></div></div><div class="side-panel"><div class="clrs-code pseudo-code foundations-animation-code" id="gsCode" style="background:#fffdf7;color:var(--ink);">
 <div class="cc-title" style="font-variant:small-caps">GALE-SHAPLEY(men, women, rankings)</div>
 <span class="line" data-l="1"><span class="ln">1</span><span class="foundations-code-text" style="--code-indent:0ch;">assign each woman and man as free</span></span>
 <span class="line" data-l="2"><span class="ln">2</span><span class="foundations-code-text" style="--code-indent:0ch;">while some woman w is free</span></span>
@@ -1209,7 +1507,11 @@ $f(n)=\Theta(g(n))\iff f(n)=O(g(n))\text{ 且 } f(n)=\Omega(g(n))$。
 <span class="line" data-l="7"><span class="ln">7</span><span class="foundations-code-text" style="--code-indent:8ch;">        m breaks the engagement to w′, who becomes free</span></span>
 <span class="line" data-l="8"><span class="ln">8</span><span class="foundations-code-text" style="--code-indent:8ch;">        w and m become engaged to each other (and not free)</span></span>
 <span class="line" data-l="9"><span class="ln">9</span><span class="foundations-code-text" style="--code-indent:4ch;">    else m rejects w, with w remaining free</span></span>
-<span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">return the stable matching consisting of the engaged pairs</span></span></div></div></div><div class="code-tabs" id="ctGs"><div class="ct-bar">
+<span class="line" data-l="10"><span class="ln">10</span><span class="foundations-code-text" style="--code-indent:0ch;">return the stable matching consisting of the engaged pairs</span></span></div></div></div>
+
+<h3>Python 實作與執行時間</h3>
+<p>課程的 Python 版本預先算好 <code>rank[m][w]</code>，也就是 $w$ 在 $m$ 名單上的位置，讓第 6 行的「$m$ 比較喜歡誰」只要常數時間；自由女性放在一個 <code>deque</code>（雙端佇列）裡，採先進先出的順序處理。程式接著在 CLRS 的例子上執行，並逐一檢查所有未配在一起的男女是否形成阻擋配對。C++ 分頁是同樣的演算法，人名改用 0 開始的編號。</p>
+<div class="code-tabs" id="ctGs"><div class="ct-bar">
  <button class="ct-btn ct-pseudo" onclick="tabShow('ctGs','pseudo',this)">Pseudocode</button>
  <button class="ct-btn active" onclick="tabShow('ctGs','py',this)">Python</button>
  <button class="ct-btn" onclick="tabShow('ctGs','cpp',this)">C++</button></div>
@@ -1333,8 +1635,71 @@ men propose:   Monica-Ross, Phoebe-Chandler, Rachel-Joey</pre></div>
 Karen-Davis
 Lacey-Brent
 Wanda-Hank</pre></div>
-</div></div><div class="thm-box proof"><div class="thm-label">Theorem 25.9</div><p>GALE-SHAPLEY 必定終止且回傳穩定配對。</p><p><strong>終止性。</strong>每名女性依偏好順序向每名男性至多求婚一次，因此至多 n² 次。假設某名女性求完所有人仍自由，則每名男性都曾拒絕她（或解除婚約）。男性一旦訂婚就始終訂婚，故全體 n 名男性已訂婚。訂婚是一對一的，因此也有 n 名女性已訂婚，與仍有自由女性矛盾。所以只要有人自由，便必有尚未求婚的對象；有限次後所有人都訂婚。</p><p><strong>穩定性。</strong>男性只會改與更偏好的女性訂婚，故其伴侶順位單調改善。假設女性 w 最終配到 m，但更喜歡 m′。她一定曾先向 m′ 求婚。m′ 若當時拒絕她，表示已有更偏好的伴侶；若當時接受，後來也只會為更偏好的女性解除婚約。因此 m′ 最終伴侶的順位高於 w，兩人無法形成阻擋配對。所有未配對的組合都同理，故配對穩定。</p><p>預建男性順位表耗時 O(n²)，自由女性用佇列管理、下一個求婚對象用索引記錄，第 6 行比較為 O(1)。每次求婚耗 Θ(1)，總時間 O(n²)（Corollary 25.10）。</p></div><h3>穩定配對不唯一 <span class="sec-badge">KT §1.1</span></h3><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女性</th><th>偏好</th><th>男性</th><th>偏好</th></tr></thead><tbody><tr><td>Monica</td><td>Chandler, Joey, Ross</td><td>Chandler</td><td>Phoebe, Rachel, Monica</td></tr><tr><td>Phoebe</td><td>Joey, Ross, Chandler</td><td>Joey</td><td>Rachel, Monica, Phoebe</td></tr><tr><td>Rachel</td><td>Ross, Chandler, Joey</td><td>Ross</td><td>Monica, Phoebe, Rachel</td></tr></tbody></table></div><div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女方最佳</th><th>男方最佳</th><th>雙方第二順位</th></tr></thead><tbody><tr><td>Monica–Chandler</td><td>Phoebe–Chandler</td><td>Rachel–Chandler</td></tr><tr><td>Phoebe–Joey</td><td>Rachel–Joey</td><td>Monica–Joey</td></tr><tr><td>Rachel–Ross</td><td>Monica–Ross</td><td>Phoebe–Ross</td></tr></tbody></table></div><p>三組皆穩定。女方求婚得到第一欄，男方求婚得到第二欄。一般而言，求婚方得到所有穩定配對中自己最佳的可行伴侶，接受方得到最差的可行伴侶（CLRS Theorem 25.11、Corollary 25.13、KT 1.1）。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 Emma 配 Davis、Karen 配 Oscar，其餘兩對維持原配對，哪一組是阻擋配對？</p><div class="quiz-options" id="qGS1Options"><div class="quiz-opt" data-correct="true" data-fb="Karen 更喜歡 Davis，Davis 更喜歡 Karen。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(A)</span> Karen–Davis</div><div class="quiz-opt" data-correct="false" data-fb="Brent 更喜歡現任 Lacey。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(B)</span> Karen–Brent</div><div class="quiz-opt" data-correct="false" data-fb="Emma 更喜歡現任 Davis。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(C)</span> Emma–Oscar</div></div><div class="quiz-feedback" id="qGS1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>依書中求婚順序，Emma 最後向誰求婚成功？</p><div class="quiz-options" id="qGS2Options"><div class="quiz-opt" data-correct="false" data-fb="Hank 更喜歡 Wanda，拒絕 Emma。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(A)</span> Hank</div><div class="quiz-opt" data-correct="false" data-fb="Davis 一開始接受 Emma，後來改與 Karen 訂婚。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(B)</span> Davis</div><div class="quiz-opt" data-correct="true" data-fb="第九次求婚 Oscar 自由，接受 Emma。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(C)</span> Oscar</div></div><div class="quiz-feedback" id="qGS2Feedback"></div></div></section>
+</div></div>
+<p>程式印出 CLRS 的配對，<code>blocking_pairs</code> 也找不到任何阻擋配對。不過它的 deque 讓 Wanda 比 Karen 早一步向 Hank 求婚，所以執行過程和 CLRS 的表不同；它同樣做了九次求婚，回傳同一個配對。</p>
+<p><strong>執行時間。</strong>每位女性向每位男性至多求婚一次，所以迴圈至多執行 $n^2$ 輪。建立 rank 表要花 $\Theta(n^2)$ 時間，但只做一次；有了它，每一輪都只要 $O(1)$ 時間（Python 字典查找採一般的平均常數時間假設，C++ 的索引查找則為常數時間）。這就證明了 <strong>Corollary 25.10</strong>：GALE-SHAPLEY 可以在 $O(n^2)$ 時間內執行完畢。如果沒有 rank 表，第 6 行就得掃描男性的偏好名單，每次花 $O(n)$ 時間。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>GALE-SHAPLEY 的 Python 翻譯。</strong>deque <code>free</code> 一開始依照字典的順序放入所有女性，這是第 1 行中女性的部分；一位男性是自由的，恰好就是他還不是 <code>fiance</code> 的鍵。<code>while free</code> 是第 2 行，<code>free.popleft()</code> 以先進先出的順序挑出自由女性。第 3 行寫成 <code>m = women_rank[w][nxt[w]]</code> 再接 <code>nxt[w] += 1</code>，所以沒有女性會向同一位男性求婚兩次。條件 <code>m not in fiance</code> 是第 4 行，<code>rank[m][w] &lt; rank[m][fiance[m]]</code> 是第 6 行，rank 越小代表越喜歡。第 7–8 行把舊伴侶放回 <code>free</code> 並覆寫 <code>fiance[m]</code>；最後的 <code>else</code> 把被拒絕的女性放回 <code>free</code>，這是第 9 行。</p>
+<p><strong>我們的程式實際怎麼跑。</strong>deque 一開始是 Wanda、Emma、Lacey、Karen。前四次求婚和 CLRS 相同：Wanda–Brent、Emma–Davis、Lacey 從 Wanda 手上搶走 Brent、Brent 拒絕 Karen，此時 deque 變成 Wanda、Karen。接下來 Wanda 先向 Hank 求婚並得到他，Karen 向 Hank 求婚就被拒絕了。然後 Karen 從 Emma 手上搶走 Davis，Hank 拒絕 Emma，Emma 最後配到 Oscar：同樣是九次求婚。建立 <code>rank</code> 花 $\Theta(n^2)$ 時間，之後每一步都只是常數次字典與 deque 操作。檢查程式 <code>blocking_pairs</code> 用到會掃描串列的 <code>index</code>，所以花 $O(n^3)$ 時間；拿來測試沒有問題。本節最後的程式把四位女性在 deque 中的 24 種初始順序全部跑一遍，確認每種順序都回傳同一個配對，這是對 Theorem 25.11 的一個測試。</p></div>
+
+<h3>正確性</h3>
+<div class="thm-box"><div class="thm-label">Theorem 25.9</div><p>GALE-SHAPLEY 必定終止，並且回傳一個穩定配對。</p></div>
+<p>先說為什麼自由的女性永遠不會無人可求。假如某位仍未訂婚的女性被 $n$ 位男性全部拒絕過，那麼這 $n$ 位男性都已經訂婚，因為只有已訂婚的男性才會拒絕人，而男性一旦訂婚就一直保持訂婚。$n$ 位男性都訂婚，表示 $n$ 位女性也都訂婚了，不可能還有自由的女性，矛盾。</p>
+<p>再說穩定性。假設 $w$ 最後配到 $m$，卻比較喜歡 $m'$。她是照偏好順序求婚的，所以一定先向 $m'$ 求過婚，而 $m'$ 拒絕了她，或者後來拋棄了她，原因都是遇到了他更喜歡的女性。男性只會越換越好，所以 $m'$ 最後的伴侶是他比 $w$ 更喜歡的人，$(w,m')$ 不是阻擋配對。</p>
+<div class="thm-box proof"><div class="thm-label"><span class="sec-badge supp">講義補充</span> Theorem 25.9 的證明</div>
+<p><strong>終止性。</strong>第 2–9 行的迴圈每跑一輪，就在第 3 行用掉某位女性名單上的一個項目；$n$ 份名單一共 $n^2$ 個項目，所以迴圈至多跑 $n^2$ 輪，前提是自由的女性總還有人可以求婚。假設某位自由女性 $w$ 已經向每位男性都求過婚。那麼每位男性都拒絕過她，可能是在第 9 行直接拒絕，也可能是後來在第 7 行解除婚約；兩種情形下，他在當時都是已訂婚的。男性一旦訂婚，之後每次被求婚都走第 6–9 行，這幾行都讓他保持訂婚。所以全部 $n$ 位男性都和 $n$ 位不同的女性訂婚，也就是全部 $n$ 位女性都已訂婚，與 $w$ 是自由的矛盾。因此迴圈只會在沒有人自由時停止，第 10 行回傳的是一個完整的配對。</p>
+<p><strong>穩定性。</strong>令 $M$ 為回傳的配對，假設女性 $w$ 在 $M$ 中配到 $m$，但比較喜歡 $m'$。因為 $w$ 依照名單順序求婚，她向 $m'$ 求婚早於向 $m$ 求婚。在那次求婚時，$m'$ 要嘛因為已和一位他比 $w$ 更喜歡的女性訂婚而拒絕她，要嘛接受了她、之後又為了一位他比 $w$ 更喜歡的女性解除婚約。從此以後，$m'$ 每次換伴侶，都是換成他比現任更喜歡的女性。所以 $m'$ 在 $M$ 中的伴侶是他比 $w$ 更喜歡的人，$(w,m')$ 不是阻擋配對。$w$ 與 $m'$ 是任取的，所以 $M$ 沒有阻擋配對。∎</p>
+<p>附帶的收穫：演算法對每個實例都會停在一個穩定配對上，所以<strong>每個實例都存在穩定配對</strong>。這回答了本節開頭的第一個問題；Corollary 25.10 則回答了第二個。</p></div>
+
+<h3>穩定配對不唯一 <span class="sec-badge">§CLRS 25.2</span></h3>
+<p>穩定配對不一定只有一個。CLRS 用三位女性 Monica、Phoebe、Rachel 與三位男性 Chandler、Joey、Ross 舉例，這個實例有三個穩定配對：</p>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女性</th><th>偏好</th><th>男性</th><th>偏好</th></tr></thead><tbody><tr><td>Monica</td><td>Chandler, Joey, Ross</td><td>Chandler</td><td>Phoebe, Rachel, Monica</td></tr><tr><td>Phoebe</td><td>Joey, Ross, Chandler</td><td>Joey</td><td>Rachel, Monica, Phoebe</td></tr><tr><td>Rachel</td><td>Ross, Chandler, Joey</td><td>Ross</td><td>Monica, Phoebe, Rachel</td></tr></tbody></table></div>
+<div style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>女方最佳</th><th>男方最佳</th><th>雙方第二順位</th></tr></thead><tbody><tr><td>Monica–Chandler</td><td>Phoebe–Chandler</td><td>Rachel–Chandler</td></tr><tr><td>Phoebe–Joey</td><td>Rachel–Joey</td><td>Monica–Joey</td></tr><tr><td>Rachel–Ross</td><td>Monica–Ross</td><td>Phoebe–Ross</td></tr></tbody></table></div>
+<p>上方 Python 分頁的最後一段讓女方求婚、再讓男方求婚（把兩個字典對調傳入）。女方求婚時，每位女性都得到第一志願，得到第一欄；男方求婚時，每位男性都得到第一志願，得到第二欄。第三個穩定配對中每個人都只得到第二志願，兩次執行都不會產生它。</p>
+<p>這個現象是普遍的。<strong>Theorem 25.11</strong>：不論第 2 行怎麼挑選自由女性，每位女性得到的都是她在所有穩定配對中最好的伴侶，因此任意求婚順序都會回傳同一個穩定配對。<strong>Corollary 25.13</strong>：每位男性得到的都是他在所有穩定配對中最差的伴侶。所以求婚的一方佔優勢；而且有些穩定配對永遠不會被演算法回傳（<strong>Corollary 25.12</strong>），上面的第三欄就是例子。</p>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>Theorem 25.11 的證明。</strong>如果某個穩定配對把男性 $m$ 與女性 $w$ 配在一起，就稱 $m$ 是 $w$ 的<strong>有效伴侶（valid partner）</strong>。我們證明：沒有女性會被她的有效伴侶拒絕，這裡在第 7 行被解除婚約也算一次拒絕。一旦證明了這件事，每位女性沿著名單往下求婚時，就不會越過她最好的有效伴侶；而她最後的伴侶是有效的，因為回傳的配對是穩定的，所以她最後的伴侶恰好就是她最好的有效伴侶。</p>
+<p>用反證法。假設有女性被有效伴侶拒絕，取執行過程中<em>第一次</em>這樣的拒絕：$m'$ 為了一位他比 $w$ 更喜歡的女性 $w'$ 而拒絕了 $w$。令 $M'$ 是一個把 $w$ 與 $m'$ 配在一起的穩定配對。我們先說明：$w'$ 沒有比 $m'$ 更喜歡的有效伴侶 $m''$。否則 $w'$ 會先向 $m''$ 求婚，而她此刻和 $m'$ 在一起，表示她更早之前已被 $m''$ 拒絕過，那是一次更早的「被有效伴侶拒絕」，與我們的選取矛盾。</p>
+<p>在 $M'$ 中 $m'$ 配的是 $w$，所以 $w'$ 在 $M'$ 中另有伴侶。那位伴侶是她的有效伴侶，由上一段，$w'$ 比較喜歡 $m'$。而 $m'$ 喜歡 $w'$ 勝過他在 $M'$ 中的伴侶 $w$。於是 $(w',m')$ 是 $M'$ 的阻擋配對，與 $M'$ 穩定矛盾。所以沒有女性會被有效伴侶拒絕，每位女性最後都得到她最好的有效伴侶。這個配對完全由偏好名單決定，所以第 2 行不論以什麼順序挑選，回傳的都是它。∎</p>
+<p><strong>Corollary 25.13 的證明。</strong>令 $M$ 為回傳的配對，假設某個穩定配對 $M'$ 給男性 $m$ 的伴侶 $w'$，是他喜歡的程度不如他在 $M$ 中的伴侶 $w$。令 $m'$ 為 $w$ 在 $M'$ 中的伴侶。由 Theorem 25.11，$m$ 是 $w$ 最好的有效伴侶，所以 $w$ 喜歡 $m$ 勝過 $m'$；而 $m$ 喜歡 $w$ 勝過 $w'$。於是 $(w,m)$ 是 $M'$ 的阻擋配對，矛盾。∎</p></div>
+<div class="info-box"><span class="sec-badge supp">講義補充</span>
+<p><strong>用窮舉法找出所有穩定配對。</strong>下面的程式先把 deque 的 24 種初始順序全部跑一遍，確認只得到一個配對；接著對兩個 CLRS 實例試遍全部 $n!$ 種配對，留下 <code>blocking_pairs</code> 回傳空串列的那些。結果確認四人的例子恰好有一個穩定配對，Monica 的例子恰好有三個，第三個是 Monica–Joey、Phoebe–Ross、Rachel–Chandler，每個人都得到第二志願。這個檢查要花 $\Theta(n!\cdot n^3)$ 時間，只適用於很小的實例。</p>
+<div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> itertools <span class="kw">import</span> permutations</span>
+<span class="line"><span class="com"># gale_shapley, blocking_pairs, women, men, women3, men3: see the code tab above</span></span>
+<span class="line"> </span>
+<span class="line">match = gale_shapley(women, men)</span>
+<span class="line">results = {<span class="fn">frozenset</span>(gale_shapley({w: women[w] <span class="kw">for</span> w in order}, men).items())</span>
+<span class="line">           <span class="kw">for</span> order in permutations(women)}</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">len</span>(results), <span class="str">"</span><span class="str">distinct matching(s) over 24 orders of the free women</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">assert</span> results == {<span class="fn">frozenset</span>(match.items())}</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">stable_matchings</span>(W, M):</span>
+<span class="line">    <span class="str">"""All stable matchings (man -&gt; woman) of a small instance, by brute force."""</span></span>
+<span class="line">    found = []</span>
+<span class="line">    <span class="kw">for</span> perm in permutations(M):</span>
+<span class="line">        m2w = <span class="fn">dict</span>(<span class="fn">zip</span>(perm, W))</span>
+<span class="line">        <span class="kw">if</span> not blocking_pairs(m2w, W, M):</span>
+<span class="line">            found.append(m2w)</span>
+<span class="line">    <span class="kw">return</span> found</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(<span class="fn">len</span>(stable_matchings(women, men)), <span class="str">"</span><span class="str">stable matching(s) for Wanda</span><span class="str">'</span><span class="str">s example</span><span class="str">"</span>)</span>
+<span class="line"><span class="kw">for</span> m2w in stable_matchings(women3, men3):</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">"</span><span class="str">  </span><span class="str">"</span>, <span class="str">"</span><span class="str">, </span><span class="str">"</span>.join(<span class="fn">sorted</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>w<span class="str">}</span><span class="str">-</span><span class="str">{</span>m<span class="str">}</span><span class="str">"</span> <span class="kw">for</span> m, w in m2w.items())))</span>
+<span class="line"><span class="kw">assert</span> stable_matchings(women, men) == [match]</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">len</span>(stable_matchings(women3, men3)) == <span class="num">3</span></span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（與講義 notebook 相同）</span><pre>1 distinct matching(s) over 24 orders of the free women
+1 stable matching(s) for Wanda&#x27;s example
+   Monica-Chandler, Phoebe-Joey, Rachel-Ross
+   Monica-Joey, Phoebe-Ross, Rachel-Chandler
+   Monica-Ross, Phoebe-Chandler, Rachel-Joey</pre></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 Emma 配 Davis、Karen 配 Oscar，其餘兩對維持原配對，哪一組是阻擋配對？</p><div class="quiz-options" id="qGS1Options"><div class="quiz-opt" data-correct="true" data-fb="Karen 更喜歡 Davis，Davis 更喜歡 Karen。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(A)</span> Karen–Davis</div><div class="quiz-opt" data-correct="false" data-fb="Brent 更喜歡現任 Lacey。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(B)</span> Karen–Brent</div><div class="quiz-opt" data-correct="false" data-fb="Emma 更喜歡現任 Davis。" onclick="quizCheck('qGS1', this)"><span class="opt-letter">(C)</span> Emma–Oscar</div></div><div class="quiz-feedback" id="qGS1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>依書中求婚順序，Emma 最後向誰求婚成功？</p><div class="quiz-options" id="qGS2Options"><div class="quiz-opt" data-correct="false" data-fb="Hank 更喜歡 Wanda，拒絕 Emma。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(A)</span> Hank</div><div class="quiz-opt" data-correct="false" data-fb="Davis 一開始接受 Emma，後來改與 Karen 訂婚。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(B)</span> Davis</div><div class="quiz-opt" data-correct="true" data-fb="第九次求婚 Oscar 自由，接受 Emma。" onclick="quizCheck('qGS2', this)"><span class="opt-letter">(C)</span> Oscar</div></div><div class="quiz-feedback" id="qGS2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 穩定性證明</div><p>穩定性證明中，w 最後配到 m 卻比較喜歡 m′。為什麼 (w, m′) 一定不是阻擋配對？</p><div class="quiz-options" id="qGS3Options"><div class="quiz-opt" data-correct="false" data-fb="恰好相反：w 依照名單順序求婚，比較喜歡 m′ 就表示她在向 m 求婚之前已經向 m′ 求過婚。" onclick="quizCheck('qGS3', this)"><span class="opt-letter">(A)</span> 因為 w 從來沒有向 m′ 求婚</div><div class="quiz-opt" data-correct="true" data-fb="正確。m′ 拒絕 w（或之後拋棄她）都是為了一位他更喜歡的女性；而男性只會換成更喜歡的伴侶，所以 m′ 最後的伴侶他喜歡的程度勝過 w，因此 (w, m′) 不構成阻擋配對。" onclick="quizCheck('qGS3', this)"><span class="opt-letter">(B)</span> m′ 最後的伴侶是他比 w 更喜歡的人</div><div class="quiz-opt" data-correct="false" data-fb="演算法結束時沒有任何人是自由的（終止性證明），m′ 一定有伴侶。" onclick="quizCheck('qGS3', this)"><span class="opt-letter">(C)</span> 因為 m′ 最後一定是自由的</div></div><div class="quiz-feedback" id="qGS3Feedback"></div></div></section>
 <section id="reference"><h2>本章速查表 <span class="sec-badge">§CLRS 1–3、25.2</span></h2>
+  <h3>本章小結</h3>
+  <p>演算法必須在<strong>每一個</strong>實例上都正確，並且在 $n$ 變大時仍然有效率；更好的成長階勝過更快的硬體，1.2 節的電腦對決在 $n=10^8$ 時分別需要超過 23 天及不到 4 小時。<strong>迴圈不變量</strong>以初始化、維持、終止三段證明正確性，結構類似數學歸納法，最後利用迴圈終止條件推得結論。在 <strong>RAM 模型</strong>裡逐行計數，插入排序的最佳情況是 $\Theta(n)$，最差情況是 $\Theta(n^2)$。</p>
+  <p><strong>分治法</strong>給出了合併排序，它的遞迴式 $T(n)=2T(n/2)+\Theta(n)$ 解出 $\Theta(n\lg n)$。記號 $O$、$\Omega$、$\Theta$、$o$、$\omega$ 界的是函數，不是「情況」。<strong>Gale–Shapley</strong> 在 $O(n^2)$ 時間內找到穩定配對，因此穩定配對一定存在，而且求婚的一方每個人都得到所有穩定配對中最偏好的伴侶。下一講處理遞迴式：代換法、遞迴樹與主方法，以及更多分治演算法（CLRS 第 4 章）。</p>
   <div style="overflow-x:auto;">
   <table class="cmp-table" style="width:100%;font-size:.88rem;">
     <thead><tr><th>面向</th><th>insertion sort</th><th>merge sort</th></tr></thead>
@@ -1343,9 +1708,9 @@ Wanda-Hank</pre></div>
       <tr><td>最差情況</td><td class="worst">Θ(n²)</td><td class="best">Θ(n lg n)</td></tr>
       <tr><td>最佳情況</td><td class="best">Θ(n)（已排序）</td><td>Θ(n lg n)（不分輸入）</td></tr>
       <tr><td>額外空間</td><td class="best">O(1)（in place）</td><td class="worst">Θ(n)</td></tr>
-      <tr><td>穩定性 <span class="sec-badge supp">講義補充</span></td><td class="best">穩定</td><td class="best">穩定（MERGE 用 ≤）</td></tr>
+      <tr><td>穩定性</td><td class="best">穩定</td><td class="best">穩定（MERGE 用 ≤）</td></tr>
       <tr><td>正確性證明</td><td>loop invariant 三段式</td><td>對子問題大小做歸納</td></tr>
-      <tr><td>小輸入實務 <span class="sec-badge supp">講義補充</span></td><td class="best">快（常數小）</td><td>慢（遞迴開銷）</td></tr>
+      <tr><td>小輸入實務 <span class="sec-badge supp">講義補充</span></td><td class="best">通常較快（常數小）</td><td>可能較慢（遞迴開銷）</td></tr>
     </tbody>
   </table>
   </div>
@@ -1353,7 +1718,7 @@ Wanda-Hank</pre></div>
     <span class="info-label">關鍵概念複習</span>
     ① 正確性是全稱敘述：對<strong>每個實例</strong>都要停機且輸出正確。<br>
     ② RAM 模型把「快慢」定義成基本指令條數，讓分析與機器脫鉤。<br>
-    ③ loop invariant 三段式 = 迴圈版數學歸納法，termination 負責收割結論。<br>
+    ③ loop invariant 三段式 = 迴圈版數學歸納法，termination 利用終止條件推得結論。<br>
     ④ 最差情況是預設報告值：它是保證，不是悲觀。<br>
     ⑤ 分治三步 Divide／Conquer／Combine，成本寫成遞迴式。<br>⑥ O、Ω、Θ、o、ω 描述函數的成長。<br>⑦ Gale–Shapley 在 O(n²) 時間找到穩定配對。
   </div>
@@ -1367,6 +1732,7 @@ Wanda-Hank</pre></div>
   </div>
   <div class="fc-grid" id="fcGrid"></div>
 <div class="quiz-box"><div class="quiz-label">自我檢測</div><p>「每輪開始前成立」描述哪個術語？</p><div class="quiz-options" id="qCard1Options"><div class="quiz-opt" data-correct="true" data-fb="用此敘述連結初始化、維持及終止。" onclick="quizCheck('qCard1', this)"><span class="opt-letter">(A)</span> 迴圈不變量</div><div class="quiz-opt" data-correct="false" data-fb="阻擋配對是互相偏好對方的未配對組合。" onclick="quizCheck('qCard1', this)"><span class="opt-letter">(B)</span> 阻擋配對</div></div><div class="quiz-feedback" id="qCard1Feedback"></div></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>哪個符號表示漸近緊界？</p><div class="quiz-options" id="qCard2Options"><div class="quiz-opt" data-correct="true" data-fb="同時有漸近上界與下界。" onclick="quizCheck('qCard2', this)"><span class="opt-letter">(A)</span> Θ</div><div class="quiz-opt" data-correct="false" data-fb="o 表示嚴格較慢的成長。" onclick="quizCheck('qCard2', this)"><span class="opt-letter">(B)</span> o</div></div><div class="quiz-feedback" id="qCard2Feedback"></div></div></section>
+<p style="font-size:.85rem;color:var(--muted);margin-top:2rem;"><strong>參考資料：</strong> Cormen、Leiserson、Rivest、Stein，<em>Introduction to Algorithms</em>（MIT Press，2022，第 4 版），第 1–3 章及 25.2 節。Kleinberg、Tardos，<em>Algorithm Design</em>（Pearson，2006），1.1、2.1–2.4 節。程式參考官方 CLRS Python 實作（L. Xiao、T. Cormen，MIT License），課程練習見本頁導讀。</p>
 <div class="chapter-nav"><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="home" href="index.html"><div class="nav-dir">HOME</div><div class="nav-title">課程地圖</div></a><a class="next" href="analysis.html"><div class="nav-dir">下一章 ▸</div><div class="nav-title">遞迴式與分治法</div></a></div>
 </div>
 <footer>
@@ -1466,6 +1832,18 @@ const FLASHCARDS = [
   {
     "front": "MERGE 不變量",
     "back": "k−p = i+j；A[p:k−1] 是 L、R 最小的 k−p 個元素且有序，正是 L[0:i−1] 與 R[0:j−1] 的所有元素（保留重複次數）。尚未耗盡的陣列指標指向最小未搬元素。"
+  },
+  {
+    "front": "交叉點（Crossover point）",
+    "back": "成長階較低的演算法開始勝出的輸入大小；講義的電腦 A（2n²）與 B（50 n lg n）在 n = 471,145 之後由 B 勝出。"
+  },
+  {
+    "front": "逆序（Inversion）",
+    "back": "位置在前、數值卻較大的一對元素。插入排序的右移次數等於逆序個數；隨機排列平均有 n(n−1)/4 個。"
+  },
+  {
+    "front": "有效伴侶（Valid partner）",
+    "back": "若某個穩定配對把 m 與 w 配在一起，m 就是 w 的有效伴侶。女方求婚時每位女性得到最好的有效伴侶（Theorem 25.11）。"
   },
   {
     "front": "MERGE-SORT",
@@ -1587,14 +1965,14 @@ const msPlayer = new Player({frames: msFrames(), apply: msApply, delayInput: nul
 resetToInitial(msPlayer);
 
 /* ---------- P06 MERGE 雙指標動畫 ---------- */
-const MG_L = [2, 4, 5, 7], MG_R = [1, 2, 3, 6];
+const MG_L = [2, 4, 6, 7], MG_R = [1, 2, 3, 5];
 function mgFrames() {
   const frames = [];
-  let i = 0, j = 0;
+  let i = 0, j = 0, cmps = 0;
   const out = [];
   frames.push({i, j, out: [], msg: '兩疊已排序。i、j 指著各自的頂端（最小未搬元素）。'});
   while (i < MG_L.length && j < MG_R.length) {
-    const takeL = MG_L[i] <= MG_R[j];
+    const takeL = MG_L[i] <= MG_R[j]; cmps++;
     const v = takeL ? MG_L[i] : MG_R[j];
     const cmp = 'L[' + i + ']=' + MG_L[i] + ' vs R[' + j + ']=' + MG_R[j];
     if (takeL) i++; else j++;
@@ -1611,7 +1989,7 @@ function mgFrames() {
     out.push(MG_R[j]); j++;
     frames.push({i, j, out: [...out], line: 25, msg: 'L 已空：把 R 剩下的 ' + out[out.length-1] + ' 免比較倒回 A。'});
   }
-  frames.push({i, j, out: [...out], msg: '完成：⟨' + out.join(', ') + '⟩。比較 7 次、搬移 8 次——Θ(n)。'});
+  frames.push({i, j, out: [...out], msg: '完成：⟨' + out.join(', ') + '⟩。比較 ' + cmps + ' 次、搬移 ' + out.length + ' 次——Θ(n)。'});
   return frames;
 }
 function mgRow(el, arr, ptr) {
