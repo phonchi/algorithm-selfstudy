@@ -42,18 +42,4 @@ document.getElementById('copyPrompt').addEventListener('click', async () => {
     status.textContent = '已選取提示詞，請使用系統複製快捷鍵。';
   }
 });
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.fc-card')) {
-    e.preventDefault();
-    e.target.click();
-  }
-});
-const grid = document.getElementById('fcGrid');
-function enableCardKeys() {
-  grid.querySelectorAll('.fc-card').forEach(card => {
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
-  });
-}
-new MutationObserver(enableCardKeys).observe(grid, {childList:true});
 </script>

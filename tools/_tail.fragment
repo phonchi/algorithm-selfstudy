@@ -16,21 +16,30 @@ function tabShow(groupId, lang, btn) {
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const grid = document.getElementById('fcGrid');
   if (!grid) return;
+  /* 沒朝上的那一面對報讀軟體隱藏，翻面前才不會先唸出答案。鍵盤事件在 _sharedjs.fragment。 */
+  const flip = (card, on) => {
+    card.classList.toggle('flipped', on);
+    card.setAttribute('aria-pressed', on);
+    card.querySelector('.fc-front').setAttribute('aria-hidden', on);
+    card.querySelector('.fc-back').setAttribute('aria-hidden', !on);
+  };
+  const flipAll = on => grid.querySelectorAll('.fc-card').forEach(c => flip(c, on));
   const render = cards => {
     grid.innerHTML = cards.map(c =>
-      `<div class="fc-card"><div class="fc-inner">
+      `<div class="fc-card" tabindex="0" role="button"><div class="fc-inner">
          <div class="fc-face fc-front"><div>${esc(c.front)}</div><div class="fc-hint">CLICK TO FLIP</div></div>
          <div class="fc-face fc-back">${esc(c.back)}</div>
        </div></div>`).join('');
+    flipAll(false);
   };
   render(FLASHCARDS);
   grid.addEventListener('click', e => {
     const card = e.target.closest('.fc-card');
-    if (card) card.classList.toggle('flipped');
+    if (card) flip(card, !card.classList.contains('flipped'));
   });
   document.getElementById('fcShuffle').addEventListener('click', () => render([...FLASHCARDS].sort(() => Math.random() - .5)));
-  document.getElementById('fcUnflip').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.remove('flipped')));
-  document.getElementById('fcFlipAll').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.add('flipped')));
+  document.getElementById('fcUnflip').addEventListener('click', () => flipAll(false));
+  document.getElementById('fcFlipAll').addEventListener('click', () => flipAll(true));
 })();
 </script>
 </body>

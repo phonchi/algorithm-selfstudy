@@ -392,19 +392,4 @@ function showCopy(mode) {
   };
   document.getElementById('copyResult').textContent = messages[mode];
 }
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.fc-card')) {
-    e.preventDefault();
-    e.target.click();
-  }
-});
-document.addEventListener('DOMContentLoaded', () => {
-  const grid = document.getElementById('fcGrid');
-  const access = () => grid.querySelectorAll('.fc-card').forEach(c => {
-    c.tabIndex = 0;
-    c.setAttribute('role', 'button');
-  });
-  access();
-  new MutationObserver(access).observe(grid, {childList:true});
-});
 </script>

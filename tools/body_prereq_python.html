@@ -438,20 +438,4 @@ function updateRange() {
 }
 document.getElementById('rangeForm').addEventListener('submit', event => {event.preventDefault(); updateRange();});
 updateRange();
-document.addEventListener('keydown', event => {
-    const target = event.target.closest('.fc-card');
-    if (target && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        target.click();
-    }
-});
-const grid = document.getElementById('fcGrid');
-function enableCards() {
-    grid.querySelectorAll('.fc-card').forEach(card => {
-        card.tabIndex = 0;
-        card.setAttribute('role','button');
-        card.setAttribute('aria-label',card.querySelector('.fc-front').textContent.trim());
-    });
-}
-new MutationObserver(enableCards).observe(grid,{childList:true});
 </script>

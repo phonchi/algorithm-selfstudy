@@ -231,18 +231,4 @@ function heapApply(frame) {
 const heapPlayer=new Player({frames:heapFrames,apply:heapApply});
 heapPlayer.reset();
 heapPlayer.i=0;
-document.addEventListener('keydown',event=>{
-  if(event.target.matches('.fc-card') && ['Enter',' '].includes(event.key)){
-    event.preventDefault();
-    event.target.click();
-  }
-});
-document.addEventListener('DOMContentLoaded',()=>{
-  const grid=$('fcGrid');
-  const prepare=()=>grid.querySelectorAll('.fc-card').forEach(card=>{
-    card.tabIndex=0;card.setAttribute('role','button');
-  });
-  prepare();
-  new MutationObserver(prepare).observe(grid,{childList:true});
-});
 </script>
