@@ -1,0 +1,410 @@
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#diagnosis" data-target="diagnosis"><span class="fn-num">01</span><span class="fn-name">診斷小測</span></a><a href="#basics" data-target="basics"><span class="fn-num">02</span><span class="fn-name">最小程式與靜態型別</span></a><a href="#vectors" data-target="vectors"><span class="fn-num">03</span><span class="fn-name">vector 與參數傳遞</span></a><a href="#integers" data-target="integers"><span class="fn-num">04</span><span class="fn-name">整數與無限大</span></a><a href="#auto" data-target="auto"><span class="fn-num">05</span><span class="fn-name">auto 與走訪</span></a><a href="#records" data-target="records"><span class="fn-num">06</span><span class="fn-name">struct、pair 與 tuple</span></a><a href="#lambda" data-target="lambda"><span class="fn-num">07</span><span class="fn-name">lambda 與遞迴</span></a><a href="#containers" data-target="containers"><span class="fn-num">08</span><span class="fn-name">排序與容器</span></a><a href="#tools" data-target="tools"><span class="fn-num">09</span><span class="fn-name">數值界限與隨機測試</span></a><a href="#debug" data-target="debug"><span class="fn-num">10</span><span class="fn-name">編譯錯誤與除錯</span></a><a href="#reference" data-target="reference"><span class="fn-num">11</span><span class="fn-name">Python ↔ C++ 速查</span></a><a href="#cards" data-target="cards"><span class="fn-num">12</span><span class="fn-name">詞彙卡</span></a><a href="#top" class="fn-top">↑ TOP</a></nav>
+<div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="green">C++ 先備</span>（選讀）</h1><div class="subtitle">課前準備 6 · MATH211 演算法</div><div class="big-formula">Python ↔ C++17</div><div class="scroll-hint">開始閱讀<span>↓</span></div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀</div><p>本課以 Python 與 pseudocode 為主，不看 C++ 不影響學習。如果你修過 Python 版資料結構，想讀懂本站的 C++ 分頁，可以先做診斷題，再挑不熟的部分閱讀。每段程式都可獨立編譯，試著先用紙筆預測結果，再比較實際輸出。</p></div>
+<section id="diagnosis"><h2>診斷小測</h2>
+<p>以下五題用來找出兩種語言的差異。即使熟悉演算法，如果忽略型別、複製與容器的預設行為，也可能把正確的思路寫成錯誤的程式。答錯時先讀回饋，後面的例子會逐一說明。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>C++ 的 vector 傳值給函式後，函式改第一格，原本的 vector 會怎樣？</p><div class="quiz-options" id="q0Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="只有傳參考才會直接修改原容器。" onclick="quizCheck('q0', this)"><span class="opt-letter">(A)</span><span class="opt-text">一起改變</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="傳值會建立獨立的容器副本。" onclick="quizCheck('q0', this)"><span class="opt-letter">(B)</span><span class="opt-text">維持原值</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="傳值不會清空呼叫端。" onclick="quizCheck('q0', this)"><span class="opt-letter">(C)</span><span class="opt-text">自動清空</span></div></div><div class="quiz-feedback" aria-live="polite" id="q0Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Python 的整數很大仍可相乘。若 C++ 中兩個 int 相乘，而且數學上的乘積超出 int 可表示的範圍，會如何？</p><div class="quiz-options" id="q1Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="語言沒有規定結果，不能依賴回繞。" onclick="quizCheck('q1', this)"><span class="opt-letter">(A)</span><span class="opt-text">未定義行為</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="運算型別由運算元決定。" onclick="quizCheck('q1', this)"><span class="opt-letter">(B)</span><span class="opt-text">自動升級成 long long</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="有號溢位不保證拋出例外。" onclick="quizCheck('q1', this)"><span class="opt-letter">(C)</span><span class="opt-text">必定拋出例外</span></div></div><div class="quiz-feedback" aria-live="polite" id="q1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>for (auto x : a) 中修改 x，對 vector&lt;int&gt; a 有什麼影響？</p><div class="quiz-options" id="q2Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每次 x 是當前元素的副本。" onclick="quizCheck('q2', this)"><span class="opt-letter">(A)</span><span class="opt-text">改變所有元素</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每次皆為副本。" onclick="quizCheck('q2', this)"><span class="opt-letter">(B)</span><span class="opt-text">只改最後一個</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="用 auto &amp;amp;x 才能修改原元素。" onclick="quizCheck('q2', this)"><span class="opt-letter">(C)</span><span class="opt-text">原元素不變</span></div></div><div class="quiz-feedback" aria-live="polite" id="q2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>priority_queue&lt;int&gt; 預設先取出哪一個值？</p><div class="quiz-options" id="q3Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="需要 greater 才能得到最小堆積。" onclick="quizCheck('q3', this)"><span class="opt-letter">(A)</span><span class="opt-text">最小值</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="預設比較方式讓最大元素在頂端。" onclick="quizCheck('q3', this)"><span class="opt-letter">(B)</span><span class="opt-text">最大值</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這是普通 queue 的行為。" onclick="quizCheck('q3', this)"><span class="opt-letter">(C)</span><span class="opt-text">最早放入的值</span></div></div><div class="quiz-feedback" aria-live="polite" id="q3Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>sort 的比較器只依權重排序。兩筆不同紀錄的權重相同時，comp(x,y) 應回傳什麼？</p><div class="quiz-options" id="q4Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="兩筆紀錄依這個比較規則等價，因此 comp(x,y) 和 comp(y,x) 都是 false。" onclick="quizCheck('q4', this)"><span class="opt-letter">(A)</span><span class="opt-text">false</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="若相同權重就回傳 true，兩個方向都會成立，違反嚴格弱序。" onclick="quizCheck('q4', this)"><span class="opt-letter">(B)</span><span class="opt-text">true</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="比較規則需要一致。" onclick="quizCheck('q4', this)"><span class="opt-letter">(C)</span><span class="opt-text">隨機值</span></div></div><div class="quiz-feedback" aria-live="polite" id="q4Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p1_cpp_basics.html#types">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="foundations.html#insertion">演算法基礎的插入排序</a> 會用到這些觀念。</p></section>
+<section id="basics"><h2>最小程式與靜態型別</h2>
+<p>同一個排序程序，Python 只需定義函式並呼叫，C++ 則要先讓編譯器知道所有運算需要的型別。靜態型別（static typing）表示變數與表達式的型別在編譯時就已確定。Python 的名稱可以先指向整數再指向字串，C++ 的整數變數只能儲存符合其型別的值。</p>
+<p>最小程式從 <code>main</code> 開始執行，<code>#include &lt;iostream&gt;</code> 提供標準輸出，<code>std::cout</code> 是標準命名空間中的輸出串流。符號 <code>&lt;&lt;</code> 把右邊的值依序送到串流；換行字元寫作 <code>'\n'</code>。大括號界定區塊，分號結束一般敘述。函式前的 <code>int</code> 表示回傳整數，<code>main</code> 執行到末尾時會隱含回傳零，表示正常結束。</p>
+<p>以下計算五除以二。兩個運算元都是整數，所以 C++ 除法結果截去小數部分而得到二，再存入浮點變數也只會是二。若先把其中一個運算元轉為 double，結果就成為二點五。Python 的普通除法直接得到二點五，整數地板除法才得到二。對負數要特別小心，C++ 整數除法朝零截斷，Python 的地板除法向負無限大取整。</p>
+<div class="code-tabs" id="ctbasics"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctbasics','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctbasics','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line">a, b = <span class="num">5</span>, <span class="num">2</span></span>
+<span class="line"><span class="fn">print</span>(a // b)</span>
+<span class="line"><span class="fn">print</span>(a / b)</span>
+<span class="line"><span class="fn">print</span>(-a // b)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/basics.py</span><pre>2
+2.5
+-3
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">int</span> a = <span class="num">5</span>, b = <span class="num">2</span>;</span>
+<span class="line">    std::cout &lt;&lt; a / b &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; <span class="kw">static_cast</span>&lt;<span class="kw">double</span>&gt;(a) / b &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; -a / b &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/basics.cpp</span><pre>2
+2.5
+-2
+</pre></div></div></div>
+<p>將 C++ 分頁存成檔案後，先在終端機切到檔案所在目錄。編譯器把原始碼翻譯、連結成可執行檔。以下兩行分開執行，第一行成功才執行第二行。標準版本選 C++17，<code>-Wall -Wextra</code> 開啟常用警告。警告往往指出型別比較或未使用的變數，值得在閱讀程式時追究原因。</p><div class="pseudo-code"><span class="line">g++ -std=c++17 -Wall -Wextra basics.cpp -o basics</span><span class="line">./basics</span></div><p>常見錯誤是把 Python 的縮排當成 C++ 區塊界線，或漏掉標頭檔與分號。另一個錯誤是以為宣告 double 結果就能保留小數，實際上除法在指定到結果之前已經完成。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>double x = 5 / 2; 得到什麼值？</p><div class="quiz-options" id="q5Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="整數除法先完成才轉型。" onclick="quizCheck('q5', this)"><span class="opt-letter">(A)</span><span class="opt-text">2.5</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="先算整數二，再轉成 double。" onclick="quizCheck('q5', this)"><span class="opt-letter">(B)</span><span class="opt-text">2.0</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="整數可以隱式轉成 double。" onclick="quizCheck('q5', this)"><span class="opt-letter">(C)</span><span class="opt-text">編譯失敗</span></div></div><div class="quiz-feedback" aria-live="polite" id="q5Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p1_cpp_basics.html#pipeline">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="foundations.html#analysis">演算法基礎的分析模型</a> 會用到這些觀念。</p></section>
+<section id="vectors"><h2>vector 與參數傳遞</h2>
+<p>排序時要搬動元素，動態規劃時要配置表格，因此本站常用 <code>vector&lt;int&gt;</code> 表示整數的動態陣列。它和 Python list 一樣從零開始索引，能追加元素。尖括號中的 int 是元素型別。建立三格初值為零的容器可用 <code>vector&lt;int&gt;(3, 0)</code>，而大括號 <code>{3, 0}</code> 代表兩個元素。二維表可用 vector 的元素再放 vector，各列都有自己的儲存空間；例如三列兩欄初值為零的表格，先建立長度二的列，再複製三份。</p>
+<p>本課分析函式成本時，參數傳遞方式很重要。Python 函式接到的是物件的參考，直接修改串列元素會影響呼叫端，重新指定參數名稱則不會。C++ 的 <strong>傳值（pass by value）</strong>會建立參數副本，複製含有 n 個整數的 vector 需要與 n 成正比的時間與空間。<strong>參考（reference）</strong>以 &amp; 表示，參數是原物件的另一個名稱。<strong>常數參考（const reference）</strong>則允許讀取而禁止透過該參考修改原物件。</p>
+<p>下面用兩格數字示範。最初 a 是 3、7。第一次呼叫只把副本第一格變成九，回到主程式仍是三。第二次呼叫直接修改 a，回來第一格就是九。最後透過常數參考加總得到十六。Python 若想達成第一種效果，必須自行複製；對整數串列用 copy 足夠，但若串列內還有可變串列，這只複製外層。</p>
+<div class="code-tabs" id="ctvectors"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctvectors','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctvectors','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">def</span> <span class="fn">copied</span>(a):</span>
+<span class="line">    a = a.copy()</span>
+<span class="line">    a[<span class="num">0</span>] = <span class="num">9</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">changed</span>(a):</span>
+<span class="line">    a[<span class="num">0</span>] = <span class="num">9</span></span>
+<span class="line">a = [<span class="num">3</span>, <span class="num">7</span>]</span>
+<span class="line">copied(a)</span>
+<span class="line"><span class="fn">print</span>(a[<span class="num">0</span>])</span>
+<span class="line">changed(a)</span>
+<span class="line"><span class="fn">print</span>(a[<span class="num">0</span>])</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">sum</span>(a))</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/vectors.py</span><pre>3
+9
+16
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">void</span> <span class="fn">copied</span>(std::vector&lt;<span class="kw">int</span>&gt; a) { a[<span class="num">0</span>] = <span class="num">9</span>; }</span>
+<span class="line"><span class="kw">void</span> <span class="fn">changed</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; a) { a[<span class="num">0</span>] = <span class="num">9</span>; }</span>
+<span class="line"><span class="kw">int</span> <span class="fn">total</span>(<span class="kw">const</span> std::vector&lt;<span class="kw">int</span>&gt;&amp; a) {</span>
+<span class="line">    <span class="kw">return</span> a[<span class="num">0</span>] + a[<span class="num">1</span>];</span>
+<span class="line">}</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; a{<span class="num">3</span>, <span class="num">7</span>};</span>
+<span class="line">    copied(a);</span>
+<span class="line">    std::cout &lt;&lt; a[<span class="num">0</span>] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    changed(a);</span>
+<span class="line">    std::cout &lt;&lt; a[<span class="num">0</span>] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; total(a) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/vectors.cpp</span><pre>3
+9
+16
+</pre></div></div></div>
+<div class="info-box"><p>選擇參數宣告，觀察修改第一格後的狀態。每次都從原始資料 3、7 開始。</p><div class="controls-bar"><button class="btn btn-step" onclick="showCopy('value')">傳值</button><button class="btn btn-step" onclick="showCopy('ref')">參考</button><button class="btn btn-step" onclick="showCopy('const')">常數參考</button></div><div id="copyResult" aria-live="polite">原始 a = [3, 7]</div></div>
+<p>索引也有差異。Python 的負索引能從尾端取值，C++ 的 vector 下標沒有這個慣例，越界使用 [] 是未定義行為，除錯時可換成會檢查範圍的 at。追加元素時 vector 可能重新配置記憶體，使先前指向元素的參考失效。若只是加總或搜尋，通常用 const &amp; 避免不必要的複製。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>函式只讀取大型 vector 並計算總和，適合哪種宣告？</p><div class="quiz-options" id="q6Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="會複製全部元素。" onclick="quizCheck('q6', this)"><span class="opt-letter">(A)</span><span class="opt-text">vector&lt;int&gt; a</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="可讀但也允許修改。" onclick="quizCheck('q6', this)"><span class="opt-letter">(B)</span><span class="opt-text">vector&lt;int&gt;&amp; a</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="避免複製並限制修改。" onclick="quizCheck('q6', this)"><span class="opt-letter">(C)</span><span class="opt-text">const vector&lt;int&gt;&amp; a</span></div></div><div class="quiz-feedback" aria-live="polite" id="q6Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p3_functions.html#byref">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="dp.html#lcs">動態規劃的最長共同子序列</a> 會用到這些觀念。</p></section>
+<section id="integers"><h2>整數與無限大</h2>
+<p>計算路徑權重、乘積與操作次數時，Python 整數會隨需要擴張，C++ 整數卻有固定表示範圍。在常見的 32 位元 int 中，最大值為 2147483647，最小值為負的 2147483648。<strong>有號溢位（signed overflow）</strong>指有號整數算術運算的數學結果超出運算結果型別的表示範圍，此時行為未定義，編譯器可假定它不會發生。long long 至少有 64 位元，可以表示更大的值，但仍有上限。實際上限可由 numeric_limits 查詢。</p>
+<p>例如五萬乘五萬得到二十五億，超出上述 int 上限。即使將結果放進 long long，若兩個運算元原本都是 int，乘法已經先溢位。要在乘法之前把一個運算元變成 long long，常見做法是乘上 1LL，其中 LL 是 long long 的字面值後綴。</p>
+<p>另一類數字是容器大小，size() 通常回傳無號型別 size_t。無號整數減一會按模數回繞，因此從零開始再減一會得到該型別的最大值。從最後一格往前走時，若以 i 大於等於零為條件，永遠成立。空容器的 size() 減一也會回繞。以下採用先測 i 是否大於零，再遞減並存取的方式，三個元素依序走過索引二、一、零；空容器則一次也不進入。</p>
+<p><code>static_cast&lt;T&gt;(x)</code> 明確把 x 轉成型別 T。若已知容器大小可以用 int 表示，<code>static_cast&lt;int&gt;(a.size()) - 1</code> 會先轉型再減一，因此空容器得到 −1。寫成 <code>static_cast&lt;int&gt;(a.size() - 1)</code> 時，減法會先以無號型別執行，空容器會先回繞。本站的插入排序與堆積排序都使用先轉成有號型別的寫法。下例先印出空容器的起始索引 −1，再由尾至頭讀取兩格資料，得到七、三。</p><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">const</span> std::vector&lt;<span class="kw">int</span>&gt; empty;</span>
+<span class="line">    <span class="kw">const</span> std::vector&lt;<span class="kw">int</span>&gt; a{<span class="num">3</span>, <span class="num">7</span>};</span>
+<span class="line">    <span class="com">// Both sizes are representable as int.</span></span>
+<span class="line">    std::cout &lt;&lt; <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(empty.size()) - <span class="num">1</span> &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(a.size()) - <span class="num">1</span>; i &gt;= <span class="num">0</span>; --i) {</span>
+<span class="line">        std::cout &lt;&lt; a[i] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/cast_index.cpp</span><pre>-1
+7
+3
+</pre></div><p>最短路徑演算法中的無限大代表尚未抵達。CLRS 4e §22.1 的 Bellman-Ford 使用鬆弛（relaxation），若經由 u 到 v 的距離 d[u] + w 比 d[v] 小，就更新 d[v]。數學上的無限大加有限權重還是無限大；以最大整數當作 INF 時，加上正權重會溢位，加上負權重則會製造假的有限距離。本站的 <code>src/shortest_paths/bellman_ford.cpp</code> 使用 double 的正無限大。若採整數版本，須先檢查來源是否可達，再做加法；還要確保真正的有限距離及其加總落在可表示範圍內。</p>
+<p>這個例子假設所有有限距離與加總的絕對值遠小於 INF。起初 d[u] 等於 INF，邊權重負四，所以跳過鬆弛，d[v] 維持 INF。當 d[u] 變成六，六減四等於二，比 INF 小，因此更新為二。</p>
+<div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;limits&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cstddef&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">int</span> n = <span class="num">50000</span>;</span>
+<span class="line">    std::cout &lt;&lt; <span class="num">1L</span>L * n * n &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; a{<span class="num">4</span>, <span class="num">8</span>, <span class="num">9</span>};</span>
+<span class="line">    <span class="kw">for</span> (std::<span class="kw">size_t</span> i = a.size(); i &gt; <span class="num">0</span>;) {</span>
+<span class="line">        --i;</span>
+<span class="line">        std::cout &lt;&lt; a[i] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">const</span> <span class="kw">long</span> <span class="kw">long</span> INF = std::numeric_limits&lt;<span class="kw">long</span> <span class="kw">long</span>&gt;::max();</span>
+<span class="line">    <span class="kw">long</span> <span class="kw">long</span> u = INF, v = INF, w = <span class="num">-4</span>;</span>
+<span class="line">    <span class="kw">if</span> (u != INF &amp;&amp; u + w &lt; v) v = u + w;</span>
+<span class="line">    std::cout &lt;&lt; (v == INF ? <span class="str">"</span><span class="str">INF</span><span class="str">"</span> : <span class="str">"</span><span class="str">finite</span><span class="str">"</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    u = <span class="num">6</span>;</span>
+<span class="line">    <span class="kw">if</span> (u != INF &amp;&amp; u + w &lt; v) v = u + w;</span>
+<span class="line">    std::cout &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/integers.cpp</span><pre>2500000000
+9
+8
+4
+INF
+2
+</pre></div>
+<p>注意短路求值使來源為 INF 時不會執行後面的加法。若輸入可能包含極大正負權重，還需要檢查有限值的加法是否安全，或選擇能容納所有路徑長度的表示法。使用最大值作哨兵時，也不能讓合法距離恰好等於哨兵。這些判斷在偵測負權重環的最後一次檢查同樣適用。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>要避免無號索引往下數時回繞，下列何者安全？</p><div class="quiz-options" id="q7Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="空容器跳過，最後取索引零。" onclick="quizCheck('q7', this)"><span class="opt-letter">(A)</span><span class="opt-text">從 size() 起步，i 大於零才先減一取值</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="無號整數永遠大於等於零。" onclick="quizCheck('q7', this)"><span class="opt-letter">(B)</span><span class="opt-text">從 size()-1 起步，i 大於等於零</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="仍會回繞。" onclick="quizCheck('q7', this)"><span class="opt-letter">(C)</span><span class="opt-text">把 i 改成更大的無號型別</span></div></div><div class="quiz-feedback" aria-live="polite" id="q7Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p1_cpp_basics.html#types">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="shortest_paths.html#bellman">最短路徑的 Bellman-Ford</a> 會用到這些觀念。</p></section>
+<section id="auto"><h2>auto 與走訪</h2>
+<p>走訪相鄰串列（adjacency list）時，常會遇到一個含有許多邊的容器。C++ 的 auto 請編譯器從初始值推導型別，因此可以省下很長的容器元素型別。它仍是靜態型別。範圍迴圈（range-based for loop）和 Python 的 for 類似，依序取出容器內的元素。單獨使用 auto 會複製元素，auto &amp; 則參考原元素，而 const auto &amp; 可避免複製又限制修改。</p>
+<p>結構化繫結（structured binding）是 C++17 的語法，可以直接將一筆 pair 或 tuple 拆成幾個名稱。對照 Python 中的解包，例如從相鄰串列取出端點與權重。下面兩筆邊的端點分別是一、二，權重是四、六。第一輪用了 auto，兩個權重各自在副本加一，原本仍是四、六。第二輪使用 auto &amp;，因此變成五、七。第三輪透過常數參考走訪，印出新權重。</p>
+<div class="code-tabs" id="ctbindings"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctbindings','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctbindings','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line">edges = [(<span class="num">1</span>, <span class="num">4</span>), (<span class="num">2</span>, <span class="num">6</span>)]</span>
+<span class="line"><span class="kw">for</span> v, w in edges:</span>
+<span class="line">    w += <span class="num">1</span></span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>v<span class="str">}</span><span class="str">:</span><span class="str">{</span>w<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(edges[<span class="num">0</span>][<span class="num">1</span>])</span>
+<span class="line">edges = [(v, w + <span class="num">1</span>) <span class="kw">for</span> v, w in edges]</span>
+<span class="line"><span class="kw">for</span> v, w in edges:</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>v<span class="str">}</span><span class="str">:</span><span class="str">{</span>w<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/bindings.py</span><pre>1:5
+2:7
+4
+1:5
+2:7
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;utility&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;std::pair&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt;&gt; edges{{<span class="num">1</span>, <span class="num">4</span>}, {<span class="num">2</span>, <span class="num">6</span>}};</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">auto</span> [v, w] : edges) {</span>
+<span class="line">        ++w;</span>
+<span class="line">        std::cout &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str">:</span><span class="str">'</span> &lt;&lt; w &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">    std::cout &lt;&lt; edges[<span class="num">0</span>].second &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">auto</span>&amp; [v, w] : edges) {</span>
+<span class="line">        w += <span class="num">1</span>;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">const</span> <span class="kw">auto</span>&amp; [v, w] : edges) {</span>
+<span class="line">        std::cout &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str">:</span><span class="str">'</span> &lt;&lt; w &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/bindings.cpp</span><pre>1:5
+2:7
+4
+1:5
+2:7
+</pre></div></div></div>
+<p>Python 解包後重新指定整數權重，不會改變 tuple 內的值。要替換原 tuple 就得建立新 tuple 再放回串列。C++ 的結構化繫結可以透過參考直接修改 pair 欄位。常見錯誤是在要修改原資料時漏寫 &amp;，或者為了方便使用 auto，無意間每圈複製一整個 vector。只讀整數時複製成本很小，但如果元素本身是一整列資料，就應留意複製成本。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>走訪大型紀錄時，希望避免複製，並讓編譯器禁止透過 x 修改紀錄，應使用哪種迴圈變數宣告？</p><div class="quiz-options" id="q8Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="建立副本。" onclick="quizCheck('q8', this)"><span class="opt-letter">(A)</span><span class="opt-text">auto x</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="參考原元素且禁止透過 x 修改。" onclick="quizCheck('q8', this)"><span class="opt-letter">(B)</span><span class="opt-text">const auto&amp; x</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="雖然避免複製，但允許修改。" onclick="quizCheck('q8', this)"><span class="opt-letter">(C)</span><span class="opt-text">auto&amp; x</span></div></div><div class="quiz-feedback" aria-live="polite" id="q8Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p5_vector_string.html#iterate">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="graph_traversal.html#representation">圖的表示法</a> 會用到這些觀念。</p></section>
+<section id="records"><h2>struct、pair 與 tuple</h2>
+<p>圖上的一條邊包含起點、終點、權重。Python 可以直接用 tuple，也可用具名稱的資料類別。C++ 的 pair 儲存兩個成員，以 first、second 取值；tuple 可包含更多成員，以 std::get 的編譯期索引取值。若每個欄位有明確意義，struct 可以把名稱和型別集中宣告。struct 預設成員可公開存取，可以用大括號依宣告順序初始化。</p>
+<p>例如起點零、終點二、權重七的邊，可以用三欄 tuple 儲存，也可以建一個 Edge。若起點距離為三，經這條邊到終點的候選距離就是三加七等於十。接著把候選距離與終點編號放入 pair，供稍後優先佇列取出。這三種形式描述的是同一份計算所需要的不同資料。</p>
+<div class="code-tabs" id="ctrecords"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctrecords','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctrecords','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line">edge = (<span class="num">0</span>, <span class="num">2</span>, <span class="num">7</span>)</span>
+<span class="line">u, v, w = edge</span>
+<span class="line"><span class="fn">print</span>(u, v, w)</span>
+<span class="line">candidate = (<span class="num">3</span> + w, v)</span>
+<span class="line"><span class="fn">print</span>(*candidate)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/records.py</span><pre>0 2 7
+10 2
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;utility&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;tuple&gt;</span></span>
+<span class="line"><span class="kw">struct</span> Edge {</span>
+<span class="line">    <span class="kw">int</span> from;</span>
+<span class="line">    <span class="kw">int</span> to;</span>
+<span class="line">    <span class="kw">int</span> weight;</span>
+<span class="line">};</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    Edge e{<span class="num">0</span>, <span class="num">2</span>, <span class="num">7</span>};</span>
+<span class="line">    std::tuple&lt;<span class="kw">int</span>, <span class="kw">int</span>, <span class="kw">int</span>&gt; t{<span class="num">0</span>, <span class="num">2</span>, <span class="num">7</span>};</span>
+<span class="line">    <span class="kw">auto</span> [u, v, w] = t;</span>
+<span class="line">    std::cout &lt;&lt; u &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; w &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::pair&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt; candidate{<span class="num">3</span> + e.weight, e.to};</span>
+<span class="line">    std::cout &lt;&lt; candidate.first &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; candidate.second &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/records.cpp</span><pre>0 2 7
+10 2
+</pre></div></div></div>
+<p>pair 與 tuple 的預設大小比較按字典序逐欄比較，因此上例選擇距離在前，距離相同時拿頂點編號決定先後。struct 沒有自動生成這種比較方式，排序時可以自行提供比較器。常見錯誤是把欄位順序記反，尤其將距離與頂點對調後，優先佇列就會根據頂點編號取出元素。對較長的紀錄使用具名欄位較容易閱讀。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 pair 代表最短路徑候選，並想讓字典序先比距離，應怎麼放？</p><div class="quiz-options" id="q9Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="first 是主要比較欄位。" onclick="quizCheck('q9', this)"><span class="opt-letter">(A)</span><span class="opt-text">頂點、距離</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="邊權重與完整候選距離不同。" onclick="quizCheck('q9', this)"><span class="opt-letter">(B)</span><span class="opt-text">權重、起點</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="先比較 first，平手再比較 second。" onclick="quizCheck('q9', this)"><span class="opt-letter">(C)</span><span class="opt-text">距離、頂點</span></div></div><div class="quiz-feedback" aria-live="polite" id="q9Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p8_oop_basics.html#classes">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="mst.html#kruskal">最小生成樹的 Kruskal</a> 會用到這些觀念。</p></section>
+<section id="lambda"><h2>lambda 與遞迴</h2>
+<p>遞迴搜尋常需要用到外層容器，例如深度優先搜尋要記住已走訪的頂點。Python 可以在函式內再定義函式，C++ 可使用 lambda 表達式（lambda expression），也就是直接建立一個可呼叫物件。方括號是捕捉（capture）清單，括號是參數，大括號內是本體。[&amp;] 讓本體使用的外層區域變數以參考捕捉，因而能修改外層狀態；[=] 則以值捕捉本體所需的外層變數。</p>
+<p>一般 lambda 可用 auto 儲存，但直接在初始化式中呼叫自己的 auto 名稱時，其型別尚未推導完成。本站常見的做法是先宣告 std::function，明確寫出回傳型別與參數型別，再把 lambda 指定給它。以下以遞迴加總為例，sum 接受一個整數並回傳整數。每次呼叫都增加外層 calls。sum(3) 需要三加 sum(2)，接著是二加 sum(1)，再來是一加 sum(0)。基本情況（base case）回傳零，回傳時逐層得到一、三、六。一共四次呼叫，包含基本情況。</p>
+<div class="code-tabs" id="ctrecursive"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctrecursive','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctrecursive','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">def</span> <span class="fn">run</span>():</span>
+<span class="line">    calls = <span class="num">0</span></span>
+<span class="line">    <span class="kw">def</span> <span class="fn">total</span>(n):</span>
+<span class="line">        <span class="kw">nonlocal</span> calls</span>
+<span class="line">        calls += <span class="num">1</span></span>
+<span class="line">        <span class="kw">if</span> n == <span class="num">0</span>:</span>
+<span class="line">            <span class="kw">return</span> <span class="num">0</span></span>
+<span class="line">        <span class="kw">return</span> n + total(n - <span class="num">1</span>)</span>
+<span class="line">    <span class="fn">print</span>(total(<span class="num">3</span>))</span>
+<span class="line">    <span class="fn">print</span>(calls)</span>
+<span class="line">run()</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/recursive.py</span><pre>6
+4
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">int</span> calls = <span class="num">0</span>;</span>
+<span class="line">    std::function&lt;<span class="kw">int</span>(<span class="kw">int</span>)&gt; sum;</span>
+<span class="line">    sum = [&amp;](<span class="kw">int</span> n) -&gt; <span class="kw">int</span> {</span>
+<span class="line">        ++calls;</span>
+<span class="line">        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;</span>
+<span class="line">        <span class="kw">return</span> n + sum(n - <span class="num">1</span>);</span>
+<span class="line">    };</span>
+<span class="line">    std::cout &lt;&lt; sum(<span class="num">3</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; calls &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/recursive.cpp</span><pre>6
+4
+</pre></div></div></div>
+<p>這裡遞迴的輸入假設為非負整數，且總和在 int 範圍內。若漏掉基本情況，呼叫會持續堆疊直到資源耗盡。參考捕捉的物件必須在 lambda 被使用時仍然存活，因此不要把捕捉區域變數參考的 lambda 傳回外層後再使用。std::function 可容納不同可呼叫物件，會有一些額外成本；在本站主要用來清楚表達遞迴搜尋。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>要讓 lambda 修改外層 calls 並呼叫已宣告的 sum，應用哪種捕捉？</p><div class="quiz-options" id="q10Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="捕捉使用到的外層變數參考。" onclick="quizCheck('q10', this)"><span class="opt-letter">(A)</span><span class="opt-text">[&amp;]</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="無法直接存取這些區域變數。" onclick="quizCheck('q10', this)"><span class="opt-letter">(B)</span><span class="opt-text">[]</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="值捕捉不會更新原 calls。" onclick="quizCheck('q10', this)"><span class="opt-letter">(C)</span><span class="opt-text">[=]</span></div></div><div class="quiz-feedback" aria-live="polite" id="q10Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p3_functions.html#declare">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="graph_traversal.html#dfs">圖的深度優先搜尋</a> 會用到這些觀念。</p></section>
+<section id="containers"><h2>排序與容器</h2>
+<p>設計演算法時，排序與容器的選擇決定了資料取出的次序。Python 的 sorted 可以指定 key 函式，C++ 的 sort 接受半開區間 [begin, end) 及比較器。比較器回答第一筆資料是否應排在第二筆之前，規則必須符合嚴格弱序（strict weak ordering），包含不可自反、傳遞性，以及等價關係的傳遞性。若只比權重，相同權重可以視為等價，所以相等時兩個方向都應回傳 false。使用小於等於會使某筆資料排在自己之前，違反 sort 的前提。</p>
+<p>以下三筆資料的權重是四、一、二，排序後為一、二、四。map 以鍵值排序。若有 n 筆資料，std::map 的單鍵搜尋與一般單筆插入最多需要 O(log n) 次鍵比較。std::unordered_map 以雜湊處理，若雜湊與鍵比較視為常數成本，搜尋與單筆插入平均為常數時間，單次最壞可達線性時間。兩者的 [] 在鍵不存在時會插入預設值，例如 int 是零。若只是檢查是否存在，應使用 find 或 count。Python dict 保持插入順序，unordered_map 沒有這項保證。</p>
+<p>廣度優先搜尋需要 queue，先進先出，因此放入四、一、二就依該順序取出。Dijkstra 演算法需要優先佇列（priority queue），隨時取得目前最短的候選距離。C++ priority_queue 預設為最大堆積（max-heap），頂端四。改用 greater 作比較，則變為最小堆積（min-heap），頂端一。Python heapq 預設最小堆積。每次移除頂端後，下一個頂端是剩餘元素的最小值或最大值，堆積不需將所有元素完全排序。</p>
+<div class="code-tabs" id="ctcontainers"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctcontainers','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctcontainers','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">from</span> collections <span class="kw">import</span> deque</span>
+<span class="line"><span class="kw">import</span> heapq</span>
+<span class="line">a = [(<span class="num">0</span>,<span class="num">4</span>),(<span class="num">1</span>,<span class="num">1</span>),(<span class="num">2</span>,<span class="num">2</span>)]</span>
+<span class="line"><span class="kw">for</span> v, w in <span class="fn">sorted</span>(a, key=<span class="kw">lambda</span> e: e[<span class="num">1</span>]):</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>v<span class="str">}</span><span class="str">:</span><span class="str">{</span>w<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">m, h = {}, {}</span>
+<span class="line">m[<span class="num">4</span>] = m.get(<span class="num">4</span>, <span class="num">0</span>) + <span class="num">1</span></span>
+<span class="line">h[<span class="num">4</span>] = h.get(<span class="num">4</span>, <span class="num">0</span>) + <span class="num">1</span></span>
+<span class="line"><span class="fn">print</span>(m[<span class="num">4</span>], h[<span class="num">4</span>])</span>
+<span class="line">q = deque([<span class="num">4</span>,<span class="num">1</span>,<span class="num">2</span>])</span>
+<span class="line">big, small = [-<span class="num">4</span>,-<span class="num">1</span>,-<span class="num">2</span>], [<span class="num">4</span>,<span class="num">1</span>,<span class="num">2</span>]</span>
+<span class="line">heapq.heapify(big)</span>
+<span class="line">heapq.heapify(small)</span>
+<span class="line"><span class="kw">while</span> q:</span>
+<span class="line">    <span class="fn">print</span>(q.popleft(), -heapq.heappop(big), heapq.heappop(small))</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/containers.py</span><pre>1:1
+2:2
+0:4
+1 1
+4 4 1
+1 2 2
+2 1 4
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;unordered_map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;utility&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;std::pair&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt;&gt; a{{<span class="num">0</span>,<span class="num">4</span>},{<span class="num">1</span>,<span class="num">1</span>},{<span class="num">2</span>,<span class="num">2</span>}};</span>
+<span class="line">    std::sort(a.begin(), a.end(), [](<span class="kw">const</span> <span class="kw">auto</span>&amp; x, <span class="kw">const</span> <span class="kw">auto</span>&amp; y) {</span>
+<span class="line">        <span class="kw">return</span> x.second &lt; y.second;</span>
+<span class="line">    });</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">const</span> <span class="kw">auto</span>&amp; [v,w] : a) std::cout &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str">:</span><span class="str">'</span> &lt;&lt; w &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; m;</span>
+<span class="line">    std::unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; h;</span>
+<span class="line">    ++m[<span class="num">4</span>]; ++h[<span class="num">4</span>];</span>
+<span class="line">    std::cout &lt;&lt; m.at(<span class="num">4</span>) &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; h.at(<span class="num">4</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::queue&lt;<span class="kw">int</span>&gt; q;</span>
+<span class="line">    std::priority_queue&lt;<span class="kw">int</span>&gt; big;</span>
+<span class="line">    std::priority_queue&lt;<span class="kw">int</span>, std::vector&lt;<span class="kw">int</span>&gt;, std::greater&lt;<span class="kw">int</span>&gt;&gt; small;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> x : {<span class="num">4</span>,<span class="num">1</span>,<span class="num">2</span>}) { q.push(x); big.push(x); small.push(x); }</span>
+<span class="line">    <span class="kw">while</span> (!q.empty()) {</span>
+<span class="line">        std::cout &lt;&lt; q.front() &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; big.top() &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; small.top() &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">        q.pop(); big.pop(); small.pop();</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/containers.cpp</span><pre>1:1
+2:2
+0:4
+1 1
+4 4 1
+1 2 2
+2 1 4
+</pre></div></div></div>
+<p>最後三行的第一欄是普通佇列，第二欄是最大堆積，第三欄是最小堆積。注意 C++ 的 pop 不會回傳被移除的內容，先讀 front 或 top 才能取得該值。對空容器執行這些操作不合法。sort 本身不保證相等元素維持原先順序，若需要這項性質可用 stable_sort。排序比較器也不應修改被比較的元素。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>sort 比較器比較兩筆權重，哪個寫法合適？</p><div class="quiz-options" id="q11Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="相等時違反嚴格弱序。" onclick="quizCheck('q11', this)"><span class="opt-letter">(A)</span><span class="opt-text">x.weight &lt;= y.weight</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="相等時兩個方向都回傳 false。" onclick="quizCheck('q11', this)"><span class="opt-letter">(B)</span><span class="opt-text">x.weight &lt; y.weight</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="比較結果不一致。" onclick="quizCheck('q11', this)"><span class="opt-letter">(C)</span><span class="opt-text">每次隨機決定</span></div></div><div class="quiz-feedback" aria-live="polite" id="q11Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p6_map_set.html#ordered">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="shortest_paths.html#dijkstra">最短路徑的 Dijkstra</a> 會用到這些觀念。</p></section>
+<section id="tools"><h2>數值界限與隨機測試</h2>
+<p>分析隨機化演算法時，我們會用到隨機選擇與重複實驗。固定亂數種子（seed）有助於重現同一次實驗。C++ 的 mt19937 是標準函式庫提供的偽亂數引擎，給相同的種子會產生相同的引擎輸出序列。若要得到某個區間內均勻分布的整數，可用 uniform_int_distribution。它的兩端都包含，和 Python random.randint 一樣；分布如何將引擎輸出映射到區間可能因標準函式庫實作而異。</p>
+<p>另一方面，numeric_limits 可查詢型別能表示的界限，用來設定初始最大值或最小值。對浮點數，min 是最小正規化正數，lowest 才是最低有限值。assert 用來確認程式執行過程中應該成立的條件，例如排序後元素數量相同，或迴圈不變量（loop invariant）在每一輪後仍成立。</p>
+<p>以下用同一個種子建立兩個獨立引擎，各抽一次，確認第一個輸出一致。再將第一個引擎放入介於一和六之間的均勻分布，抽三次並檢查範圍；最後確認長整數上限大於五萬的平方。固定種子適合除錯。若要估計固定輸入下的期望成本，可以保持輸入相同，以多組種子重複實驗。若要估計某種輸入分布下的平均成本，則需依該分布抽取輸入。</p>
+<div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cassert&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;limits&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;random&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::mt19937 a(<span class="num">42</span>), b(<span class="num">42</span>);</span>
+<span class="line">    <span class="kw">auto</span> x = a(), y = b();</span>
+<span class="line">    assert(x == y);</span>
+<span class="line">    std::cout &lt;&lt; x &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; y &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::uniform_int_distribution&lt;<span class="kw">int</span>&gt; die(<span class="num">1</span>, <span class="num">6</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; ++i) {</span>
+<span class="line">        <span class="kw">int</span> d = die(a);</span>
+<span class="line">        assert(d &gt;= <span class="num">1</span> &amp;&amp; d &lt;= <span class="num">6</span>);</span>
+<span class="line">        std::cout &lt;&lt; d &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">    assert(std::numeric_limits&lt;<span class="kw">long</span> <span class="kw">long</span>&gt;::max() &gt; <span class="num">50000L</span>L * <span class="num">50000</span>);</span>
+<span class="line">    std::cout &lt;&lt; <span class="str">"</span><span class="str">checks passed</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">本機實際輸出 · src/prereq_cpp/random_check.cpp</span><pre>1608637542 1608637542
+5
+6
+2
+checks passed
+</pre></div><p>兩個引擎的首值固定，接下來三個骰點可能因標準函式庫實作而異。</p>
+<p>assert 在條件為假時會終止程式並指出失敗位置。如果編譯時定義 NDEBUG，assert 可能被移除，所以不能把必要的狀態更新寫進 assert 內部。它適合檢查演算法內部假設，對來自使用者的輸入仍應正常驗證。亂數測試即使每次都成功，也不能替代對所有輸入的正確性證明。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>兩個 mt19937 引擎使用相同種子，且每次呼叫順序相同，會如何？</p><div class="quiz-options" id="q12Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="相同初始狀態的引擎有相同轉移。" onclick="quizCheck('q12', this)"><span class="opt-letter">(A)</span><span class="opt-text">每次無條件產生全新序列</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="引擎狀態後續也依相同規則轉移。" onclick="quizCheck('q12', this)"><span class="opt-letter">(B)</span><span class="opt-text">只保證第一個值相同</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="固定種子可重現引擎序列。" onclick="quizCheck('q12', this)"><span class="opt-letter">(C)</span><span class="opt-text">引擎輸出序列相同</span></div></div><div class="quiz-feedback" aria-live="polite" id="q12Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p1_cpp_basics.html#types">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="sorting.html#randomized">排序的隨機化演算法</a> 會用到這些觀念。</p></section>
+<section id="debug"><h2>編譯錯誤與除錯</h2>
+<p>讀本站 C++ 分頁時，如果抄寫或修改後無法編譯，先從編譯器列出的第一個錯誤讀起。錯誤訊息會帶檔名、行號、欄位與說明。某一行漏掉分號，可能導致下一行被誤解，接著出現許多衍生錯誤。因此先修最前面那個問題，再重新編譯。</p>
+<p>能編譯仍未必能正確執行。與 Python 常見的 IndexError 不同，C++ 的 vector 使用 [] 越界時不一定立即報錯。可以加入 <code>-g</code> 產生除錯資訊，並使用 <code>-fsanitize=address,undefined</code> 啟用 AddressSanitizer 與 UndefinedBehaviorSanitizer，分別幫助找出部分記憶體錯誤及未定義行為。這些工具只能發現實際執行到的部分問題。若程式本身就算錯公式，也可能完全沒有診斷訊息。</p>
+<p>下面用合法的 at 進行範圍檢查。長度是三，所以合法索引為零、一、二。嘗試取第三格（索引二）得到八，再嘗試索引三會拋出 out_of_range 例外，我們捕捉它並印出固定文字。Python 對同一個越界索引也會拋出例外。這個例子沒有執行未定義行為。</p>
+<div class="code-tabs" id="ctdebug"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctdebug','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctdebug','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line">a = [<span class="num">2</span>, <span class="num">5</span>, <span class="num">8</span>]</span>
+<span class="line"><span class="fn">print</span>(a[<span class="num">2</span>])</span>
+<span class="line"><span class="kw">try</span>:</span>
+<span class="line">    <span class="fn">print</span>(a[<span class="num">3</span>])</span>
+<span class="line"><span class="kw">except</span> IndexError:</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">"</span><span class="str">index out of range</span><span class="str">"</span>)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/debug.py</span><pre>8
+index out of range
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;stdexcept&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; a{<span class="num">2</span>, <span class="num">5</span>, <span class="num">8</span>};</span>
+<span class="line">    std::cout &lt;&lt; a.at(<span class="num">2</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    <span class="kw">try</span> {</span>
+<span class="line">        std::cout &lt;&lt; a.at(<span class="num">3</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    } <span class="kw">catch</span> (<span class="kw">const</span> std::out_of_range&amp;) {</span>
+<span class="line">        std::cout &lt;&lt; <span class="str">"</span><span class="str">index out of range</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/debug.cpp</span><pre>8
+index out of range
+</pre></div></div></div>
+<div class="pseudo-code"><span class="line">g++ -std=c++17 -Wall -Wextra -g -fsanitize=address,undefined debug.cpp -o debug</span><span class="line">./debug</span></div><p>如果輸出與預期不同，可以挑一組很小的輸入，印出每次迴圈的索引與容器狀態，再對照手算。尤其留意空容器、只有一格、相等鍵值、負權重等邊界情況。每次修改後重新編譯及執行，避免拿上一次的執行檔來判斷新程式的行為。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>編譯器一次列出很多錯誤，應先做什麼？</p><div class="quiz-options" id="q13Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="後續訊息可能源自前面同一個語法問題。" onclick="quizCheck('q13', this)"><span class="opt-letter">(A)</span><span class="opt-text">讀第一個錯誤的位置與訊息</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這無法修正編譯錯誤。" onclick="quizCheck('q13', this)"><span class="opt-letter">(B)</span><span class="opt-text">移除所有警告選項</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="舊檔無法反映目前原始碼。" onclick="quizCheck('q13', this)"><span class="opt-letter">(C)</span><span class="opt-text">先執行舊的執行檔</span></div></div><div class="quiz-feedback" aria-live="polite" id="q13Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p7_files_exceptions.html#exception">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="foundations.html#insertion">插入排序的逐步追蹤</a> 會用到這些觀念。</p></section>
+<section id="reference"><h2>Python ↔ C++ 速查</h2>
+<p>看 C++ 分頁時，先確認資料型別、參數是否為參考、取出元素的順序，再逐步追蹤演算法如何更新資料。以下把常見的 Python 寫法與 C++ 對照；各列是語法片段，需放入適當的程式環境。</p>
+<h3>建立連續編號與加總</h3><p><code>&lt;numeric&gt;</code> 提供兩個常用工具。<code>std::iota(a.begin(), a.end(), 1)</code> 把既有元素依序填成 1、2、3、…，不會改變容器長度。本站的雇用問題用它建立候選者排名。<code>std::accumulate(a.begin(), a.end(), 0LL)</code> 從 long long 的零開始逐項累加。若改寫成 0，累加器的型別就是 int。最小生成樹也會用加總計算邊的總權重。下例先配置三格，再填成一、二、三，加總得到六。三筆十億的權重加總得到三十億，需要足夠寬的累加型別。常見錯誤是對空 vector 呼叫 iota 期待它新增元素，或用 int 初值加總可能超過 int 上限的整數。</p><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;numeric&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; a(<span class="num">3</span>);</span>
+<span class="line">    std::iota(a.begin(), a.end(), <span class="num">1</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> x : a) std::cout &lt;&lt; x &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; std::accumulate(a.begin(), a.end(), <span class="num">0L</span>L) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; weights(<span class="num">3</span>, <span class="num">1000000000</span>);</span>
+<span class="line">    std::cout &lt;&lt; std::accumulate(weights.begin(), weights.end(), <span class="num">0L</span>L) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/numeric_tools.cpp</span><pre>1
+2
+3
+6
+3000000000
+</pre></div><div class="x-scroll" tabindex="0"><table class="cmp-table"><thead><tr><th>用途</th><th>Python</th><th>C++（省略 std::）</th></tr></thead><tbody><tr><td>串列</td><td><code>a = [3, 7]</code></td><td><code>vector&lt;int&gt; a{3, 7}</code></td></tr><tr><td>追加</td><td><code>a.append(9)</code></td><td><code>a.push_back(9)</code></td></tr><tr><td>長度</td><td><code>len(a)</code></td><td><code>a.size()</code></td></tr><tr><td>走訪</td><td><code>for x in a:</code></td><td><code>for (const auto&amp; x : a)</code></td></tr><tr><td>解包</td><td><code>u, v = edge</code></td><td><code>auto [u, v] = edge</code></td></tr><tr><td>複製</td><td><code>b = a.copy()</code></td><td><code>auto b = a</code></td></tr><tr><td>參考</td><td><code>b = a</code></td><td><code>auto&amp; b = a</code></td></tr><tr><td>整數除法</td><td><code>a // b（向下取整）</code></td><td><code>a / b（朝零截斷）</code></td></tr><tr><td>排序</td><td><code>a.sort()</code></td><td><code>sort(a.begin(), a.end())</code></td></tr><tr><td>字典</td><td><code>dict</code></td><td><code>unordered_map&lt;int,int&gt;</code></td></tr><tr><td>佇列</td><td><code>deque</code></td><td><code>queue&lt;int&gt;</code></td></tr><tr><td>最小堆積</td><td><code>heapq</code></td><td><code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code></td></tr><tr><td>亂數</td><td><code>random.Random(42)</code></td><td><code>mt19937 rng(42)</code></td></tr><tr><td>檢查</td><td><code>assert x &gt; 0</code></td><td><code>assert(x &gt; 0);</code></td></tr></tbody></table></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p2_flow_control.html#while">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="foundations.html#mergesort">基礎章的合併排序</a> 會用到這些觀念。</p></section>
+<section id="cards"><h2>詞彙卡</h2>
+<p>先試著自己解釋每個詞的意思，再翻卡核對。</p><div class="fc-controls"><button id="fcShuffle">🔀 洗牌</button> <button id="fcUnflip">全部翻回</button> <button id="fcFlipAll">全部翻面</button></div><div class="fc-grid" id="fcGrid"></div></section>
+<div class="chapter-nav"><a href="prereq_python.html"><div class="nav-dir">◂ 上一頁</div><div class="nav-title">Python 先備</div></a><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="next" href="foundations.html"><div class="nav-dir">下一頁 ▸</div><div class="nav-title">演算法基礎</div></a></div></div>
+<script>
+const FLASHCARDS = [{"front": "靜態型別 static typing", "back": "變數及表達式型別於編譯時確定。"}, {"front": "vector", "back": "可調整大小的連續儲存容器。"}, {"front": "傳值 pass by value", "back": "建立獨立參數物件。"}, {"front": "參考 reference", "back": "原物件的別名。"}, {"front": "const reference", "back": "透過參考讀取但不能修改原物件。"}, {"front": "signed overflow", "back": "有號整數加、減、乘的數學結果超出運算結果型別的可表示範圍時，行為未定義。"}, {"front": "size_t", "back": "表示大小的無號整數型別。"}, {"front": "auto", "back": "由初始化式推導靜態型別。"}, {"front": "structured binding", "back": "將紀錄拆成個別名稱。"}, {"front": "strict weak ordering", "back": "排序比較規則，依該規則等價的兩項雙向比較皆為 false。"}, {"front": "lambda", "back": "可捕捉外層變數的可呼叫物件。"}, {"front": "priority_queue", "back": "依優先權取出元素，預設最大堆積。"}, {"front": "seed", "back": "初始化偽亂數引擎狀態的種子。"}, {"front": "assert", "back": "檢查應成立的條件，失敗時終止。"}];
+
+function showCopy(mode) {
+  const messages = {
+    value: 'a = [3, 7]；副本 = [9, 7]。兩份獨立資料。',
+    ref: 'a = [9, 7]；參數與 a 指向同一物件。',
+    const: 'a = [3, 7]；透過常數參考修改會編譯失敗。'
+  };
+  document.getElementById('copyResult').textContent = messages[mode];
+}
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.quiz-opt, .fc-card')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('fcGrid');
+  const access = () => grid.querySelectorAll('.fc-card').forEach(c => {
+    c.tabIndex = 0;
+    c.setAttribute('role', 'button');
+  });
+  access();
+  new MutationObserver(access).observe(grid, {childList:true});
+});
+</script>

@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ 先備（選讀）— 課前準備 6</title>
+<script>
+  MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1a2e;--paper:#f7f3eb;--accent:#c0392b;--accent2:#2c3e7a;--accent3:#1a6b4a;
+  --muted:#8a8578;--card:#fffdf7;--card-border:#e8e2d6;--highlight:#fff3cd;
+  --code-bg:#2d2d3f;--code-fg:#e8e6df;
+  --node-white:#ffffff;--node-gray:#bdc3c7;--node-black:#34495e;
+  --node-current:#f39c12;--node-found:#16a085;--node-start:#9b59b6;
+  --edge-default:#95a5a6;--edge-tree:#27ae60;--edge-explore:#f39c12;--edge-mst:#1a6b4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);line-height:1.9;font-size:17px;}
+
+/* Hero */
+.hero{min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden;background:linear-gradient(170deg,#1a1a2e 0%,#2c3e7a 40%,#1a6b4a 100%);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.06) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04) 0%,transparent 40%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;max-width:860px;}
+.hero h1{font-family:'Noto Serif TC',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;letter-spacing:.04em;line-height:1.3;margin-bottom:1rem;}
+.hero h1 .green{color:#2ecc71;}
+.hero h1 .blue{color:#5dade2;}
+.hero h1 .orange{color:#f39c12;}
+.hero h1 .purple{color:#bb8fce;}
+.hero .subtitle{font-size:clamp(.95rem,2.2vw,1.2rem);color:rgba(255,255,255,.65);font-weight:300;margin-bottom:2rem;}
+.hero .big-formula{color:#2ecc71;background:rgba(0,0,0,.3);padding:.8rem 2rem;border-radius:12px;display:inline-block;border:1px solid rgba(255,255,255,.1);margin-bottom:2rem;backdrop-filter:blur(4px);font-size:1.05rem;}
+.scroll-hint{color:rgba(255,255,255,.4);font-size:.9rem;animation:bounce 2s infinite;}
+.scroll-hint span{display:block;font-size:1.4rem;margin-top:.3rem;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+/* Hero mini-graph illustration */
+.hero-graph{position:absolute;right:5%;top:50%;transform:translateY(-50%);opacity:.18;pointer-events:none;}
+@media(max-width:900px){.hero-graph{display:none;}}
+
+/* Layout */
+.container{max-width:1180px;margin:0 auto;padding:3rem 1.5rem;}
+.section-number{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.5rem;}
+h2{font-family:'Noto Serif TC',serif;font-size:1.65rem;font-weight:700;color:var(--ink);margin-bottom:1.2rem;line-height:1.4;}
+h3{font-family:'Noto Serif TC',serif;font-size:1.15rem;font-weight:700;color:var(--accent2);margin:1.4rem 0 .8rem;}
+section{margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--card-border);}
+section:last-of-type{border-bottom:none;}
+p{margin-bottom:1rem;}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em;background:rgba(44,62,122,.08);padding:1px 6px;border-radius:4px;color:var(--accent2);}
+strong{color:var(--ink);}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:1.2rem 1.5rem;margin:1rem 0 2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.toc-title{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.7rem;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem .8rem;}
+.toc-grid a{color:var(--accent2);text-decoration:none;font-size:.9rem;padding:.3rem 0;display:flex;align-items:center;gap:.4rem;transition:color .2s;}
+.toc-grid a:hover{color:var(--accent);}
+.toc-grid a .toc-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);min-width:34px;}
+
+/* Viz layout */
+.viz-layout{display:grid;grid-template-columns:1fr 320px;gap:1.3rem;margin:1.2rem 0;align-items:start;}
+@media(max-width:900px){.viz-layout{grid-template-columns:1fr;}}
+
+.viz-panel{background:linear-gradient(160deg,#fffdf7 0%,#f4efe3 100%);border:1px solid var(--card-border);border-radius:12px;padding:1rem;box-shadow:0 4px 18px rgba(0,0,0,.06);position:relative;}
+
+/* Graph SVG canvas */
+.graph-canvas{position:relative;width:100%;height:380px;background:#fafafa;border-radius:8px;overflow:hidden;border:1px solid #ececec;}
+.graph-canvas svg{width:100%;height:100%;display:block;}
+
+/* SVG elements styles */
+.graph-edge{stroke:var(--edge-default);stroke-width:2;fill:none;transition:stroke .25s, stroke-width .25s;}
+.graph-edge.tree{stroke:var(--edge-tree);stroke-width:3.5;}
+.graph-edge.exploring{stroke:var(--edge-explore);stroke-width:3.5;stroke-dasharray:5 4;animation:dash 1s linear infinite;}
+.graph-edge.mst{stroke:var(--edge-mst);stroke-width:4;}
+.graph-edge.path{stroke:var(--accent);stroke-width:4;}
+.graph-edge.dotted{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;}
+@keyframes dash{to{stroke-dashoffset:-18;}}
+
+.edge-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none;}
+.edge-label-bg{fill:#fafafa;stroke:#ececec;stroke-width:1;}
+
+.graph-node{cursor:pointer;}
+.graph-node circle{fill:var(--node-white);stroke:var(--ink);stroke-width:2;transition:fill .25s, stroke .25s, r .2s;}
+.graph-node.gray circle{fill:var(--node-gray);}
+.graph-node.black circle{fill:var(--node-black);stroke:var(--node-black);}
+.graph-node.current circle{fill:var(--node-current);stroke:#d68910;stroke-width:3;}
+.graph-node.start circle{fill:var(--node-start);stroke:#7d3c98;stroke-width:3;}
+.graph-node.found circle{fill:var(--node-found);stroke:#117a65;stroke-width:3;}
+.graph-node.in-mst circle{fill:#82e0aa;stroke:var(--accent3);stroke-width:3;}
+.graph-node text.node-key{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.graph-node.black text.node-key{fill:#fff;}
+.graph-node.current text.node-key{fill:#fff;}
+.graph-node.start text.node-key{fill:#fff;}
+.graph-node.found text.node-key{fill:#fff;}
+.graph-node text.node-meta{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;fill:var(--accent);text-anchor:middle;pointer-events:none;}
+
+/* Status banner */
+.status-banner{margin-top:.8rem;padding:.7rem 1rem;background:var(--code-bg);color:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.85rem;min-height:42px;display:flex;align-items:center;gap:.6rem;}
+.status-banner .status-icon{color:#2ecc71;font-weight:700;}
+.status-banner .status-text{flex:1;}
+
+/* Controls */
+.controls-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--card-border);}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s;}
+.btn-play{background:var(--accent3);color:#fff;}
+.btn-play:hover{background:#22845c;}
+.btn-play.active{background:var(--accent);}
+.btn-step{background:var(--accent2);color:#fff;}
+.btn-step:hover{background:#1f2e5f;}
+.btn-step:disabled{background:#ccc;cursor:not-allowed;}
+.btn-reset{background:var(--card-border);color:var(--ink);}
+.btn-reset:hover{background:#ccc;}
+.btn-toggle{background:var(--accent2);color:#fff;}
+.btn-toggle:hover{background:#1f2e5f;}
+.btn-toggle.off{background:#bbb;color:#555;}
+.btn-shuffle{background:#8e44ad;color:#fff;}
+.btn-shuffle:hover{background:#6c3485;}
+
+/* Slider row */
+.slider-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:var(--paper);border-radius:8px;margin-bottom:.5rem;}
+.slider-row .slider-label{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent2);font-weight:600;min-width:60px;}
+.slider-row input[type="range"]{flex:1;accent-color:var(--accent3);height:5px;cursor:pointer;}
+.slider-row .slider-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--accent);font-weight:600;min-width:60px;text-align:right;}
+
+/* Side panel */
+.side-panel{display:flex;flex-direction:column;gap:.85rem;}
+.info-card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:.85rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.info-card .ic-title{font-size:.72rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem;border-bottom:1px solid var(--card-border);padding-bottom:.3rem;display:flex;align-items:center;justify-content:space-between;}
+.info-card .ic-title .ic-badge{font-size:.7rem;color:#fff;background:var(--accent3);padding:1px 7px;border-radius:3px;letter-spacing:.05em;font-weight:700;}
+.info-card .ic-row{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.83rem;padding:.2rem 0;}
+.info-card .ic-label{color:var(--muted);}
+.info-card .ic-value{color:var(--ink);font-weight:600;}
+.info-card .ic-value.highlight{color:var(--accent);}
+.info-card .ic-value.big{font-size:1.4rem;color:var(--accent2);}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem;}
+.stat-tile{background:var(--paper);border-radius:8px;padding:.5rem .7rem;text-align:center;}
+.stat-tile .stat-label{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.stat-tile .stat-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent2);}
+
+/* Queue / Stack / PQ visualization */
+.ds-display{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--paper);border-radius:6px;padding:.5rem .7rem;min-height:36px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px dashed var(--card-border);}
+.ds-display .ds-empty{color:var(--muted);font-style:italic;}
+.ds-item{background:var(--accent2);color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;}
+.ds-item.front{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.top{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.pq{background:var(--accent3);}
+.ds-item.pq.min{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-arrow{color:var(--muted);}
+
+/* Pseudo code */
+.pseudo-code{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:.85rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.6;overflow-x:auto;}
+.pseudo-code .line{padding:1px 4px;border-radius:3px;display:block;white-space:pre;}
+.pseudo-code .line.active{background:rgba(243,156,18,.3);color:#fff;border-left:3px solid var(--node-current);padding-left:6px;}
+.pseudo-code .kw{color:#ff79c6;}
+.pseudo-code .fn{color:#50fa7b;}
+.pseudo-code .num{color:#bd93f9;}
+.pseudo-code .com{color:#6272a4;font-style:italic;}
+.pseudo-code .str{color:#f1fa8c;}
+
+/* Adjacency table */
+.adj-display{margin:.5rem 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.adj-matrix{border-collapse:collapse;margin:.5rem auto;}
+.adj-matrix td,.adj-matrix th{border:1px solid var(--card-border);padding:6px 10px;text-align:center;min-width:34px;background:#fff;}
+.adj-matrix th{background:var(--accent2);color:#fff;font-weight:700;}
+.adj-matrix td.zero{color:#ccc;}
+.adj-matrix td.nonzero{background:#eafaf1;color:var(--accent3);font-weight:700;}
+.adj-matrix td.highlight{background:#fff3cd;}
+.adj-list{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:.7rem 1rem;}
+.adj-list .adj-row{padding:3px 0;border-bottom:1px dashed var(--card-border);}
+.adj-list .adj-row:last-child{border-bottom:none;}
+.adj-list .adj-key{color:var(--accent);font-weight:700;display:inline-block;min-width:32px;}
+.adj-list .adj-arrow{color:var(--muted);margin:0 6px;}
+.adj-list .adj-neighbor{background:#eef2ff;color:var(--accent2);padding:1px 8px;border-radius:4px;margin:1px 3px;display:inline-block;font-weight:600;}
+
+/* Chess board for Knight's tour */
+.chess-board{display:grid;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:.5rem auto;width:fit-content;}
+.chess-cell{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:700;position:relative;transition:background .2s;}
+.chess-cell.light{background:#f0d9b5;color:#666;}
+.chess-cell.dark{background:#b58863;color:#fff;}
+.chess-cell.visited{background:#27ae60 !important;color:#fff;}
+.chess-cell.current{background:#f39c12 !important;color:#fff;box-shadow:inset 0 0 0 3px #d68910;}
+.chess-cell.start{background:#9b59b6 !important;color:#fff;}
+.chess-cell .knight{font-size:1.4em;line-height:1;}
+.chess-cell .step-num{font-size:.7em;}
+
+/* Info box */
+.info-box{background:#eef2ff;border:2px solid var(--accent2);border-radius:10px;padding:1.1rem 1.4rem;margin:1.3rem 0;position:relative;}
+.info-box .info-label{position:absolute;top:-11px;left:14px;background:var(--accent2);color:#fff;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:.05em;}
+.info-box.warm{background:#fef5e7;border-color:#d68910;}
+.info-box.warm .info-label{background:#d68910;}
+.info-box.green{background:#eafaf1;border-color:var(--accent3);}
+.info-box.green .info-label{background:var(--accent3);}
+.info-box.purple{background:#f4ecf7;border-color:#8e44ad;}
+.info-box.purple .info-label{background:#8e44ad;}
+
+/* Pill labels */
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:4px;margin:0 .15rem;vertical-align:1px;}
+.pill-blue{background:rgba(41,128,185,.12);color:#2980b9;border:1px solid rgba(41,128,185,.3);}
+.pill-red{background:rgba(192,57,43,.12);color:var(--accent);border:1px solid rgba(192,57,43,.3);}
+.pill-green{background:rgba(39,174,96,.12);color:var(--accent3);border:1px solid rgba(39,174,96,.3);}
+.pill-orange{background:rgba(243,156,18,.12);color:#d68910;border:1px solid rgba(243,156,18,.3);}
+.pill-purple{background:rgba(142,68,173,.12);color:#8e44ad;border:1px solid rgba(142,68,173,.3);}
+.pill-gray{background:rgba(0,0,0,.06);color:var(--muted);border:1px solid rgba(0,0,0,.12);}
+
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.8rem 0;background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.cmp-table th{background:var(--accent2);color:#fff;padding:.6rem .8rem;text-align:center;font-weight:600;font-size:.82rem;}
+.cmp-table td{padding:.6rem .8rem;text-align:center;border-bottom:1px solid var(--card-border);font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.cmp-table td:first-child{font-family:'Noto Sans TC',sans-serif;color:var(--accent2);font-weight:600;text-align:left;}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr:nth-child(even){background:rgba(0,0,0,.015);}
+.cmp-table .best{color:var(--accent3);font-weight:700;}
+.cmp-table .worst{color:var(--accent);font-weight:700;}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;}
+.legend-item{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .5rem;background:var(--paper);border-radius:5px;}
+.legend-item .lg-swatch{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);}
+.legend-item .lg-edge{width:18px;height:3px;border-radius:2px;}
+
+/* Quiz */
+.quiz-box{background:var(--card);border:2px solid var(--accent2);border-radius:12px;padding:1.3rem 1.5rem;margin:1.5rem 0;}
+.quiz-box .quiz-label{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);font-weight:700;letter-spacing:.1em;margin-bottom:.5rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem;margin:.8rem 0;}
+.quiz-opt{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;background:var(--paper);border:2px solid var(--card-border);border-radius:8px;cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;font-size:.86rem;}
+.quiz-opt:hover{border-color:var(--accent2);}
+.quiz-opt .opt-letter{font-weight:700;color:var(--accent2);min-width:22px;}
+.quiz-opt.correct{background:#eafaf1;border-color:var(--accent3);}
+.quiz-opt.correct .opt-letter{color:var(--accent3);}
+.quiz-opt.wrong{background:#fef5e7;border-color:var(--accent);}
+.quiz-opt.wrong .opt-letter{color:var(--accent);}
+.quiz-feedback{margin-top:.7rem;padding:.7rem 1rem;border-radius:8px;font-size:.88rem;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.correct{background:#eafaf1;color:var(--accent3);border-left:4px solid var(--accent3);}
+.quiz-feedback.wrong{background:#fef5e7;color:var(--accent);border-left:4px solid var(--accent);}
+
+/* Floating sidebar navigation */
+.float-nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:2px;background:rgba(255,253,250,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:12px;padding:10px 7px;box-shadow:0 6px 24px rgba(0,0,0,.10);font-family:'JetBrains Mono',monospace;max-height:88vh;overflow-y:auto;transition:padding .25s ease;}
+.float-nav .fn-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.68rem;color:var(--accent2);text-align:center;letter-spacing:1.5px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--card-border);max-width:0;overflow:hidden;transition:max-width .25s ease;}
+.float-nav:hover .fn-title{max-width:220px;}
+.float-nav a{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;color:var(--ink);text-decoration:none;white-space:nowrap;transition:all .2s ease;border-left:3px solid transparent;}
+.float-nav a .fn-num{font-weight:700;font-size:.66rem;color:var(--muted);letter-spacing:.4px;flex-shrink:0;width:30px;text-align:left;}
+.float-nav a .fn-name{font-family:'Noto Sans TC',sans-serif;font-size:.76rem;font-weight:500;max-width:0;overflow:hidden;transition:max-width .25s ease,padding .25s ease;padding:0;}
+.float-nav:hover a .fn-name{max-width:220px;padding-left:2px;}
+.float-nav a:hover{background:var(--card);}
+.float-nav a.active{background:var(--accent2);color:#fff;border-left-color:var(--accent);box-shadow:0 2px 6px rgba(192,57,43,.25);}
+.float-nav a.active .fn-num{color:rgba(255,255,255,.85);}
+.float-nav a.active .fn-name{color:#fff;}
+.float-nav .fn-top{margin-top:6px;padding-top:6px;border-top:1px solid var(--card-border);justify-content:center;}
+.float-nav .fn-top .fn-num{width:auto;color:var(--accent2);font-size:.78rem;}
+@media(max-width:768px){
+  .float-nav{right:8px;top:auto;bottom:14px;transform:none;padding:6px 5px;max-height:70vh;}
+  .float-nav .fn-title{display:none;}
+  .float-nav a{padding:4px 7px;}
+  .float-nav a .fn-num{width:26px;font-size:.62rem;}
+}
+
+footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--card-border);}
+
+/* Distance / table inside graph viz */
+.vert-table{margin-top:.6rem;width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.vert-table th,.vert-table td{padding:4px 6px;text-align:center;border:1px solid var(--card-border);}
+.vert-table th{background:var(--accent2);color:#fff;font-weight:600;font-size:.74rem;}
+.vert-table td.tcell-current{background:#fff3cd;font-weight:700;color:var(--accent);}
+.vert-table td.tcell-done{background:#eafaf1;color:var(--accent3);}
+.vert-table td.tcell-inf{color:#ccc;}
+.sec-badge{font-size:.6em;color:var(--muted);border:1px solid var(--card-border);background:var(--card);padding:2px 10px;border-radius:999px;vertical-align:middle;margin-left:.6rem;font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.02em;white-space:nowrap;}
+
+/* Phase 8 shared widgets */
+.bs-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:180px;justify-content:flex-start;padding:.6rem;}
+.bs-item{width:110px;text-align:center;padding:.4rem .6rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.15);}
+.bs-hl{background:#f39c12;}
+.bs-toplabel,.bq-label{font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.bq-row{display:flex;align-items:center;gap:6px;min-height:64px;flex-wrap:wrap;padding:.4rem;}
+.bq-item{min-width:52px;text-align:center;padding:.45rem .5rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+.char-strip{display:flex;gap:3px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;padding:.4rem 0;}
+.char-cell{min-width:30px;text-align:center;padding:.35rem .25rem;border:1px solid var(--card-border);border-radius:5px;background:var(--card);}
+.char-cur{background:#f39c12;color:#fff;border-color:#f39c12;}
+.char-done{background:#e8f5ec;color:#1a6b4a;border-color:#bfe3cd;}
+.char-bad{background:#c0392b;color:#fff;border-color:#c0392b;}
+.token-out{display:flex;gap:4px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;min-height:40px;padding:.3rem 0;}
+.tok{padding:.3rem .55rem;border-radius:5px;background:#2c3e7a;color:#fff;font-weight:600;}
+.tok-op{background:#8e44ad;}
+.tok-new{outline:3px solid #f39c12;}
+.mono{font-family:'JetBrains Mono',monospace;}
+</style>
+<style>
+/* ===== 網站化附加樣式（study-guide / flashcards / chapter-nav）===== */
+.study-guide{background:var(--card);border:1px solid var(--card-border);border-left:5px solid var(--accent3);border-radius:12px;padding:1.2rem 1.4rem;margin:0 0 2.2rem;}
+.study-guide .sg-title{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;letter-spacing:1.5px;color:var(--accent3);margin-bottom:.5rem;}
+.study-guide p{font-size:.92rem;margin-bottom:.5rem;}
+.study-guide .sg-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem;}
+.study-guide .sg-links a{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--accent2);border:1px solid var(--card-border);border-radius:999px;padding:.3rem .85rem;text-decoration:none;transition:all .2s;}
+.study-guide .sg-links a:hover{background:var(--accent2);color:#fff;}
+.fc-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 1.2rem;}
+.fc-controls button{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:1px solid var(--card-border);cursor:pointer;background:var(--card);color:var(--ink);transition:all .2s;}
+.fc-controls button:hover{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.9rem;}
+.fc-card{perspective:900px;height:170px;cursor:pointer;}
+.fc-card .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-card .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:.9rem;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.08);}
+.fc-card .fc-front{background:linear-gradient(150deg,var(--accent2),var(--ink));color:#fff;font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:700;letter-spacing:.02em;flex-direction:column;gap:.4rem;}
+.fc-card .fc-front .fc-hint{font-size:.62rem;color:rgba(255,255,255,.5);font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.1em;}
+.fc-card .fc-back{background:var(--card);border:2px solid var(--accent3);color:var(--ink);font-size:.78rem;line-height:1.55;transform:rotateY(180deg);overflow-y:auto;}
+.chapter-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:stretch;margin:2.5rem 0 1rem;}
+.chapter-nav a{display:block;border:1px solid var(--card-border);border-radius:12px;padding:.8rem 1.1rem;text-decoration:none;color:var(--ink);background:var(--card);transition:all .2s;}
+.chapter-nav a:hover{border-color:var(--accent2);box-shadow:0 4px 14px rgba(0,0,0,.08);}
+.chapter-nav .nav-dir{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:.2rem;}
+.chapter-nav .nav-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.95rem;color:var(--accent2);}
+.chapter-nav a.next{text-align:right;}
+.chapter-nav a.home{display:flex;flex-direction:column;justify-content:center;text-align:center;}
+@media(max-width:700px){.chapter-nav{grid-template-columns:1fr;}}
+</style>
+<style>
+/* ===== 講義範例卡 ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+.expected-out{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--accent3);border-radius:0 8px 8px 0;padding:.5rem .9rem;margin-top:.5rem;}
+.expected-out .eo-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--accent3);display:block;margin-bottom:.2rem;}
+.expected-out pre{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.55;white-space:pre-wrap;margin:0;}
+.warn-box{background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.25);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:.6rem 1rem;margin:.8rem 0;font-size:.9rem;}
+.warn-box b{color:var(--accent);}
+</style>
+<style>
+/* ===== algorithm-selfstudy 附加樣式（三分頁籤 / CLRS pseudocode / 補充徽章）===== */
+.code-tabs{margin:1rem 0;}
+.code-tabs .ct-bar{display:flex;gap:.35rem;flex-wrap:wrap;}
+.code-tabs .ct-btn{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:.4rem 1rem;border:1px solid var(--card-border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;background:var(--paper);color:var(--muted);transition:all .2s;}
+.code-tabs .ct-btn:hover{color:var(--accent2);}
+.code-tabs .ct-btn.active{background:var(--code-bg);color:#fff;border-color:var(--code-bg);}
+.code-tabs .ct-btn.active.ct-pseudo{background:var(--accent2);border-color:var(--accent2);}
+.code-tabs .ct-panel{display:none;}
+.code-tabs .ct-panel.active{display:block;}
+.code-tabs .ct-panel .pseudo-code{border-radius:0 10px 10px 10px;}
+.code-tabs .ct-note{font-size:.82rem;color:var(--muted);margin-top:.4rem;}
+
+/* CLRS 風格 pseudocode：行號 + 縮排 */
+.clrs-code{background:#fffdf7;border:1px solid var(--card-border);border-left:4px solid var(--accent2);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;}
+.clrs-code .cc-title{font-weight:600;color:var(--ink);margin-bottom:.35rem;white-space:pre;}
+.clrs-code .cc-title .fn{color:var(--accent2);font-weight:700;}
+.clrs-code .line{display:block;white-space:pre;padding:0 4px;border-radius:3px;}
+.clrs-code .line .ln{display:inline-block;min-width:1.6em;color:var(--muted);text-align:right;margin-right:.9em;font-size:.88em;user-select:none;}
+.clrs-code .line.active{background:var(--highlight);}
+.clrs-code .kw{color:#8e44ad;font-weight:600;}
+.clrs-code .fn{color:var(--accent2);font-weight:600;}
+.clrs-code .com{color:var(--accent3);font-style:italic;}
+.clrs-code .attr{color:#b9770e;}
+
+/* 補充徽章（課堂未授內容） */
+.sec-badge.supp{color:#8e44ad;border-color:#d2b4de;background:#f9f4fc;}
+
+/* 定理 / 證明框 */
+.thm-box{background:var(--card);border:1px solid var(--card-border);border-left:5px solid #8e44ad;border-radius:0 10px 10px 0;padding:1rem 1.3rem;margin:1.2rem 0;}
+.thm-box .thm-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:#8e44ad;margin-bottom:.35rem;}
+.thm-box.proof{border-left-color:var(--accent3);}
+.thm-box.proof .thm-label{color:var(--accent3);}
+
+/* ===== 講義範例卡（deck-extra，Phase 14 加深加廣） ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+
+/* Foundations 動畫：可換行的行號欄與高對比高亮。 */
+.foundations-animation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.foundations-animation-layout .side-panel,.foundations-animation-layout .viz-panel{min-width:0;}
+@media(max-width:900px){.foundations-animation-layout{grid-template-columns:minmax(0,1fr);}}
+.foundations-animation-code{min-width:0;}
+.foundations-animation-code .cc-title{white-space:normal;overflow-wrap:anywhere;}
+.foundations-animation-code .line{display:grid;grid-template-columns:2.5ch minmax(0,1fr);column-gap:.7ch;align-items:start;border-left:0;}
+.foundations-animation-code .line .ln{min-width:0;margin-right:0;}
+.foundations-animation-code .foundations-code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--code-indent,0ch);text-indent:calc(-1 * var(--code-indent,0ch));}
+.foundations-animation-code .line.active{color:var(--ink);background:var(--highlight);border-left:0;padding:0 4px;box-shadow:inset 3px 0 var(--accent);}
+
+/* Analysis 程式分頁：長行保留原縮排並可換行。 */
+.analysis-source-code .line{white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--analysis-indent,2ch);text-indent:calc(-1 * var(--analysis-indent,2ch));}
+
+/* Sorting 頁：窄螢幕可橫向捲動的長式子與 ASCII 圖。 */
+.x-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;}
+
+/* Sorting 頁堆積動畫：樹狀（SVG）＋陣列同步、狀態列外的獨立圖例。 */
+.hs-info{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);font-weight:600;line-height:1.6;min-height:3.2em;overflow-wrap:anywhere;}
+.hs-tree svg{display:block;width:100%;max-width:520px;height:auto;margin:.2rem auto 0;}
+.hs-tree .hs-edge{stroke:#8a8578;stroke-width:2;fill:none;}
+.hs-tree .hs-edge.out{stroke:#b9b4a8;stroke-dasharray:4 4;}
+.hs-tree .hs-edge.cmp{stroke:#f39c12;stroke-width:3;}
+.hs-tree .hs-edge.swap{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node rect{fill:#5b7eb8;stroke:#2c3e7a;stroke-width:1.5;}
+.hs-tree .hs-node text{font-family:'JetBrains Mono',monospace;text-anchor:middle;fill:#fff;}
+.hs-tree .hs-node .hs-key{font-size:16px;font-weight:700;}
+.hs-tree .hs-node .hs-ix{font-size:11px;opacity:.9;}
+.hs-tree .hs-node.cur rect{fill:#f39c12;stroke:#b9770e;}
+.hs-tree .hs-node.cmp rect{fill:#f5b7b1;stroke:#c0392b;}
+.hs-tree .hs-node.cmp text{fill:var(--ink);}
+.hs-tree .hs-node.lg rect{fill:#8e44ad;stroke:#5b2c6f;}
+.hs-tree .hs-node.swap rect{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node.sorted rect{fill:#1a6b4a;stroke:#0e3d2a;}
+.hs-tree .hs-role{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;fill:#c0392b;text-anchor:middle;paint-order:stroke;stroke:#fbf7ee;stroke-width:4px;stroke-linejoin:round;}
+.hs-arr{display:flex;align-items:stretch;gap:4px;margin:.5rem 0 .2rem;}
+.hs-cell{flex:1 1 0;min-width:0;max-width:52px;text-align:center;background:#5b7eb8;color:#fff;border:3px solid transparent;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.85rem;padding:.1rem 0 .25rem;}
+.hs-cell .hs-ix{display:block;font-size:.6rem;font-weight:400;opacity:.85;}
+.hs-cell.cur{background:#f39c12;}
+.hs-cell.cmp{background:#f5b7b1;color:var(--ink);}
+.hs-cell.lg{background:#8e44ad;}
+.hs-cell.swap{border-color:#c0392b;}
+.hs-cell.sorted{background:#1a6b4a;}
+.hs-sep{flex:0 0 3px;background:#c0392b;border-radius:2px;}
+.anim-legend{margin:.5rem 0 0;gap:.4rem;font-size:.7rem;}
+.anim-legend .legend-item{padding:.15rem .45rem;}
+.anim-legend .lg-swatch{border-radius:3px;border:1.5px solid transparent;}
+.clrs-code.hs-idle{opacity:.5;}
+.foundations-animation-code .line.hs-caller{background:#efe7d4;box-shadow:inset 3px 0 #8a8578;}
+/* dp.html：DP 表格、候選清單與圖 */
+.dp-wrap{overflow-x:auto;margin:.5rem 0;}
+.dp-table{border-collapse:collapse;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.dp-table th,.dp-table td{border:1px solid var(--card-border);min-width:2.1em;height:2em;padding:.1rem .35rem;text-align:center;line-height:1.3;white-space:nowrap;}
+.dp-table th{background:var(--paper);color:var(--muted);font-weight:600;}
+.dp-table th.hl{background:var(--highlight);color:var(--ink);}
+.dp-table td{background:var(--card);}
+.dp-table td.empty{color:#c9c2b4;}
+.dp-table td.blank{background:transparent;border-color:transparent;}
+.dp-table td.dep{background:#f5b7b1;}
+.dp-table td.path{background:var(--accent3);color:#fff;}
+.dp-table td.cur{background:var(--node-current);color:#fff;font-weight:700;}
+.dp-table td.hit{box-shadow:inset 0 0 0 3px var(--accent);}
+.dp-table .arw{display:inline-block;margin-right:.15em;font-size:.85em;opacity:.8;}
+.dp-cands{font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.6;margin:.4rem 0;padding:.4rem .6rem;background:var(--paper);border-radius:6px;overflow-wrap:anywhere;}
+.dp-cands .best{color:var(--accent3);font-weight:700;}
+.dp-fig svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;}
+.dp-fig-narrow svg{max-width:300px;}
+.dp-fig text{font-family:'JetBrains Mono',monospace;font-size:14px;text-anchor:middle;fill:var(--ink);}
+.dp-fig .dp-subtxt{font-size:10px;}
+.dp-node circle{fill:var(--card);stroke:var(--accent2);stroke-width:1.6;}
+.dp-node.leaf circle{fill:var(--paper);stroke:var(--muted);}
+.dp-leaf rect{fill:var(--paper);stroke:var(--muted);stroke-width:1.4;}
+.dp-edge{stroke:var(--muted);stroke-width:1.4;}
+.dp-arc{stroke:#5b6b8c;stroke-width:1.5;fill:none;}
+@media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
+/* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
+.quiz-opt .opt-text{flex:1 1 0;min-width:0;}
+/* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
+mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
+@media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}}
+</style>
+</head>
+<body>
+<script>
+/* ============ shared utilities ============ */
+const $ = id => document.getElementById(id);
+
+function quizCheck(quizId, optEl) {
+  const isCorrect = optEl.dataset.correct === 'true';
+  optEl.parentElement.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct','wrong'));
+  optEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = $(quizId + 'Feedback');
+  fb.classList.remove('correct','wrong');
+  fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '<strong>正確 ✓</strong> ' : '<strong>不對 ✗</strong> ') + (optEl.dataset.fb || '');
+}
+
+function hlLine(rootId, n) {
+  const root = $(rootId);
+  if (!root) return;
+  root.querySelectorAll('.line').forEach(l => l.classList.remove('active'));
+  if (n != null) {
+    const line = root.querySelector(`.line[data-l="${n}"]`);
+    if (line) line.classList.add('active');
+  }
+}
+
+/* step player: frames = [{...}], apply(frame) renders */
+class Player {
+  constructor({frames, apply, delayInput, onDone}) {
+    this.frames = frames; this.apply = apply;
+    this.delayInput = delayInput; this.i = -1; this.timer = null;
+    this.onDone = onDone || (()=>{});
+  }
+  step() {
+    if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+    this.i += 1; this.apply(this.frames[this.i]);
+  }
+  play() {
+    this.stop();
+    const tick = () => {
+      if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+      this.step();
+      this.timer = setTimeout(tick, this.delayInput ? parseInt(this.delayInput.value,10) : 700);
+    };
+    tick();
+  }
+  stop() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
+  reset() { this.stop(); this.i = -1; if (this.frames.length) this.apply(this.frames[0]); }
+}
+
+function setStatus(id, html) {
+  const el = $(id); if (el) el.querySelector('.status-text').innerHTML = html;
+}
+
+/* vertical box stack renderer (DOM) */
+function renderBoxStack(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  const hl = opts.highlight ?? -1;   // index from top (0 = top)
+  el.innerHTML = '';
+  const label = document.createElement('div');
+  label.className = 'bs-toplabel';
+  label.textContent = items.length ? 'top ↓' : '(empty)';
+  el.appendChild(label);
+  items.slice().reverse().forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bs-item' + (idx === hl ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+}
+
+/* horizontal queue renderer: front at left */
+function renderBoxQueue(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  el.innerHTML = '';
+  const front = document.createElement('div');
+  front.className = 'bq-label'; front.textContent = items.length ? 'front →' : '(empty)';
+  el.appendChild(front);
+  items.forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bq-item' + (idx === (opts.highlight ?? -1) ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+  const rear = document.createElement('div');
+  rear.className = 'bq-label'; rear.textContent = items.length ? '← rear' : '';
+  el.appendChild(rear);
+}
+
+/* floating nav scroll spy（共用 JS 先於 body 載入，等 DOM 齊了再抓元素） */
+document.addEventListener('DOMContentLoaded', function setupNav() {
+  const nav = $('floatNav');
+  if (!nav) return;
+  const links = nav.querySelectorAll('a[data-target]');
+  const sections = Array.from(links).map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+  function update() {
+    const y = window.scrollY + window.innerHeight * 0.3;
+    let active = sections[0]?.id;
+    for (const s of sections) if (s.offsetTop <= y) active = s.id;
+    links.forEach(a => a.classList.toggle('active', a.dataset.target === active));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+});
+</script>
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#diagnosis" data-target="diagnosis"><span class="fn-num">01</span><span class="fn-name">診斷小測</span></a><a href="#basics" data-target="basics"><span class="fn-num">02</span><span class="fn-name">最小程式與靜態型別</span></a><a href="#vectors" data-target="vectors"><span class="fn-num">03</span><span class="fn-name">vector 與參數傳遞</span></a><a href="#integers" data-target="integers"><span class="fn-num">04</span><span class="fn-name">整數與無限大</span></a><a href="#auto" data-target="auto"><span class="fn-num">05</span><span class="fn-name">auto 與走訪</span></a><a href="#records" data-target="records"><span class="fn-num">06</span><span class="fn-name">struct、pair 與 tuple</span></a><a href="#lambda" data-target="lambda"><span class="fn-num">07</span><span class="fn-name">lambda 與遞迴</span></a><a href="#containers" data-target="containers"><span class="fn-num">08</span><span class="fn-name">排序與容器</span></a><a href="#tools" data-target="tools"><span class="fn-num">09</span><span class="fn-name">數值界限與隨機測試</span></a><a href="#debug" data-target="debug"><span class="fn-num">10</span><span class="fn-name">編譯錯誤與除錯</span></a><a href="#reference" data-target="reference"><span class="fn-num">11</span><span class="fn-name">Python ↔ C++ 速查</span></a><a href="#cards" data-target="cards"><span class="fn-num">12</span><span class="fn-name">詞彙卡</span></a><a href="#top" class="fn-top">↑ TOP</a></nav>
+<div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="green">C++ 先備</span>（選讀）</h1><div class="subtitle">課前準備 6 · MATH211 演算法</div><div class="big-formula">Python ↔ C++17</div><div class="scroll-hint">開始閱讀<span>↓</span></div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀</div><p>本課以 Python 與 pseudocode 為主，不看 C++ 不影響學習。如果你修過 Python 版資料結構，想讀懂本站的 C++ 分頁，可以先做診斷題，再挑不熟的部分閱讀。每段程式都可獨立編譯，試著先用紙筆預測結果，再比較實際輸出。</p></div>
+<section id="diagnosis"><h2>診斷小測</h2>
+<p>以下五題用來找出兩種語言的差異。即使熟悉演算法，如果忽略型別、複製與容器的預設行為，也可能把正確的思路寫成錯誤的程式。答錯時先讀回饋，後面的例子會逐一說明。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>C++ 的 vector 傳值給函式後，函式改第一格，原本的 vector 會怎樣？</p><div class="quiz-options" id="q0Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="只有傳參考才會直接修改原容器。" onclick="quizCheck('q0', this)"><span class="opt-letter">(A)</span><span class="opt-text">一起改變</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="傳值會建立獨立的容器副本。" onclick="quizCheck('q0', this)"><span class="opt-letter">(B)</span><span class="opt-text">維持原值</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="傳值不會清空呼叫端。" onclick="quizCheck('q0', this)"><span class="opt-letter">(C)</span><span class="opt-text">自動清空</span></div></div><div class="quiz-feedback" aria-live="polite" id="q0Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>Python 的整數很大仍可相乘。若 C++ 中兩個 int 相乘，而且數學上的乘積超出 int 可表示的範圍，會如何？</p><div class="quiz-options" id="q1Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="語言沒有規定結果，不能依賴回繞。" onclick="quizCheck('q1', this)"><span class="opt-letter">(A)</span><span class="opt-text">未定義行為</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="運算型別由運算元決定。" onclick="quizCheck('q1', this)"><span class="opt-letter">(B)</span><span class="opt-text">自動升級成 long long</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="有號溢位不保證拋出例外。" onclick="quizCheck('q1', this)"><span class="opt-letter">(C)</span><span class="opt-text">必定拋出例外</span></div></div><div class="quiz-feedback" aria-live="polite" id="q1Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>for (auto x : a) 中修改 x，對 vector&lt;int&gt; a 有什麼影響？</p><div class="quiz-options" id="q2Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每次 x 是當前元素的副本。" onclick="quizCheck('q2', this)"><span class="opt-letter">(A)</span><span class="opt-text">改變所有元素</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每次皆為副本。" onclick="quizCheck('q2', this)"><span class="opt-letter">(B)</span><span class="opt-text">只改最後一個</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="用 auto &amp;amp;x 才能修改原元素。" onclick="quizCheck('q2', this)"><span class="opt-letter">(C)</span><span class="opt-text">原元素不變</span></div></div><div class="quiz-feedback" aria-live="polite" id="q2Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>priority_queue&lt;int&gt; 預設先取出哪一個值？</p><div class="quiz-options" id="q3Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="需要 greater 才能得到最小堆積。" onclick="quizCheck('q3', this)"><span class="opt-letter">(A)</span><span class="opt-text">最小值</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="預設比較方式讓最大元素在頂端。" onclick="quizCheck('q3', this)"><span class="opt-letter">(B)</span><span class="opt-text">最大值</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這是普通 queue 的行為。" onclick="quizCheck('q3', this)"><span class="opt-letter">(C)</span><span class="opt-text">最早放入的值</span></div></div><div class="quiz-feedback" aria-live="polite" id="q3Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>sort 的比較器只依權重排序。兩筆不同紀錄的權重相同時，comp(x,y) 應回傳什麼？</p><div class="quiz-options" id="q4Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="兩筆紀錄依這個比較規則等價，因此 comp(x,y) 和 comp(y,x) 都是 false。" onclick="quizCheck('q4', this)"><span class="opt-letter">(A)</span><span class="opt-text">false</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="若相同權重就回傳 true，兩個方向都會成立，違反嚴格弱序。" onclick="quizCheck('q4', this)"><span class="opt-letter">(B)</span><span class="opt-text">true</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="比較規則需要一致。" onclick="quizCheck('q4', this)"><span class="opt-letter">(C)</span><span class="opt-text">隨機值</span></div></div><div class="quiz-feedback" aria-live="polite" id="q4Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p1_cpp_basics.html#types">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="foundations.html#insertion">演算法基礎的插入排序</a> 會用到這些觀念。</p></section>
+<section id="basics"><h2>最小程式與靜態型別</h2>
+<p>同一個排序程序，Python 只需定義函式並呼叫，C++ 則要先讓編譯器知道所有運算需要的型別。靜態型別（static typing）表示變數與表達式的型別在編譯時就已確定。Python 的名稱可以先指向整數再指向字串，C++ 的整數變數只能儲存符合其型別的值。</p>
+<p>最小程式從 <code>main</code> 開始執行，<code>#include &lt;iostream&gt;</code> 提供標準輸出，<code>std::cout</code> 是標準命名空間中的輸出串流。符號 <code>&lt;&lt;</code> 把右邊的值依序送到串流；換行字元寫作 <code>'\n'</code>。大括號界定區塊，分號結束一般敘述。函式前的 <code>int</code> 表示回傳整數，<code>main</code> 執行到末尾時會隱含回傳零，表示正常結束。</p>
+<p>以下計算五除以二。兩個運算元都是整數，所以 C++ 除法結果截去小數部分而得到二，再存入浮點變數也只會是二。若先把其中一個運算元轉為 double，結果就成為二點五。Python 的普通除法直接得到二點五，整數地板除法才得到二。對負數要特別小心，C++ 整數除法朝零截斷，Python 的地板除法向負無限大取整。</p>
+<div class="code-tabs" id="ctbasics"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctbasics','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctbasics','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line">a, b = <span class="num">5</span>, <span class="num">2</span></span>
+<span class="line"><span class="fn">print</span>(a // b)</span>
+<span class="line"><span class="fn">print</span>(a / b)</span>
+<span class="line"><span class="fn">print</span>(-a // b)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/basics.py</span><pre>2
+2.5
+-3
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">int</span> a = <span class="num">5</span>, b = <span class="num">2</span>;</span>
+<span class="line">    std::cout &lt;&lt; a / b &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; <span class="kw">static_cast</span>&lt;<span class="kw">double</span>&gt;(a) / b &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; -a / b &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/basics.cpp</span><pre>2
+2.5
+-2
+</pre></div></div></div>
+<p>將 C++ 分頁存成檔案後，先在終端機切到檔案所在目錄。編譯器把原始碼翻譯、連結成可執行檔。以下兩行分開執行，第一行成功才執行第二行。標準版本選 C++17，<code>-Wall -Wextra</code> 開啟常用警告。警告往往指出型別比較或未使用的變數，值得在閱讀程式時追究原因。</p><div class="pseudo-code"><span class="line">g++ -std=c++17 -Wall -Wextra basics.cpp -o basics</span><span class="line">./basics</span></div><p>常見錯誤是把 Python 的縮排當成 C++ 區塊界線，或漏掉標頭檔與分號。另一個錯誤是以為宣告 double 結果就能保留小數，實際上除法在指定到結果之前已經完成。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>double x = 5 / 2; 得到什麼值？</p><div class="quiz-options" id="q5Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="整數除法先完成才轉型。" onclick="quizCheck('q5', this)"><span class="opt-letter">(A)</span><span class="opt-text">2.5</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="先算整數二，再轉成 double。" onclick="quizCheck('q5', this)"><span class="opt-letter">(B)</span><span class="opt-text">2.0</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="整數可以隱式轉成 double。" onclick="quizCheck('q5', this)"><span class="opt-letter">(C)</span><span class="opt-text">編譯失敗</span></div></div><div class="quiz-feedback" aria-live="polite" id="q5Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p1_cpp_basics.html#pipeline">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="foundations.html#analysis">演算法基礎的分析模型</a> 會用到這些觀念。</p></section>
+<section id="vectors"><h2>vector 與參數傳遞</h2>
+<p>排序時要搬動元素，動態規劃時要配置表格，因此本站常用 <code>vector&lt;int&gt;</code> 表示整數的動態陣列。它和 Python list 一樣從零開始索引，能追加元素。尖括號中的 int 是元素型別。建立三格初值為零的容器可用 <code>vector&lt;int&gt;(3, 0)</code>，而大括號 <code>{3, 0}</code> 代表兩個元素。二維表可用 vector 的元素再放 vector，各列都有自己的儲存空間；例如三列兩欄初值為零的表格，先建立長度二的列，再複製三份。</p>
+<p>本課分析函式成本時，參數傳遞方式很重要。Python 函式接到的是物件的參考，直接修改串列元素會影響呼叫端，重新指定參數名稱則不會。C++ 的 <strong>傳值（pass by value）</strong>會建立參數副本，複製含有 n 個整數的 vector 需要與 n 成正比的時間與空間。<strong>參考（reference）</strong>以 &amp; 表示，參數是原物件的另一個名稱。<strong>常數參考（const reference）</strong>則允許讀取而禁止透過該參考修改原物件。</p>
+<p>下面用兩格數字示範。最初 a 是 3、7。第一次呼叫只把副本第一格變成九，回到主程式仍是三。第二次呼叫直接修改 a，回來第一格就是九。最後透過常數參考加總得到十六。Python 若想達成第一種效果，必須自行複製；對整數串列用 copy 足夠，但若串列內還有可變串列，這只複製外層。</p>
+<div class="code-tabs" id="ctvectors"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctvectors','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctvectors','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">def</span> <span class="fn">copied</span>(a):</span>
+<span class="line">    a = a.copy()</span>
+<span class="line">    a[<span class="num">0</span>] = <span class="num">9</span></span>
+<span class="line"><span class="kw">def</span> <span class="fn">changed</span>(a):</span>
+<span class="line">    a[<span class="num">0</span>] = <span class="num">9</span></span>
+<span class="line">a = [<span class="num">3</span>, <span class="num">7</span>]</span>
+<span class="line">copied(a)</span>
+<span class="line"><span class="fn">print</span>(a[<span class="num">0</span>])</span>
+<span class="line">changed(a)</span>
+<span class="line"><span class="fn">print</span>(a[<span class="num">0</span>])</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">sum</span>(a))</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/vectors.py</span><pre>3
+9
+16
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">void</span> <span class="fn">copied</span>(std::vector&lt;<span class="kw">int</span>&gt; a) { a[<span class="num">0</span>] = <span class="num">9</span>; }</span>
+<span class="line"><span class="kw">void</span> <span class="fn">changed</span>(std::vector&lt;<span class="kw">int</span>&gt;&amp; a) { a[<span class="num">0</span>] = <span class="num">9</span>; }</span>
+<span class="line"><span class="kw">int</span> <span class="fn">total</span>(<span class="kw">const</span> std::vector&lt;<span class="kw">int</span>&gt;&amp; a) {</span>
+<span class="line">    <span class="kw">return</span> a[<span class="num">0</span>] + a[<span class="num">1</span>];</span>
+<span class="line">}</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; a{<span class="num">3</span>, <span class="num">7</span>};</span>
+<span class="line">    copied(a);</span>
+<span class="line">    std::cout &lt;&lt; a[<span class="num">0</span>] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    changed(a);</span>
+<span class="line">    std::cout &lt;&lt; a[<span class="num">0</span>] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; total(a) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/vectors.cpp</span><pre>3
+9
+16
+</pre></div></div></div>
+<div class="info-box"><p>選擇參數宣告，觀察修改第一格後的狀態。每次都從原始資料 3、7 開始。</p><div class="controls-bar"><button class="btn btn-step" onclick="showCopy('value')">傳值</button><button class="btn btn-step" onclick="showCopy('ref')">參考</button><button class="btn btn-step" onclick="showCopy('const')">常數參考</button></div><div id="copyResult" aria-live="polite">原始 a = [3, 7]</div></div>
+<p>索引也有差異。Python 的負索引能從尾端取值，C++ 的 vector 下標沒有這個慣例，越界使用 [] 是未定義行為，除錯時可換成會檢查範圍的 at。追加元素時 vector 可能重新配置記憶體，使先前指向元素的參考失效。若只是加總或搜尋，通常用 const &amp; 避免不必要的複製。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>函式只讀取大型 vector 並計算總和，適合哪種宣告？</p><div class="quiz-options" id="q6Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="會複製全部元素。" onclick="quizCheck('q6', this)"><span class="opt-letter">(A)</span><span class="opt-text">vector&lt;int&gt; a</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="可讀但也允許修改。" onclick="quizCheck('q6', this)"><span class="opt-letter">(B)</span><span class="opt-text">vector&lt;int&gt;&amp; a</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="避免複製並限制修改。" onclick="quizCheck('q6', this)"><span class="opt-letter">(C)</span><span class="opt-text">const vector&lt;int&gt;&amp; a</span></div></div><div class="quiz-feedback" aria-live="polite" id="q6Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p3_functions.html#byref">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="dp.html#lcs">動態規劃的最長共同子序列</a> 會用到這些觀念。</p></section>
+<section id="integers"><h2>整數與無限大</h2>
+<p>計算路徑權重、乘積與操作次數時，Python 整數會隨需要擴張，C++ 整數卻有固定表示範圍。在常見的 32 位元 int 中，最大值為 2147483647，最小值為負的 2147483648。<strong>有號溢位（signed overflow）</strong>指有號整數算術運算的數學結果超出運算結果型別的表示範圍，此時行為未定義，編譯器可假定它不會發生。long long 至少有 64 位元，可以表示更大的值，但仍有上限。實際上限可由 numeric_limits 查詢。</p>
+<p>例如五萬乘五萬得到二十五億，超出上述 int 上限。即使將結果放進 long long，若兩個運算元原本都是 int，乘法已經先溢位。要在乘法之前把一個運算元變成 long long，常見做法是乘上 1LL，其中 LL 是 long long 的字面值後綴。</p>
+<p>另一類數字是容器大小，size() 通常回傳無號型別 size_t。無號整數減一會按模數回繞，因此從零開始再減一會得到該型別的最大值。從最後一格往前走時，若以 i 大於等於零為條件，永遠成立。空容器的 size() 減一也會回繞。以下採用先測 i 是否大於零，再遞減並存取的方式，三個元素依序走過索引二、一、零；空容器則一次也不進入。</p>
+<p><code>static_cast&lt;T&gt;(x)</code> 明確把 x 轉成型別 T。若已知容器大小可以用 int 表示，<code>static_cast&lt;int&gt;(a.size()) - 1</code> 會先轉型再減一，因此空容器得到 −1。寫成 <code>static_cast&lt;int&gt;(a.size() - 1)</code> 時，減法會先以無號型別執行，空容器會先回繞。本站的插入排序與堆積排序都使用先轉成有號型別的寫法。下例先印出空容器的起始索引 −1，再由尾至頭讀取兩格資料，得到七、三。</p><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">const</span> std::vector&lt;<span class="kw">int</span>&gt; empty;</span>
+<span class="line">    <span class="kw">const</span> std::vector&lt;<span class="kw">int</span>&gt; a{<span class="num">3</span>, <span class="num">7</span>};</span>
+<span class="line">    <span class="com">// Both sizes are representable as int.</span></span>
+<span class="line">    std::cout &lt;&lt; <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(empty.size()) - <span class="num">1</span> &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(a.size()) - <span class="num">1</span>; i &gt;= <span class="num">0</span>; --i) {</span>
+<span class="line">        std::cout &lt;&lt; a[i] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/cast_index.cpp</span><pre>-1
+7
+3
+</pre></div><p>最短路徑演算法中的無限大代表尚未抵達。CLRS 4e §22.1 的 Bellman-Ford 使用鬆弛（relaxation），若經由 u 到 v 的距離 d[u] + w 比 d[v] 小，就更新 d[v]。數學上的無限大加有限權重還是無限大；以最大整數當作 INF 時，加上正權重會溢位，加上負權重則會製造假的有限距離。本站的 <code>src/shortest_paths/bellman_ford.cpp</code> 使用 double 的正無限大。若採整數版本，須先檢查來源是否可達，再做加法；還要確保真正的有限距離及其加總落在可表示範圍內。</p>
+<p>這個例子假設所有有限距離與加總的絕對值遠小於 INF。起初 d[u] 等於 INF，邊權重負四，所以跳過鬆弛，d[v] 維持 INF。當 d[u] 變成六，六減四等於二，比 INF 小，因此更新為二。</p>
+<div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;limits&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cstddef&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">int</span> n = <span class="num">50000</span>;</span>
+<span class="line">    std::cout &lt;&lt; <span class="num">1L</span>L * n * n &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; a{<span class="num">4</span>, <span class="num">8</span>, <span class="num">9</span>};</span>
+<span class="line">    <span class="kw">for</span> (std::<span class="kw">size_t</span> i = a.size(); i &gt; <span class="num">0</span>;) {</span>
+<span class="line">        --i;</span>
+<span class="line">        std::cout &lt;&lt; a[i] &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">const</span> <span class="kw">long</span> <span class="kw">long</span> INF = std::numeric_limits&lt;<span class="kw">long</span> <span class="kw">long</span>&gt;::max();</span>
+<span class="line">    <span class="kw">long</span> <span class="kw">long</span> u = INF, v = INF, w = <span class="num">-4</span>;</span>
+<span class="line">    <span class="kw">if</span> (u != INF &amp;&amp; u + w &lt; v) v = u + w;</span>
+<span class="line">    std::cout &lt;&lt; (v == INF ? <span class="str">"</span><span class="str">INF</span><span class="str">"</span> : <span class="str">"</span><span class="str">finite</span><span class="str">"</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    u = <span class="num">6</span>;</span>
+<span class="line">    <span class="kw">if</span> (u != INF &amp;&amp; u + w &lt; v) v = u + w;</span>
+<span class="line">    std::cout &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/integers.cpp</span><pre>2500000000
+9
+8
+4
+INF
+2
+</pre></div>
+<p>注意短路求值使來源為 INF 時不會執行後面的加法。若輸入可能包含極大正負權重，還需要檢查有限值的加法是否安全，或選擇能容納所有路徑長度的表示法。使用最大值作哨兵時，也不能讓合法距離恰好等於哨兵。這些判斷在偵測負權重環的最後一次檢查同樣適用。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>要避免無號索引往下數時回繞，下列何者安全？</p><div class="quiz-options" id="q7Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="空容器跳過，最後取索引零。" onclick="quizCheck('q7', this)"><span class="opt-letter">(A)</span><span class="opt-text">從 size() 起步，i 大於零才先減一取值</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="無號整數永遠大於等於零。" onclick="quizCheck('q7', this)"><span class="opt-letter">(B)</span><span class="opt-text">從 size()-1 起步，i 大於等於零</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="仍會回繞。" onclick="quizCheck('q7', this)"><span class="opt-letter">(C)</span><span class="opt-text">把 i 改成更大的無號型別</span></div></div><div class="quiz-feedback" aria-live="polite" id="q7Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p1_cpp_basics.html#types">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="shortest_paths.html#bellman">最短路徑的 Bellman-Ford</a> 會用到這些觀念。</p></section>
+<section id="auto"><h2>auto 與走訪</h2>
+<p>走訪相鄰串列（adjacency list）時，常會遇到一個含有許多邊的容器。C++ 的 auto 請編譯器從初始值推導型別，因此可以省下很長的容器元素型別。它仍是靜態型別。範圍迴圈（range-based for loop）和 Python 的 for 類似，依序取出容器內的元素。單獨使用 auto 會複製元素，auto &amp; 則參考原元素，而 const auto &amp; 可避免複製又限制修改。</p>
+<p>結構化繫結（structured binding）是 C++17 的語法，可以直接將一筆 pair 或 tuple 拆成幾個名稱。對照 Python 中的解包，例如從相鄰串列取出端點與權重。下面兩筆邊的端點分別是一、二，權重是四、六。第一輪用了 auto，兩個權重各自在副本加一，原本仍是四、六。第二輪使用 auto &amp;，因此變成五、七。第三輪透過常數參考走訪，印出新權重。</p>
+<div class="code-tabs" id="ctbindings"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctbindings','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctbindings','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line">edges = [(<span class="num">1</span>, <span class="num">4</span>), (<span class="num">2</span>, <span class="num">6</span>)]</span>
+<span class="line"><span class="kw">for</span> v, w in edges:</span>
+<span class="line">    w += <span class="num">1</span></span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>v<span class="str">}</span><span class="str">:</span><span class="str">{</span>w<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(edges[<span class="num">0</span>][<span class="num">1</span>])</span>
+<span class="line">edges = [(v, w + <span class="num">1</span>) <span class="kw">for</span> v, w in edges]</span>
+<span class="line"><span class="kw">for</span> v, w in edges:</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>v<span class="str">}</span><span class="str">:</span><span class="str">{</span>w<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/bindings.py</span><pre>1:5
+2:7
+4
+1:5
+2:7
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;utility&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;std::pair&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt;&gt; edges{{<span class="num">1</span>, <span class="num">4</span>}, {<span class="num">2</span>, <span class="num">6</span>}};</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">auto</span> [v, w] : edges) {</span>
+<span class="line">        ++w;</span>
+<span class="line">        std::cout &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str">:</span><span class="str">'</span> &lt;&lt; w &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">    std::cout &lt;&lt; edges[<span class="num">0</span>].second &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">auto</span>&amp; [v, w] : edges) {</span>
+<span class="line">        w += <span class="num">1</span>;</span>
+<span class="line">    }</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">const</span> <span class="kw">auto</span>&amp; [v, w] : edges) {</span>
+<span class="line">        std::cout &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str">:</span><span class="str">'</span> &lt;&lt; w &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/bindings.cpp</span><pre>1:5
+2:7
+4
+1:5
+2:7
+</pre></div></div></div>
+<p>Python 解包後重新指定整數權重，不會改變 tuple 內的值。要替換原 tuple 就得建立新 tuple 再放回串列。C++ 的結構化繫結可以透過參考直接修改 pair 欄位。常見錯誤是在要修改原資料時漏寫 &amp;，或者為了方便使用 auto，無意間每圈複製一整個 vector。只讀整數時複製成本很小，但如果元素本身是一整列資料，就應留意複製成本。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>走訪大型紀錄時，希望避免複製，並讓編譯器禁止透過 x 修改紀錄，應使用哪種迴圈變數宣告？</p><div class="quiz-options" id="q8Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="建立副本。" onclick="quizCheck('q8', this)"><span class="opt-letter">(A)</span><span class="opt-text">auto x</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="參考原元素且禁止透過 x 修改。" onclick="quizCheck('q8', this)"><span class="opt-letter">(B)</span><span class="opt-text">const auto&amp; x</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="雖然避免複製，但允許修改。" onclick="quizCheck('q8', this)"><span class="opt-letter">(C)</span><span class="opt-text">auto&amp; x</span></div></div><div class="quiz-feedback" aria-live="polite" id="q8Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p5_vector_string.html#iterate">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="graph_traversal.html#representation">圖的表示法</a> 會用到這些觀念。</p></section>
+<section id="records"><h2>struct、pair 與 tuple</h2>
+<p>圖上的一條邊包含起點、終點、權重。Python 可以直接用 tuple，也可用具名稱的資料類別。C++ 的 pair 儲存兩個成員，以 first、second 取值；tuple 可包含更多成員，以 std::get 的編譯期索引取值。若每個欄位有明確意義，struct 可以把名稱和型別集中宣告。struct 預設成員可公開存取，可以用大括號依宣告順序初始化。</p>
+<p>例如起點零、終點二、權重七的邊，可以用三欄 tuple 儲存，也可以建一個 Edge。若起點距離為三，經這條邊到終點的候選距離就是三加七等於十。接著把候選距離與終點編號放入 pair，供稍後優先佇列取出。這三種形式描述的是同一份計算所需要的不同資料。</p>
+<div class="code-tabs" id="ctrecords"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctrecords','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctrecords','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line">edge = (<span class="num">0</span>, <span class="num">2</span>, <span class="num">7</span>)</span>
+<span class="line">u, v, w = edge</span>
+<span class="line"><span class="fn">print</span>(u, v, w)</span>
+<span class="line">candidate = (<span class="num">3</span> + w, v)</span>
+<span class="line"><span class="fn">print</span>(*candidate)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/records.py</span><pre>0 2 7
+10 2
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;utility&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;tuple&gt;</span></span>
+<span class="line"><span class="kw">struct</span> Edge {</span>
+<span class="line">    <span class="kw">int</span> from;</span>
+<span class="line">    <span class="kw">int</span> to;</span>
+<span class="line">    <span class="kw">int</span> weight;</span>
+<span class="line">};</span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    Edge e{<span class="num">0</span>, <span class="num">2</span>, <span class="num">7</span>};</span>
+<span class="line">    std::tuple&lt;<span class="kw">int</span>, <span class="kw">int</span>, <span class="kw">int</span>&gt; t{<span class="num">0</span>, <span class="num">2</span>, <span class="num">7</span>};</span>
+<span class="line">    <span class="kw">auto</span> [u, v, w] = t;</span>
+<span class="line">    std::cout &lt;&lt; u &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; w &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::pair&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt; candidate{<span class="num">3</span> + e.weight, e.to};</span>
+<span class="line">    std::cout &lt;&lt; candidate.first &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; candidate.second &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/records.cpp</span><pre>0 2 7
+10 2
+</pre></div></div></div>
+<p>pair 與 tuple 的預設大小比較按字典序逐欄比較，因此上例選擇距離在前，距離相同時拿頂點編號決定先後。struct 沒有自動生成這種比較方式，排序時可以自行提供比較器。常見錯誤是把欄位順序記反，尤其將距離與頂點對調後，優先佇列就會根據頂點編號取出元素。對較長的紀錄使用具名欄位較容易閱讀。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 pair 代表最短路徑候選，並想讓字典序先比距離，應怎麼放？</p><div class="quiz-options" id="q9Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="first 是主要比較欄位。" onclick="quizCheck('q9', this)"><span class="opt-letter">(A)</span><span class="opt-text">頂點、距離</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="邊權重與完整候選距離不同。" onclick="quizCheck('q9', this)"><span class="opt-letter">(B)</span><span class="opt-text">權重、起點</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="先比較 first，平手再比較 second。" onclick="quizCheck('q9', this)"><span class="opt-letter">(C)</span><span class="opt-text">距離、頂點</span></div></div><div class="quiz-feedback" aria-live="polite" id="q9Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p8_oop_basics.html#classes">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="mst.html#kruskal">最小生成樹的 Kruskal</a> 會用到這些觀念。</p></section>
+<section id="lambda"><h2>lambda 與遞迴</h2>
+<p>遞迴搜尋常需要用到外層容器，例如深度優先搜尋要記住已走訪的頂點。Python 可以在函式內再定義函式，C++ 可使用 lambda 表達式（lambda expression），也就是直接建立一個可呼叫物件。方括號是捕捉（capture）清單，括號是參數，大括號內是本體。[&amp;] 讓本體使用的外層區域變數以參考捕捉，因而能修改外層狀態；[=] 則以值捕捉本體所需的外層變數。</p>
+<p>一般 lambda 可用 auto 儲存，但直接在初始化式中呼叫自己的 auto 名稱時，其型別尚未推導完成。本站常見的做法是先宣告 std::function，明確寫出回傳型別與參數型別，再把 lambda 指定給它。以下以遞迴加總為例，sum 接受一個整數並回傳整數。每次呼叫都增加外層 calls。sum(3) 需要三加 sum(2)，接著是二加 sum(1)，再來是一加 sum(0)。基本情況（base case）回傳零，回傳時逐層得到一、三、六。一共四次呼叫，包含基本情況。</p>
+<div class="code-tabs" id="ctrecursive"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctrecursive','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctrecursive','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">def</span> <span class="fn">run</span>():</span>
+<span class="line">    calls = <span class="num">0</span></span>
+<span class="line">    <span class="kw">def</span> <span class="fn">total</span>(n):</span>
+<span class="line">        <span class="kw">nonlocal</span> calls</span>
+<span class="line">        calls += <span class="num">1</span></span>
+<span class="line">        <span class="kw">if</span> n == <span class="num">0</span>:</span>
+<span class="line">            <span class="kw">return</span> <span class="num">0</span></span>
+<span class="line">        <span class="kw">return</span> n + total(n - <span class="num">1</span>)</span>
+<span class="line">    <span class="fn">print</span>(total(<span class="num">3</span>))</span>
+<span class="line">    <span class="fn">print</span>(calls)</span>
+<span class="line">run()</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/recursive.py</span><pre>6
+4
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    <span class="kw">int</span> calls = <span class="num">0</span>;</span>
+<span class="line">    std::function&lt;<span class="kw">int</span>(<span class="kw">int</span>)&gt; sum;</span>
+<span class="line">    sum = [&amp;](<span class="kw">int</span> n) -&gt; <span class="kw">int</span> {</span>
+<span class="line">        ++calls;</span>
+<span class="line">        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="num">0</span>;</span>
+<span class="line">        <span class="kw">return</span> n + sum(n - <span class="num">1</span>);</span>
+<span class="line">    };</span>
+<span class="line">    std::cout &lt;&lt; sum(<span class="num">3</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; calls &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/recursive.cpp</span><pre>6
+4
+</pre></div></div></div>
+<p>這裡遞迴的輸入假設為非負整數，且總和在 int 範圍內。若漏掉基本情況，呼叫會持續堆疊直到資源耗盡。參考捕捉的物件必須在 lambda 被使用時仍然存活，因此不要把捕捉區域變數參考的 lambda 傳回外層後再使用。std::function 可容納不同可呼叫物件，會有一些額外成本；在本站主要用來清楚表達遞迴搜尋。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>要讓 lambda 修改外層 calls 並呼叫已宣告的 sum，應用哪種捕捉？</p><div class="quiz-options" id="q10Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="捕捉使用到的外層變數參考。" onclick="quizCheck('q10', this)"><span class="opt-letter">(A)</span><span class="opt-text">[&amp;]</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="無法直接存取這些區域變數。" onclick="quizCheck('q10', this)"><span class="opt-letter">(B)</span><span class="opt-text">[]</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="值捕捉不會更新原 calls。" onclick="quizCheck('q10', this)"><span class="opt-letter">(C)</span><span class="opt-text">[=]</span></div></div><div class="quiz-feedback" aria-live="polite" id="q10Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p3_functions.html#declare">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="graph_traversal.html#dfs">圖的深度優先搜尋</a> 會用到這些觀念。</p></section>
+<section id="containers"><h2>排序與容器</h2>
+<p>設計演算法時，排序與容器的選擇決定了資料取出的次序。Python 的 sorted 可以指定 key 函式，C++ 的 sort 接受半開區間 [begin, end) 及比較器。比較器回答第一筆資料是否應排在第二筆之前，規則必須符合嚴格弱序（strict weak ordering），包含不可自反、傳遞性，以及等價關係的傳遞性。若只比權重，相同權重可以視為等價，所以相等時兩個方向都應回傳 false。使用小於等於會使某筆資料排在自己之前，違反 sort 的前提。</p>
+<p>以下三筆資料的權重是四、一、二，排序後為一、二、四。map 以鍵值排序。若有 n 筆資料，std::map 的單鍵搜尋與一般單筆插入最多需要 O(log n) 次鍵比較。std::unordered_map 以雜湊處理，若雜湊與鍵比較視為常數成本，搜尋與單筆插入平均為常數時間，單次最壞可達線性時間。兩者的 [] 在鍵不存在時會插入預設值，例如 int 是零。若只是檢查是否存在，應使用 find 或 count。Python dict 保持插入順序，unordered_map 沒有這項保證。</p>
+<p>廣度優先搜尋需要 queue，先進先出，因此放入四、一、二就依該順序取出。Dijkstra 演算法需要優先佇列（priority queue），隨時取得目前最短的候選距離。C++ priority_queue 預設為最大堆積（max-heap），頂端四。改用 greater 作比較，則變為最小堆積（min-heap），頂端一。Python heapq 預設最小堆積。每次移除頂端後，下一個頂端是剩餘元素的最小值或最大值，堆積不需將所有元素完全排序。</p>
+<div class="code-tabs" id="ctcontainers"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctcontainers','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctcontainers','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">from</span> collections <span class="kw">import</span> deque</span>
+<span class="line"><span class="kw">import</span> heapq</span>
+<span class="line">a = [(<span class="num">0</span>,<span class="num">4</span>),(<span class="num">1</span>,<span class="num">1</span>),(<span class="num">2</span>,<span class="num">2</span>)]</span>
+<span class="line"><span class="kw">for</span> v, w in <span class="fn">sorted</span>(a, key=<span class="kw">lambda</span> e: e[<span class="num">1</span>]):</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>v<span class="str">}</span><span class="str">:</span><span class="str">{</span>w<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line">m, h = {}, {}</span>
+<span class="line">m[<span class="num">4</span>] = m.get(<span class="num">4</span>, <span class="num">0</span>) + <span class="num">1</span></span>
+<span class="line">h[<span class="num">4</span>] = h.get(<span class="num">4</span>, <span class="num">0</span>) + <span class="num">1</span></span>
+<span class="line"><span class="fn">print</span>(m[<span class="num">4</span>], h[<span class="num">4</span>])</span>
+<span class="line">q = deque([<span class="num">4</span>,<span class="num">1</span>,<span class="num">2</span>])</span>
+<span class="line">big, small = [-<span class="num">4</span>,-<span class="num">1</span>,-<span class="num">2</span>], [<span class="num">4</span>,<span class="num">1</span>,<span class="num">2</span>]</span>
+<span class="line">heapq.heapify(big)</span>
+<span class="line">heapq.heapify(small)</span>
+<span class="line"><span class="kw">while</span> q:</span>
+<span class="line">    <span class="fn">print</span>(q.popleft(), -heapq.heappop(big), heapq.heappop(small))</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/containers.py</span><pre>1:1
+2:2
+0:4
+1 1
+4 4 1
+1 2 2
+2 1 4
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;algorithm&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;functional&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;unordered_map&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;queue&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;utility&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;std::pair&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt;&gt; a{{<span class="num">0</span>,<span class="num">4</span>},{<span class="num">1</span>,<span class="num">1</span>},{<span class="num">2</span>,<span class="num">2</span>}};</span>
+<span class="line">    std::sort(a.begin(), a.end(), [](<span class="kw">const</span> <span class="kw">auto</span>&amp; x, <span class="kw">const</span> <span class="kw">auto</span>&amp; y) {</span>
+<span class="line">        <span class="kw">return</span> x.second &lt; y.second;</span>
+<span class="line">    });</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">const</span> <span class="kw">auto</span>&amp; [v,w] : a) std::cout &lt;&lt; v &lt;&lt; <span class="str">'</span><span class="str">:</span><span class="str">'</span> &lt;&lt; w &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; m;</span>
+<span class="line">    std::unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; h;</span>
+<span class="line">    ++m[<span class="num">4</span>]; ++h[<span class="num">4</span>];</span>
+<span class="line">    std::cout &lt;&lt; m.at(<span class="num">4</span>) &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; h.at(<span class="num">4</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::queue&lt;<span class="kw">int</span>&gt; q;</span>
+<span class="line">    std::priority_queue&lt;<span class="kw">int</span>&gt; big;</span>
+<span class="line">    std::priority_queue&lt;<span class="kw">int</span>, std::vector&lt;<span class="kw">int</span>&gt;, std::greater&lt;<span class="kw">int</span>&gt;&gt; small;</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> x : {<span class="num">4</span>,<span class="num">1</span>,<span class="num">2</span>}) { q.push(x); big.push(x); small.push(x); }</span>
+<span class="line">    <span class="kw">while</span> (!q.empty()) {</span>
+<span class="line">        std::cout &lt;&lt; q.front() &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; big.top() &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; small.top() &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">        q.pop(); big.pop(); small.pop();</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/containers.cpp</span><pre>1:1
+2:2
+0:4
+1 1
+4 4 1
+1 2 2
+2 1 4
+</pre></div></div></div>
+<p>最後三行的第一欄是普通佇列，第二欄是最大堆積，第三欄是最小堆積。注意 C++ 的 pop 不會回傳被移除的內容，先讀 front 或 top 才能取得該值。對空容器執行這些操作不合法。sort 本身不保證相等元素維持原先順序，若需要這項性質可用 stable_sort。排序比較器也不應修改被比較的元素。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>sort 比較器比較兩筆權重，哪個寫法合適？</p><div class="quiz-options" id="q11Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="相等時違反嚴格弱序。" onclick="quizCheck('q11', this)"><span class="opt-letter">(A)</span><span class="opt-text">x.weight &lt;= y.weight</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="相等時兩個方向都回傳 false。" onclick="quizCheck('q11', this)"><span class="opt-letter">(B)</span><span class="opt-text">x.weight &lt; y.weight</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="比較結果不一致。" onclick="quizCheck('q11', this)"><span class="opt-letter">(C)</span><span class="opt-text">每次隨機決定</span></div></div><div class="quiz-feedback" aria-live="polite" id="q11Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p6_map_set.html#ordered">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="shortest_paths.html#dijkstra">最短路徑的 Dijkstra</a> 會用到這些觀念。</p></section>
+<section id="tools"><h2>數值界限與隨機測試</h2>
+<p>分析隨機化演算法時，我們會用到隨機選擇與重複實驗。固定亂數種子（seed）有助於重現同一次實驗。C++ 的 mt19937 是標準函式庫提供的偽亂數引擎，給相同的種子會產生相同的引擎輸出序列。若要得到某個區間內均勻分布的整數，可用 uniform_int_distribution。它的兩端都包含，和 Python random.randint 一樣；分布如何將引擎輸出映射到區間可能因標準函式庫實作而異。</p>
+<p>另一方面，numeric_limits 可查詢型別能表示的界限，用來設定初始最大值或最小值。對浮點數，min 是最小正規化正數，lowest 才是最低有限值。assert 用來確認程式執行過程中應該成立的條件，例如排序後元素數量相同，或迴圈不變量（loop invariant）在每一輪後仍成立。</p>
+<p>以下用同一個種子建立兩個獨立引擎，各抽一次，確認第一個輸出一致。再將第一個引擎放入介於一和六之間的均勻分布，抽三次並檢查範圍；最後確認長整數上限大於五萬的平方。固定種子適合除錯。若要估計固定輸入下的期望成本，可以保持輸入相同，以多組種子重複實驗。若要估計某種輸入分布下的平均成本，則需依該分布抽取輸入。</p>
+<div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;cassert&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;limits&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;random&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::mt19937 a(<span class="num">42</span>), b(<span class="num">42</span>);</span>
+<span class="line">    <span class="kw">auto</span> x = a(), y = b();</span>
+<span class="line">    assert(x == y);</span>
+<span class="line">    std::cout &lt;&lt; x &lt;&lt; <span class="str">'</span><span class="str"> </span><span class="str">'</span> &lt;&lt; y &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::uniform_int_distribution&lt;<span class="kw">int</span>&gt; die(<span class="num">1</span>, <span class="num">6</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; ++i) {</span>
+<span class="line">        <span class="kw">int</span> d = die(a);</span>
+<span class="line">        assert(d &gt;= <span class="num">1</span> &amp;&amp; d &lt;= <span class="num">6</span>);</span>
+<span class="line">        std::cout &lt;&lt; d &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    }</span>
+<span class="line">    assert(std::numeric_limits&lt;<span class="kw">long</span> <span class="kw">long</span>&gt;::max() &gt; <span class="num">50000L</span>L * <span class="num">50000</span>);</span>
+<span class="line">    std::cout &lt;&lt; <span class="str">"</span><span class="str">checks passed</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">本機實際輸出 · src/prereq_cpp/random_check.cpp</span><pre>1608637542 1608637542
+5
+6
+2
+checks passed
+</pre></div><p>兩個引擎的首值固定，接下來三個骰點可能因標準函式庫實作而異。</p>
+<p>assert 在條件為假時會終止程式並指出失敗位置。如果編譯時定義 NDEBUG，assert 可能被移除，所以不能把必要的狀態更新寫進 assert 內部。它適合檢查演算法內部假設，對來自使用者的輸入仍應正常驗證。亂數測試即使每次都成功，也不能替代對所有輸入的正確性證明。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>兩個 mt19937 引擎使用相同種子，且每次呼叫順序相同，會如何？</p><div class="quiz-options" id="q12Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="相同初始狀態的引擎有相同轉移。" onclick="quizCheck('q12', this)"><span class="opt-letter">(A)</span><span class="opt-text">每次無條件產生全新序列</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="引擎狀態後續也依相同規則轉移。" onclick="quizCheck('q12', this)"><span class="opt-letter">(B)</span><span class="opt-text">只保證第一個值相同</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="固定種子可重現引擎序列。" onclick="quizCheck('q12', this)"><span class="opt-letter">(C)</span><span class="opt-text">引擎輸出序列相同</span></div></div><div class="quiz-feedback" aria-live="polite" id="q12Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p1_cpp_basics.html#types">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="sorting.html#randomized">排序的隨機化演算法</a> 會用到這些觀念。</p></section>
+<section id="debug"><h2>編譯錯誤與除錯</h2>
+<p>讀本站 C++ 分頁時，如果抄寫或修改後無法編譯，先從編譯器列出的第一個錯誤讀起。錯誤訊息會帶檔名、行號、欄位與說明。某一行漏掉分號，可能導致下一行被誤解，接著出現許多衍生錯誤。因此先修最前面那個問題，再重新編譯。</p>
+<p>能編譯仍未必能正確執行。與 Python 常見的 IndexError 不同，C++ 的 vector 使用 [] 越界時不一定立即報錯。可以加入 <code>-g</code> 產生除錯資訊，並使用 <code>-fsanitize=address,undefined</code> 啟用 AddressSanitizer 與 UndefinedBehaviorSanitizer，分別幫助找出部分記憶體錯誤及未定義行為。這些工具只能發現實際執行到的部分問題。若程式本身就算錯公式，也可能完全沒有診斷訊息。</p>
+<p>下面用合法的 at 進行範圍檢查。長度是三，所以合法索引為零、一、二。嘗試取第三格（索引二）得到八，再嘗試索引三會拋出 out_of_range 例外，我們捕捉它並印出固定文字。Python 對同一個越界索引也會拋出例外。這個例子沒有執行未定義行為。</p>
+<div class="code-tabs" id="ctdebug"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctdebug','py',this)">Python</button><button class="ct-btn" onclick="tabShow('ctdebug','cpp',this)">C++</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code" tabindex="0"><span class="line">a = [<span class="num">2</span>, <span class="num">5</span>, <span class="num">8</span>]</span>
+<span class="line"><span class="fn">print</span>(a[<span class="num">2</span>])</span>
+<span class="line"><span class="kw">try</span>:</span>
+<span class="line">    <span class="fn">print</span>(a[<span class="num">3</span>])</span>
+<span class="line"><span class="kw">except</span> IndexError:</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">"</span><span class="str">index out of range</span><span class="str">"</span>)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/debug.py</span><pre>8
+index out of range
+</pre></div></div><div class="ct-panel" data-lang="cpp"><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;stdexcept&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; a{<span class="num">2</span>, <span class="num">5</span>, <span class="num">8</span>};</span>
+<span class="line">    std::cout &lt;&lt; a.at(<span class="num">2</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    <span class="kw">try</span> {</span>
+<span class="line">        std::cout &lt;&lt; a.at(<span class="num">3</span>) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    } <span class="kw">catch</span> (<span class="kw">const</span> std::out_of_range&amp;) {</span>
+<span class="line">        std::cout &lt;&lt; <span class="str">"</span><span class="str">index out of range</span><span class="str">\n</span><span class="str">"</span>;</span>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/debug.cpp</span><pre>8
+index out of range
+</pre></div></div></div>
+<div class="pseudo-code"><span class="line">g++ -std=c++17 -Wall -Wextra -g -fsanitize=address,undefined debug.cpp -o debug</span><span class="line">./debug</span></div><p>如果輸出與預期不同，可以挑一組很小的輸入，印出每次迴圈的索引與容器狀態，再對照手算。尤其留意空容器、只有一格、相等鍵值、負權重等邊界情況。每次修改後重新編譯及執行，避免拿上一次的執行檔來判斷新程式的行為。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>編譯器一次列出很多錯誤，應先做什麼？</p><div class="quiz-options" id="q13Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="後續訊息可能源自前面同一個語法問題。" onclick="quizCheck('q13', this)"><span class="opt-letter">(A)</span><span class="opt-text">讀第一個錯誤的位置與訊息</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這無法修正編譯錯誤。" onclick="quizCheck('q13', this)"><span class="opt-letter">(B)</span><span class="opt-text">移除所有警告選項</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="舊檔無法反映目前原始碼。" onclick="quizCheck('q13', this)"><span class="opt-letter">(C)</span><span class="opt-text">先執行舊的執行檔</span></div></div><div class="quiz-feedback" aria-live="polite" id="q13Feedback"></div></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p7_files_exceptions.html#exception">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="foundations.html#insertion">插入排序的逐步追蹤</a> 會用到這些觀念。</p></section>
+<section id="reference"><h2>Python ↔ C++ 速查</h2>
+<p>看 C++ 分頁時，先確認資料型別、參數是否為參考、取出元素的順序，再逐步追蹤演算法如何更新資料。以下把常見的 Python 寫法與 C++ 對照；各列是語法片段，需放入適當的程式環境。</p>
+<h3>建立連續編號與加總</h3><p><code>&lt;numeric&gt;</code> 提供兩個常用工具。<code>std::iota(a.begin(), a.end(), 1)</code> 把既有元素依序填成 1、2、3、…，不會改變容器長度。本站的雇用問題用它建立候選者排名。<code>std::accumulate(a.begin(), a.end(), 0LL)</code> 從 long long 的零開始逐項累加。若改寫成 0，累加器的型別就是 int。最小生成樹也會用加總計算邊的總權重。下例先配置三格，再填成一、二、三，加總得到六。三筆十億的權重加總得到三十億，需要足夠寬的累加型別。常見錯誤是對空 vector 呼叫 iota 期待它新增元素，或用 int 初值加總可能超過 int 上限的整數。</p><div class="pseudo-code" tabindex="0"><span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;numeric&gt;</span></span>
+<span class="line"><span class="kw">#</span><span class="kw">include</span> <span class="kw">&lt;vector&gt;</span></span>
+<span class="line"><span class="kw">int</span> <span class="fn">main</span>() {</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; a(<span class="num">3</span>);</span>
+<span class="line">    std::iota(a.begin(), a.end(), <span class="num">1</span>);</span>
+<span class="line">    <span class="kw">for</span> (<span class="kw">int</span> x : a) std::cout &lt;&lt; x &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::cout &lt;&lt; std::accumulate(a.begin(), a.end(), <span class="num">0L</span>L) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">    std::vector&lt;<span class="kw">int</span>&gt; weights(<span class="num">3</span>, <span class="num">1000000000</span>);</span>
+<span class="line">    std::cout &lt;&lt; std::accumulate(weights.begin(), weights.end(), <span class="num">0L</span>L) &lt;&lt; <span class="str">'</span><span class="str">\n</span><span class="str">'</span>;</span>
+<span class="line">}</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_cpp/numeric_tools.cpp</span><pre>1
+2
+3
+6
+3000000000
+</pre></div><div class="x-scroll" tabindex="0"><table class="cmp-table"><thead><tr><th>用途</th><th>Python</th><th>C++（省略 std::）</th></tr></thead><tbody><tr><td>串列</td><td><code>a = [3, 7]</code></td><td><code>vector&lt;int&gt; a{3, 7}</code></td></tr><tr><td>追加</td><td><code>a.append(9)</code></td><td><code>a.push_back(9)</code></td></tr><tr><td>長度</td><td><code>len(a)</code></td><td><code>a.size()</code></td></tr><tr><td>走訪</td><td><code>for x in a:</code></td><td><code>for (const auto&amp; x : a)</code></td></tr><tr><td>解包</td><td><code>u, v = edge</code></td><td><code>auto [u, v] = edge</code></td></tr><tr><td>複製</td><td><code>b = a.copy()</code></td><td><code>auto b = a</code></td></tr><tr><td>參考</td><td><code>b = a</code></td><td><code>auto&amp; b = a</code></td></tr><tr><td>整數除法</td><td><code>a // b（向下取整）</code></td><td><code>a / b（朝零截斷）</code></td></tr><tr><td>排序</td><td><code>a.sort()</code></td><td><code>sort(a.begin(), a.end())</code></td></tr><tr><td>字典</td><td><code>dict</code></td><td><code>unordered_map&lt;int,int&gt;</code></td></tr><tr><td>佇列</td><td><code>deque</code></td><td><code>queue&lt;int&gt;</code></td></tr><tr><td>最小堆積</td><td><code>heapq</code></td><td><code>priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code></td></tr><tr><td>亂數</td><td><code>random.Random(42)</code></td><td><code>mt19937 rng(42)</code></td></tr><tr><td>檢查</td><td><code>assert x &gt; 0</code></td><td><code>assert(x &gt; 0);</code></td></tr></tbody></table></div>
+<p>還不熟？可複習 <a href="https://phonchi.github.io/ds-cpp-selfstudy/p2_flow_control.html#while">C++ 資料結構自學站</a> 的相關說明。</p><p>本課在 <a href="foundations.html#mergesort">基礎章的合併排序</a> 會用到這些觀念。</p></section>
+<section id="cards"><h2>詞彙卡</h2>
+<p>先試著自己解釋每個詞的意思，再翻卡核對。</p><div class="fc-controls"><button id="fcShuffle">🔀 洗牌</button> <button id="fcUnflip">全部翻回</button> <button id="fcFlipAll">全部翻面</button></div><div class="fc-grid" id="fcGrid"></div></section>
+<div class="chapter-nav"><a href="prereq_python.html"><div class="nav-dir">◂ 上一頁</div><div class="nav-title">Python 先備</div></a><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="next" href="foundations.html"><div class="nav-dir">下一頁 ▸</div><div class="nav-title">演算法基礎</div></a></div></div>
+<script>
+const FLASHCARDS = [{"front": "靜態型別 static typing", "back": "變數及表達式型別於編譯時確定。"}, {"front": "vector", "back": "可調整大小的連續儲存容器。"}, {"front": "傳值 pass by value", "back": "建立獨立參數物件。"}, {"front": "參考 reference", "back": "原物件的別名。"}, {"front": "const reference", "back": "透過參考讀取但不能修改原物件。"}, {"front": "signed overflow", "back": "有號整數加、減、乘的數學結果超出運算結果型別的可表示範圍時，行為未定義。"}, {"front": "size_t", "back": "表示大小的無號整數型別。"}, {"front": "auto", "back": "由初始化式推導靜態型別。"}, {"front": "structured binding", "back": "將紀錄拆成個別名稱。"}, {"front": "strict weak ordering", "back": "排序比較規則，依該規則等價的兩項雙向比較皆為 false。"}, {"front": "lambda", "back": "可捕捉外層變數的可呼叫物件。"}, {"front": "priority_queue", "back": "依優先權取出元素，預設最大堆積。"}, {"front": "seed", "back": "初始化偽亂數引擎狀態的種子。"}, {"front": "assert", "back": "檢查應成立的條件，失敗時終止。"}];
+
+function showCopy(mode) {
+  const messages = {
+    value: 'a = [3, 7]；副本 = [9, 7]。兩份獨立資料。',
+    ref: 'a = [9, 7]；參數與 a 指向同一物件。',
+    const: 'a = [3, 7]；透過常數參考修改會編譯失敗。'
+  };
+  document.getElementById('copyResult').textContent = messages[mode];
+}
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.quiz-opt, .fc-card')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('fcGrid');
+  const access = () => grid.querySelectorAll('.fc-card').forEach(c => {
+    c.tabIndex = 0;
+    c.setAttribute('role', 'button');
+  });
+  access();
+  new MutationObserver(access).observe(grid, {childList:true});
+});
+</script>
+<script>
+/* ===== code tabs（pseudocode / C++ / Python 切換）===== */
+function tabShow(groupId, lang, btn) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.ct-btn').forEach(b => b.classList.remove('active'));
+  group.querySelectorAll('.ct-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = group.querySelector(`.ct-panel[data-lang="${lang}"]`);
+  if (panel) panel.classList.add('active');
+}
+
+/* ===== Flashcards engine ===== */
+(function(){
+  if (typeof FLASHCARDS === 'undefined') return;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const grid = document.getElementById('fcGrid');
+  if (!grid) return;
+  const render = cards => {
+    grid.innerHTML = cards.map(c =>
+      `<div class="fc-card"><div class="fc-inner">
+         <div class="fc-face fc-front"><div>${esc(c.front)}</div><div class="fc-hint">CLICK TO FLIP</div></div>
+         <div class="fc-face fc-back">${esc(c.back)}</div>
+       </div></div>`).join('');
+  };
+  render(FLASHCARDS);
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.fc-card');
+    if (card) card.classList.toggle('flipped');
+  });
+  document.getElementById('fcShuffle').addEventListener('click', () => render([...FLASHCARDS].sort(() => Math.random() - .5)));
+  document.getElementById('fcUnflip').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.remove('flipped')));
+  document.getElementById('fcFlipAll').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.add('flipped')));
+})();
+</script>
+</body>
+</html>

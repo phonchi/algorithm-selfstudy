@@ -5,7 +5,8 @@ NSYSU MATH211 演算法課程（2027 春）的互動自學網站，對應教科�
 
 ## 內容
 
-- `index.html`：課程總覽（16 週課程地圖＋13 張章節卡片＋配套資源）
+- `index.html`：課程總覽（16 週課程地圖＋6 張課前準備卡片＋13 張章節卡片＋配套資源）
+- 6 個課前準備頁：`why_algorithms`、`setup`、`prereq_math`、`prereq_ds`、`prereq_python`、`prereq_cpp`（選讀）
 - 11 個授課章節頁＋2 個自主學習模組頁（`number_theory.html`、`strings.html`）
 - 舊頁（`structures`、`modern`、`advanced`、`graphs1`、`graphs2`、`greedy_amortized`）只留轉址頁；原內容保存在 tag `cse315-2026-07`
 - 每個演算法附 **pseudocode／Python／C++** 三版對照分頁籤（Python 為預設）

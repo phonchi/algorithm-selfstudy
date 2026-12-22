@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-# 重組全部 13 頁（title 定義的唯一來源）。用法：tools/rebuild_all.sh [頁名...]（不給＝全部）
+# 重組全部 19 頁（課前準備 6＋章節 13）（title 定義的唯一來源）。用法：tools/rebuild_all.sh [頁名...]（不給＝全部）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 declare -A TITLES=(
+  [why_algorithms]="AI 時代，為什麼還要學演算法？ — 課前準備 1"
+  [setup]="環境設定與驗收 — 課前準備 2"
+  [prereq_math]="數學先備 — 課前準備 3（CLRS 4e 附錄 A–D）"
+  [prereq_ds]="資料結構複習 — 課前準備 4"
+  [prereq_python]="Python 先備 — 課前準備 5"
+  [prereq_cpp]="C++ 先備（選讀）— 課前準備 6"
   [foundations]="演算法基礎：插入排序、漸近符號與穩定配對 — Foundations（CLRS 4e Ch 1–3、25.2）"
   [analysis]="遞迴式與分治法 — Analysis（CLRS 4e Ch 4）"
   [sorting]="堆積排序、快速排序與線性時間排序 — Sorting（CLRS 4e Ch 5–9）"
@@ -20,7 +26,7 @@ declare -A TITLES=(
 )
 
 pages=("$@")
-[ ${#pages[@]} -eq 0 ] && pages=(foundations analysis sorting dp greedy graph_traversal mst shortest_paths amortized flow np_approx number_theory strings)
+[ ${#pages[@]} -eq 0 ] && pages=(why_algorithms setup prereq_math prereq_ds prereq_python prereq_cpp foundations analysis sorting dp greedy graph_traversal mst shortest_paths amortized flow np_approx number_theory strings)
 
 for p in "${pages[@]}"; do
   tools/build_page.sh "$p.html" "${TITLES[$p]}" "tools/body_$p.html"

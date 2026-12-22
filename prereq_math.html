@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>數學先備 — 課前準備 3（CLRS 4e 附錄 A–D）</title>
+<script>
+  MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1a2e;--paper:#f7f3eb;--accent:#c0392b;--accent2:#2c3e7a;--accent3:#1a6b4a;
+  --muted:#8a8578;--card:#fffdf7;--card-border:#e8e2d6;--highlight:#fff3cd;
+  --code-bg:#2d2d3f;--code-fg:#e8e6df;
+  --node-white:#ffffff;--node-gray:#bdc3c7;--node-black:#34495e;
+  --node-current:#f39c12;--node-found:#16a085;--node-start:#9b59b6;
+  --edge-default:#95a5a6;--edge-tree:#27ae60;--edge-explore:#f39c12;--edge-mst:#1a6b4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);line-height:1.9;font-size:17px;}
+
+/* Hero */
+.hero{min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden;background:linear-gradient(170deg,#1a1a2e 0%,#2c3e7a 40%,#1a6b4a 100%);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.06) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04) 0%,transparent 40%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;max-width:860px;}
+.hero h1{font-family:'Noto Serif TC',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;letter-spacing:.04em;line-height:1.3;margin-bottom:1rem;}
+.hero h1 .green{color:#2ecc71;}
+.hero h1 .blue{color:#5dade2;}
+.hero h1 .orange{color:#f39c12;}
+.hero h1 .purple{color:#bb8fce;}
+.hero .subtitle{font-size:clamp(.95rem,2.2vw,1.2rem);color:rgba(255,255,255,.65);font-weight:300;margin-bottom:2rem;}
+.hero .big-formula{color:#2ecc71;background:rgba(0,0,0,.3);padding:.8rem 2rem;border-radius:12px;display:inline-block;border:1px solid rgba(255,255,255,.1);margin-bottom:2rem;backdrop-filter:blur(4px);font-size:1.05rem;}
+.scroll-hint{color:rgba(255,255,255,.4);font-size:.9rem;animation:bounce 2s infinite;}
+.scroll-hint span{display:block;font-size:1.4rem;margin-top:.3rem;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+/* Hero mini-graph illustration */
+.hero-graph{position:absolute;right:5%;top:50%;transform:translateY(-50%);opacity:.18;pointer-events:none;}
+@media(max-width:900px){.hero-graph{display:none;}}
+
+/* Layout */
+.container{max-width:1180px;margin:0 auto;padding:3rem 1.5rem;}
+.section-number{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.5rem;}
+h2{font-family:'Noto Serif TC',serif;font-size:1.65rem;font-weight:700;color:var(--ink);margin-bottom:1.2rem;line-height:1.4;}
+h3{font-family:'Noto Serif TC',serif;font-size:1.15rem;font-weight:700;color:var(--accent2);margin:1.4rem 0 .8rem;}
+section{margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--card-border);}
+section:last-of-type{border-bottom:none;}
+p{margin-bottom:1rem;}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em;background:rgba(44,62,122,.08);padding:1px 6px;border-radius:4px;color:var(--accent2);}
+strong{color:var(--ink);}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:1.2rem 1.5rem;margin:1rem 0 2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.toc-title{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.7rem;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem .8rem;}
+.toc-grid a{color:var(--accent2);text-decoration:none;font-size:.9rem;padding:.3rem 0;display:flex;align-items:center;gap:.4rem;transition:color .2s;}
+.toc-grid a:hover{color:var(--accent);}
+.toc-grid a .toc-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);min-width:34px;}
+
+/* Viz layout */
+.viz-layout{display:grid;grid-template-columns:1fr 320px;gap:1.3rem;margin:1.2rem 0;align-items:start;}
+@media(max-width:900px){.viz-layout{grid-template-columns:1fr;}}
+
+.viz-panel{background:linear-gradient(160deg,#fffdf7 0%,#f4efe3 100%);border:1px solid var(--card-border);border-radius:12px;padding:1rem;box-shadow:0 4px 18px rgba(0,0,0,.06);position:relative;}
+
+/* Graph SVG canvas */
+.graph-canvas{position:relative;width:100%;height:380px;background:#fafafa;border-radius:8px;overflow:hidden;border:1px solid #ececec;}
+.graph-canvas svg{width:100%;height:100%;display:block;}
+
+/* SVG elements styles */
+.graph-edge{stroke:var(--edge-default);stroke-width:2;fill:none;transition:stroke .25s, stroke-width .25s;}
+.graph-edge.tree{stroke:var(--edge-tree);stroke-width:3.5;}
+.graph-edge.exploring{stroke:var(--edge-explore);stroke-width:3.5;stroke-dasharray:5 4;animation:dash 1s linear infinite;}
+.graph-edge.mst{stroke:var(--edge-mst);stroke-width:4;}
+.graph-edge.path{stroke:var(--accent);stroke-width:4;}
+.graph-edge.dotted{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;}
+@keyframes dash{to{stroke-dashoffset:-18;}}
+
+.edge-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none;}
+.edge-label-bg{fill:#fafafa;stroke:#ececec;stroke-width:1;}
+
+.graph-node{cursor:pointer;}
+.graph-node circle{fill:var(--node-white);stroke:var(--ink);stroke-width:2;transition:fill .25s, stroke .25s, r .2s;}
+.graph-node.gray circle{fill:var(--node-gray);}
+.graph-node.black circle{fill:var(--node-black);stroke:var(--node-black);}
+.graph-node.current circle{fill:var(--node-current);stroke:#d68910;stroke-width:3;}
+.graph-node.start circle{fill:var(--node-start);stroke:#7d3c98;stroke-width:3;}
+.graph-node.found circle{fill:var(--node-found);stroke:#117a65;stroke-width:3;}
+.graph-node.in-mst circle{fill:#82e0aa;stroke:var(--accent3);stroke-width:3;}
+.graph-node text.node-key{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.graph-node.black text.node-key{fill:#fff;}
+.graph-node.current text.node-key{fill:#fff;}
+.graph-node.start text.node-key{fill:#fff;}
+.graph-node.found text.node-key{fill:#fff;}
+.graph-node text.node-meta{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;fill:var(--accent);text-anchor:middle;pointer-events:none;}
+
+/* Status banner */
+.status-banner{margin-top:.8rem;padding:.7rem 1rem;background:var(--code-bg);color:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.85rem;min-height:42px;display:flex;align-items:center;gap:.6rem;}
+.status-banner .status-icon{color:#2ecc71;font-weight:700;}
+.status-banner .status-text{flex:1;}
+
+/* Controls */
+.controls-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--card-border);}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s;}
+.btn-play{background:var(--accent3);color:#fff;}
+.btn-play:hover{background:#22845c;}
+.btn-play.active{background:var(--accent);}
+.btn-step{background:var(--accent2);color:#fff;}
+.btn-step:hover{background:#1f2e5f;}
+.btn-step:disabled{background:#ccc;cursor:not-allowed;}
+.btn-reset{background:var(--card-border);color:var(--ink);}
+.btn-reset:hover{background:#ccc;}
+.btn-toggle{background:var(--accent2);color:#fff;}
+.btn-toggle:hover{background:#1f2e5f;}
+.btn-toggle.off{background:#bbb;color:#555;}
+.btn-shuffle{background:#8e44ad;color:#fff;}
+.btn-shuffle:hover{background:#6c3485;}
+
+/* Slider row */
+.slider-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:var(--paper);border-radius:8px;margin-bottom:.5rem;}
+.slider-row .slider-label{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent2);font-weight:600;min-width:60px;}
+.slider-row input[type="range"]{flex:1;accent-color:var(--accent3);height:5px;cursor:pointer;}
+.slider-row .slider-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--accent);font-weight:600;min-width:60px;text-align:right;}
+
+/* Side panel */
+.side-panel{display:flex;flex-direction:column;gap:.85rem;}
+.info-card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:.85rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.info-card .ic-title{font-size:.72rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem;border-bottom:1px solid var(--card-border);padding-bottom:.3rem;display:flex;align-items:center;justify-content:space-between;}
+.info-card .ic-title .ic-badge{font-size:.7rem;color:#fff;background:var(--accent3);padding:1px 7px;border-radius:3px;letter-spacing:.05em;font-weight:700;}
+.info-card .ic-row{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.83rem;padding:.2rem 0;}
+.info-card .ic-label{color:var(--muted);}
+.info-card .ic-value{color:var(--ink);font-weight:600;}
+.info-card .ic-value.highlight{color:var(--accent);}
+.info-card .ic-value.big{font-size:1.4rem;color:var(--accent2);}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem;}
+.stat-tile{background:var(--paper);border-radius:8px;padding:.5rem .7rem;text-align:center;}
+.stat-tile .stat-label{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.stat-tile .stat-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent2);}
+
+/* Queue / Stack / PQ visualization */
+.ds-display{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--paper);border-radius:6px;padding:.5rem .7rem;min-height:36px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px dashed var(--card-border);}
+.ds-display .ds-empty{color:var(--muted);font-style:italic;}
+.ds-item{background:var(--accent2);color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;}
+.ds-item.front{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.top{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.pq{background:var(--accent3);}
+.ds-item.pq.min{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-arrow{color:var(--muted);}
+
+/* Pseudo code */
+.pseudo-code{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:.85rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.6;overflow-x:auto;}
+.pseudo-code .line{padding:1px 4px;border-radius:3px;display:block;white-space:pre;}
+.pseudo-code .line.active{background:rgba(243,156,18,.3);color:#fff;border-left:3px solid var(--node-current);padding-left:6px;}
+.pseudo-code .kw{color:#ff79c6;}
+.pseudo-code .fn{color:#50fa7b;}
+.pseudo-code .num{color:#bd93f9;}
+.pseudo-code .com{color:#6272a4;font-style:italic;}
+.pseudo-code .str{color:#f1fa8c;}
+
+/* Adjacency table */
+.adj-display{margin:.5rem 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.adj-matrix{border-collapse:collapse;margin:.5rem auto;}
+.adj-matrix td,.adj-matrix th{border:1px solid var(--card-border);padding:6px 10px;text-align:center;min-width:34px;background:#fff;}
+.adj-matrix th{background:var(--accent2);color:#fff;font-weight:700;}
+.adj-matrix td.zero{color:#ccc;}
+.adj-matrix td.nonzero{background:#eafaf1;color:var(--accent3);font-weight:700;}
+.adj-matrix td.highlight{background:#fff3cd;}
+.adj-list{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:.7rem 1rem;}
+.adj-list .adj-row{padding:3px 0;border-bottom:1px dashed var(--card-border);}
+.adj-list .adj-row:last-child{border-bottom:none;}
+.adj-list .adj-key{color:var(--accent);font-weight:700;display:inline-block;min-width:32px;}
+.adj-list .adj-arrow{color:var(--muted);margin:0 6px;}
+.adj-list .adj-neighbor{background:#eef2ff;color:var(--accent2);padding:1px 8px;border-radius:4px;margin:1px 3px;display:inline-block;font-weight:600;}
+
+/* Chess board for Knight's tour */
+.chess-board{display:grid;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:.5rem auto;width:fit-content;}
+.chess-cell{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:700;position:relative;transition:background .2s;}
+.chess-cell.light{background:#f0d9b5;color:#666;}
+.chess-cell.dark{background:#b58863;color:#fff;}
+.chess-cell.visited{background:#27ae60 !important;color:#fff;}
+.chess-cell.current{background:#f39c12 !important;color:#fff;box-shadow:inset 0 0 0 3px #d68910;}
+.chess-cell.start{background:#9b59b6 !important;color:#fff;}
+.chess-cell .knight{font-size:1.4em;line-height:1;}
+.chess-cell .step-num{font-size:.7em;}
+
+/* Info box */
+.info-box{background:#eef2ff;border:2px solid var(--accent2);border-radius:10px;padding:1.1rem 1.4rem;margin:1.3rem 0;position:relative;}
+.info-box .info-label{position:absolute;top:-11px;left:14px;background:var(--accent2);color:#fff;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:.05em;}
+.info-box.warm{background:#fef5e7;border-color:#d68910;}
+.info-box.warm .info-label{background:#d68910;}
+.info-box.green{background:#eafaf1;border-color:var(--accent3);}
+.info-box.green .info-label{background:var(--accent3);}
+.info-box.purple{background:#f4ecf7;border-color:#8e44ad;}
+.info-box.purple .info-label{background:#8e44ad;}
+
+/* Pill labels */
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:4px;margin:0 .15rem;vertical-align:1px;}
+.pill-blue{background:rgba(41,128,185,.12);color:#2980b9;border:1px solid rgba(41,128,185,.3);}
+.pill-red{background:rgba(192,57,43,.12);color:var(--accent);border:1px solid rgba(192,57,43,.3);}
+.pill-green{background:rgba(39,174,96,.12);color:var(--accent3);border:1px solid rgba(39,174,96,.3);}
+.pill-orange{background:rgba(243,156,18,.12);color:#d68910;border:1px solid rgba(243,156,18,.3);}
+.pill-purple{background:rgba(142,68,173,.12);color:#8e44ad;border:1px solid rgba(142,68,173,.3);}
+.pill-gray{background:rgba(0,0,0,.06);color:var(--muted);border:1px solid rgba(0,0,0,.12);}
+
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.8rem 0;background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.cmp-table th{background:var(--accent2);color:#fff;padding:.6rem .8rem;text-align:center;font-weight:600;font-size:.82rem;}
+.cmp-table td{padding:.6rem .8rem;text-align:center;border-bottom:1px solid var(--card-border);font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.cmp-table td:first-child{font-family:'Noto Sans TC',sans-serif;color:var(--accent2);font-weight:600;text-align:left;}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr:nth-child(even){background:rgba(0,0,0,.015);}
+.cmp-table .best{color:var(--accent3);font-weight:700;}
+.cmp-table .worst{color:var(--accent);font-weight:700;}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;}
+.legend-item{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .5rem;background:var(--paper);border-radius:5px;}
+.legend-item .lg-swatch{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);}
+.legend-item .lg-edge{width:18px;height:3px;border-radius:2px;}
+
+/* Quiz */
+.quiz-box{background:var(--card);border:2px solid var(--accent2);border-radius:12px;padding:1.3rem 1.5rem;margin:1.5rem 0;}
+.quiz-box .quiz-label{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);font-weight:700;letter-spacing:.1em;margin-bottom:.5rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem;margin:.8rem 0;}
+.quiz-opt{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;background:var(--paper);border:2px solid var(--card-border);border-radius:8px;cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;font-size:.86rem;}
+.quiz-opt:hover{border-color:var(--accent2);}
+.quiz-opt .opt-letter{font-weight:700;color:var(--accent2);min-width:22px;}
+.quiz-opt.correct{background:#eafaf1;border-color:var(--accent3);}
+.quiz-opt.correct .opt-letter{color:var(--accent3);}
+.quiz-opt.wrong{background:#fef5e7;border-color:var(--accent);}
+.quiz-opt.wrong .opt-letter{color:var(--accent);}
+.quiz-feedback{margin-top:.7rem;padding:.7rem 1rem;border-radius:8px;font-size:.88rem;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.correct{background:#eafaf1;color:var(--accent3);border-left:4px solid var(--accent3);}
+.quiz-feedback.wrong{background:#fef5e7;color:var(--accent);border-left:4px solid var(--accent);}
+
+/* Floating sidebar navigation */
+.float-nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:2px;background:rgba(255,253,250,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:12px;padding:10px 7px;box-shadow:0 6px 24px rgba(0,0,0,.10);font-family:'JetBrains Mono',monospace;max-height:88vh;overflow-y:auto;transition:padding .25s ease;}
+.float-nav .fn-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.68rem;color:var(--accent2);text-align:center;letter-spacing:1.5px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--card-border);max-width:0;overflow:hidden;transition:max-width .25s ease;}
+.float-nav:hover .fn-title{max-width:220px;}
+.float-nav a{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;color:var(--ink);text-decoration:none;white-space:nowrap;transition:all .2s ease;border-left:3px solid transparent;}
+.float-nav a .fn-num{font-weight:700;font-size:.66rem;color:var(--muted);letter-spacing:.4px;flex-shrink:0;width:30px;text-align:left;}
+.float-nav a .fn-name{font-family:'Noto Sans TC',sans-serif;font-size:.76rem;font-weight:500;max-width:0;overflow:hidden;transition:max-width .25s ease,padding .25s ease;padding:0;}
+.float-nav:hover a .fn-name{max-width:220px;padding-left:2px;}
+.float-nav a:hover{background:var(--card);}
+.float-nav a.active{background:var(--accent2);color:#fff;border-left-color:var(--accent);box-shadow:0 2px 6px rgba(192,57,43,.25);}
+.float-nav a.active .fn-num{color:rgba(255,255,255,.85);}
+.float-nav a.active .fn-name{color:#fff;}
+.float-nav .fn-top{margin-top:6px;padding-top:6px;border-top:1px solid var(--card-border);justify-content:center;}
+.float-nav .fn-top .fn-num{width:auto;color:var(--accent2);font-size:.78rem;}
+@media(max-width:768px){
+  .float-nav{right:8px;top:auto;bottom:14px;transform:none;padding:6px 5px;max-height:70vh;}
+  .float-nav .fn-title{display:none;}
+  .float-nav a{padding:4px 7px;}
+  .float-nav a .fn-num{width:26px;font-size:.62rem;}
+}
+
+footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--card-border);}
+
+/* Distance / table inside graph viz */
+.vert-table{margin-top:.6rem;width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.vert-table th,.vert-table td{padding:4px 6px;text-align:center;border:1px solid var(--card-border);}
+.vert-table th{background:var(--accent2);color:#fff;font-weight:600;font-size:.74rem;}
+.vert-table td.tcell-current{background:#fff3cd;font-weight:700;color:var(--accent);}
+.vert-table td.tcell-done{background:#eafaf1;color:var(--accent3);}
+.vert-table td.tcell-inf{color:#ccc;}
+.sec-badge{font-size:.6em;color:var(--muted);border:1px solid var(--card-border);background:var(--card);padding:2px 10px;border-radius:999px;vertical-align:middle;margin-left:.6rem;font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.02em;white-space:nowrap;}
+
+/* Phase 8 shared widgets */
+.bs-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:180px;justify-content:flex-start;padding:.6rem;}
+.bs-item{width:110px;text-align:center;padding:.4rem .6rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.15);}
+.bs-hl{background:#f39c12;}
+.bs-toplabel,.bq-label{font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.bq-row{display:flex;align-items:center;gap:6px;min-height:64px;flex-wrap:wrap;padding:.4rem;}
+.bq-item{min-width:52px;text-align:center;padding:.45rem .5rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+.char-strip{display:flex;gap:3px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;padding:.4rem 0;}
+.char-cell{min-width:30px;text-align:center;padding:.35rem .25rem;border:1px solid var(--card-border);border-radius:5px;background:var(--card);}
+.char-cur{background:#f39c12;color:#fff;border-color:#f39c12;}
+.char-done{background:#e8f5ec;color:#1a6b4a;border-color:#bfe3cd;}
+.char-bad{background:#c0392b;color:#fff;border-color:#c0392b;}
+.token-out{display:flex;gap:4px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;min-height:40px;padding:.3rem 0;}
+.tok{padding:.3rem .55rem;border-radius:5px;background:#2c3e7a;color:#fff;font-weight:600;}
+.tok-op{background:#8e44ad;}
+.tok-new{outline:3px solid #f39c12;}
+.mono{font-family:'JetBrains Mono',monospace;}
+</style>
+<style>
+/* ===== 網站化附加樣式（study-guide / flashcards / chapter-nav）===== */
+.study-guide{background:var(--card);border:1px solid var(--card-border);border-left:5px solid var(--accent3);border-radius:12px;padding:1.2rem 1.4rem;margin:0 0 2.2rem;}
+.study-guide .sg-title{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;letter-spacing:1.5px;color:var(--accent3);margin-bottom:.5rem;}
+.study-guide p{font-size:.92rem;margin-bottom:.5rem;}
+.study-guide .sg-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem;}
+.study-guide .sg-links a{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--accent2);border:1px solid var(--card-border);border-radius:999px;padding:.3rem .85rem;text-decoration:none;transition:all .2s;}
+.study-guide .sg-links a:hover{background:var(--accent2);color:#fff;}
+.fc-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 1.2rem;}
+.fc-controls button{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:1px solid var(--card-border);cursor:pointer;background:var(--card);color:var(--ink);transition:all .2s;}
+.fc-controls button:hover{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.9rem;}
+.fc-card{perspective:900px;height:170px;cursor:pointer;}
+.fc-card .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-card .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:.9rem;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.08);}
+.fc-card .fc-front{background:linear-gradient(150deg,var(--accent2),var(--ink));color:#fff;font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:700;letter-spacing:.02em;flex-direction:column;gap:.4rem;}
+.fc-card .fc-front .fc-hint{font-size:.62rem;color:rgba(255,255,255,.5);font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.1em;}
+.fc-card .fc-back{background:var(--card);border:2px solid var(--accent3);color:var(--ink);font-size:.78rem;line-height:1.55;transform:rotateY(180deg);overflow-y:auto;}
+.chapter-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:stretch;margin:2.5rem 0 1rem;}
+.chapter-nav a{display:block;border:1px solid var(--card-border);border-radius:12px;padding:.8rem 1.1rem;text-decoration:none;color:var(--ink);background:var(--card);transition:all .2s;}
+.chapter-nav a:hover{border-color:var(--accent2);box-shadow:0 4px 14px rgba(0,0,0,.08);}
+.chapter-nav .nav-dir{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:.2rem;}
+.chapter-nav .nav-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.95rem;color:var(--accent2);}
+.chapter-nav a.next{text-align:right;}
+.chapter-nav a.home{display:flex;flex-direction:column;justify-content:center;text-align:center;}
+@media(max-width:700px){.chapter-nav{grid-template-columns:1fr;}}
+</style>
+<style>
+/* ===== 講義範例卡 ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+.expected-out{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--accent3);border-radius:0 8px 8px 0;padding:.5rem .9rem;margin-top:.5rem;}
+.expected-out .eo-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--accent3);display:block;margin-bottom:.2rem;}
+.expected-out pre{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.55;white-space:pre-wrap;margin:0;}
+.warn-box{background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.25);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:.6rem 1rem;margin:.8rem 0;font-size:.9rem;}
+.warn-box b{color:var(--accent);}
+</style>
+<style>
+/* ===== algorithm-selfstudy 附加樣式（三分頁籤 / CLRS pseudocode / 補充徽章）===== */
+.code-tabs{margin:1rem 0;}
+.code-tabs .ct-bar{display:flex;gap:.35rem;flex-wrap:wrap;}
+.code-tabs .ct-btn{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:.4rem 1rem;border:1px solid var(--card-border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;background:var(--paper);color:var(--muted);transition:all .2s;}
+.code-tabs .ct-btn:hover{color:var(--accent2);}
+.code-tabs .ct-btn.active{background:var(--code-bg);color:#fff;border-color:var(--code-bg);}
+.code-tabs .ct-btn.active.ct-pseudo{background:var(--accent2);border-color:var(--accent2);}
+.code-tabs .ct-panel{display:none;}
+.code-tabs .ct-panel.active{display:block;}
+.code-tabs .ct-panel .pseudo-code{border-radius:0 10px 10px 10px;}
+.code-tabs .ct-note{font-size:.82rem;color:var(--muted);margin-top:.4rem;}
+
+/* CLRS 風格 pseudocode：行號 + 縮排 */
+.clrs-code{background:#fffdf7;border:1px solid var(--card-border);border-left:4px solid var(--accent2);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;}
+.clrs-code .cc-title{font-weight:600;color:var(--ink);margin-bottom:.35rem;white-space:pre;}
+.clrs-code .cc-title .fn{color:var(--accent2);font-weight:700;}
+.clrs-code .line{display:block;white-space:pre;padding:0 4px;border-radius:3px;}
+.clrs-code .line .ln{display:inline-block;min-width:1.6em;color:var(--muted);text-align:right;margin-right:.9em;font-size:.88em;user-select:none;}
+.clrs-code .line.active{background:var(--highlight);}
+.clrs-code .kw{color:#8e44ad;font-weight:600;}
+.clrs-code .fn{color:var(--accent2);font-weight:600;}
+.clrs-code .com{color:var(--accent3);font-style:italic;}
+.clrs-code .attr{color:#b9770e;}
+
+/* 補充徽章（課堂未授內容） */
+.sec-badge.supp{color:#8e44ad;border-color:#d2b4de;background:#f9f4fc;}
+
+/* 定理 / 證明框 */
+.thm-box{background:var(--card);border:1px solid var(--card-border);border-left:5px solid #8e44ad;border-radius:0 10px 10px 0;padding:1rem 1.3rem;margin:1.2rem 0;}
+.thm-box .thm-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:#8e44ad;margin-bottom:.35rem;}
+.thm-box.proof{border-left-color:var(--accent3);}
+.thm-box.proof .thm-label{color:var(--accent3);}
+
+/* ===== 講義範例卡（deck-extra，Phase 14 加深加廣） ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+
+/* Foundations 動畫：可換行的行號欄與高對比高亮。 */
+.foundations-animation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.foundations-animation-layout .side-panel,.foundations-animation-layout .viz-panel{min-width:0;}
+@media(max-width:900px){.foundations-animation-layout{grid-template-columns:minmax(0,1fr);}}
+.foundations-animation-code{min-width:0;}
+.foundations-animation-code .cc-title{white-space:normal;overflow-wrap:anywhere;}
+.foundations-animation-code .line{display:grid;grid-template-columns:2.5ch minmax(0,1fr);column-gap:.7ch;align-items:start;border-left:0;}
+.foundations-animation-code .line .ln{min-width:0;margin-right:0;}
+.foundations-animation-code .foundations-code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--code-indent,0ch);text-indent:calc(-1 * var(--code-indent,0ch));}
+.foundations-animation-code .line.active{color:var(--ink);background:var(--highlight);border-left:0;padding:0 4px;box-shadow:inset 3px 0 var(--accent);}
+
+/* Analysis 程式分頁：長行保留原縮排並可換行。 */
+.analysis-source-code .line{white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--analysis-indent,2ch);text-indent:calc(-1 * var(--analysis-indent,2ch));}
+
+/* Sorting 頁：窄螢幕可橫向捲動的長式子與 ASCII 圖。 */
+.x-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;}
+
+/* Sorting 頁堆積動畫：樹狀（SVG）＋陣列同步、狀態列外的獨立圖例。 */
+.hs-info{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);font-weight:600;line-height:1.6;min-height:3.2em;overflow-wrap:anywhere;}
+.hs-tree svg{display:block;width:100%;max-width:520px;height:auto;margin:.2rem auto 0;}
+.hs-tree .hs-edge{stroke:#8a8578;stroke-width:2;fill:none;}
+.hs-tree .hs-edge.out{stroke:#b9b4a8;stroke-dasharray:4 4;}
+.hs-tree .hs-edge.cmp{stroke:#f39c12;stroke-width:3;}
+.hs-tree .hs-edge.swap{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node rect{fill:#5b7eb8;stroke:#2c3e7a;stroke-width:1.5;}
+.hs-tree .hs-node text{font-family:'JetBrains Mono',monospace;text-anchor:middle;fill:#fff;}
+.hs-tree .hs-node .hs-key{font-size:16px;font-weight:700;}
+.hs-tree .hs-node .hs-ix{font-size:11px;opacity:.9;}
+.hs-tree .hs-node.cur rect{fill:#f39c12;stroke:#b9770e;}
+.hs-tree .hs-node.cmp rect{fill:#f5b7b1;stroke:#c0392b;}
+.hs-tree .hs-node.cmp text{fill:var(--ink);}
+.hs-tree .hs-node.lg rect{fill:#8e44ad;stroke:#5b2c6f;}
+.hs-tree .hs-node.swap rect{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node.sorted rect{fill:#1a6b4a;stroke:#0e3d2a;}
+.hs-tree .hs-role{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;fill:#c0392b;text-anchor:middle;paint-order:stroke;stroke:#fbf7ee;stroke-width:4px;stroke-linejoin:round;}
+.hs-arr{display:flex;align-items:stretch;gap:4px;margin:.5rem 0 .2rem;}
+.hs-cell{flex:1 1 0;min-width:0;max-width:52px;text-align:center;background:#5b7eb8;color:#fff;border:3px solid transparent;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.85rem;padding:.1rem 0 .25rem;}
+.hs-cell .hs-ix{display:block;font-size:.6rem;font-weight:400;opacity:.85;}
+.hs-cell.cur{background:#f39c12;}
+.hs-cell.cmp{background:#f5b7b1;color:var(--ink);}
+.hs-cell.lg{background:#8e44ad;}
+.hs-cell.swap{border-color:#c0392b;}
+.hs-cell.sorted{background:#1a6b4a;}
+.hs-sep{flex:0 0 3px;background:#c0392b;border-radius:2px;}
+.anim-legend{margin:.5rem 0 0;gap:.4rem;font-size:.7rem;}
+.anim-legend .legend-item{padding:.15rem .45rem;}
+.anim-legend .lg-swatch{border-radius:3px;border:1.5px solid transparent;}
+.clrs-code.hs-idle{opacity:.5;}
+.foundations-animation-code .line.hs-caller{background:#efe7d4;box-shadow:inset 3px 0 #8a8578;}
+/* dp.html：DP 表格、候選清單與圖 */
+.dp-wrap{overflow-x:auto;margin:.5rem 0;}
+.dp-table{border-collapse:collapse;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.dp-table th,.dp-table td{border:1px solid var(--card-border);min-width:2.1em;height:2em;padding:.1rem .35rem;text-align:center;line-height:1.3;white-space:nowrap;}
+.dp-table th{background:var(--paper);color:var(--muted);font-weight:600;}
+.dp-table th.hl{background:var(--highlight);color:var(--ink);}
+.dp-table td{background:var(--card);}
+.dp-table td.empty{color:#c9c2b4;}
+.dp-table td.blank{background:transparent;border-color:transparent;}
+.dp-table td.dep{background:#f5b7b1;}
+.dp-table td.path{background:var(--accent3);color:#fff;}
+.dp-table td.cur{background:var(--node-current);color:#fff;font-weight:700;}
+.dp-table td.hit{box-shadow:inset 0 0 0 3px var(--accent);}
+.dp-table .arw{display:inline-block;margin-right:.15em;font-size:.85em;opacity:.8;}
+.dp-cands{font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.6;margin:.4rem 0;padding:.4rem .6rem;background:var(--paper);border-radius:6px;overflow-wrap:anywhere;}
+.dp-cands .best{color:var(--accent3);font-weight:700;}
+.dp-fig svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;}
+.dp-fig-narrow svg{max-width:300px;}
+.dp-fig text{font-family:'JetBrains Mono',monospace;font-size:14px;text-anchor:middle;fill:var(--ink);}
+.dp-fig .dp-subtxt{font-size:10px;}
+.dp-node circle{fill:var(--card);stroke:var(--accent2);stroke-width:1.6;}
+.dp-node.leaf circle{fill:var(--paper);stroke:var(--muted);}
+.dp-leaf rect{fill:var(--paper);stroke:var(--muted);stroke-width:1.4;}
+.dp-edge{stroke:var(--muted);stroke-width:1.4;}
+.dp-arc{stroke:#5b6b8c;stroke-width:1.5;fill:none;}
+@media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
+/* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
+.quiz-opt .opt-text{flex:1 1 0;min-width:0;}
+/* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
+mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
+@media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}}
+</style>
+</head>
+<body>
+<script>
+/* ============ shared utilities ============ */
+const $ = id => document.getElementById(id);
+
+function quizCheck(quizId, optEl) {
+  const isCorrect = optEl.dataset.correct === 'true';
+  optEl.parentElement.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct','wrong'));
+  optEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = $(quizId + 'Feedback');
+  fb.classList.remove('correct','wrong');
+  fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '<strong>正確 ✓</strong> ' : '<strong>不對 ✗</strong> ') + (optEl.dataset.fb || '');
+}
+
+function hlLine(rootId, n) {
+  const root = $(rootId);
+  if (!root) return;
+  root.querySelectorAll('.line').forEach(l => l.classList.remove('active'));
+  if (n != null) {
+    const line = root.querySelector(`.line[data-l="${n}"]`);
+    if (line) line.classList.add('active');
+  }
+}
+
+/* step player: frames = [{...}], apply(frame) renders */
+class Player {
+  constructor({frames, apply, delayInput, onDone}) {
+    this.frames = frames; this.apply = apply;
+    this.delayInput = delayInput; this.i = -1; this.timer = null;
+    this.onDone = onDone || (()=>{});
+  }
+  step() {
+    if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+    this.i += 1; this.apply(this.frames[this.i]);
+  }
+  play() {
+    this.stop();
+    const tick = () => {
+      if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+      this.step();
+      this.timer = setTimeout(tick, this.delayInput ? parseInt(this.delayInput.value,10) : 700);
+    };
+    tick();
+  }
+  stop() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
+  reset() { this.stop(); this.i = -1; if (this.frames.length) this.apply(this.frames[0]); }
+}
+
+function setStatus(id, html) {
+  const el = $(id); if (el) el.querySelector('.status-text').innerHTML = html;
+}
+
+/* vertical box stack renderer (DOM) */
+function renderBoxStack(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  const hl = opts.highlight ?? -1;   // index from top (0 = top)
+  el.innerHTML = '';
+  const label = document.createElement('div');
+  label.className = 'bs-toplabel';
+  label.textContent = items.length ? 'top ↓' : '(empty)';
+  el.appendChild(label);
+  items.slice().reverse().forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bs-item' + (idx === hl ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+}
+
+/* horizontal queue renderer: front at left */
+function renderBoxQueue(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  el.innerHTML = '';
+  const front = document.createElement('div');
+  front.className = 'bq-label'; front.textContent = items.length ? 'front →' : '(empty)';
+  el.appendChild(front);
+  items.forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bq-item' + (idx === (opts.highlight ?? -1) ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+  const rear = document.createElement('div');
+  rear.className = 'bq-label'; rear.textContent = items.length ? '← rear' : '';
+  el.appendChild(rear);
+}
+
+/* floating nav scroll spy（共用 JS 先於 body 載入，等 DOM 齊了再抓元素） */
+document.addEventListener('DOMContentLoaded', function setupNav() {
+  const nav = $('floatNav');
+  if (!nav) return;
+  const links = nav.querySelectorAll('a[data-target]');
+  const sections = Array.from(links).map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+  function update() {
+    const y = window.scrollY + window.innerHeight * 0.3;
+    let active = sections[0]?.id;
+    for (const s of sections) if (s.offsetTop <= y) active = s.id;
+    links.forEach(a => a.classList.toggle('active', a.dataset.target === active));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+});
+</script>
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#diagnostic" data-target="diagnostic"><span class="fn-num">01</span><span class="fn-name">診斷小測</span></a><a href="#logs" data-target="logs"><span class="fn-num">02</span><span class="fn-name">對數、指數與取整</span></a><a href="#sums" data-target="sums"><span class="fn-num">03</span><span class="fn-name">求和與估界</span></a><a href="#logic" data-target="logic"><span class="fn-num">04</span><span class="fn-name">邏輯與證明</span></a><a href="#induction" data-target="induction"><span class="fn-num">05</span><span class="fn-name">數學歸納法與強歸納法</span></a><a href="#sets" data-target="sets"><span class="fn-num">06</span><span class="fn-name">集合、關係、函數與樹</span></a><a href="#counting" data-target="counting"><span class="fn-num">07</span><span class="fn-name">排列、組合與子集</span></a><a href="#probability" data-target="probability"><span class="fn-num">08</span><span class="fn-name">機率與期望值</span></a><a href="#growth" data-target="growth"><span class="fn-num">09</span><span class="fn-name">成長率比較與極限</span></a><a href="#matrix" data-target="matrix"><span class="fn-num">10</span><span class="fn-name">矩陣乘法</span></a><a href="#modular" data-target="modular"><span class="fn-num">11</span><span class="fn-name">同餘</span></a><a href="#reference" data-target="reference"><span class="fn-num">12</span><span class="fn-name">公式速查</span></a><a href="#cards" data-target="cards"><span class="fn-num">13</span><span class="fn-name">詞彙卡</span></a><a href="#top" class="fn-top">↑ TOP</a></nav>
+<div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="green">數學先備</span></h1><div class="subtitle">課前準備 3 · MATH211 演算法 · CLRS 4e §3.3、附錄 A–D</div><div class="big-formula">對數｜求和｜證明｜計數｜機率</div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀</div><p>你已經修過 Python 資料結構。本頁從熟悉的搜尋、迴圈與樹出發，複習演算法分析需要的數學。先做診斷，再依結果閱讀相應段落。讀例題時先自己計算，並用節末問題檢查理解。</p></div><section id="diagnostic"><h2>課前診斷小測</h2><p>完成八題後，下方會列出需要優先複習的節次。答錯時可以立即查看理由，再回頭閱讀。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>十三個元素若每次保留較大的一半，到剩一個需幾次？</p><div class="quiz-options" id="dlogsOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="三次後仍有兩個元素。" onclick="quizCheck('dlogs',this); recordDiagnostic('dlogs',this)"><span class="opt-letter">(A)</span><span class="opt-text">三次</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="十三、七、四、二、一，共四次。" onclick="quizCheck('dlogs',this); recordDiagnostic('dlogs',this)"><span class="opt-letter">(B)</span><span class="opt-text">四次</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="每次減半，不是減一。" onclick="quizCheck('dlogs',this); recordDiagnostic('dlogs',this)"><span class="opt-letter">(C)</span><span class="opt-text">十三次</span></button></div><div class="quiz-feedback" id="dlogsFeedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$1+2+\cdots+8$ 等於多少？</p><div class="quiz-options" id="dsumsOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="八乘八僅為最大項上界。" onclick="quizCheck('dsums',this); recordDiagnostic('dsums',this)"><span class="opt-letter">(A)</span><span class="opt-text">64</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是加到七的和。" onclick="quizCheck('dsums',this); recordDiagnostic('dsums',this)"><span class="opt-letter">(B)</span><span class="opt-text">28</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="八乘九除二為三十六。" onclick="quizCheck('dsums',this); recordDiagnostic('dsums',this)"><span class="opt-letter">(C)</span><span class="opt-text">36</span></button></div><div class="quiz-feedback" id="dsumsFeedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>如何否定「所有合法輸入都會停機」？</p><div class="quiz-options" id="dlogicOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="正確，否定全稱需要一個反例。" onclick="quizCheck('dlogic',this); recordDiagnostic('dlogic',this)"><span class="opt-letter">(A)</span><span class="opt-text">存在一個合法輸入不會停機</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這比否定原命題更強。" onclick="quizCheck('dlogic',this); recordDiagnostic('dlogic',this)"><span class="opt-letter">(B)</span><span class="opt-text">所有輸入都不會停機</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這可能與原命題同時為真。" onclick="quizCheck('dlogic',this); recordDiagnostic('dlogic',this)"><span class="opt-letter">(C)</span><span class="opt-text">存在一個輸入會停機</span></button></div><div class="quiz-feedback" id="dlogicFeedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>強歸納法證明 P(n) 時，允許使用何者？</p><div class="quiz-options" id="dinductionOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是待證命題。" onclick="quizCheck('dinduction',this); recordDiagnostic('dinduction',this)"><span class="opt-letter">(A)</span><span class="opt-text">P(n)</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="可利用任意較小的合法規模。" onclick="quizCheck('dinduction',this); recordDiagnostic('dinduction',this)"><span class="opt-letter">(B)</span><span class="opt-text">所有從起點到 n−1 的命題</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="更大的命題尚未證明。" onclick="quizCheck('dinduction',this); recordDiagnostic('dinduction',this)"><span class="opt-letter">(C)</span><span class="opt-text">P(n+1)</span></button></div><div class="quiz-feedback" id="dinductionFeedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>高度 3 的二元樹最多有多少節點？</p><div class="quiz-options" id="dsetsOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="八是最深那一層的上界。" onclick="quizCheck('dsets',this); recordDiagnostic('dsets',this)"><span class="opt-letter">(A)</span><span class="opt-text">8</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="七是高度二的上界。" onclick="quizCheck('dsets',this); recordDiagnostic('dsets',this)"><span class="opt-letter">(B)</span><span class="opt-text">7</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="從深度零到三合計十五。" onclick="quizCheck('dsets',this); recordDiagnostic('dsets',this)"><span class="opt-letter">(C)</span><span class="opt-text">15</span></button></div><div class="quiz-feedback" id="dsetsFeedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>六人中選兩位不分職務的代表，共幾種？</p><div class="quiz-options" id="dcountingOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="六乘五除以二，因為順序不重要。" onclick="quizCheck('dcounting',this); recordDiagnostic('dcounting',this)"><span class="opt-letter">(A)</span><span class="opt-text">15</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是有順序的選取。" onclick="quizCheck('dcounting',this); recordDiagnostic('dcounting',this)"><span class="opt-letter">(B)</span><span class="opt-text">30</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是六人所有子集數。" onclick="quizCheck('dcounting',this); recordDiagnostic('dcounting',this)"><span class="opt-letter">(C)</span><span class="opt-text">64</span></button></div><div class="quiz-feedback" id="dcountingFeedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>兩個相依的指示隨機變數各有期望 1/2，和的期望是多少？</p><div class="quiz-options" id="dprobabilityOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="線性性質不需要獨立。" onclick="quizCheck('dprobability',this); recordDiagnostic('dprobability',this)"><span class="opt-letter">(A)</span><span class="opt-text">無法計算</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="兩個期望直接相加。" onclick="quizCheck('dprobability',this); recordDiagnostic('dprobability',this)"><span class="opt-letter">(B)</span><span class="opt-text">1</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是期望的乘積。" onclick="quizCheck('dprobability',this); recordDiagnostic('dprobability',this)"><span class="opt-letter">(C)</span><span class="opt-text">1/4</span></button></div><div class="quiz-feedback" id="dprobabilityFeedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 f(n)/g(n) 趨近有限正數 5，代表什麼？</p><div class="quiz-options" id="dgrowthOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="常數五不改變成長階。" onclick="quizCheck('dgrowth',this); recordDiagnostic('dgrowth',this)"><span class="opt-letter">(A)</span><span class="opt-text">f 比 g 成長快一個階</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="比值不必為一，也不必恒定。" onclick="quizCheck('dgrowth',this); recordDiagnostic('dgrowth',this)"><span class="opt-letter">(B)</span><span class="opt-text">兩函數必須完全相等</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="極限為正且有限，最終可用常數互相夾住。" onclick="quizCheck('dgrowth',this); recordDiagnostic('dgrowth',this)"><span class="opt-letter">(C)</span><span class="opt-text">兩者同階</span></button></div><div class="quiz-feedback" id="dgrowthFeedback" aria-live="polite"></div></div>
+<div class="info-box" id="diagnosticResult" aria-live="polite">已完成 0/8 題。</div></section>
+<section id="logs"><h2>1. 對數、指數與取整 <span class="sec-badge">§CLRS 3.3</span></h2>
+<p>在資料結構課搜尋二元搜尋樹時，每走過一個節點便決定下一步要往左還是往右。假如每次選擇都能把剩下的候選數量減半，需要走幾步才能找到答案？這個問題的答案與輸入長度的對數有關。開學後讀到遞迴式（recurrence）、分治法及堆積的高度，都會遇到同樣的計算。先熟悉對數的定義，往後才能從問題規模直接推回執行次數。</p>
+<h3>從指數反推對數</h3>
+<p>對正數 $x$ 與底數 $b>0$、$b\ne1$，$\log_b x=y$ 的意思是 $b^y=x$。例如 $2^5=32$，所以 $\lg32=5$。CLRS 把以二為底的對數寫成 $\lg x$，自然對數寫成 $\ln x$，也就是以 $e$ 為底的對數。若需要其他底數，可用換底公式 $\log_b x=\ln x/\ln b$（式 3.19）。例如 $\log_4 32=\lg32/\lg4=5/2$。對數的輸入必須大於零，底數也不能是一。特別注意 $\lg 1=0$，而 $\lg 0$ 沒有實數定義。</p>
+<p>乘法在對數下變成加法，因為同底數的冪相乘就是指數相加。同理，$\log_b(x^r)=r\log_b x$。這些等式在比較乘法成本時很方便。CLRS 式 (3.21) 還有一個常見的變形：$a^{\log_b c}=c^{\log_b a}$，其中 $a,c>0$。把左式寫成 $b^{(\log_b a)(\log_b c)}$，交換指數裡兩個因子的順序，再轉回右式就證明了。實際代入 $a=4,b=2,c=8$，左式為 $4^3=64$，右式為 $8^2=64$。分治法常使用這個性質，把每層分支數的冪轉寫成輸入長度的冪。</p>
+<h3>向下取整與向上取整</h3>
+<p>向下取整（floor）$\lfloor x\rfloor$ 是不超過 $x$ 的最大整數，向上取整（ceiling）$\lceil x\rceil$ 是不小於 $x$ 的最小整數。例如 $\lfloor2.3\rfloor=2$、$\lceil2.3\rceil=3$。對負數同樣適用，$\lfloor-2.3\rfloor=-3$、$\lceil-2.3\rceil=-2$。Python 的整數除法向下取整，因此負數時與將小數部分直接截掉不同。若要分裝十三個物品，每盒最多四個，完整的盒子有三個，但總共需要四個盒子。前者計算 $\lfloor13/4\rfloor$，後者計算 $\lceil13/4\rceil$。這個區別也發生在切分陣列時。假如長度為十三的陣列切成左右兩段，左段包含六個元素，右段包含七個元素，兩段的總長度仍然是十三。實作時若兩段都使用向下取整，會漏掉一個元素；若兩段都使用向上取整，就會重複計算一個元素。一般正整數 n 都有 $\lfloor n/2\rfloor+\lceil n/2\rceil=n$。在分析遞迴時常會暫時假設規模是二的冪，這是為了讓計算簡單。真正的演算法仍然要處理奇數長度、長度一與空陣列等情況。</p>
+<h3>算到底：反覆減半</h3>
+<p>從十三開始，每次做整數除以二，直到剩下一個元素，依序得到十三、六、三、一，共做三次除法。一般而言，對正整數 $n$，做 $k$ 次向下取整的減半得到 $\lfloor n/2^k\rfloor$。第一次等於一的時刻是 $k=\lfloor\lg n\rfloor$。若每次改成向上取整，十三會變成七、四、二、一，需四次才結束。一般所需次數是 $\lceil\lg n\rceil$。你可以由 $n/2^k\le1$ 解出 $k\ge\lg n$，再取滿足不等式的最小整數。若迴圈連最後等於一時也要執行一次，次數會多一，必須查看停止條件。</p><p>同一個計算也給出位元長度。正整數 $N$ 滿足 $2^k\le N\lt2^{k+1}$ 時，二進位表示恰有 $k+1=\lfloor\lg N\rfloor+1$ 位。例如 $17=(10001)_2$，輸入長度是五位。分析以整數為輸入的演算法時，要分清楚數值與編碼長度。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>把 $\lg(x+y)$ 展開成 $\lg x+\lg y$ 並不成立。取 $x=y=4$，左邊是三，右邊是四。還有，二分搜尋的候選範圍必須真的縮小。只有程式碼出現除以二的運算，不能據此判斷執行時間就是對數成長。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>十三個元素若每次保留較大的一半，到剩一個需幾次？</p><div class="quiz-options" id="qlogsOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="三次後仍有兩個元素。" onclick="quizCheck('qlogs',this)"><span class="opt-letter">(A)</span><span class="opt-text">三次</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="十三、七、四、二、一，共四次。" onclick="quizCheck('qlogs',this)"><span class="opt-letter">(B)</span><span class="opt-text">四次</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="每次減半，不是減一。" onclick="quizCheck('qlogs',this)"><span class="opt-letter">(C)</span><span class="opt-text">十三次</span></button></div><div class="quiz-feedback" id="qlogsFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="analysis.html#recurrences">遞迴式與分治法</a> 用到本節觀念。</p></section>
+<section id="sums"><h2>2. 求和與估界 <span class="sec-badge">§CLRS A.1–A.2</span></h2>
+<p>你可能習慣把兩層迴圈的成本寫成兩個長度相乘。這只適用於內層次數固定的情況；當內層上界隨外層變動，就要用求和（summation）才能精確計數。求和符號的下標是第一項，上標是最後一項，兩端都包含。$\sum_{i=1}^n f(i)$ 表示依序把 $f(1)$ 到 $f(n)$ 加起來。空和定義為零，方便處理空陣列。以下先看幾種會反覆出現的和。</p>
+<h3>等差與平方和</h3>
+<p>把 $1+2+\cdots+n$ 正著與倒著相加，得到 $n$ 組 $n+1$，因此原和是 $n(n+1)/2$（A.1）。假設八筆資料要比較每一對不同位置的元素，第一筆與後面七筆相比，第二筆與後面六筆相比，直到第七筆只比一次，共 $7+6+\cdots+1=7\cdot8/2=28$ 次。若把兩個方向都算進去，則為五十六次。兩者的差異是問題是否有方向。</p>
+<p>平方和的公式是 $\sum_{i=1}^n i^2=n(n+1)(2n+1)/6$（A.4）。例如八層工作，當層號為 $i$ 時處理一張 $i$ 乘 $i$ 的表格，總格數為 $8\cdot9\cdot17/6=204$。雖然每一層最多六十四格，八層總和也不超過五百一十二格，但直接乘最大值只得到上界。平方和展開後最高次項是三次方，因此當輸入加倍，成本約增加到八倍。</p>
+<h3>等比級數</h3>
+<p>若相鄰兩項的比是固定數 $r$，得到等比級數（geometric series）。令 $S=1+r+\cdots+r^n$，把 $rS$ 減去 $S$，中間項全部消掉，得到 $(r-1)S=r^{n+1}-1$，故 $S=(r^{n+1}-1)/(r-1)$（A.6，$r\ne1$）。若 $r=1$，則有 $n+1$ 項，每項都是一，總和就是 $n+1$。例如四層完整二元樹的節點數為 $1+2+4+8=15$。若 $|r|&lt;1$，$r^{n+1}$ 趨近零，所以無窮和為 $1/(1-r)$（A.7）。假設每輪處理量依序為八、四、二、一，總共十五；即使允許有分數個工作且繼續減半，總量也只會逼近十六。這解釋了為什麼有些分治程序雖然有對數層，所有層的工作合計仍只與第一層同階。</p>
+<h3>調和數與積分</h3>
+<p>調和數（harmonic number）$H_n=\sum_{k=1}^n1/k$ 的各項逐漸變小，但每項都是正數，因此部分和隨 $n$ 增加。相鄰項沒有固定比例，不能套等比公式。函數 $1/x$ 單調遞減，從 $k$ 到 $k+1$ 的曲線下面積不超過高度 $1/k$ 的長方形面積，所以 $\int_1^{n+1}1/x\,dx\le H_n$。反過來，從 $k-1$ 到 $k$ 的面積至少是 $1/k$（$k\ge2$），加上第一項一後得到 $H_n\le1+\int_1^n1/x\,dx$。合併得到 CLRS (A.10) 的 $\ln(n+1)\le H_n\le1+\ln n$。例如 $H_8=761/280\approx2.717857$，介於 $\ln9\approx2.197225$ 與 $1+\ln8\approx3.079442$ 之間。</p>
+<div class="info-box"><h3>調整項數，觀察兩個積分界</h3><label for="harmN">項數 n（1–200）</label> <input id="harmN" type="range" min="1" max="200" value="8" style="max-width:100%"><output id="harmText" aria-live="polite" style="display:block"></output><div id="harmBars"></div><p>每次調整後，三條橫條共用同一個尺度，上界重新縮放為滿格。請用顯示的數值比較不同 n 的「上界減下界」。這個差值逐漸接近多少？</p></div>
+<h3>望遠鏡求和與迴圈</h3>
+<p>相鄰項可以抵銷的和稱為望遠鏡求和（telescoping sum）。例如 $1/[k(k+1)]=1/k-1/(k+1)$，將 $k=1$ 到八的各項展開，會留下 $1-1/9=8/9$。中間的二分之一、三分之一等都各出現正負一次，這是比通分八項更有效率的演算法。一般式見 A.12。</p>
+<p>考慮外層從一跑到八，每次內層跑 $i$ 次，總工作量為三十六。若內層改為跑到八且每次步幅為 $i$，次數約為 $8/i$，總量可用八倍調和數估界。對一般非負的和，若有 $n$ 項且最大項為 $M$，總和至多 $nM$。若只知道最大項，無法保證總和接近 $nM$，因為其他項可能全部是零。對平方和，可另外取後半段，至少有約一半的項不小於 $(n/2)^2$，於是得到與上界同樣的三次方成長。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>看到兩層迴圈就認定是二次方，或看到無窮級數的項趨近零就認定和收斂。調和級數的下界會隨 $n$ 增大而無限增加，正是後一種推論的反例。積分估界也要留意函數單調的方向，否則上下界會對調。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>$1+2+\cdots+8$ 等於多少？</p><div class="quiz-options" id="qsumsOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="八乘八僅為最大項上界。" onclick="quizCheck('qsums',this)"><span class="opt-letter">(A)</span><span class="opt-text">64</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是加到七的和。" onclick="quizCheck('qsums',this)"><span class="opt-letter">(B)</span><span class="opt-text">28</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="八乘九除二為三十六。" onclick="quizCheck('qsums',this)"><span class="opt-letter">(C)</span><span class="opt-text">36</span></button></div><div class="quiz-feedback" id="qsumsFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="amortized.html#aggregate">攤還分析</a> 用到本節觀念。</p></section>
+<section id="logic"><h2>3. 邏輯與證明 <span class="sec-badge">§CLRS B.1–B.3；2.1</span></h2>
+<p>寫好一個排序函式後，你可能測試亂序、已排序和全相同元素三種輸入。測試能找出錯誤，演算法正確性卻需要對所有合法輸入成立的數學論證。因此閱讀演算法時，必須能指出一個命題包含哪些假設、允許哪些輸入，又要求哪些結論。這正是邏輯的用途。</p>
+<h3>量詞與否定</h3>
+<p>全稱量詞（universal quantifier）$\forall$ 表示對每個元素，存在量詞（existential quantifier）$\exists$ 表示至少存在一個。以非空整數序列 $A$ 為例，最大值 $m$ 必須滿足 $\forall i, A_i\le m$，而且 $\exists j,A_j=m$。第一個條件排除過小的數，第二個排除一個雖然比所有元素大、卻根本不在序列中的數。兩個條件共同保證輸出符合規格。</p>
+<p>要否定 $\forall x,P(x)$，應寫成 $\exists x,\neg P(x)$；要否定存在敘述，則必須對所有候選都否定。演算法正確是一個全稱敘述：每個合法輸入都會停機且產生符合規格的輸出。否定它只需找到一個合法輸入，程式未停機或輸出錯誤。再多成功測試本身都不足以推出全稱命題。量詞的先後也有意義，例如每個整數都存在比它大的整數，與存在一個整數比所有整數都大，是不同的敘述。</p>
+<h3>蘊涵、逆否與充要</h3>
+<p>$P\Rightarrow Q$ 表示若 $P$ 成立則 $Q$ 成立，$P$ 是充分條件，$Q$ 是必要條件。例如整數能被四整除必能被二整除。逆命題 $Q\Rightarrow P$ 不一定成立，六就是反例。逆否命題（contrapositive）$\neg Q\Rightarrow\neg P$ 則與原命題等價，因此若較容易證明一個奇數不可能被四整除，就可藉此證明原命題。充要條件（if and only if）$P\Leftrightarrow Q$ 要求兩個方向都成立。像整數能被二整除當且僅當它是偶數，兩個方向都由偶數的定義得到。</p>
+<h3>三種證明方式</h3>
+<p>直接證明（direct proof）從假設推到結論。例如兩個奇數的和是偶數。令它們為 $2a+1$ 與 $2b+1$，其中 $a,b$ 為整數，和為 $2(a+b+1)$。括號中仍是整數，因此和能被二整除。這個推導涵蓋任意兩個奇數。</p>
+<p>反證法（proof by contradiction）先假設希望證明的結果不成立，再由原有假設推出矛盾。例如證明不存在最大的整數。假設最大整數為 $M$，則 $M+1$ 也是整數且比 $M$ 大，與最大性矛盾。因此不存在這個最大整數。演算法中經常用反證法說明某個選擇不可能比已知最佳解更好。</p>
+<p>反例（counterexample）是使命題不成立的具體輸入。假設有人宣稱，任意陣列只要第一項小於最後一項就已經排序。取 $[1,4,2,5]$，第一項一小於最後一項五，但是第二項四大於第三項二，所以整個陣列並未遞增排序。一個反例就足以否定這個全稱命題。反例也能指出規格漏掉的條件，例如空陣列沒有第一項與最後一項。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>把必要條件當成充分條件。每個正確排序的陣列都具有原陣列的元素總和，但只有總和相同不足以保證元素相同。$[1,4]$ 與 $[2,3]$ 總和都是五，卻不是彼此的重排。證明排序時還要同時保留原本的元素多重集合。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>如何否定「所有合法輸入都會停機」？</p><div class="quiz-options" id="qlogicOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="正確，否定全稱需要一個反例。" onclick="quizCheck('qlogic',this)"><span class="opt-letter">(A)</span><span class="opt-text">存在一個合法輸入不會停機</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這比否定原命題更強。" onclick="quizCheck('qlogic',this)"><span class="opt-letter">(B)</span><span class="opt-text">所有輸入都不會停機</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這可能與原命題同時為真。" onclick="quizCheck('qlogic',this)"><span class="opt-letter">(C)</span><span class="opt-text">存在一個輸入會停機</span></button></div><div class="quiz-feedback" id="qlogicFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="foundations.html#problem">演算法基礎</a> 用到本節觀念。</p></section>
+<section id="induction"><h2>4. 數學歸納法與強歸納法 <span class="sec-badge">§CLRS 2.1；4.3；A.2</span></h2>
+<p>當一個遞迴函式靠較小輸入的答案算出較大輸入的答案，證明正確時也可以沿著相同的結構走。數學歸納法（mathematical induction）就是針對整數索引的一種證明方式。先處理基本情況（base case），再證明假設第 $k$ 個命題成立時，第 $k+1$ 個也成立。兩個步驟合起來便涵蓋從起點開始的所有整數。</p>
+<h3>普通歸納法的完整證明</h3>
+<p>欲證對所有非負整數 $n$，$\sum_{i=1}^n i=n(n+1)/2$。基本情況 $n=0$ 時左邊是空和零，右邊是 $0\cdot1/2=0$。假設等式對某個非負整數 $k$ 成立，即 $\sum_{i=1}^k i=k(k+1)/2$。現在計算下一個和，把最後一項分開：</p>
+<div class="x-scroll">$$\sum_{i=1}^{k+1}i=\sum_{i=1}^ki+(k+1)=\frac{k(k+1)}2+(k+1)=\frac{(k+1)(k+2)}2.$$</div>
+<p>這就是把原公式中的 $n$ 換成 $k+1$ 的結果。由基本情況與歸納步驟可知，公式對所有非負整數成立。代入五得到 $1+2+3+4+5=15$，右邊 $5\cdot6/2=15$。代入只是一個確認，前面兩個證明步驟才涵蓋無限多情況。</p>
+<h3>強歸納法的完整證明</h3>
+<p>強歸納法（strong induction）在證明 $P(n)$ 時允許假設從基本情況直到 $n-1$ 的所有命題都成立。考慮命題：每個大於等於二的整數都可寫成若干質數的乘積。基本情況 $n=2$，二本身是質數，只有一個因子的乘積便符合。令 $n>2$，歸納假設是每個介於二與 $n-1$ 的整數都可如此分解。如果 $n$ 本身是質數，直接取它即可。否則 $n$ 是合數，可寫為 $n=ab$，其中 $2\le a,b&lt;n$。由歸納假設，$a,b$ 都各自能分解成質數的乘積，將兩組因子連接即可得到 $n$ 的質因數乘積。兩種情況已涵蓋所有 $n$，所以命題成立。例如三十六可拆成四乘九，四拆成二乘二，九拆成三乘三，最後得到 $2^2\cdot3^2=36$。這個證明只需要存在性，並未證明分解唯一。</p>
+<h3>找出漏洞</h3>
+<p>有人聲稱任何正整數都等於一。基本情況一確實等於一。假設所有不超過 $k$ 的正整數都等於一，接著把 $k+1$ 寫成兩個較小正整數的乘積，利用歸納假設得到一乘一等於一。這個論證缺少什麼？問題出在拆分步驟。當 $k=1$ 時，二不能拆成兩個都小於二的正整數的乘積。對質數也一樣無法拆分。即使基本情況正確，也沒有證明從基本情況到下一步的蘊涵。</p>
+<p>迴圈不變量（loop invariant）是每次進入迴圈時都成立的性質。證明通常分初始化、維持與終止三步。初始化對應基本情況，維持像歸納步驟，終止則把不變量與停止條件合在一起推出答案。若迴圈從來不停止，仍不能宣稱演算法正確，所以還需要說明停止條件一定會到達。遞迴也一樣，需要每次呼叫都前往更小的問題，最後抵達基本情況。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>在歸納步驟直接假設 $P(k+1)$ 成立，等於假設了待證結論。另一個錯誤是基本情況漏掉零或一，使某個最小輸入沒有被證明。強歸納法可以使用所有較小的命題，但不得使用尚未證明的當前命題。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>強歸納法證明 P(n) 時，允許使用何者？</p><div class="quiz-options" id="qinductionOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是待證命題。" onclick="quizCheck('qinduction',this)"><span class="opt-letter">(A)</span><span class="opt-text">P(n)</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="可利用任意較小的合法規模。" onclick="quizCheck('qinduction',this)"><span class="opt-letter">(B)</span><span class="opt-text">所有從起點到 n−1 的命題</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="更大的命題尚未證明。" onclick="quizCheck('qinduction',this)"><span class="opt-letter">(C)</span><span class="opt-text">P(n+1)</span></button></div><div class="quiz-feedback" id="qinductionFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="foundations.html#insertion">迴圈不變量</a> 用到本節觀念。</p></section>
+<section id="sets"><h2>5. 集合、關係、函數與樹 <span class="sec-badge">§CLRS B.1–B.5</span></h2>
+<p>圖演算法的輸入是一組頂點與一組邊；動態規劃的答案是一個由狀態決定的值；不相交集合的資料結構則管理元素分群。這些概念都能用集合與函數描述，讓我們不用依賴特定程式語言就精確說明演算法。</p>
+<h3>集合及其運算</h3>
+<p>集合（set）是由不同元素組成的整體，元素順序無關緊要。$x\in A$ 表示元素屬於集合，$A\subseteq B$ 表示 A 的每個元素也屬於 B。$|A|$ 表示有限集合的元素數。令 $A=\{1,2,3\}$、$B=\{2,3,4\}$，聯集（union）$A\cup B=\{1,2,3,4\}$，交集（intersection）$A\cap B=\{2,3\}$，差集 $A\setminus B=\{1\}$。因此 $|A\cup B|=3+3-2=4$，交集的兩個元素原本被計算了兩次，要扣掉一次。</p>
+<p>笛卡兒積（Cartesian product）$A\times B$ 是所有有序對 $(a,b)$ 的集合，前項來自 A，後項來自 B。剛才兩個集合的笛卡兒積有九個有序對。例如 $(1,4)$ 在其中，$(4,1)$ 則不在其中。有序對可以用來表示有向圖的邊，也可以用來表示如何從一個狀態走到另一個狀態。</p>
+<h3>關係與函數</h3>
+<p>二元關係（binary relation）是笛卡兒積的子集。對同一集合上的關係 R，如果每個元素與自己有關係，稱為自反（reflexive）；若 $aRb$ 蘊涵 $bRa$，稱為對稱（symmetric）；若 $aRb$ 且 $bRc$ 蘊涵 $aRc$，稱為遞移（transitive）。三者都成立的關係稱為等價關係（equivalence relation），可將集合分成互不相交的等價類。例如依整數除以三的餘數分組，每個整數只屬於其中一組。偏序關係則需要自反、反對稱、遞移；反對稱表示雙向關係同時成立時兩個元素必須相等。例如集合的包含關係是偏序，但兩個集合未必互相包含。</p>
+<p>函數（function）$f:A\to B$ 必須對每個 A 中的元素指定唯一一個 B 中的值。單射（injection）要求不同輸入有不同輸出，滿射（surjection）要求 B 中每個元素至少被一個輸入對應到，兩者皆成立稱為雙射（bijection）。例如 $A=\{1,2,3\}$、$B=\{2,4,6,8\}$，令 $f(x)=2x$，輸出二、四、六各出現一次，是單射，但八沒有原像，故不是滿射。改以 $\{2,4,6\}$ 為對應集合就得到雙射。雙射經常拿來證明兩個有限集合有相同大小。</p>
+<h3>樹的計數</h3>
+<p>無向圖的頂點集合 V 及邊集合 E 描述哪些頂點相連。若圖連通而無環，就稱為樹（tree）。CLRS 定理 B.2 列出多個等價性質，其中一個是連通且有 $|V|-1$ 條邊。選任一個頂點當根，每個其他頂點與它的父節點由一條邊相連。每條邊恰好對應一個非根頂點，因此 $n$ 個頂點有 $n-1$ 條邊。例如六個頂點的樹有五條邊；若再連一條連接既有頂點的新邊，原本唯一的簡單路徑加上新邊便構成環。</p><p>無環的無向圖稱為森林（forest），森林的每個連通分量都是一棵樹，孤立頂點本身也算一棵。若森林有 $n$ 個頂點、$c$ 個連通分量，把各棵樹的頂點數減一相加，可得邊數為 $n-c$。例如一棵四個頂點的樹加上兩個孤立頂點，共有六個頂點、三個連通分量與三條邊。</p>
+<p>根的深度為零，高度（height）是根至最深葉節點的邊數。二元樹每個節點至多有兩個子節點，深度 $d$ 的節點至多有 $2^d$ 個。故高度 $h$ 的二元樹總節點數至多 $\sum_{d=0}^h2^d=2^{h+1}-1$。例如高度三的樹最多一加二加四加八等於十五個節點。若樹只有一條長鏈，則高度三時只有四個節點。由上界可反推出有十五個節點的二元樹高度至少三，但沒有保證高度最多三。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>把有 $n-1$ 條邊的任意圖視為樹。四個頂點若前三個形成三角形，第四個孤立，就有三條邊但不連通。還有，樹高按邊數計算時單一根節點高度為零。圖的相鄰串列（adjacency list）與相鄰矩陣（adjacency matrix）則是同一個邊關係的不同儲存方式。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>高度 3 的二元樹最多有多少節點？</p><div class="quiz-options" id="qsetsOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="八是最深那一層的上界。" onclick="quizCheck('qsets',this)"><span class="opt-letter">(A)</span><span class="opt-text">8</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="七是高度二的上界。" onclick="quizCheck('qsets',this)"><span class="opt-letter">(B)</span><span class="opt-text">7</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="從深度零到三合計十五。" onclick="quizCheck('qsets',this)"><span class="opt-letter">(C)</span><span class="opt-text">15</span></button></div><div class="quiz-feedback" id="qsetsFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="graph_traversal.html#representation">圖的表示</a> 用到本節觀念。</p></section>
+<section id="counting"><h2>6. 排列、組合與子集 <span class="sec-badge">§CLRS C.1</span></h2>
+<p>當我們想知道暴力搜尋所需時間，首先要數候選解有多少個。對有限集合的計數（counting）常用乘法原理。如果選擇第一個物件有五種方式，而且每一種之後都有三種第二步選擇，那麼組合起來共有十五種可能。如果第二步的選擇數依第一步而異，便要對各種第一步的後續數量求和。</p>
+<h3>排列</h3>
+<p>排列（permutation）考慮選取的順序。從五人中選三人依序擔任不同職務，第一個職務五種人選，第二個四種，第三個三種，共 $5\cdot4\cdot3=60$ 種。一般從 $n$ 個不同元素選 $k$ 個並排成一列（$0\le k\le n$），有 $n!/(n-k)!$ 種，其中階乘 $n!=1\cdot2\cdots n$，且 $0!=1$。選取零個元素只有空序列一種方式。若選取全部 $n$ 個相異元素，並允許任意安排先後次序，共有 $n!$ 種排列。</p>
+<h3>組合</h3>
+<p>組合（combination）不考慮順序。剛才五人中選三人的六十種安排，每個三人集合出現 $3!=6$ 次，所以有 $\binom53=60/6=10$ 個三人集合。一般公式是 $\binom nk=n!/[k!(n-k)!]$。如果要選三人來開會，不分職務，便應使用十，而不是六十。$\binom nk=\binom n{n-k}$，因為選出 k 人等價於選出沒有被選中的 n−k 人。</p>
+<p>固定一個特別的元素，所有大小為 k 的子集可依有沒有它分成兩群。有它的群需要再選 k−1 個，沒有它的群需要從其餘元素選 k 個。這個拆法自然得到 Pascal 恆等式 $\binom nk=\binom{n-1}{k-1}+\binom{n-1}k$，其中 $1\le k&lt;n$。例如 $\binom53=\binom42+\binom43=6+4=10$。這是一種用相同物件的兩種計數方法建立等式的證明，也和動態規劃的狀態拆分很接近。若從集合大小一開始，把各種大小的組合數按列填成表格，每列的第一格與最後一格都是一，其他格子由上一列兩格相加即可。例如第四列的一、四、六、四、一，能產生第五列的一、五、十、十、五、一。這種方法不需要先算出很大的階乘，而且同一格子可以供後續多次計算使用。讀到動態規劃時，可以回想這個表格中每格所代表的子問題。</p>
+<h3>子集與搜尋成本</h3>
+<p>有 n 個不同元素的集合，每一個元素都可以選或不選。一共有 n 次二選一，所以所有子集的數目是 $2^n$，其中包含空集合與全集合。依選取數量分類，同一批子集的個數也等於 $\sum_{k=0}^n\binom nk$。例如五個元素的各大小子集數依序為一、五、十、十、五、一，合計三十二。若程式對每個子集都進行一次檢查，至少必須處理這三十二個候選。</p>
+<p>當 n 增加到四十時，子集數為 $2^{40}=1,099,511,627,776$。假設一秒能檢查一百萬個子集，需要約一百零九萬九千五百一十二秒，也就是約十二點七天。每增加十個元素，候選數就乘上一千零二十四。這解釋了為何能否用較少的狀態代表許多候選解是設計演算法的重要問題。前綴（prefix）是從序列開頭連續取出的部分，也可以是空序列。例如物品序列 $(a,b,c)$ 的長度二前綴是 $(a,b)$。背包問題可以用「只考慮前 $i$ 件物品、可用容量為 $w$」定義子問題，把許多選取歷程合併計算。不過並非每個問題都能這樣有效率地合併，NP 完備性（NP-completeness）會進一步研究這類問題的計算難度。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>遇到「選」就使用組合，卻忘記職務或位置是否不同。另一種錯誤是看到暴力法有指數多候選，就認為已經證明任何演算法都需要指數時間。候選數只能說明逐一枚舉的成本，其他演算法可能根本無須枚舉。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>六人中選兩位不分職務的代表，共幾種？</p><div class="quiz-options" id="qcountingOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="六乘五除以二，因為順序不重要。" onclick="quizCheck('qcounting',this)"><span class="opt-letter">(A)</span><span class="opt-text">15</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是有順序的選取。" onclick="quizCheck('qcounting',this)"><span class="opt-letter">(B)</span><span class="opt-text">30</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是六人所有子集數。" onclick="quizCheck('qcounting',this)"><span class="opt-letter">(C)</span><span class="opt-text">64</span></button></div><div class="quiz-feedback" id="qcountingFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="dp.html#knapsack">動態規劃</a> 與 <a href="np_approx.html#npc">NP 完備性</a> 用到本節觀念。</p></section>
+<section id="probability"><h2>7. 機率與期望值 <span class="sec-badge">§CLRS C.2–C.4；5.2</span></h2>
+<p>快速排序可以隨機決定樞紐，讓單一固定輸入的執行時間依隨機選擇而改變。分析這種演算法時，我們要知道平均會做多少次比較，或者某個事件出現的機會。這需要先建立機率模型，並用期望值描述成本。這裡假設樣本空間有限，只有幾何分布例子會考慮無限多種結果。</p>
+<h3>事件、條件機率與獨立</h3>
+<p>樣本空間（sample space）是所有可能結果的集合。一次公平骰子的樣本空間為 $\{1,2,3,4,5,6\}$，事件（event）是其中的子集。若 A 表示偶數、B 表示大於三，則 A 有二、四、六，B 有四、五、六，交集有四、六。在均勻樣本空間中，機率是事件的結果數除以全部結果數。所以 $P(A)=P(B)=1/2$，$P(A\cap B)=1/3$。</p>
+<p>條件機率（conditional probability）$P(A\mid B)=P(A\cap B)/P(B)$，要求 $P(B)>0$。已知 B 後，樣本範圍縮成四、五、六，偶數有兩個，故 $P(A\mid B)=2/3$。這與原本的 $1/2$ 不同。如果 $P(A\cap B)=P(A)P(B)$，則 A、B 獨立（independent）。此時已知 B 發生不改變 A 的機率（在 B 機率為正時）。本例交集機率三分之一不等於四分之一，故兩事件不獨立。互斥事件若各自機率都為正，也不會獨立，因為交集為空但機率乘積為正。</p>
+<h3>隨機變數與期望值</h3>
+<p>隨機變數（random variable）把樣本結果映射成數值。期望值（expected value）是依各值發生機率加權的平均，離散情況為 $E[X]=\sum_x xP(X=x)$（C.23）。公平骰子的點數期望為 $(1+2+3+4+5+6)/6=3.5$，雖然單次結果從來不會是三點五。分析程序時，可以把 X 設為比較次數或交換次數，通常不必要求每一次執行剛好具有期望成本。</p>
+<p>期望值的線性性質（linearity of expectation）指出，當期望存在且有限時，$E[X+Y]=E[X]+E[Y]$（C.24），無須獨立。理由是可在每個樣本結果上先把兩變數相加，再依樣本機率加權。有限和可以拆開，就得到兩個期望值的和。假設 X 是骰子點數而 Y 是同一個骰子的兩倍點數，兩者完全相關，但 $E[X+Y]=E[3X]=10.5$，也等於 $3.5+7$。乘積的期望則不能任意拆成期望值的乘積。</p>
+<h3>算到底：隨機排列的固定點</h3>
+<p>對 n 個不同元素做均勻隨機排列，每個排列的機率相同。若元素 i 仍停留在原本的位置，稱為固定點。設 $I_i$ 為指示隨機變數（indicator random variable），元素 i 留在原位時為一，否則為零。因為固定 i 後其餘 n−1 個元素有 $(n-1)!$ 種排列，在全部 $n!$ 種排列中占 $1/n$，所以 $E[I_i]=1\cdot1/n+0\cdot(1-1/n)=1/n$。令 X 為整體的固定點數，便有 $X=\sum_i I_i$。期望值的線性性質給出 $E[X]=\sum_i E[I_i]=n/n=1$，對任何正整數 n 都成立。</p>
+<p>例如 n 為三時，六個排列 123、132、213、231、312、321 的固定點數依序為三、一、一、零、零、一，合計六，平均一。若 n 為一，唯一排列必然有一個固定點；當 n 增大，沒有固定點的排列也會出現。期望仍然保持一，是因為位置的數量增加與每個位置保持不變的機率減小剛好抵銷。若要分析兩個固定點同時出現的機率，則必須重新計算聯合事件。例如四個元素中指定前兩個不動，其餘兩個只有兩種排列，所以機率是二除以二十四，即十二分之一。兩個位置各自留在原位的機率相乘為十六分之一，與同時留在原位的機率十二分之一不同，因此這兩個指示隨機變數相依。線性性質讓我們不必處理這種相依性也能算出答案。</p>
+<div class="info-box"><h3>固定點模擬</h3><label for="permN">排列大小</label> <select id="permN"><option>3</option><option selected>8</option><option>20</option></select> <button class="btn btn-step" id="permRun">模擬 100 次</button> <button class="btn btn-reset" id="permReset">重設</button><p id="permResult" aria-live="polite">尚未模擬，理論期望為 1。</p><p>每次使用等機率的 Fisher–Yates 洗牌，累計固定點數後除以試驗次數。重複按按鈕可增加樣本數；改變排列大小會重新累計。平均值可能上下波動。</p></div>
+<h3>幾何分布</h3>
+<p>假設每次試驗獨立、成功機率固定為 $p>0$，並把第一次成功以前的試驗連同成功那次一起計數，得到幾何分布（geometric distribution）。第一次成功在第 k 次的機率為 $(1-p)^{k-1}p$。期望值可由尾端機率求和，因為每種取值 k 都會對事件 $X\ge i$（從一到 k）各貢獻一次。故 $E[X]=\sum_{i=1}^\infty P(X\ge i)=\sum_{i=1}^\infty(1-p)^{i-1}=1/p$。例如每次成功機率四分之一，平均需要四次試驗。如果只數成功前的失敗次數，期望就是三次。這也說明隨機重試的平均成本要根據成功機率計算。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>以為期望值一定是某個最可能發生的值，或每個變數必須獨立才能相加。再者，條件機率的分母要對應已知事件，如果知道骰子大於三，就不能仍用六個結果當分母。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>兩個相依的指示隨機變數各有期望 1/2，和的期望是多少？</p><div class="quiz-options" id="qprobabilityOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="線性性質不需要獨立。" onclick="quizCheck('qprobability',this)"><span class="opt-letter">(A)</span><span class="opt-text">無法計算</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="兩個期望直接相加。" onclick="quizCheck('qprobability',this)"><span class="opt-letter">(B)</span><span class="opt-text">1</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是期望的乘積。" onclick="quizCheck('qprobability',this)"><span class="opt-letter">(C)</span><span class="opt-text">1/4</span></button></div><div class="quiz-feedback" id="qprobabilityFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="sorting.html#randomized">隨機化演算法</a> 用到本節觀念。</p></section>
+<section id="growth"><h2>8. 成長率比較與極限 <span class="sec-badge">§CLRS 3.1–3.3</span></h2>
+<p>計算程式的執行時間時，係數、低次項與輸入規模都會影響實際秒數。但演算法課更常問，當規模愈來愈大時，哪一個成本函數成長得快。這個問題可以使用微積分中的極限處理。正式的漸近符號定義會留在 Foundations，這裡先練習比較正值函數。</p>
+<h3>用比值比較</h3>
+<p>令 f 與 g 為從某個輸入規模起都為正的函數。如果 $\lim_{n\to\infty}f(n)/g(n)=0$，則 f 比 g 成長得慢。如果極限是有限正數，兩者的成長率相同，差一個常數比例。如果極限為正無窮，則 f 成長得比 g 快。這些判定有明確的極限假設。即使比值極限不存在，仍可能有相同的成長率，例如 $f(n)=n(2+(-1)^n)$ 與 $g(n)=n$ 的比值在一和三間震盪，但一直在兩個正數常數之間。</p>
+<p>以兩個成本函數 $f(n)=3n^2+7n+2$、$g(n)=n^2$ 為例。比值為 $3+7/n+2/n^2$，極限為三。當 n 等於十，比值為三點七二；當 n 等於一百，比值為三點零七零二。低次項相對於最高次項逐漸變小。如果 g 改成 $n^3$，比值變成 $3/n+7/n^2+2/n^3$，極限便為零。相同道理可以比較其他多項式。</p>
+<h3>對數、多項式與指數</h3>
+<p>常用的成長順序由慢到快為常數、對數、線性、線性乘對數、平方、固定底數大於一的指數。以 $\lg n/n$ 為例，可換成自然對數再運用洛必達法則，將連續變數 x 的分子分母分別微分，得到 $1/(x\ln2)$，當 x 趨向無窮時極限為零，因此整數序列也有相同極限。這同時證明 $n\lg n$ 比 $n^2$ 成長得慢。取 $n=1024$，前者是一萬零二百四十，後者是一百零四萬八千五百七十六，相差一百零二點四倍。</p>
+<p>指數和多項式的比較則可考慮 $a_n=n^2/2^n$。連續兩項比值 $(1+1/n)^2/2$ 趨近二分之一。因此從足夠大的 n 開始，比值小於某個固定且小於一的常數，例如四分之三，於是這個序列被一個趨近零的等比序列所控制，極限為零。這類推導比僅僅比較幾個數值可靠。小規模時指數函數也可能比高次多項式小，直到超過某個規模才反過來。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>把 O 當作最壞情況。O 是函數的漸近上界，可以用於最佳情況、平均情況、最壞情況或空間成本。最壞情況是先對同規模的所有合法輸入取最大值，得到一個函數，再對這個函數使用 O 等漸近符號。還要記得一個線性函數也具有平方上界，除非另外證明緊確性，否則僅給上界不能斷言其精確成長階。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 f(n)/g(n) 趨近有限正數 5，代表什麼？</p><div class="quiz-options" id="qgrowthOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="常數五不改變成長階。" onclick="quizCheck('qgrowth',this)"><span class="opt-letter">(A)</span><span class="opt-text">f 比 g 成長快一個階</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="比值不必為一，也不必恒定。" onclick="quizCheck('qgrowth',this)"><span class="opt-letter">(B)</span><span class="opt-text">兩函數必須完全相等</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="極限為正且有限，最終可用常數互相夾住。" onclick="quizCheck('qgrowth',this)"><span class="opt-letter">(C)</span><span class="opt-text">兩者同階</span></button></div><div class="quiz-feedback" id="qgrowthFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="foundations.html#asymptotic">漸近符號</a> 用到本節觀念。</p></section>
+<section id="matrix"><h2>9. 矩陣乘法 <span class="sec-badge">§CLRS D.1–D.2；4.2；14.2</span></h2>
+<p>矩陣乘法會出現在分治法的 Strassen 演算法及動態規劃的矩陣鏈問題中。這兩種演算法都關心怎麼減少純量乘法次數。你在修習線性代數時已經做過矩陣運算，這裡特別練習從維度推回成本。</p>
+<h3>維度與乘法次數</h3>
+<p>若 A 為 $p\times q$ 矩陣，B 為 $q\times r$ 矩陣，則乘積 C 為 $p\times r$ 矩陣，其元素 $c_{ij}=\sum_{k=1}^q a_{ik}b_{kj}$。內側兩個維度必須相同，因為 A 的橫列與 B 的直行需要做內積。每個元素需要 q 次純量乘法，且有 pr 個輸出元素，所以依定義直接計算需 pqr 次純量乘法。若加總從第一個乘積開始，每個元素需 q−1 次加法，而從零開始累加的程式可能執行 q 次加法。</p>
+<div class="x-scroll">$$A=\begin{pmatrix}1&2&3\\4&5&6\end{pmatrix},\quad B=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}$$</div>
+<p>第一個輸出元素為 $1\cdot1+2\cdot0+3\cdot1=4$，第二個為 $1\cdot0+2\cdot1+3\cdot1=5$。第二個橫列算得 $4+0+6=10$ 與 $0+5+6=11$，因此乘積為 $\begin{pmatrix}4&5\\10&11\end{pmatrix}$。兩列兩行各做三次純量乘法，共十二次。就算某個乘數是零，直接按定義的程序仍計入該次乘法。</p>
+<h3>結合律與交換律</h3>
+<p>矩陣乘法滿足結合律（associative law），只要維度允許，$(AB)C=A(BC)$。理由是每個輸出元素都可展開成同一組純量三重乘積的和。交換律（commutative law）通常不成立，甚至兩個方向的乘積可能有不同維度或其中一個沒有定義。即使都是二階方陣，也可以取 $U=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ 與 $V=\begin{pmatrix}1&0\\1&1\end{pmatrix}$，算得 $UV=\begin{pmatrix}2&1\\1&1\end{pmatrix}$，而 $VU=\begin{pmatrix}1&1\\1&2\end{pmatrix}$。兩個結果不同。</p>
+<h3>相同結果，不同成本</h3>
+<p>假設 A、B、C 的維度依序為十乘一百、一百乘五、五乘五十。先算 AB 需要 $10\cdot100\cdot5=5000$ 次，所得中間矩陣為十乘五。再乘 C 需要 $10\cdot5\cdot50=2500$ 次，合計七千五百次。若先算 BC，則需要 $100\cdot5\cdot50=25000$ 次，得到一百乘五十，再左乘 A 需要 $10\cdot100\cdot50=50000$ 次，合計七萬五千次。結果矩陣都是十乘五十，純量乘法次數卻差十倍。矩陣鏈問題就是在維持原順序的情況下找出最佳括號安排。</p>
+<div class="info-box"><p><strong>常見錯誤。</strong>把 pqr 誤認為任何矩陣乘法演算法都必須執行的次數。它是直接依內積計算的成本，Strassen 使用不同的代數分解，可以用較少乘法計算同樣的結果。另一個錯誤是交換矩陣的位置來減少成本，這通常改變了原問題。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>3×4 與 4×6 的矩陣直接相乘，需要幾次純量乘法？</p><div class="quiz-options" id="qmatrixOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="十八個輸出元素各需四次乘法。" onclick="quizCheck('qmatrix',this)"><span class="opt-letter">(A)</span><span class="opt-text">72</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這是輸出元素數。" onclick="quizCheck('qmatrix',this)"><span class="opt-letter">(B)</span><span class="opt-text">18</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="這只是第二個矩陣元素數。" onclick="quizCheck('qmatrix',this)"><span class="opt-letter">(C)</span><span class="opt-text">24</span></button></div><div class="quiz-feedback" id="qmatrixFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="analysis.html#strassen">Strassen 演算法</a> 與 <a href="dp.html#matrix">矩陣鏈乘法</a> 用到本節觀念。</p></section>
+<section id="modular"><h2>10. 同餘 <span class="sec-badge">§CLRS 31.1；31.3</span></h2>
+<p>雜湊表常將整數映射到有限範圍，數論演算法也用餘數簡化大數運算。對整數 a、b 與正整數 m，若 $m$ 整除 $a-b$，稱 a 與 b 模 m 同餘（congruence），記為 $a\equiv b\pmod m$。例如十七與五模十二同餘，因為差是十二。兩個同餘類可以進行加法與乘法，例如 $17^2\equiv5^2\equiv1\pmod{12}$，實際上二百八十九除十二餘一，二十五除十二也餘一。</p>
+<p>常見錯誤是在同餘式兩側任意除以同一個數。例如 $2\cdot1\equiv2\cdot4\pmod6$，但一與四模六不同餘。只有在模數下具備逆元素時，才能乘上該逆元素做相應的消去。逆元素的存在條件及計算方式會在數論頁介紹。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>17 模 12 的最小非負餘數為？</p><div class="quiz-options" id="qmodularOptions"><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="十二是模數。" onclick="quizCheck('qmodular',this)"><span class="opt-letter">(A)</span><span class="opt-text">12</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="true" data-fb="十七等於十二加五。" onclick="quizCheck('qmodular',this)"><span class="opt-letter">(B)</span><span class="opt-text">5</span></button><button type="button" class="quiz-opt" style="width:100%;text-align:left;font:inherit" data-correct="false" data-fb="十七超出餘數範圍。" onclick="quizCheck('qmodular',this)"><span class="opt-letter">(C)</span><span class="opt-text">17</span></button></div><div class="quiz-feedback" id="qmodularFeedback" aria-live="polite"></div></div><p>開學後會在 <a href="number_theory.html#modular">數論演算法</a> 用到本節觀念。</p></section>
+<section id="reference"><h2>公式速查表</h2><div class="x-scroll"><table class="cmp-table"><thead><tr><th>用途</th><th>公式</th><th>CLRS 4e</th></tr></thead><tbody><tr><td>換底、指數互換</td><td>$\log_b x=\ln x/\ln b$；$a^{\log_b c}=c^{\log_b a}$</td><td>3.19、3.21</td></tr><tr><td>等差和</td><td>$\sum_{k=1}^n k=n(n+1)/2$</td><td>A.1</td></tr><tr><td>平方和</td><td>$\sum_{k=1}^n k^2=n(n+1)(2n+1)/6$</td><td>A.4</td></tr><tr><td>有限等比</td><td>當 $r\ne1$ 時，$\sum_{k=0}^n r^k=(r^{n+1}-1)/(r-1)$；當 $r=1$ 時，總和為 $n+1$。</td><td>A.6</td></tr><tr><td>無窮等比</td><td>$\sum_{k=0}^\infty r^k=1/(1-r)$，$|r|\lt1$</td><td>A.7</td></tr><tr><td>調和數</td><td>$\ln(n+1)\le H_n\le1+\ln n$</td><td>A.10</td></tr><tr><td>望遠鏡和</td><td>$\sum_{k=1}^n(a_k-a_{k-1})=a_n-a_0$</td><td>A.12</td></tr><tr><td>樹</td><td>$|E|=n-1$；二元樹節點數 $\le2^{h+1}-1$</td><td>B.5</td></tr><tr><td>排列與組合</td><td>$n!/(n-k)!$；$\binom nk=n!/[k!(n-k)!]$</td><td>C.1</td></tr><tr><td>子集</td><td>$\sum_{k=0}^n\binom nk=2^n$</td><td>C.1</td></tr><tr><td>條件機率</td><td>當 $P(B)>0$ 時，$P(A\mid B)=P(A\cap B)/P(B)$。</td><td>C.2</td></tr><tr><td>期望</td><td>$E[X+Y]=E[X]+E[Y]$</td><td>C.24</td></tr><tr><td>幾何分布</td><td>$E[X]=1/p$</td><td>C.4</td></tr><tr><td>矩陣</td><td>直接乘法次數 $pqr$</td><td>D.1、4.2</td></tr><tr><td>同餘</td><td>$a\equiv b\pmod m$ 當且僅當 $m\mid(a-b)$</td><td>31.1</td></tr></tbody></table></div><p>下方 Python 程式以小規模輸入核對公式。這些數值檢查可幫助抓出抄寫錯誤，完整推導請回到各節。</p><div class="code-tabs"><div class="ct-bar"><span>Python · verify.py</span></div><div class="ct-panel active" data-lang="py"><div class="x-scroll"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> math <span class="kw">import</span> log, log2, floor, ceil, comb, perm, isclose</span>
+<span class="line"><span class="kw">from</span> itertools <span class="kw">import</span> permutations, combinations</span>
+<span class="line"><span class="kw">from</span> fractions <span class="kw">import</span> Fraction</span>
+<span class="line"> </span>
+<span class="line">n = <span class="num">8</span></span>
+<span class="line"><span class="kw">assert</span> isclose(log(<span class="num">8</span>, <span class="num">2</span>), log(<span class="num">8</span>) / log(<span class="num">2</span>))</span>
+<span class="line"><span class="kw">assert</span> isclose(<span class="num">4</span> ** log2(<span class="num">8</span>), <span class="num">8</span> ** log2(<span class="num">4</span>))</span>
+<span class="line"><span class="kw">assert</span> floor(-<span class="num">2.3</span>) == -<span class="num">3</span> and ceil(-<span class="num">2.3</span>) == -<span class="num">2</span></span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(<span class="fn">range</span>(<span class="num">1</span>, n+<span class="num">1</span>)) == n*(n+<span class="num">1</span>)//<span class="num">2</span></span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(k*k <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">1</span>, n+<span class="num">1</span>)) == n*(n+<span class="num">1</span>)*(<span class="num">2</span>*n+<span class="num">1</span>)//<span class="num">6</span></span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(<span class="num">2</span>**k <span class="kw">for</span> k in <span class="fn">range</span>(n+<span class="num">1</span>)) == <span class="num">2</span>**(n+<span class="num">1</span>)-<span class="num">1</span></span>
+<span class="line"><span class="kw">assert</span> <span class="fn">abs</span>(<span class="fn">sum</span>(<span class="num">0.5</span>**k <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">50</span>))-<span class="num">2</span>) &lt; <span class="num">1e-12</span></span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(<span class="num">1</span>**k <span class="kw">for</span> k in <span class="fn">range</span>(n+<span class="num">1</span>)) == n+<span class="num">1</span></span>
+<span class="line"><span class="kw">assert</span> (<span class="num">17</span>).bit_length() == floor(log2(<span class="num">17</span>))+<span class="num">1</span> == <span class="num">5</span></span>
+<span class="line">h = <span class="fn">sum</span>(<span class="num">1</span>/k <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">1</span>, n+<span class="num">1</span>))</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(Fraction(<span class="num">1</span>,k) <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">1</span>,n+<span class="num">1</span>)) == Fraction(<span class="num">761</span>,<span class="num">280</span>)</span>
+<span class="line"><span class="kw">assert</span> log(n+<span class="num">1</span>) &lt;= h &lt;= <span class="num">1</span>+log(n)</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(Fraction(<span class="num">1</span>,k*(k+<span class="num">1</span>)) <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">1</span>,n+<span class="num">1</span>)) == <span class="num">1</span>-Fraction(<span class="num">1</span>,n+<span class="num">1</span>)</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">len</span>(<span class="fn">list</span>(permutations(<span class="fn">range</span>(<span class="num">5</span>), <span class="num">3</span>))) == perm(<span class="num">5</span>, <span class="num">3</span>)</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">len</span>(<span class="fn">list</span>(combinations(<span class="fn">range</span>(<span class="num">5</span>), <span class="num">3</span>))) == comb(<span class="num">5</span>, <span class="num">3</span>)</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(comb(<span class="num">5</span>,k) <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">6</span>)) == <span class="num">2</span>**<span class="num">5</span></span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(<span class="num">2</span>**k <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">4</span>)) == <span class="num">2</span>**<span class="num">4</span>-<span class="num">1</span></span>
+<span class="line"><span class="kw">assert</span> <span class="fn">len</span>([(k//<span class="num">2</span>,k) <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">2</span>,<span class="num">16</span>)]) == <span class="num">15</span>-<span class="num">1</span></span>
+<span class="line">samples = <span class="fn">list</span>(permutations(<span class="fn">range</span>(<span class="num">4</span>)))</span>
+<span class="line">fixed = [<span class="fn">sum</span>(i == v <span class="kw">for</span> i,v in <span class="fn">enumerate</span>(s)) <span class="kw">for</span> s in samples]</span>
+<span class="line"><span class="kw">assert</span> Fraction(<span class="fn">sum</span>(s[:<span class="num">2</span>] == (<span class="num">0</span>,<span class="num">1</span>) <span class="kw">for</span> s in samples),<span class="num">24</span>) == Fraction(<span class="num">1</span>,<span class="num">12</span>)</span>
+<span class="line"><span class="kw">assert</span> Fraction(<span class="fn">sum</span>(s[<span class="num">0</span>] == <span class="num">0</span> <span class="kw">for</span> s in samples),<span class="num">24</span>) * Fraction(<span class="fn">sum</span>(s[<span class="num">1</span>] == <span class="num">1</span> <span class="kw">for</span> s in samples),<span class="num">24</span>) == Fraction(<span class="num">1</span>,<span class="num">16</span>)</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(size-<span class="num">1</span> <span class="kw">for</span> size in (<span class="num">4</span>,<span class="num">1</span>,<span class="num">1</span>)) == <span class="num">6</span>-<span class="num">3</span></span>
+<span class="line"><span class="kw">assert</span> Fraction(<span class="fn">sum</span>(fixed),<span class="fn">len</span>(samples)) == <span class="num">1</span></span>
+<span class="line"><span class="kw">assert</span> Fraction(<span class="fn">sum</span>(v==<span class="num">0</span> <span class="kw">for</span> v in fixed),<span class="num">24</span>) == Fraction(<span class="num">9</span>,<span class="num">24</span>)</span>
+<span class="line"><span class="kw">assert</span> Fraction(<span class="num">2</span>,<span class="num">6</span>)/Fraction(<span class="num">3</span>,<span class="num">6</span>) == Fraction(<span class="num">2</span>,<span class="num">3</span>)</span>
+<span class="line">a = [k*k <span class="kw">for</span> k in <span class="fn">range</span>(n+<span class="num">1</span>)]</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(a[k]-a[k-<span class="num">1</span>] <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">1</span>,n+<span class="num">1</span>)) == a[n]-a[<span class="num">0</span>]</span>
+<span class="line">x = [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>]</span>
+<span class="line">y = [<span class="num">2</span>*v <span class="kw">for</span> v in x]</span>
+<span class="line"><span class="kw">assert</span> Fraction(<span class="fn">sum</span>(u+v <span class="kw">for</span> u,v in <span class="fn">zip</span>(x,y)),<span class="num">6</span>) == Fraction(<span class="fn">sum</span>(x),<span class="num">6</span>)+Fraction(<span class="fn">sum</span>(y),<span class="num">6</span>)</span>
+<span class="line"><span class="kw">assert</span> isclose(<span class="fn">sum</span>(k*<span class="num">0.25</span>*<span class="num">0.75</span>**(k-<span class="num">1</span>) <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">1</span>,<span class="num">200</span>)),<span class="num">4</span>)</span>
+<span class="line"><span class="kw">assert</span> <span class="fn">sum</span>(<span class="num">1</span> <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">2</span>) <span class="kw">for</span> j in <span class="fn">range</span>(<span class="num">4</span>) <span class="kw">for</span> k in <span class="fn">range</span>(<span class="num">3</span>)) == <span class="num">24</span></span>
+<span class="line"><span class="kw">assert</span> (<span class="num">17</span>-<span class="num">5</span>)%<span class="num">12</span> == <span class="num">0</span></span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">公式數值驗算全部通過</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">H_8 = </span><span class="str">{</span>h<span class="str">:</span><span class="str">.6f</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">固定點平均 = </span><span class="str">{</span><span class="fn">sum</span>(fixed)/<span class="fn">len</span>(samples)<span class="str">:</span><span class="str">.6f</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_math/verify.py）</span><pre>公式數值驗算全部通過
+H_8 = 2.717857
+固定點平均 = 1.000000</pre></div>
+</div></div></div></section>
+<section id="cards"><h2>關鍵詞彙卡</h2><p>先回想術語的定義，再翻面確認。</p><div class="fc-controls"><button id="fcShuffle">洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div></section><div class="chapter-nav"><a class="prev" href="setup.html"><div class="nav-dir">◂ 上一頁</div><div class="nav-title">環境設定與驗收</div></a><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><a class="next" href="prereq_ds.html"><div class="nav-dir">下一頁 ▸</div><div class="nav-title">資料結構複習</div></a></div></div><footer>演算法互動自學教材 · 課前準備 3 · NSYSU</footer><script>const FLASHCARDS = [{"front": "lg", "back": "以二為底的對數"}, {"front": "floor", "back": "不超過輸入的最大整數"}, {"front": "ceiling", "back": "不小於輸入的最小整數"}, {"front": "調和數", "back": "從一到 n 的倒數和"}, {"front": "望遠鏡求和", "back": "相鄰項抵銷，只剩端點"}, {"front": "全稱量詞", "back": "對所有合法元素成立"}, {"front": "逆否命題", "back": "若非 Q 則非 P，與若 P 則 Q 等價"}, {"front": "強歸納法", "back": "由所有較小的合法規模推出當前命題"}, {"front": "迴圈不變量", "back": "每次開始迴圈時都成立的性質"}, {"front": "雙射", "back": "同時為單射與滿射的函數"}, {"front": "組合", "back": "不計順序的選取"}, {"front": "條件機率", "back": "已知事件下重新計算的機率"}, {"front": "指示隨機變數", "back": "事件發生取一，否則取零"}, {"front": "期望值的線性性質", "back": "有限期望可以相加，無須獨立"}, {"front": "同餘", "back": "兩整數的差可被模數整除"}];
+
+const diagnosticAnswers = {};
+const diagnosticTitles = {"logs": "對數、指數與取整", "sums": "求和與估界", "logic": "邏輯與證明", "induction": "數學歸納法與強歸納法", "sets": "集合、關係、函數與樹", "counting": "排列、組合與子集", "probability": "機率與期望值", "growth": "成長率比較與極限"};
+function recordDiagnostic(id, option) {
+  const key = id.slice(1);
+  diagnosticAnswers[key] = option.dataset.correct === 'true';
+  const target = document.getElementById('diagnosticResult');
+  const keys = Object.keys(diagnosticAnswers);
+  target.textContent = '已完成 '+keys.length+'/8 題。';
+  if (keys.length < 8) return;
+  for (const k of Object.keys(diagnosticTitles)) {
+    if (diagnosticAnswers[k] !== true) {
+      const link = document.createElement('a');
+      link.href = '#'+k;
+      link.textContent = diagnosticTitles[k];
+      target.append('　',link);
+    }
+  }
+  if (keys.length === 8 && keys.every(k=>diagnosticAnswers[k])) target.append(' 全答對，可依需要複習。');
+}
+function updateHarmonic() {
+  const n = Number(document.getElementById('harmN').value);
+  let h = 0;
+  for(let k=1;k<=n;k++) h += 1/k;
+  const values = [Math.log(n+1),h,1+Math.log(n)];
+  document.getElementById('harmText').textContent = 'n = '+n+'：'+values.map(v=>v.toFixed(6)).join(' ≤ ');
+  const bars = document.getElementById('harmBars');
+  bars.replaceChildren();
+  ['積分下界','調和數','積分上界'].forEach((label,i)=>{
+    const row=document.createElement('div');
+    row.textContent=label;
+    const meter=document.createElement('div');
+    meter.style.cssText='height:12px;background:var(--accent3);border-radius:4px;width:'+100*values[i]/values[2]+'%';
+    row.append(meter); bars.append(row);
+  });
+}
+document.getElementById('harmN').addEventListener('input',updateHarmonic);
+updateHarmonic();
+let trials=0, fixedTotal=0;
+function resetPerm() {
+ trials=0; fixedTotal=0;
+ document.getElementById('permResult').textContent='尚未模擬，理論期望為 1。';
+}
+document.getElementById('permReset').addEventListener('click',resetPerm);
+document.getElementById('permN').addEventListener('change',resetPerm);
+document.getElementById('permRun').addEventListener('click',()=>{
+ const n=Number(document.getElementById('permN').value);
+ for(let t=0;t<100;t++){
+   const a=Array.from({length:n},(_,i)=>i);
+   for(let i=n-1;i>0;i--){
+     const j=Math.floor(Math.random()*(i+1));
+     [a[i],a[j]]=[a[j],a[i]];
+   }
+   fixedTotal+=a.filter((v,i)=>v===i).length; trials++;
+ }
+ document.getElementById('permResult').textContent='試驗 '+trials+' 次，固定點總數 '+fixedTotal+'，平均 '+(fixedTotal/trials).toFixed(4)+'，理論期望 1。';
+});
+</script><script>
+/* ===== code tabs（pseudocode / C++ / Python 切換）===== */
+function tabShow(groupId, lang, btn) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.ct-btn').forEach(b => b.classList.remove('active'));
+  group.querySelectorAll('.ct-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = group.querySelector(`.ct-panel[data-lang="${lang}"]`);
+  if (panel) panel.classList.add('active');
+}
+
+/* ===== Flashcards engine ===== */
+(function(){
+  if (typeof FLASHCARDS === 'undefined') return;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const grid = document.getElementById('fcGrid');
+  if (!grid) return;
+  const render = cards => {
+    grid.innerHTML = cards.map(c =>
+      `<div class="fc-card"><div class="fc-inner">
+         <div class="fc-face fc-front"><div>${esc(c.front)}</div><div class="fc-hint">CLICK TO FLIP</div></div>
+         <div class="fc-face fc-back">${esc(c.back)}</div>
+       </div></div>`).join('');
+  };
+  render(FLASHCARDS);
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.fc-card');
+    if (card) card.classList.toggle('flipped');
+  });
+  document.getElementById('fcShuffle').addEventListener('click', () => render([...FLASHCARDS].sort(() => Math.random() - .5)));
+  document.getElementById('fcUnflip').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.remove('flipped')));
+  document.getElementById('fcFlipAll').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.add('flipped')));
+})();
+</script>
+</body>
+</html>

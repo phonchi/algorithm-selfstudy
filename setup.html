@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>環境設定與驗收 — 課前準備 2</title>
+<script>
+  MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1a2e;--paper:#f7f3eb;--accent:#c0392b;--accent2:#2c3e7a;--accent3:#1a6b4a;
+  --muted:#8a8578;--card:#fffdf7;--card-border:#e8e2d6;--highlight:#fff3cd;
+  --code-bg:#2d2d3f;--code-fg:#e8e6df;
+  --node-white:#ffffff;--node-gray:#bdc3c7;--node-black:#34495e;
+  --node-current:#f39c12;--node-found:#16a085;--node-start:#9b59b6;
+  --edge-default:#95a5a6;--edge-tree:#27ae60;--edge-explore:#f39c12;--edge-mst:#1a6b4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);line-height:1.9;font-size:17px;}
+
+/* Hero */
+.hero{min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden;background:linear-gradient(170deg,#1a1a2e 0%,#2c3e7a 40%,#1a6b4a 100%);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.06) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04) 0%,transparent 40%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;max-width:860px;}
+.hero h1{font-family:'Noto Serif TC',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;letter-spacing:.04em;line-height:1.3;margin-bottom:1rem;}
+.hero h1 .green{color:#2ecc71;}
+.hero h1 .blue{color:#5dade2;}
+.hero h1 .orange{color:#f39c12;}
+.hero h1 .purple{color:#bb8fce;}
+.hero .subtitle{font-size:clamp(.95rem,2.2vw,1.2rem);color:rgba(255,255,255,.65);font-weight:300;margin-bottom:2rem;}
+.hero .big-formula{color:#2ecc71;background:rgba(0,0,0,.3);padding:.8rem 2rem;border-radius:12px;display:inline-block;border:1px solid rgba(255,255,255,.1);margin-bottom:2rem;backdrop-filter:blur(4px);font-size:1.05rem;}
+.scroll-hint{color:rgba(255,255,255,.4);font-size:.9rem;animation:bounce 2s infinite;}
+.scroll-hint span{display:block;font-size:1.4rem;margin-top:.3rem;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+/* Hero mini-graph illustration */
+.hero-graph{position:absolute;right:5%;top:50%;transform:translateY(-50%);opacity:.18;pointer-events:none;}
+@media(max-width:900px){.hero-graph{display:none;}}
+
+/* Layout */
+.container{max-width:1180px;margin:0 auto;padding:3rem 1.5rem;}
+.section-number{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.5rem;}
+h2{font-family:'Noto Serif TC',serif;font-size:1.65rem;font-weight:700;color:var(--ink);margin-bottom:1.2rem;line-height:1.4;}
+h3{font-family:'Noto Serif TC',serif;font-size:1.15rem;font-weight:700;color:var(--accent2);margin:1.4rem 0 .8rem;}
+section{margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--card-border);}
+section:last-of-type{border-bottom:none;}
+p{margin-bottom:1rem;}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em;background:rgba(44,62,122,.08);padding:1px 6px;border-radius:4px;color:var(--accent2);}
+strong{color:var(--ink);}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:1.2rem 1.5rem;margin:1rem 0 2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.toc-title{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.7rem;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem .8rem;}
+.toc-grid a{color:var(--accent2);text-decoration:none;font-size:.9rem;padding:.3rem 0;display:flex;align-items:center;gap:.4rem;transition:color .2s;}
+.toc-grid a:hover{color:var(--accent);}
+.toc-grid a .toc-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);min-width:34px;}
+
+/* Viz layout */
+.viz-layout{display:grid;grid-template-columns:1fr 320px;gap:1.3rem;margin:1.2rem 0;align-items:start;}
+@media(max-width:900px){.viz-layout{grid-template-columns:1fr;}}
+
+.viz-panel{background:linear-gradient(160deg,#fffdf7 0%,#f4efe3 100%);border:1px solid var(--card-border);border-radius:12px;padding:1rem;box-shadow:0 4px 18px rgba(0,0,0,.06);position:relative;}
+
+/* Graph SVG canvas */
+.graph-canvas{position:relative;width:100%;height:380px;background:#fafafa;border-radius:8px;overflow:hidden;border:1px solid #ececec;}
+.graph-canvas svg{width:100%;height:100%;display:block;}
+
+/* SVG elements styles */
+.graph-edge{stroke:var(--edge-default);stroke-width:2;fill:none;transition:stroke .25s, stroke-width .25s;}
+.graph-edge.tree{stroke:var(--edge-tree);stroke-width:3.5;}
+.graph-edge.exploring{stroke:var(--edge-explore);stroke-width:3.5;stroke-dasharray:5 4;animation:dash 1s linear infinite;}
+.graph-edge.mst{stroke:var(--edge-mst);stroke-width:4;}
+.graph-edge.path{stroke:var(--accent);stroke-width:4;}
+.graph-edge.dotted{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;}
+@keyframes dash{to{stroke-dashoffset:-18;}}
+
+.edge-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none;}
+.edge-label-bg{fill:#fafafa;stroke:#ececec;stroke-width:1;}
+
+.graph-node{cursor:pointer;}
+.graph-node circle{fill:var(--node-white);stroke:var(--ink);stroke-width:2;transition:fill .25s, stroke .25s, r .2s;}
+.graph-node.gray circle{fill:var(--node-gray);}
+.graph-node.black circle{fill:var(--node-black);stroke:var(--node-black);}
+.graph-node.current circle{fill:var(--node-current);stroke:#d68910;stroke-width:3;}
+.graph-node.start circle{fill:var(--node-start);stroke:#7d3c98;stroke-width:3;}
+.graph-node.found circle{fill:var(--node-found);stroke:#117a65;stroke-width:3;}
+.graph-node.in-mst circle{fill:#82e0aa;stroke:var(--accent3);stroke-width:3;}
+.graph-node text.node-key{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.graph-node.black text.node-key{fill:#fff;}
+.graph-node.current text.node-key{fill:#fff;}
+.graph-node.start text.node-key{fill:#fff;}
+.graph-node.found text.node-key{fill:#fff;}
+.graph-node text.node-meta{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;fill:var(--accent);text-anchor:middle;pointer-events:none;}
+
+/* Status banner */
+.status-banner{margin-top:.8rem;padding:.7rem 1rem;background:var(--code-bg);color:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.85rem;min-height:42px;display:flex;align-items:center;gap:.6rem;}
+.status-banner .status-icon{color:#2ecc71;font-weight:700;}
+.status-banner .status-text{flex:1;}
+
+/* Controls */
+.controls-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--card-border);}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s;}
+.btn-play{background:var(--accent3);color:#fff;}
+.btn-play:hover{background:#22845c;}
+.btn-play.active{background:var(--accent);}
+.btn-step{background:var(--accent2);color:#fff;}
+.btn-step:hover{background:#1f2e5f;}
+.btn-step:disabled{background:#ccc;cursor:not-allowed;}
+.btn-reset{background:var(--card-border);color:var(--ink);}
+.btn-reset:hover{background:#ccc;}
+.btn-toggle{background:var(--accent2);color:#fff;}
+.btn-toggle:hover{background:#1f2e5f;}
+.btn-toggle.off{background:#bbb;color:#555;}
+.btn-shuffle{background:#8e44ad;color:#fff;}
+.btn-shuffle:hover{background:#6c3485;}
+
+/* Slider row */
+.slider-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:var(--paper);border-radius:8px;margin-bottom:.5rem;}
+.slider-row .slider-label{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent2);font-weight:600;min-width:60px;}
+.slider-row input[type="range"]{flex:1;accent-color:var(--accent3);height:5px;cursor:pointer;}
+.slider-row .slider-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--accent);font-weight:600;min-width:60px;text-align:right;}
+
+/* Side panel */
+.side-panel{display:flex;flex-direction:column;gap:.85rem;}
+.info-card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:.85rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.info-card .ic-title{font-size:.72rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem;border-bottom:1px solid var(--card-border);padding-bottom:.3rem;display:flex;align-items:center;justify-content:space-between;}
+.info-card .ic-title .ic-badge{font-size:.7rem;color:#fff;background:var(--accent3);padding:1px 7px;border-radius:3px;letter-spacing:.05em;font-weight:700;}
+.info-card .ic-row{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.83rem;padding:.2rem 0;}
+.info-card .ic-label{color:var(--muted);}
+.info-card .ic-value{color:var(--ink);font-weight:600;}
+.info-card .ic-value.highlight{color:var(--accent);}
+.info-card .ic-value.big{font-size:1.4rem;color:var(--accent2);}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem;}
+.stat-tile{background:var(--paper);border-radius:8px;padding:.5rem .7rem;text-align:center;}
+.stat-tile .stat-label{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.stat-tile .stat-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent2);}
+
+/* Queue / Stack / PQ visualization */
+.ds-display{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--paper);border-radius:6px;padding:.5rem .7rem;min-height:36px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px dashed var(--card-border);}
+.ds-display .ds-empty{color:var(--muted);font-style:italic;}
+.ds-item{background:var(--accent2);color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;}
+.ds-item.front{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.top{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.pq{background:var(--accent3);}
+.ds-item.pq.min{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-arrow{color:var(--muted);}
+
+/* Pseudo code */
+.pseudo-code{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:.85rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.6;overflow-x:auto;}
+.pseudo-code .line{padding:1px 4px;border-radius:3px;display:block;white-space:pre;}
+.pseudo-code .line.active{background:rgba(243,156,18,.3);color:#fff;border-left:3px solid var(--node-current);padding-left:6px;}
+.pseudo-code .kw{color:#ff79c6;}
+.pseudo-code .fn{color:#50fa7b;}
+.pseudo-code .num{color:#bd93f9;}
+.pseudo-code .com{color:#6272a4;font-style:italic;}
+.pseudo-code .str{color:#f1fa8c;}
+
+/* Adjacency table */
+.adj-display{margin:.5rem 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.adj-matrix{border-collapse:collapse;margin:.5rem auto;}
+.adj-matrix td,.adj-matrix th{border:1px solid var(--card-border);padding:6px 10px;text-align:center;min-width:34px;background:#fff;}
+.adj-matrix th{background:var(--accent2);color:#fff;font-weight:700;}
+.adj-matrix td.zero{color:#ccc;}
+.adj-matrix td.nonzero{background:#eafaf1;color:var(--accent3);font-weight:700;}
+.adj-matrix td.highlight{background:#fff3cd;}
+.adj-list{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:.7rem 1rem;}
+.adj-list .adj-row{padding:3px 0;border-bottom:1px dashed var(--card-border);}
+.adj-list .adj-row:last-child{border-bottom:none;}
+.adj-list .adj-key{color:var(--accent);font-weight:700;display:inline-block;min-width:32px;}
+.adj-list .adj-arrow{color:var(--muted);margin:0 6px;}
+.adj-list .adj-neighbor{background:#eef2ff;color:var(--accent2);padding:1px 8px;border-radius:4px;margin:1px 3px;display:inline-block;font-weight:600;}
+
+/* Chess board for Knight's tour */
+.chess-board{display:grid;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:.5rem auto;width:fit-content;}
+.chess-cell{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:700;position:relative;transition:background .2s;}
+.chess-cell.light{background:#f0d9b5;color:#666;}
+.chess-cell.dark{background:#b58863;color:#fff;}
+.chess-cell.visited{background:#27ae60 !important;color:#fff;}
+.chess-cell.current{background:#f39c12 !important;color:#fff;box-shadow:inset 0 0 0 3px #d68910;}
+.chess-cell.start{background:#9b59b6 !important;color:#fff;}
+.chess-cell .knight{font-size:1.4em;line-height:1;}
+.chess-cell .step-num{font-size:.7em;}
+
+/* Info box */
+.info-box{background:#eef2ff;border:2px solid var(--accent2);border-radius:10px;padding:1.1rem 1.4rem;margin:1.3rem 0;position:relative;}
+.info-box .info-label{position:absolute;top:-11px;left:14px;background:var(--accent2);color:#fff;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:.05em;}
+.info-box.warm{background:#fef5e7;border-color:#d68910;}
+.info-box.warm .info-label{background:#d68910;}
+.info-box.green{background:#eafaf1;border-color:var(--accent3);}
+.info-box.green .info-label{background:var(--accent3);}
+.info-box.purple{background:#f4ecf7;border-color:#8e44ad;}
+.info-box.purple .info-label{background:#8e44ad;}
+
+/* Pill labels */
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:4px;margin:0 .15rem;vertical-align:1px;}
+.pill-blue{background:rgba(41,128,185,.12);color:#2980b9;border:1px solid rgba(41,128,185,.3);}
+.pill-red{background:rgba(192,57,43,.12);color:var(--accent);border:1px solid rgba(192,57,43,.3);}
+.pill-green{background:rgba(39,174,96,.12);color:var(--accent3);border:1px solid rgba(39,174,96,.3);}
+.pill-orange{background:rgba(243,156,18,.12);color:#d68910;border:1px solid rgba(243,156,18,.3);}
+.pill-purple{background:rgba(142,68,173,.12);color:#8e44ad;border:1px solid rgba(142,68,173,.3);}
+.pill-gray{background:rgba(0,0,0,.06);color:var(--muted);border:1px solid rgba(0,0,0,.12);}
+
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.8rem 0;background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.cmp-table th{background:var(--accent2);color:#fff;padding:.6rem .8rem;text-align:center;font-weight:600;font-size:.82rem;}
+.cmp-table td{padding:.6rem .8rem;text-align:center;border-bottom:1px solid var(--card-border);font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.cmp-table td:first-child{font-family:'Noto Sans TC',sans-serif;color:var(--accent2);font-weight:600;text-align:left;}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr:nth-child(even){background:rgba(0,0,0,.015);}
+.cmp-table .best{color:var(--accent3);font-weight:700;}
+.cmp-table .worst{color:var(--accent);font-weight:700;}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;}
+.legend-item{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .5rem;background:var(--paper);border-radius:5px;}
+.legend-item .lg-swatch{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);}
+.legend-item .lg-edge{width:18px;height:3px;border-radius:2px;}
+
+/* Quiz */
+.quiz-box{background:var(--card);border:2px solid var(--accent2);border-radius:12px;padding:1.3rem 1.5rem;margin:1.5rem 0;}
+.quiz-box .quiz-label{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);font-weight:700;letter-spacing:.1em;margin-bottom:.5rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem;margin:.8rem 0;}
+.quiz-opt{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;background:var(--paper);border:2px solid var(--card-border);border-radius:8px;cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;font-size:.86rem;}
+.quiz-opt:hover{border-color:var(--accent2);}
+.quiz-opt .opt-letter{font-weight:700;color:var(--accent2);min-width:22px;}
+.quiz-opt.correct{background:#eafaf1;border-color:var(--accent3);}
+.quiz-opt.correct .opt-letter{color:var(--accent3);}
+.quiz-opt.wrong{background:#fef5e7;border-color:var(--accent);}
+.quiz-opt.wrong .opt-letter{color:var(--accent);}
+.quiz-feedback{margin-top:.7rem;padding:.7rem 1rem;border-radius:8px;font-size:.88rem;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.correct{background:#eafaf1;color:var(--accent3);border-left:4px solid var(--accent3);}
+.quiz-feedback.wrong{background:#fef5e7;color:var(--accent);border-left:4px solid var(--accent);}
+
+/* Floating sidebar navigation */
+.float-nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:2px;background:rgba(255,253,250,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:12px;padding:10px 7px;box-shadow:0 6px 24px rgba(0,0,0,.10);font-family:'JetBrains Mono',monospace;max-height:88vh;overflow-y:auto;transition:padding .25s ease;}
+.float-nav .fn-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.68rem;color:var(--accent2);text-align:center;letter-spacing:1.5px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--card-border);max-width:0;overflow:hidden;transition:max-width .25s ease;}
+.float-nav:hover .fn-title{max-width:220px;}
+.float-nav a{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;color:var(--ink);text-decoration:none;white-space:nowrap;transition:all .2s ease;border-left:3px solid transparent;}
+.float-nav a .fn-num{font-weight:700;font-size:.66rem;color:var(--muted);letter-spacing:.4px;flex-shrink:0;width:30px;text-align:left;}
+.float-nav a .fn-name{font-family:'Noto Sans TC',sans-serif;font-size:.76rem;font-weight:500;max-width:0;overflow:hidden;transition:max-width .25s ease,padding .25s ease;padding:0;}
+.float-nav:hover a .fn-name{max-width:220px;padding-left:2px;}
+.float-nav a:hover{background:var(--card);}
+.float-nav a.active{background:var(--accent2);color:#fff;border-left-color:var(--accent);box-shadow:0 2px 6px rgba(192,57,43,.25);}
+.float-nav a.active .fn-num{color:rgba(255,255,255,.85);}
+.float-nav a.active .fn-name{color:#fff;}
+.float-nav .fn-top{margin-top:6px;padding-top:6px;border-top:1px solid var(--card-border);justify-content:center;}
+.float-nav .fn-top .fn-num{width:auto;color:var(--accent2);font-size:.78rem;}
+@media(max-width:768px){
+  .float-nav{right:8px;top:auto;bottom:14px;transform:none;padding:6px 5px;max-height:70vh;}
+  .float-nav .fn-title{display:none;}
+  .float-nav a{padding:4px 7px;}
+  .float-nav a .fn-num{width:26px;font-size:.62rem;}
+}
+
+footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--card-border);}
+
+/* Distance / table inside graph viz */
+.vert-table{margin-top:.6rem;width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.vert-table th,.vert-table td{padding:4px 6px;text-align:center;border:1px solid var(--card-border);}
+.vert-table th{background:var(--accent2);color:#fff;font-weight:600;font-size:.74rem;}
+.vert-table td.tcell-current{background:#fff3cd;font-weight:700;color:var(--accent);}
+.vert-table td.tcell-done{background:#eafaf1;color:var(--accent3);}
+.vert-table td.tcell-inf{color:#ccc;}
+.sec-badge{font-size:.6em;color:var(--muted);border:1px solid var(--card-border);background:var(--card);padding:2px 10px;border-radius:999px;vertical-align:middle;margin-left:.6rem;font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.02em;white-space:nowrap;}
+
+/* Phase 8 shared widgets */
+.bs-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:180px;justify-content:flex-start;padding:.6rem;}
+.bs-item{width:110px;text-align:center;padding:.4rem .6rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.15);}
+.bs-hl{background:#f39c12;}
+.bs-toplabel,.bq-label{font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.bq-row{display:flex;align-items:center;gap:6px;min-height:64px;flex-wrap:wrap;padding:.4rem;}
+.bq-item{min-width:52px;text-align:center;padding:.45rem .5rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+.char-strip{display:flex;gap:3px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;padding:.4rem 0;}
+.char-cell{min-width:30px;text-align:center;padding:.35rem .25rem;border:1px solid var(--card-border);border-radius:5px;background:var(--card);}
+.char-cur{background:#f39c12;color:#fff;border-color:#f39c12;}
+.char-done{background:#e8f5ec;color:#1a6b4a;border-color:#bfe3cd;}
+.char-bad{background:#c0392b;color:#fff;border-color:#c0392b;}
+.token-out{display:flex;gap:4px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;min-height:40px;padding:.3rem 0;}
+.tok{padding:.3rem .55rem;border-radius:5px;background:#2c3e7a;color:#fff;font-weight:600;}
+.tok-op{background:#8e44ad;}
+.tok-new{outline:3px solid #f39c12;}
+.mono{font-family:'JetBrains Mono',monospace;}
+</style>
+<style>
+/* ===== 網站化附加樣式（study-guide / flashcards / chapter-nav）===== */
+.study-guide{background:var(--card);border:1px solid var(--card-border);border-left:5px solid var(--accent3);border-radius:12px;padding:1.2rem 1.4rem;margin:0 0 2.2rem;}
+.study-guide .sg-title{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;letter-spacing:1.5px;color:var(--accent3);margin-bottom:.5rem;}
+.study-guide p{font-size:.92rem;margin-bottom:.5rem;}
+.study-guide .sg-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem;}
+.study-guide .sg-links a{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--accent2);border:1px solid var(--card-border);border-radius:999px;padding:.3rem .85rem;text-decoration:none;transition:all .2s;}
+.study-guide .sg-links a:hover{background:var(--accent2);color:#fff;}
+.fc-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 1.2rem;}
+.fc-controls button{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:1px solid var(--card-border);cursor:pointer;background:var(--card);color:var(--ink);transition:all .2s;}
+.fc-controls button:hover{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.9rem;}
+.fc-card{perspective:900px;height:170px;cursor:pointer;}
+.fc-card .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-card .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:.9rem;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.08);}
+.fc-card .fc-front{background:linear-gradient(150deg,var(--accent2),var(--ink));color:#fff;font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:700;letter-spacing:.02em;flex-direction:column;gap:.4rem;}
+.fc-card .fc-front .fc-hint{font-size:.62rem;color:rgba(255,255,255,.5);font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.1em;}
+.fc-card .fc-back{background:var(--card);border:2px solid var(--accent3);color:var(--ink);font-size:.78rem;line-height:1.55;transform:rotateY(180deg);overflow-y:auto;}
+.chapter-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:stretch;margin:2.5rem 0 1rem;}
+.chapter-nav a{display:block;border:1px solid var(--card-border);border-radius:12px;padding:.8rem 1.1rem;text-decoration:none;color:var(--ink);background:var(--card);transition:all .2s;}
+.chapter-nav a:hover{border-color:var(--accent2);box-shadow:0 4px 14px rgba(0,0,0,.08);}
+.chapter-nav .nav-dir{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:.2rem;}
+.chapter-nav .nav-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.95rem;color:var(--accent2);}
+.chapter-nav a.next{text-align:right;}
+.chapter-nav a.home{display:flex;flex-direction:column;justify-content:center;text-align:center;}
+@media(max-width:700px){.chapter-nav{grid-template-columns:1fr;}}
+</style>
+<style>
+/* ===== 講義範例卡 ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+.expected-out{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--accent3);border-radius:0 8px 8px 0;padding:.5rem .9rem;margin-top:.5rem;}
+.expected-out .eo-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--accent3);display:block;margin-bottom:.2rem;}
+.expected-out pre{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.55;white-space:pre-wrap;margin:0;}
+.warn-box{background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.25);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:.6rem 1rem;margin:.8rem 0;font-size:.9rem;}
+.warn-box b{color:var(--accent);}
+</style>
+<style>
+/* ===== algorithm-selfstudy 附加樣式（三分頁籤 / CLRS pseudocode / 補充徽章）===== */
+.code-tabs{margin:1rem 0;}
+.code-tabs .ct-bar{display:flex;gap:.35rem;flex-wrap:wrap;}
+.code-tabs .ct-btn{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:.4rem 1rem;border:1px solid var(--card-border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;background:var(--paper);color:var(--muted);transition:all .2s;}
+.code-tabs .ct-btn:hover{color:var(--accent2);}
+.code-tabs .ct-btn.active{background:var(--code-bg);color:#fff;border-color:var(--code-bg);}
+.code-tabs .ct-btn.active.ct-pseudo{background:var(--accent2);border-color:var(--accent2);}
+.code-tabs .ct-panel{display:none;}
+.code-tabs .ct-panel.active{display:block;}
+.code-tabs .ct-panel .pseudo-code{border-radius:0 10px 10px 10px;}
+.code-tabs .ct-note{font-size:.82rem;color:var(--muted);margin-top:.4rem;}
+
+/* CLRS 風格 pseudocode：行號 + 縮排 */
+.clrs-code{background:#fffdf7;border:1px solid var(--card-border);border-left:4px solid var(--accent2);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;}
+.clrs-code .cc-title{font-weight:600;color:var(--ink);margin-bottom:.35rem;white-space:pre;}
+.clrs-code .cc-title .fn{color:var(--accent2);font-weight:700;}
+.clrs-code .line{display:block;white-space:pre;padding:0 4px;border-radius:3px;}
+.clrs-code .line .ln{display:inline-block;min-width:1.6em;color:var(--muted);text-align:right;margin-right:.9em;font-size:.88em;user-select:none;}
+.clrs-code .line.active{background:var(--highlight);}
+.clrs-code .kw{color:#8e44ad;font-weight:600;}
+.clrs-code .fn{color:var(--accent2);font-weight:600;}
+.clrs-code .com{color:var(--accent3);font-style:italic;}
+.clrs-code .attr{color:#b9770e;}
+
+/* 補充徽章（課堂未授內容） */
+.sec-badge.supp{color:#8e44ad;border-color:#d2b4de;background:#f9f4fc;}
+
+/* 定理 / 證明框 */
+.thm-box{background:var(--card);border:1px solid var(--card-border);border-left:5px solid #8e44ad;border-radius:0 10px 10px 0;padding:1rem 1.3rem;margin:1.2rem 0;}
+.thm-box .thm-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:#8e44ad;margin-bottom:.35rem;}
+.thm-box.proof{border-left-color:var(--accent3);}
+.thm-box.proof .thm-label{color:var(--accent3);}
+
+/* ===== 講義範例卡（deck-extra，Phase 14 加深加廣） ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+
+/* Foundations 動畫：可換行的行號欄與高對比高亮。 */
+.foundations-animation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.foundations-animation-layout .side-panel,.foundations-animation-layout .viz-panel{min-width:0;}
+@media(max-width:900px){.foundations-animation-layout{grid-template-columns:minmax(0,1fr);}}
+.foundations-animation-code{min-width:0;}
+.foundations-animation-code .cc-title{white-space:normal;overflow-wrap:anywhere;}
+.foundations-animation-code .line{display:grid;grid-template-columns:2.5ch minmax(0,1fr);column-gap:.7ch;align-items:start;border-left:0;}
+.foundations-animation-code .line .ln{min-width:0;margin-right:0;}
+.foundations-animation-code .foundations-code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--code-indent,0ch);text-indent:calc(-1 * var(--code-indent,0ch));}
+.foundations-animation-code .line.active{color:var(--ink);background:var(--highlight);border-left:0;padding:0 4px;box-shadow:inset 3px 0 var(--accent);}
+
+/* Analysis 程式分頁：長行保留原縮排並可換行。 */
+.analysis-source-code .line{white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--analysis-indent,2ch);text-indent:calc(-1 * var(--analysis-indent,2ch));}
+
+/* Sorting 頁：窄螢幕可橫向捲動的長式子與 ASCII 圖。 */
+.x-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;}
+
+/* Sorting 頁堆積動畫：樹狀（SVG）＋陣列同步、狀態列外的獨立圖例。 */
+.hs-info{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);font-weight:600;line-height:1.6;min-height:3.2em;overflow-wrap:anywhere;}
+.hs-tree svg{display:block;width:100%;max-width:520px;height:auto;margin:.2rem auto 0;}
+.hs-tree .hs-edge{stroke:#8a8578;stroke-width:2;fill:none;}
+.hs-tree .hs-edge.out{stroke:#b9b4a8;stroke-dasharray:4 4;}
+.hs-tree .hs-edge.cmp{stroke:#f39c12;stroke-width:3;}
+.hs-tree .hs-edge.swap{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node rect{fill:#5b7eb8;stroke:#2c3e7a;stroke-width:1.5;}
+.hs-tree .hs-node text{font-family:'JetBrains Mono',monospace;text-anchor:middle;fill:#fff;}
+.hs-tree .hs-node .hs-key{font-size:16px;font-weight:700;}
+.hs-tree .hs-node .hs-ix{font-size:11px;opacity:.9;}
+.hs-tree .hs-node.cur rect{fill:#f39c12;stroke:#b9770e;}
+.hs-tree .hs-node.cmp rect{fill:#f5b7b1;stroke:#c0392b;}
+.hs-tree .hs-node.cmp text{fill:var(--ink);}
+.hs-tree .hs-node.lg rect{fill:#8e44ad;stroke:#5b2c6f;}
+.hs-tree .hs-node.swap rect{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node.sorted rect{fill:#1a6b4a;stroke:#0e3d2a;}
+.hs-tree .hs-role{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;fill:#c0392b;text-anchor:middle;paint-order:stroke;stroke:#fbf7ee;stroke-width:4px;stroke-linejoin:round;}
+.hs-arr{display:flex;align-items:stretch;gap:4px;margin:.5rem 0 .2rem;}
+.hs-cell{flex:1 1 0;min-width:0;max-width:52px;text-align:center;background:#5b7eb8;color:#fff;border:3px solid transparent;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.85rem;padding:.1rem 0 .25rem;}
+.hs-cell .hs-ix{display:block;font-size:.6rem;font-weight:400;opacity:.85;}
+.hs-cell.cur{background:#f39c12;}
+.hs-cell.cmp{background:#f5b7b1;color:var(--ink);}
+.hs-cell.lg{background:#8e44ad;}
+.hs-cell.swap{border-color:#c0392b;}
+.hs-cell.sorted{background:#1a6b4a;}
+.hs-sep{flex:0 0 3px;background:#c0392b;border-radius:2px;}
+.anim-legend{margin:.5rem 0 0;gap:.4rem;font-size:.7rem;}
+.anim-legend .legend-item{padding:.15rem .45rem;}
+.anim-legend .lg-swatch{border-radius:3px;border:1.5px solid transparent;}
+.clrs-code.hs-idle{opacity:.5;}
+.foundations-animation-code .line.hs-caller{background:#efe7d4;box-shadow:inset 3px 0 #8a8578;}
+/* dp.html：DP 表格、候選清單與圖 */
+.dp-wrap{overflow-x:auto;margin:.5rem 0;}
+.dp-table{border-collapse:collapse;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.dp-table th,.dp-table td{border:1px solid var(--card-border);min-width:2.1em;height:2em;padding:.1rem .35rem;text-align:center;line-height:1.3;white-space:nowrap;}
+.dp-table th{background:var(--paper);color:var(--muted);font-weight:600;}
+.dp-table th.hl{background:var(--highlight);color:var(--ink);}
+.dp-table td{background:var(--card);}
+.dp-table td.empty{color:#c9c2b4;}
+.dp-table td.blank{background:transparent;border-color:transparent;}
+.dp-table td.dep{background:#f5b7b1;}
+.dp-table td.path{background:var(--accent3);color:#fff;}
+.dp-table td.cur{background:var(--node-current);color:#fff;font-weight:700;}
+.dp-table td.hit{box-shadow:inset 0 0 0 3px var(--accent);}
+.dp-table .arw{display:inline-block;margin-right:.15em;font-size:.85em;opacity:.8;}
+.dp-cands{font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.6;margin:.4rem 0;padding:.4rem .6rem;background:var(--paper);border-radius:6px;overflow-wrap:anywhere;}
+.dp-cands .best{color:var(--accent3);font-weight:700;}
+.dp-fig svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;}
+.dp-fig-narrow svg{max-width:300px;}
+.dp-fig text{font-family:'JetBrains Mono',monospace;font-size:14px;text-anchor:middle;fill:var(--ink);}
+.dp-fig .dp-subtxt{font-size:10px;}
+.dp-node circle{fill:var(--card);stroke:var(--accent2);stroke-width:1.6;}
+.dp-node.leaf circle{fill:var(--paper);stroke:var(--muted);}
+.dp-leaf rect{fill:var(--paper);stroke:var(--muted);stroke-width:1.4;}
+.dp-edge{stroke:var(--muted);stroke-width:1.4;}
+.dp-arc{stroke:#5b6b8c;stroke-width:1.5;fill:none;}
+@media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
+/* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
+.quiz-opt .opt-text{flex:1 1 0;min-width:0;}
+/* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
+mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
+@media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}}
+</style>
+</head>
+<body>
+<script>
+/* ============ shared utilities ============ */
+const $ = id => document.getElementById(id);
+
+function quizCheck(quizId, optEl) {
+  const isCorrect = optEl.dataset.correct === 'true';
+  optEl.parentElement.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct','wrong'));
+  optEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = $(quizId + 'Feedback');
+  fb.classList.remove('correct','wrong');
+  fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '<strong>正確 ✓</strong> ' : '<strong>不對 ✗</strong> ') + (optEl.dataset.fb || '');
+}
+
+function hlLine(rootId, n) {
+  const root = $(rootId);
+  if (!root) return;
+  root.querySelectorAll('.line').forEach(l => l.classList.remove('active'));
+  if (n != null) {
+    const line = root.querySelector(`.line[data-l="${n}"]`);
+    if (line) line.classList.add('active');
+  }
+}
+
+/* step player: frames = [{...}], apply(frame) renders */
+class Player {
+  constructor({frames, apply, delayInput, onDone}) {
+    this.frames = frames; this.apply = apply;
+    this.delayInput = delayInput; this.i = -1; this.timer = null;
+    this.onDone = onDone || (()=>{});
+  }
+  step() {
+    if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+    this.i += 1; this.apply(this.frames[this.i]);
+  }
+  play() {
+    this.stop();
+    const tick = () => {
+      if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+      this.step();
+      this.timer = setTimeout(tick, this.delayInput ? parseInt(this.delayInput.value,10) : 700);
+    };
+    tick();
+  }
+  stop() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
+  reset() { this.stop(); this.i = -1; if (this.frames.length) this.apply(this.frames[0]); }
+}
+
+function setStatus(id, html) {
+  const el = $(id); if (el) el.querySelector('.status-text').innerHTML = html;
+}
+
+/* vertical box stack renderer (DOM) */
+function renderBoxStack(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  const hl = opts.highlight ?? -1;   // index from top (0 = top)
+  el.innerHTML = '';
+  const label = document.createElement('div');
+  label.className = 'bs-toplabel';
+  label.textContent = items.length ? 'top ↓' : '(empty)';
+  el.appendChild(label);
+  items.slice().reverse().forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bs-item' + (idx === hl ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+}
+
+/* horizontal queue renderer: front at left */
+function renderBoxQueue(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  el.innerHTML = '';
+  const front = document.createElement('div');
+  front.className = 'bq-label'; front.textContent = items.length ? 'front →' : '(empty)';
+  el.appendChild(front);
+  items.forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bq-item' + (idx === (opts.highlight ?? -1) ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+  const rear = document.createElement('div');
+  rear.className = 'bq-label'; rear.textContent = items.length ? '← rear' : '';
+  el.appendChild(rear);
+}
+
+/* floating nav scroll spy（共用 JS 先於 body 載入，等 DOM 齊了再抓元素） */
+document.addEventListener('DOMContentLoaded', function setupNav() {
+  const nav = $('floatNav');
+  if (!nav) return;
+  const links = nav.querySelectorAll('a[data-target]');
+  const sections = Array.from(links).map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+  function update() {
+    const y = window.scrollY + window.innerHeight * 0.3;
+    let active = sections[0]?.id;
+    for (const s of sections) if (s.offsetTop <= y) active = s.id;
+    links.forEach(a => a.classList.toggle('active', a.dataset.target === active));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+});
+</script>
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#routes" data-target="routes"><span class="fn-num">01</span><span class="fn-name">需要什麼？選擇一條路</span></a><a href="#colab" data-target="colab"><span class="fn-num">02</span><span class="fn-name">Google Colab：從瀏覽器開始</span></a><a href="#local" data-target="local"><span class="fn-num">03</span><span class="fn-name">本機 Python：建立獨立環境</span></a><a href="#vscode" data-target="vscode"><span class="fn-num">04</span><span class="fn-name">VS Code：在編輯器中讀講義</span></a><a href="#verify" data-target="verify"><span class="fn-num">05</span><span class="fn-name">驗收：跑完一個完整的例子</span></a><a href="#cpp" data-target="cpp"><span class="fn-num">06</span><span class="fn-name">C++ 選讀：確認編譯環境</span></a><a href="#tutor" data-target="tutor"><span class="fn-num">07</span><span class="fn-name">把 AI 調成家教</span></a><a href="#troubleshoot" data-target="troubleshoot"><span class="fn-num">08</span><span class="fn-name">疑難排解：從錯誤訊息找原因</span></a><a href="#cards" data-target="cards"><span class="fn-num">09</span><span class="fn-name">關鍵詞彙卡</span></a><a href="#top" class="fn-top">↑ TOP</a></nav><div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="green">環境設定</span>與<span class="orange">驗收</span></h1><div class="subtitle">課前準備 2 · MATH211 演算法</div><div class="big-formula">Python notebook · Colab · Jupyter · VS Code</div><div class="scroll-hint">向下開始設定<span>↓</span></div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀</div><p>先選一條適合你的環境路線，再完成驗收清單。C++ 為選讀，最後練習用 AI 協助推理與排除常見錯誤。</p><div class="sg-links"><a href="https://github.com/phonchi/nsysu-math211">課程網站 repo</a><a href="https://colab.research.google.com/github/phonchi/nsysu-math211/blob/main/static_files/presentations/01_Foundations.ipynb">第一講 Colab</a></div></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#routes"><span class="toc-num">01</span>需要什麼？選擇一條路</a><a href="#colab"><span class="toc-num">02</span>Google Colab：從瀏覽器開始</a><a href="#local"><span class="toc-num">03</span>本機 Python：建立獨立環境</a><a href="#vscode"><span class="toc-num">04</span>VS Code：在編輯器中讀講義</a><a href="#verify"><span class="toc-num">05</span>驗收：跑完一個完整的例子</a><a href="#cpp"><span class="toc-num">06</span>C++ 選讀：確認編譯環境</a><a href="#tutor"><span class="toc-num">07</span>把 AI 調成家教</a><a href="#troubleshoot"><span class="toc-num">08</span>疑難排解：從錯誤訊息找原因</a><a href="#cards"><span class="toc-num">09</span>關鍵詞彙卡</a></div></div><section id="routes"><h2>需要什麼？選擇一條路</h2><p>這門課的講義是 Python notebook，你會在同一份文件裡閱讀數學推導、執行程式、觀察動畫並回答問題。去年資料結構課學過的 Python 已經足夠開始，開學前最重要的是確定自己的環境可以順利執行講義。以後看到插入排序的迴圈時，你可以先拿紙筆預測每一步，再執行程式核對，遇到不一致就回頭找原因。</p>
+<p>課程網站的原始檔在 <a href="https://github.com/phonchi/nsysu-math211">nsysu-math211</a>，講義放在 <code>static_files/presentations/</code>。副檔名為 <code>.ipynb</code> 的檔案稱為 notebook，包含 Markdown 文字、程式儲存格及儲存時的輸出。PDF 適合閱讀，但無法直接修改程式執行。請先取得第一講 <a href="https://github.com/phonchi/nsysu-math211/blob/main/static_files/presentations/01_Foundations.ipynb">01_Foundations.ipynb</a>，後面用它確認環境。</p>
+<div style="overflow-x:auto" tabindex="0"><table class="cmp-table" style="width:100%;min-width:520px"><thead><tr><th>路線</th><th>初次準備時間（估計）</th><th>需要什麼</th><th>適合誰</th><th>限制</th></tr></thead><tbody><tr><td>Google Colab（推薦）</td><td>約 5 分鐘</td><td>瀏覽器、Google 帳號、網路</td><td>希望立即開始的同學</td><td>執行階段可能被回收</td></tr><tr><td>本機 Jupyter Notebook</td><td>約 15–30 分鐘</td><td>Python 3.10 以上、終端機</td><td>希望保留自己的環境</td><td>要管理套件與核心</td></tr><tr><td>VS Code</td><td>約 20–40 分鐘</td><td>本機 Python、VS Code、擴充套件</td><td>習慣編輯器的同學</td><td>需確認 notebook 使用的核心</td></tr></tbody></table></div><p>時間包含第一次下載套件，依網路速度及是否已裝 Python 而異。假如你只有半小時，又使用學校電腦，直接走 Colab，將副本存到自己的 Drive，執行講義前三格，再做本頁的驗收。這樣即使下次換一台電腦，你仍能開啟副本。若你想在沒有網路時閱讀及修改自己的程式，本機通常較方便，但講義缺少的互動資源仍可能需要下載。</p><div class="info-box"><p>三種環境執行的都是 Python。Notebook 的核心（kernel）負責執行程式，瀏覽器或編輯器負責顯示內容。切換工具後，排序結果應該一致。先選熟悉的路線，具備一個可用的環境就可以開始讀書。</p></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>已經用 Colab 完成驗收，接下來要做什麼？</p><div class="quiz-options" id="q1Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="環境已可使用，可以開始學習。" onclick="quizCheck('q1', this)"><span class="opt-letter">(A)</span><span class="opt-text">開始讀講義</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="三條路都能執行同一份講義。" onclick="quizCheck('q1', this)"><span class="opt-letter">(B)</span><span class="opt-text">再裝兩種環境</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="PDF 可以閱讀，但無法親手執行程式。" onclick="quizCheck('q1', this)"><span class="opt-letter">(C)</span><span class="opt-text">只讀 PDF</span></div></div><div class="quiz-feedback" id="q1Feedback" aria-live="polite"></div></div></section>
+<section id="colab"><h2>Google Colab：從瀏覽器開始</h2><p>Colab 適合第一次接觸課程講義，因為 Python 在雲端的執行階段（runtime）中運作，你只需要瀏覽器和網路。開啟 GitHub 上的第一講，點選講義開頭的 Colab 徽章，或直接使用 <a href="https://colab.research.google.com/github/phonchi/nsysu-math211/blob/main/static_files/presentations/01_Foundations.ipynb">第一講 Colab 連結</a>。登入後，先使用儲存副本到 Google Drive 的功能，把文件放到自己的雲端硬碟，再在副本中做筆記。來源講義更新後，你的副本仍是當時的版本，可以重新取得新版並搬移自己的筆記。</p>
+<h3>前三格做了什麼</h3><p>第一格是含 Colab 與 Kaggle 徽章的文字儲存格。第二格是第一個程式儲存格，開頭寫著 Setup。它先用 Python 檢查 <code>jupyterquiz</code> 與 <code>jupytercards</code> 是否存在，缺少時會透過目前 Python 的 pip 安裝。如果附近有課程 repo 的 <code>algo211</code> 目錄，會加入搜尋路徑。如果環境裡找不到這個函式庫且工作目錄也沒有，就從課程網站下載 <code>algo211.zip</code> 並解壓縮。這個函式庫是課堂上拿來核對實作的參考程式集合。</p><p>第三格定義 <code>quiz</code> 和 <code>load_anim</code> 等輔助功能，讓後面能讀入題庫及動畫。它優先使用本機資源，找不到時才向課程網站取得。最上方的徽章不必執行。點選開頭寫著 Setup 的程式格，按 Shift+Enter，等它跑完，再用同樣方式執行下一個定義 <code>quiz</code> 與 <code>load_anim</code> 的程式格；它只定義函式，沒有輸出是正常的。如果安裝訊息裡出現失敗字樣，就算這一格看起來執行完了，也要先處理錯誤再往下。若直接跳到中間執行動畫，可能出現名稱尚未定義的錯誤，因為第三格還沒跑過。</p>
+<h3>儲存文件與保留執行狀態</h3><p>例如你開啟副本、執行 setup，接著在某格建立一個含四個數字的串列並排序。重新啟動執行階段會清掉 Python 記憶體中的變數、函式及載入的模組，但同一虛擬機的暫存檔與已安裝套件通常仍在。刪除執行階段則會捨棄虛擬機，其中下載的函式庫、暫存資料和安裝的套件都可能消失。下次連線要重新執行 setup。存在 Drive 的 notebook 副本仍可開啟，其中已儲存的文字及程式也還在。</p><p>假設排序前的內容是 [5, 2, 4, 2]，執行後為 [2, 2, 4, 5]。如果重新啟動後只執行最後印串列的那格，會遇到 NameError，因為原來的串列已不在記憶體。從頭跑過建立串列和排序的儲存格即可重現答案。畫面上先前保存的輸出仍可能存在，因此要確認本次執行真的完成。</p><div class="info-box"><p>練習時通常使用 CPU 即可。這門課大量程式是逐項比較、移動資料或走訪圖，無須為了這些範例特別切換 GPU。若安裝後要求重啟，請儲存副本，重新啟動後由 setup 開始執行。</p></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>刪除執行階段後，哪個動作能重建講義的執行環境？</p><div class="quiz-options" id="q2Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="畫面上的舊輸出無法重建 Python 變數或套件。" onclick="quizCheck('q2', this)"><span class="opt-letter">(A)</span><span class="opt-text">只看已儲存的輸出</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="重新安裝缺少的套件、下載函式庫並建立變數。" onclick="quizCheck('q2', this)"><span class="opt-letter">(B)</span><span class="opt-text">重跑 setup 及後續儲存格</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="Drive 文件是你的筆記，刪除會造成資料損失。" onclick="quizCheck('q2', this)"><span class="opt-letter">(C)</span><span class="opt-text">刪掉 Drive 副本</span></div></div><div class="quiz-feedback" id="q2Feedback" aria-live="polite"></div></div></section>
+<section id="local"><h2>本機 Python：建立獨立環境</h2><p>在本機執行的好處是套件下載完成後可以持續使用。你可能已經因為資料結構課裝過 Python，但不同課程的套件版本會互相影響。虛擬環境（virtual environment，簡稱 venv）是一個專門放 Python 套件的目錄，讓演算法課的安裝與其他專案分開。先確認安裝了 Python 3.10 以上版本，若沒有可到 <a href="https://www.python.org/downloads/">Python 官網</a>取得。開啟終端機，在你要放講義的資料夾執行下面指令。</p><div class="code-tabs" id="osTabs"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('osTabs','win',this)">Windows PowerShell</button><button class="ct-btn" onclick="tabShow('osTabs','unix',this)">macOS / Linux</button></div><div class="ct-panel active" data-lang="win"><div class="pseudo-code" tabindex="0"><span class="line">py --version</span><span class="line">py -m venv .venv</span><span class="line">.\.venv\Scripts\Activate.ps1</span><span class="line">python -m pip install notebook matplotlib jupyterquiz jupytercards</span><span class="line">jupyter notebook</span></div></div><div class="ct-panel" data-lang="unix"><div class="pseudo-code" tabindex="0"><span class="line">python3 --version</span><span class="line">python3 -m venv .venv</span><span class="line">source .venv/bin/activate</span><span class="line">python -m pip install notebook matplotlib jupyterquiz jupytercards</span><span class="line">jupyter notebook</span></div></div></div><p>第一行會印出 Python 版本，例如 3.13.12。建立環境後，啟用指令使目前終端機的 Python 指向 .venv。接著用 <code>python -m pip</code> 安裝四個套件，使執行 pip 的 Python 與稍後執行程式的 Python 相同。最後啟動 Jupyter Notebook，瀏覽器會出現檔案瀏覽介面。如果 Windows 沒有 py 命令但已有適當版本的 python，可以用 python 取代 py。</p><p>Windows PowerShell 若顯示禁止執行 Activate.ps1，可在目前終端機執行以下指令，再重新啟用環境。Process 範圍只影響當前 PowerShell 工作階段，關閉視窗就結束這次設定。若學校管理原則仍禁止執行，可以不啟用環境，直接執行 <code>.\.venv\Scripts\python.exe -m pip install notebook matplotlib jupyterquiz jupytercards</code>，再用 <code>.\.venv\Scripts\python.exe -m notebook</code> 啟動；也可以改走 Colab。</p><div class="pseudo-code" tabindex="0"><span class="line">Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned</span><span class="line">.\.venv\Scripts\Activate.ps1</span></div><p>把第一講 notebook 放在剛才的資料夾，在 Jupyter 檔案瀏覽器中打開它，跑前三格。以一個具體例子來說，假設系統 Python 是 3.10，而你用 Python 3.13 建立 .venv，在啟用後應該看到 3.13 的版本。裝套件時若回到系統 Python，Jupyter 裡可能仍然找不到剛裝好的模組。這種情況要重新檢查終端機與 notebook 的 Python 路徑。</p><p>下次上課不用重新建立 .venv，只要進入原本的資料夾、啟用環境並啟動 Jupyter。結束工作時先儲存文件，在啟動 Jupyter 的終端機按 Ctrl+C 停止伺服器，再關閉終端機。資料夾內的 notebook 和 .venv 會保留。務必把講義備份到你自己管理的位置。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>為什麼安裝套件時使用 python -m pip？</p><div class="quiz-options" id="q3Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每個環境有自己的套件。" onclick="quizCheck('q3', this)"><span class="opt-letter">(A)</span><span class="opt-text">讓所有 Python 同時安裝</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="套件安裝在 Python 環境內。" onclick="quizCheck('q3', this)"><span class="opt-letter">(B)</span><span class="opt-text">把套件放進 notebook 文件</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="可以降低安裝到另一個環境的機會。" onclick="quizCheck('q3', this)"><span class="opt-letter">(C)</span><span class="opt-text">讓 pip 對應目前的 Python</span></div></div><div class="quiz-feedback" id="q3Feedback" aria-live="polite"></div></div></section>
+<section id="vscode"><h2>VS Code：在編輯器中讀講義</h2><p>如果你習慣用 VS Code 寫資料結構程式，可以直接在裡面操作 notebook。這時同一個視窗可以開講義、編輯 Python 檔與使用終端機，對照演算法的程式與說明比較方便。請先依照上一節建立 .venv 並安裝四個套件，然後安裝 <a href="https://code.visualstudio.com/">Visual Studio Code</a>，在擴充套件面板搜尋 Microsoft 發布的 Python 和 Jupyter，兩個都安裝。</p><p>用 VS Code 開啟放講義的資料夾，再開啟 01_Foundations.ipynb。從 notebook 的 kernel 選擇功能選擇 .venv 對應的 Python 環境，如果提示需安裝 ipykernel 就依提示安裝到該環境。終端機啟用的環境與 notebook 選中的核心可以各自不同，所以即使終端機顯示 .venv，仍需檢查 notebook 的核心。</p><p>假設你有兩個環境，一個是以前資結課的 Python 3.10，另一個是本課建立的 3.13。資結課環境沒有 jupyterquiz，本課環境有。若執行講義時選到 3.10，第三格之後的 quiz 可能無法顯示。選回 .venv，重跑 setup 與輔助功能格，再執行題目，就能保證套件是在同一個核心中查找。想確認目前選到哪一個核心，在程式格執行 <code>import sys; print(sys.executable)</code>，印出的路徑應該在本課的 <code>.venv</code> 資料夾裡。</p><p>編輯器標示的直譯器（interpreter）是執行 Python 程式的工具，核心則是 notebook 目前連接的執行程序。切換核心後，原來的變數未必存在，應重新由講義上方順序執行。初次開啟下載的文件若遇到信任提示，先確認檔案來自課程網站，再准許其中的互動輸出執行。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>終端機安裝成功，notebook 卻找不到同一套件。優先檢查什麼？</p><div class="quiz-options" id="q4Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="確認它使用裝好套件的 Python 環境。" onclick="quizCheck('q4', this)"><span class="opt-letter">(A)</span><span class="opt-text">notebook 所選的 kernel</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="顯示設定不會改變 Python 模組搜尋路徑。" onclick="quizCheck('q4', this)"><span class="opt-letter">(B)</span><span class="opt-text">螢幕解析度</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="改檔名無法修正核心所使用的環境。" onclick="quizCheck('q4', this)"><span class="opt-letter">(C)</span><span class="opt-text">檔名大小寫全部改成大寫</span></div></div><div class="quiz-feedback" id="q4Feedback" aria-live="polite"></div></div></section>
+<section id="verify"><h2>驗收：跑完一個完整的例子</h2><p>能打開 notebook 還不足以確認 Python 可以執行講義，所以我們用一段含套件匯入、排序及自動檢查的程式驗收。請在第一講 notebook 新增一個程式格，把下面程式放進去執行。用 Colab 的人可以刪掉 <code>import notebook</code> 那一行，它只檢查本機的 Jupyter Notebook。也可以下載驗收程式，在已啟用的本機環境中執行。四個匯入指令會確認套件可供目前 Python 使用。</p><p><a href="src/setup/verify.py">verify.py</a></p><div class="pseudo-code" tabindex="0"><span class="line">import sys</span><span class="line">import notebook</span><span class="line">import matplotlib</span><span class="line">import jupyterquiz</span><span class="line">import jupytercards</span><span class="line"> </span><span class="line">print(&quot;Python&quot;, sys.version.split()[0])</span><span class="line">assert sys.version_info &gt;= (3, 10)</span><span class="line">print(&quot;Imports OK&quot;)</span><span class="line"> </span><span class="line">a = [5, 2, 4, 2]</span><span class="line">for i in range(1, len(a)):</span><span class="line">    key = a[i]</span><span class="line">    j = i - 1</span><span class="line">    while j &gt;= 0 and a[j] &gt; key:</span><span class="line">        a[j + 1] = a[j]</span><span class="line">        j -= 1</span><span class="line">    a[j + 1] = key</span><span class="line"> </span><span class="line">assert a == [2, 2, 4, 5]</span><span class="line">print(a)</span><span class="line">print(&quot;Verification OK&quot;)</span></div><div class="expected-out"><span class="eo-tag">執行輸出</span><pre>Python 3.13.12
+Imports OK
+[2, 2, 4, 5]
+Verification OK</pre></div><p>版本號會依你的環境不同，只要是 3.10 以上即可。其他三行應逐字相同。這段程式以 CLRS 第四版第 2.1 節的插入排序（insertion sort）為基礎，改用 Python 從零開始的索引。每輪將目前元素暫存為 key，把前方比 key 大的數字右移，最後將 key 放入空出的位置。</p><p>從 [5, 2, 4, 2] 開始，第一輪取 2，把 5 向右移動，得到 [2, 5, 4, 2]。第二輪取 4，只移動 5，得到 [2, 4, 5, 2]。第三輪再取 2，依序右移 5 和 4，遇到前面的 2 即停止，得到 [2, 2, 4, 5]。這裡使用嚴格大於的比較，因此相等元素不會被互相跨越。索引 j 變成負數時也要停止，否則 Python 的負索引會從串列尾端讀取資料。最後用 assert 確認結果，若不同就會發生 AssertionError。</p><p>這組測資能驗證本次執行，並讓我們看到重複數字是否被保留。完整正確性仍需要對所有合法輸入證明。基礎章會用迴圈不變量（loop invariant）說明每輪開始前的前綴已排序，並由此推出整個串列最後有序。</p><div class="info-box" id="setupChecklist"><h3>我的驗收清單</h3><p>每完成一項就勾選。勾選狀態保存在目前瀏覽器，同一瀏覽器重新開啟時可接著做。</p><p><label><input type="checkbox" data-check="0"> 開啟第一講 notebook 並儲存自己的副本</label></p><p><label><input type="checkbox" data-check="1"> 確認 Python 版本至少為 3.10</label></p><p><label><input type="checkbox" data-check="2"> 依序執行前三格，setup 沒有錯誤</label></p><p><label><input type="checkbox" data-check="3"> 四個套件成功匯入，插入排序通過 assert</label></p><p><label><input type="checkbox" data-check="4"> 講義中的動畫可以操作、quiz 可以作答、章末詞彙卡可以翻面</label></p><p><label><input type="checkbox" data-check="5"> 重新啟動核心後，重跑 Setup 與驗收程式仍得到相同結果</label></p><p id="checkStatus" aria-live="polite"></p></div><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>輸出排序後的串列正確，代表什麼？</p><div class="quiz-options" id="q5Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="單一測資無法取代一般性的證明。" onclick="quizCheck('q5', this)"><span class="opt-letter">(A)</span><span class="opt-text">所有輸入都必然正確</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="這是一次可重現的檢查，接著仍要分析一般情形。" onclick="quizCheck('q5', this)"><span class="opt-letter">(B)</span><span class="opt-text">這個 Python 環境通過了這次測試</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="一次測試無法判定時間複雜度。" onclick="quizCheck('q5', this)"><span class="opt-letter">(C)</span><span class="opt-text">排序時間一定是常數</span></div></div><div class="quiz-feedback" id="q5Feedback" aria-live="polite"></div></div></section>
+<section id="cpp"><h2>C++ 選讀：確認編譯環境</h2><p>這門課以 Python notebook 為主。如果你想比較其他語言的實作，可另外準備 C++17 編譯器。C++ 原始碼要先編譯成可執行檔，才能在終端機執行。Windows 的安裝方式可參考資結站的 <a href="https://phonchi.github.io/ds-cpp-selfstudy/00b_setup.html">環境設定</a> 與 <a href="https://phonchi.github.io/ds-cpp-selfstudy/00c_vscode_windows.html">VS Code Windows 設定</a>。安裝完在終端機確認版本。</p><div class="pseudo-code" tabindex="0"><span class="line">g++ --version</span></div><p>例如本頁驗收使用 g++ 13.3.0。先下載以下單檔至同一資料夾，在該資料夾開啟終端機。</p><p><a href="src/setup/single.cpp">single.cpp</a></p><div class="pseudo-code" tabindex="0"><span class="line">#include &lt;iostream&gt;</span><span class="line"> </span><span class="line">int main() {</span><span class="line">    std::cout &lt;&lt; 4 * 4 &lt;&lt; &#x27;\n&#x27;;</span><span class="line">}</span></div><div class="pseudo-code" tabindex="0"><span class="line">g++ -std=c++17 -O2 -Wall -Wextra single.cpp -o single</span><span class="line">./single</span></div><div class="expected-out"><span class="eo-tag">執行輸出</span><pre>16</pre></div><p>Windows PowerShell 可將輸出檔名改為 single.exe，再用 .\single.exe 執行。-std=c++17 指定語言標準，-O2 開啟最佳化，-Wall 與 -Wextra 開啟常用警告，-o 指定輸出檔。若編譯時出現錯誤，請先修正原始碼再執行，避免誤跑先前留下的舊執行檔。</p><h3>多檔編譯</h3><p>較長的程式常拆成數個檔案。例如把計算平方的函式放在 square.cpp，主程式放在 main.cpp。下載以下兩檔並放在同一資料夾。</p><p><a href="src/setup/main.cpp">main.cpp</a></p><div class="pseudo-code" tabindex="0"><span class="line">#include &lt;iostream&gt;</span><span class="line"> </span><span class="line">int square(int n);</span><span class="line"> </span><span class="line">int main() {</span><span class="line">    std::cout &lt;&lt; square(4) &lt;&lt; &#x27;\n&#x27;;</span><span class="line">}</span></div><p><a href="src/setup/square.cpp">square.cpp</a></p><div class="pseudo-code" tabindex="0"><span class="line">int square(int n) {</span><span class="line">    return n * n;</span><span class="line">}</span></div><div class="pseudo-code" tabindex="0"><span class="line">g++ -std=c++17 -O2 -Wall -Wextra main.cpp square.cpp -o demo</span><span class="line">./demo</span></div><div class="expected-out"><span class="eo-tag">執行輸出</span><pre>16</pre></div><p>Windows 可指定 demo.exe 並執行 .\demo.exe。主程式先宣告 square 接受整數且傳回整數，編譯器因此知道如何處理 square(4)。另一檔提供真正的函式本體，連結器（linker）會把兩個編譯結果接在一起。呼叫時 n 為 4，回傳 4 乘以 4，畫面印出 16。若只編譯 main.cpp，通常會有 undefined reference 的連結錯誤，因為宣告存在但實作沒有參與連結。若只編譯 square.cpp 則缺少 main 入口。把兩檔一起列入命令即可完成。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>main.cpp 宣告了 square，但編譯時只有 main.cpp，何者最可能發生？</p><div class="quiz-options" id="q6Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="宣告沒有提供函式本體。" onclick="quizCheck('q6', this)"><span class="opt-letter">(A)</span><span class="opt-text">一定印出 16</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這是 C++ 編譯及連結流程。" onclick="quizCheck('q6', this)"><span class="opt-letter">(B)</span><span class="opt-text">Python 的 ImportError</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="需將 square.cpp 一起編譯連結。" onclick="quizCheck('q6', this)"><span class="opt-letter">(C)</span><span class="opt-text">連結器找不到 square 的定義</span></div></div><div class="quiz-feedback" id="q6Feedback" aria-live="polite"></div></div></section>
+<section id="tutor"><h2>把 AI 調成家教</h2><p>學演算法時，遇到卡關可以請 AI 幫忙，但課堂上需要自己推導正確性與時間複雜度（time complexity）。如果只看生成的完整程式，容易誤以為自己懂得每個步驟。可以先把自己的推理寫幾行，再請 AI 提問與指出漏洞。下面這段提示詞適用於一般對話式 AI。</p><div class="info-box"><p id="tutorPrompt">你是我的演算法家教。我修過 Python 資料結構，目前學 CLRS 第四版。請先問我的想法，等我回答再繼續。不要直接給完整解答或程式。若推理有錯，給我一個最小反例並請我手算。每次只給一個提示，等我說明修正方式。最後要求我說明演算法為何正確、時間複雜度如何隨輸入規模成長，並核對我的理由。</p><button type="button" id="copyPrompt">複製提示詞</button><p id="copyStatus" aria-live="polite"></p></div><p>例如你寫插入排序時主張每輪都將 key 移到串列最左端。請家教先給反例 [1, 2]。手算時 key 是 2，若一律移到最左端，結果變為 [2, 1]，違反排序要求。接著自己修正成只有前方元素大於 key 時才右移。用 [5, 2, 4, 2] 再走一次，就能得到正確結果。最差情況下，每輪最多右移前面全部元素，對長度四的串列是 1+2+3=6 次，一般長度 n 則為 n(n−1)/2 次。這才是值得自己說清楚的推理過程。</p><p>AI 可能會誤用課本的索引慣例，CLRS 的插入排序使用從 1 開始的陣列，而 Python 從 0 開始。當 AI 給出某個結論，請檢查它使用的索引、基本情況（base case）與終止條件，再對照講義。透過小測資核對每個步驟，並練習把理由用自己的話寫下來。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>AI 指出你的排序程式有問題時，下一步怎麼做？</p><div class="quiz-options" id="q7Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="能找出第一個違反排序要求的步驟。" onclick="quizCheck('q7', this)"><span class="opt-letter">(A)</span><span class="opt-text">要求最小反例並自己追蹤</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="會跳過理解及驗證正確性的機會。" onclick="quizCheck('q7', this)"><span class="opt-letter">(B)</span><span class="opt-text">直接貼上 AI 的完整答案</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="行數無法回答演算法是否正確或有效率。" onclick="quizCheck('q7', this)"><span class="opt-letter">(C)</span><span class="opt-text">只問程式有幾行</span></div></div><div class="quiz-feedback" id="q7Feedback" aria-live="polite"></div></div></section>
+<section id="troubleshoot"><h2>疑難排解：從錯誤訊息找原因</h2><p>遇到錯誤時先讀最後一行訊息，再回頭看發生錯誤的儲存格。把環境問題與演算法本身的問題分開處理，可以省下大量時間。舉例來說，若 jupyterquiz 匯入失敗，請先確認核心及 setup 的執行結果，等到驗收程式能印出 Imports OK，再處理排序程式的輸出。如果排序輸出與預期不同，從第一輪開始追蹤索引與資料。</p><div style="overflow-x:auto" tabindex="0"><table class="cmp-table" style="width:100%;min-width:520px"><thead><tr><th>現象</th><th>可能原因與處理方式</th></tr></thead><tbody><tr><td>ModuleNotFoundError</td><td>目前核心缺少模組。確認 kernel 指向裝好套件的環境，Colab 重跑 setup，本機在正確環境安裝缺少的套件。</td></tr><tr><td>quiz 或動畫空白</td><td>依序跑前三格，確認網路能取得課程資源。確認來源可信後信任 notebook，並重新執行互動儲存格。</td></tr><tr><td>RecursionError</td><td>先檢查基本情況與每次呼叫是否縮小問題。大型輸入可能超過 Python 遞迴深度，考慮改成迭代或使用顯式堆疊。</td></tr><tr><td>matplotlib 中文變方框</td><td>系統缺少支援繁體中文的字型。安裝如 Noto Sans CJK TC 的字型，在 matplotlib 選用已安裝字型後重新繪圖。</td></tr><tr><td>g++ 找不到</td><td>確認編譯器已安裝且所在目錄在 PATH，重新開終端機執行 g++ --version。</td></tr><tr><td>下載 .ipynb</td><td>在 GitHub 的講義檔案頁使用原始檔下載功能，保留 .ipynb 副檔名。若下載的是 HTML 網頁，重新取得原始 notebook。</td></tr></tbody></table></div><p><strong>第一講有一格本來就會出錯。</strong>它呼叫 <code>merge_sort_bug([2, 1], 0, 1)</code>，示範子問題沒有縮小時會發生什麼事，所以出現 <code>RecursionError</code> 才是正確結果。如果用「全部執行」停在這裡，從下一格繼續就好。其他儲存格出現錯誤，才需要照上表排查。</p><p>以 RecursionError 為例，若函式原本應該從 3 依序呼叫 2、1、0，並在 0 回傳，正確的呼叫鏈共有四層。假如誤寫成每次加 1，就會從 3、4、5 一直增加，始終到不了 0。調高遞迴上限只能延後錯誤，真正要修正的是讓引數逐步靠近基本情況。之後學習遞迴式（recurrence）時，也要確認問題如何縮小及何時停止。</p><p>環境正常後可以再次執行本頁驗收程式。若仍有問題，記下作業系統、Python 版本、核心環境及完整錯誤訊息，向同學或老師詢問時提供這些資訊，也能保留當時的輸入以便重現。</p><div class="quiz-box"><div class="quiz-label">自我檢測</div><p>遞迴函式的引數一直遠離基本情況，最先應該修正什麼？</p><div class="quiz-options" id="q8Options"><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="增加上限並不能讓引數接近停止條件。" onclick="quizCheck('q8', this)"><span class="opt-letter">(A)</span><span class="opt-text">提高遞迴上限</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="讓呼叫鏈能到達基本情況並停止。" onclick="quizCheck('q8', this)"><span class="opt-letter">(B)</span><span class="opt-text">修正縮小問題的步驟</span></div><div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="繪圖套件與遞迴終止無關。" onclick="quizCheck('q8', this)"><span class="opt-letter">(C)</span><span class="opt-text">重新安裝 matplotlib</span></div></div><div class="quiz-feedback" id="q8Feedback" aria-live="polite"></div></div><p>環境準備好之後，就從<a href="foundations.html#problem">第 01 章 演算法基礎</a>開始；想先確認數學基礎，請看<a href="prereq_math.html">數學先備</a>。</p></section><section id="cards"><h2>關鍵詞彙卡</h2><p>先試著說出每個詞的意思，再翻面核對。</p><div class="fc-controls"><button id="fcShuffle">洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div></section><div class="chapter-nav"><a class="prev" href="why_algorithms.html"><div class="nav-dir">◂ 上一頁</div><div class="nav-title">為什麼學演算法</div></a><a class="home" href="index.html"><div class="nav-dir">HOME</div><div class="nav-title">課程地圖</div></a><a class="next" href="prereq_math.html"><div class="nav-dir">下一頁 ▸</div><div class="nav-title">數學先備</div></a></div></div><footer>演算法互動自學教材 · NSYSU MATH211</footer><script>
+const FLASHCARDS = [{"front": "Notebook", "back": "結合文字、程式格和輸出的文件。"}, {"front": "Kernel", "back": "執行 notebook 程式格的程序。"}, {"front": "Runtime", "back": "Colab 中實際執行程式的雲端環境。"}, {"front": "重新啟動核心", "back": "清除記憶體中的 Python 狀態。"}, {"front": "刪除執行階段", "back": "捨棄 Colab 虛擬機及其暫存資源。"}, {"front": "venv", "back": "隔離 Python 套件的虛擬環境。"}, {"front": "pip", "back": "Python 套件管理工具。"}, {"front": "algo211", "back": "課程提供的參考演算法函式庫。"}, {"front": "assert", "back": "條件不成立時引發 AssertionError。"}, {"front": "編譯器", "back": "將 C++ 原始碼轉換成可供連結的程式碼。"}, {"front": "連結器", "back": "結合各編譯結果並解析外部符號。"}, {"front": "PATH", "back": "系統搜尋可執行命令的目錄清單。"}, {"front": "反例", "back": "推翻全稱敘述的一個具體實例。"}, {"front": "基本情況", "back": "遞迴可以直接回傳結果的情形。"}];
+const checks = [...document.querySelectorAll('#setupChecklist input')];
+const checkKey = 'math211-setup-checklist-v1';
+try {
+  const saved = JSON.parse(localStorage.getItem(checkKey) || '[]');
+  checks.forEach(c => c.checked = Array.isArray(saved) && saved.includes(c.dataset.check));
+} catch {}
+function updateChecklist() {
+  const selected = checks.filter(c => c.checked).map(c => c.dataset.check);
+  document.getElementById('checkStatus').textContent = '已完成 ' + selected.length + ' / ' + checks.length + ' 項';
+  try { localStorage.setItem(checkKey, JSON.stringify(selected)); } catch {}
+}
+checks.forEach(c => c.addEventListener('change', updateChecklist));
+updateChecklist();
+document.getElementById('copyPrompt').addEventListener('click', async () => {
+  const prompt = document.getElementById('tutorPrompt');
+  const status = document.getElementById('copyStatus');
+  try {
+    await navigator.clipboard.writeText(prompt.textContent);
+    status.textContent = '已複製';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(prompt);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = '已選取提示詞，請使用系統複製快捷鍵。';
+  }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.quiz-opt, .fc-card')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+const grid = document.getElementById('fcGrid');
+function enableCardKeys() {
+  grid.querySelectorAll('.fc-card').forEach(card => {
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+  });
+}
+new MutationObserver(enableCardKeys).observe(grid, {childList:true});
+</script><script>
+/* ===== code tabs（pseudocode / C++ / Python 切換）===== */
+function tabShow(groupId, lang, btn) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.ct-btn').forEach(b => b.classList.remove('active'));
+  group.querySelectorAll('.ct-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = group.querySelector(`.ct-panel[data-lang="${lang}"]`);
+  if (panel) panel.classList.add('active');
+}
+
+/* ===== Flashcards engine ===== */
+(function(){
+  if (typeof FLASHCARDS === 'undefined') return;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const grid = document.getElementById('fcGrid');
+  if (!grid) return;
+  const render = cards => {
+    grid.innerHTML = cards.map(c =>
+      `<div class="fc-card"><div class="fc-inner">
+         <div class="fc-face fc-front"><div>${esc(c.front)}</div><div class="fc-hint">CLICK TO FLIP</div></div>
+         <div class="fc-face fc-back">${esc(c.back)}</div>
+       </div></div>`).join('');
+  };
+  render(FLASHCARDS);
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.fc-card');
+    if (card) card.classList.toggle('flipped');
+  });
+  document.getElementById('fcShuffle').addEventListener('click', () => render([...FLASHCARDS].sort(() => Math.random() - .5)));
+  document.getElementById('fcUnflip').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.remove('flipped')));
+  document.getElementById('fcFlipAll').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.add('flipped')));
+})();
+</script>
+</body>
+</html>

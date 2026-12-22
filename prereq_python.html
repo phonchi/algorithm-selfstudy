@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 先備 — 課前準備 5</title>
+<script>
+  MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1a2e;--paper:#f7f3eb;--accent:#c0392b;--accent2:#2c3e7a;--accent3:#1a6b4a;
+  --muted:#8a8578;--card:#fffdf7;--card-border:#e8e2d6;--highlight:#fff3cd;
+  --code-bg:#2d2d3f;--code-fg:#e8e6df;
+  --node-white:#ffffff;--node-gray:#bdc3c7;--node-black:#34495e;
+  --node-current:#f39c12;--node-found:#16a085;--node-start:#9b59b6;
+  --edge-default:#95a5a6;--edge-tree:#27ae60;--edge-explore:#f39c12;--edge-mst:#1a6b4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);line-height:1.9;font-size:17px;}
+
+/* Hero */
+.hero{min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden;background:linear-gradient(170deg,#1a1a2e 0%,#2c3e7a 40%,#1a6b4a 100%);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.06) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04) 0%,transparent 40%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;max-width:860px;}
+.hero h1{font-family:'Noto Serif TC',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;letter-spacing:.04em;line-height:1.3;margin-bottom:1rem;}
+.hero h1 .green{color:#2ecc71;}
+.hero h1 .blue{color:#5dade2;}
+.hero h1 .orange{color:#f39c12;}
+.hero h1 .purple{color:#bb8fce;}
+.hero .subtitle{font-size:clamp(.95rem,2.2vw,1.2rem);color:rgba(255,255,255,.65);font-weight:300;margin-bottom:2rem;}
+.hero .big-formula{color:#2ecc71;background:rgba(0,0,0,.3);padding:.8rem 2rem;border-radius:12px;display:inline-block;border:1px solid rgba(255,255,255,.1);margin-bottom:2rem;backdrop-filter:blur(4px);font-size:1.05rem;}
+.scroll-hint{color:rgba(255,255,255,.4);font-size:.9rem;animation:bounce 2s infinite;}
+.scroll-hint span{display:block;font-size:1.4rem;margin-top:.3rem;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+/* Hero mini-graph illustration */
+.hero-graph{position:absolute;right:5%;top:50%;transform:translateY(-50%);opacity:.18;pointer-events:none;}
+@media(max-width:900px){.hero-graph{display:none;}}
+
+/* Layout */
+.container{max-width:1180px;margin:0 auto;padding:3rem 1.5rem;}
+.section-number{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.5rem;}
+h2{font-family:'Noto Serif TC',serif;font-size:1.65rem;font-weight:700;color:var(--ink);margin-bottom:1.2rem;line-height:1.4;}
+h3{font-family:'Noto Serif TC',serif;font-size:1.15rem;font-weight:700;color:var(--accent2);margin:1.4rem 0 .8rem;}
+section{margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--card-border);}
+section:last-of-type{border-bottom:none;}
+p{margin-bottom:1rem;}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em;background:rgba(44,62,122,.08);padding:1px 6px;border-radius:4px;color:var(--accent2);}
+strong{color:var(--ink);}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:1.2rem 1.5rem;margin:1rem 0 2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.toc-title{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.7rem;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem .8rem;}
+.toc-grid a{color:var(--accent2);text-decoration:none;font-size:.9rem;padding:.3rem 0;display:flex;align-items:center;gap:.4rem;transition:color .2s;}
+.toc-grid a:hover{color:var(--accent);}
+.toc-grid a .toc-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);min-width:34px;}
+
+/* Viz layout */
+.viz-layout{display:grid;grid-template-columns:1fr 320px;gap:1.3rem;margin:1.2rem 0;align-items:start;}
+@media(max-width:900px){.viz-layout{grid-template-columns:1fr;}}
+
+.viz-panel{background:linear-gradient(160deg,#fffdf7 0%,#f4efe3 100%);border:1px solid var(--card-border);border-radius:12px;padding:1rem;box-shadow:0 4px 18px rgba(0,0,0,.06);position:relative;}
+
+/* Graph SVG canvas */
+.graph-canvas{position:relative;width:100%;height:380px;background:#fafafa;border-radius:8px;overflow:hidden;border:1px solid #ececec;}
+.graph-canvas svg{width:100%;height:100%;display:block;}
+
+/* SVG elements styles */
+.graph-edge{stroke:var(--edge-default);stroke-width:2;fill:none;transition:stroke .25s, stroke-width .25s;}
+.graph-edge.tree{stroke:var(--edge-tree);stroke-width:3.5;}
+.graph-edge.exploring{stroke:var(--edge-explore);stroke-width:3.5;stroke-dasharray:5 4;animation:dash 1s linear infinite;}
+.graph-edge.mst{stroke:var(--edge-mst);stroke-width:4;}
+.graph-edge.path{stroke:var(--accent);stroke-width:4;}
+.graph-edge.dotted{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;}
+@keyframes dash{to{stroke-dashoffset:-18;}}
+
+.edge-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none;}
+.edge-label-bg{fill:#fafafa;stroke:#ececec;stroke-width:1;}
+
+.graph-node{cursor:pointer;}
+.graph-node circle{fill:var(--node-white);stroke:var(--ink);stroke-width:2;transition:fill .25s, stroke .25s, r .2s;}
+.graph-node.gray circle{fill:var(--node-gray);}
+.graph-node.black circle{fill:var(--node-black);stroke:var(--node-black);}
+.graph-node.current circle{fill:var(--node-current);stroke:#d68910;stroke-width:3;}
+.graph-node.start circle{fill:var(--node-start);stroke:#7d3c98;stroke-width:3;}
+.graph-node.found circle{fill:var(--node-found);stroke:#117a65;stroke-width:3;}
+.graph-node.in-mst circle{fill:#82e0aa;stroke:var(--accent3);stroke-width:3;}
+.graph-node text.node-key{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.graph-node.black text.node-key{fill:#fff;}
+.graph-node.current text.node-key{fill:#fff;}
+.graph-node.start text.node-key{fill:#fff;}
+.graph-node.found text.node-key{fill:#fff;}
+.graph-node text.node-meta{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;fill:var(--accent);text-anchor:middle;pointer-events:none;}
+
+/* Status banner */
+.status-banner{margin-top:.8rem;padding:.7rem 1rem;background:var(--code-bg);color:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.85rem;min-height:42px;display:flex;align-items:center;gap:.6rem;}
+.status-banner .status-icon{color:#2ecc71;font-weight:700;}
+.status-banner .status-text{flex:1;}
+
+/* Controls */
+.controls-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--card-border);}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s;}
+.btn-play{background:var(--accent3);color:#fff;}
+.btn-play:hover{background:#22845c;}
+.btn-play.active{background:var(--accent);}
+.btn-step{background:var(--accent2);color:#fff;}
+.btn-step:hover{background:#1f2e5f;}
+.btn-step:disabled{background:#ccc;cursor:not-allowed;}
+.btn-reset{background:var(--card-border);color:var(--ink);}
+.btn-reset:hover{background:#ccc;}
+.btn-toggle{background:var(--accent2);color:#fff;}
+.btn-toggle:hover{background:#1f2e5f;}
+.btn-toggle.off{background:#bbb;color:#555;}
+.btn-shuffle{background:#8e44ad;color:#fff;}
+.btn-shuffle:hover{background:#6c3485;}
+
+/* Slider row */
+.slider-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:var(--paper);border-radius:8px;margin-bottom:.5rem;}
+.slider-row .slider-label{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent2);font-weight:600;min-width:60px;}
+.slider-row input[type="range"]{flex:1;accent-color:var(--accent3);height:5px;cursor:pointer;}
+.slider-row .slider-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--accent);font-weight:600;min-width:60px;text-align:right;}
+
+/* Side panel */
+.side-panel{display:flex;flex-direction:column;gap:.85rem;}
+.info-card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:.85rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.info-card .ic-title{font-size:.72rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem;border-bottom:1px solid var(--card-border);padding-bottom:.3rem;display:flex;align-items:center;justify-content:space-between;}
+.info-card .ic-title .ic-badge{font-size:.7rem;color:#fff;background:var(--accent3);padding:1px 7px;border-radius:3px;letter-spacing:.05em;font-weight:700;}
+.info-card .ic-row{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.83rem;padding:.2rem 0;}
+.info-card .ic-label{color:var(--muted);}
+.info-card .ic-value{color:var(--ink);font-weight:600;}
+.info-card .ic-value.highlight{color:var(--accent);}
+.info-card .ic-value.big{font-size:1.4rem;color:var(--accent2);}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem;}
+.stat-tile{background:var(--paper);border-radius:8px;padding:.5rem .7rem;text-align:center;}
+.stat-tile .stat-label{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.stat-tile .stat-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent2);}
+
+/* Queue / Stack / PQ visualization */
+.ds-display{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--paper);border-radius:6px;padding:.5rem .7rem;min-height:36px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px dashed var(--card-border);}
+.ds-display .ds-empty{color:var(--muted);font-style:italic;}
+.ds-item{background:var(--accent2);color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;}
+.ds-item.front{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.top{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.pq{background:var(--accent3);}
+.ds-item.pq.min{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-arrow{color:var(--muted);}
+
+/* Pseudo code */
+.pseudo-code{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:.85rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.6;overflow-x:auto;}
+.pseudo-code .line{padding:1px 4px;border-radius:3px;display:block;white-space:pre;}
+.pseudo-code .line.active{background:rgba(243,156,18,.3);color:#fff;border-left:3px solid var(--node-current);padding-left:6px;}
+.pseudo-code .kw{color:#ff79c6;}
+.pseudo-code .fn{color:#50fa7b;}
+.pseudo-code .num{color:#bd93f9;}
+.pseudo-code .com{color:#6272a4;font-style:italic;}
+.pseudo-code .str{color:#f1fa8c;}
+
+/* Adjacency table */
+.adj-display{margin:.5rem 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.adj-matrix{border-collapse:collapse;margin:.5rem auto;}
+.adj-matrix td,.adj-matrix th{border:1px solid var(--card-border);padding:6px 10px;text-align:center;min-width:34px;background:#fff;}
+.adj-matrix th{background:var(--accent2);color:#fff;font-weight:700;}
+.adj-matrix td.zero{color:#ccc;}
+.adj-matrix td.nonzero{background:#eafaf1;color:var(--accent3);font-weight:700;}
+.adj-matrix td.highlight{background:#fff3cd;}
+.adj-list{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:.7rem 1rem;}
+.adj-list .adj-row{padding:3px 0;border-bottom:1px dashed var(--card-border);}
+.adj-list .adj-row:last-child{border-bottom:none;}
+.adj-list .adj-key{color:var(--accent);font-weight:700;display:inline-block;min-width:32px;}
+.adj-list .adj-arrow{color:var(--muted);margin:0 6px;}
+.adj-list .adj-neighbor{background:#eef2ff;color:var(--accent2);padding:1px 8px;border-radius:4px;margin:1px 3px;display:inline-block;font-weight:600;}
+
+/* Chess board for Knight's tour */
+.chess-board{display:grid;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:.5rem auto;width:fit-content;}
+.chess-cell{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:700;position:relative;transition:background .2s;}
+.chess-cell.light{background:#f0d9b5;color:#666;}
+.chess-cell.dark{background:#b58863;color:#fff;}
+.chess-cell.visited{background:#27ae60 !important;color:#fff;}
+.chess-cell.current{background:#f39c12 !important;color:#fff;box-shadow:inset 0 0 0 3px #d68910;}
+.chess-cell.start{background:#9b59b6 !important;color:#fff;}
+.chess-cell .knight{font-size:1.4em;line-height:1;}
+.chess-cell .step-num{font-size:.7em;}
+
+/* Info box */
+.info-box{background:#eef2ff;border:2px solid var(--accent2);border-radius:10px;padding:1.1rem 1.4rem;margin:1.3rem 0;position:relative;}
+.info-box .info-label{position:absolute;top:-11px;left:14px;background:var(--accent2);color:#fff;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:.05em;}
+.info-box.warm{background:#fef5e7;border-color:#d68910;}
+.info-box.warm .info-label{background:#d68910;}
+.info-box.green{background:#eafaf1;border-color:var(--accent3);}
+.info-box.green .info-label{background:var(--accent3);}
+.info-box.purple{background:#f4ecf7;border-color:#8e44ad;}
+.info-box.purple .info-label{background:#8e44ad;}
+
+/* Pill labels */
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:4px;margin:0 .15rem;vertical-align:1px;}
+.pill-blue{background:rgba(41,128,185,.12);color:#2980b9;border:1px solid rgba(41,128,185,.3);}
+.pill-red{background:rgba(192,57,43,.12);color:var(--accent);border:1px solid rgba(192,57,43,.3);}
+.pill-green{background:rgba(39,174,96,.12);color:var(--accent3);border:1px solid rgba(39,174,96,.3);}
+.pill-orange{background:rgba(243,156,18,.12);color:#d68910;border:1px solid rgba(243,156,18,.3);}
+.pill-purple{background:rgba(142,68,173,.12);color:#8e44ad;border:1px solid rgba(142,68,173,.3);}
+.pill-gray{background:rgba(0,0,0,.06);color:var(--muted);border:1px solid rgba(0,0,0,.12);}
+
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.8rem 0;background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.cmp-table th{background:var(--accent2);color:#fff;padding:.6rem .8rem;text-align:center;font-weight:600;font-size:.82rem;}
+.cmp-table td{padding:.6rem .8rem;text-align:center;border-bottom:1px solid var(--card-border);font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.cmp-table td:first-child{font-family:'Noto Sans TC',sans-serif;color:var(--accent2);font-weight:600;text-align:left;}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr:nth-child(even){background:rgba(0,0,0,.015);}
+.cmp-table .best{color:var(--accent3);font-weight:700;}
+.cmp-table .worst{color:var(--accent);font-weight:700;}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;}
+.legend-item{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .5rem;background:var(--paper);border-radius:5px;}
+.legend-item .lg-swatch{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);}
+.legend-item .lg-edge{width:18px;height:3px;border-radius:2px;}
+
+/* Quiz */
+.quiz-box{background:var(--card);border:2px solid var(--accent2);border-radius:12px;padding:1.3rem 1.5rem;margin:1.5rem 0;}
+.quiz-box .quiz-label{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);font-weight:700;letter-spacing:.1em;margin-bottom:.5rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem;margin:.8rem 0;}
+.quiz-opt{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;background:var(--paper);border:2px solid var(--card-border);border-radius:8px;cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;font-size:.86rem;}
+.quiz-opt:hover{border-color:var(--accent2);}
+.quiz-opt .opt-letter{font-weight:700;color:var(--accent2);min-width:22px;}
+.quiz-opt.correct{background:#eafaf1;border-color:var(--accent3);}
+.quiz-opt.correct .opt-letter{color:var(--accent3);}
+.quiz-opt.wrong{background:#fef5e7;border-color:var(--accent);}
+.quiz-opt.wrong .opt-letter{color:var(--accent);}
+.quiz-feedback{margin-top:.7rem;padding:.7rem 1rem;border-radius:8px;font-size:.88rem;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.correct{background:#eafaf1;color:var(--accent3);border-left:4px solid var(--accent3);}
+.quiz-feedback.wrong{background:#fef5e7;color:var(--accent);border-left:4px solid var(--accent);}
+
+/* Floating sidebar navigation */
+.float-nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:2px;background:rgba(255,253,250,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:12px;padding:10px 7px;box-shadow:0 6px 24px rgba(0,0,0,.10);font-family:'JetBrains Mono',monospace;max-height:88vh;overflow-y:auto;transition:padding .25s ease;}
+.float-nav .fn-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.68rem;color:var(--accent2);text-align:center;letter-spacing:1.5px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--card-border);max-width:0;overflow:hidden;transition:max-width .25s ease;}
+.float-nav:hover .fn-title{max-width:220px;}
+.float-nav a{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;color:var(--ink);text-decoration:none;white-space:nowrap;transition:all .2s ease;border-left:3px solid transparent;}
+.float-nav a .fn-num{font-weight:700;font-size:.66rem;color:var(--muted);letter-spacing:.4px;flex-shrink:0;width:30px;text-align:left;}
+.float-nav a .fn-name{font-family:'Noto Sans TC',sans-serif;font-size:.76rem;font-weight:500;max-width:0;overflow:hidden;transition:max-width .25s ease,padding .25s ease;padding:0;}
+.float-nav:hover a .fn-name{max-width:220px;padding-left:2px;}
+.float-nav a:hover{background:var(--card);}
+.float-nav a.active{background:var(--accent2);color:#fff;border-left-color:var(--accent);box-shadow:0 2px 6px rgba(192,57,43,.25);}
+.float-nav a.active .fn-num{color:rgba(255,255,255,.85);}
+.float-nav a.active .fn-name{color:#fff;}
+.float-nav .fn-top{margin-top:6px;padding-top:6px;border-top:1px solid var(--card-border);justify-content:center;}
+.float-nav .fn-top .fn-num{width:auto;color:var(--accent2);font-size:.78rem;}
+@media(max-width:768px){
+  .float-nav{right:8px;top:auto;bottom:14px;transform:none;padding:6px 5px;max-height:70vh;}
+  .float-nav .fn-title{display:none;}
+  .float-nav a{padding:4px 7px;}
+  .float-nav a .fn-num{width:26px;font-size:.62rem;}
+}
+
+footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--card-border);}
+
+/* Distance / table inside graph viz */
+.vert-table{margin-top:.6rem;width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.vert-table th,.vert-table td{padding:4px 6px;text-align:center;border:1px solid var(--card-border);}
+.vert-table th{background:var(--accent2);color:#fff;font-weight:600;font-size:.74rem;}
+.vert-table td.tcell-current{background:#fff3cd;font-weight:700;color:var(--accent);}
+.vert-table td.tcell-done{background:#eafaf1;color:var(--accent3);}
+.vert-table td.tcell-inf{color:#ccc;}
+.sec-badge{font-size:.6em;color:var(--muted);border:1px solid var(--card-border);background:var(--card);padding:2px 10px;border-radius:999px;vertical-align:middle;margin-left:.6rem;font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.02em;white-space:nowrap;}
+
+/* Phase 8 shared widgets */
+.bs-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:180px;justify-content:flex-start;padding:.6rem;}
+.bs-item{width:110px;text-align:center;padding:.4rem .6rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.15);}
+.bs-hl{background:#f39c12;}
+.bs-toplabel,.bq-label{font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.bq-row{display:flex;align-items:center;gap:6px;min-height:64px;flex-wrap:wrap;padding:.4rem;}
+.bq-item{min-width:52px;text-align:center;padding:.45rem .5rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+.char-strip{display:flex;gap:3px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;padding:.4rem 0;}
+.char-cell{min-width:30px;text-align:center;padding:.35rem .25rem;border:1px solid var(--card-border);border-radius:5px;background:var(--card);}
+.char-cur{background:#f39c12;color:#fff;border-color:#f39c12;}
+.char-done{background:#e8f5ec;color:#1a6b4a;border-color:#bfe3cd;}
+.char-bad{background:#c0392b;color:#fff;border-color:#c0392b;}
+.token-out{display:flex;gap:4px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;min-height:40px;padding:.3rem 0;}
+.tok{padding:.3rem .55rem;border-radius:5px;background:#2c3e7a;color:#fff;font-weight:600;}
+.tok-op{background:#8e44ad;}
+.tok-new{outline:3px solid #f39c12;}
+.mono{font-family:'JetBrains Mono',monospace;}
+</style>
+<style>
+/* ===== 網站化附加樣式（study-guide / flashcards / chapter-nav）===== */
+.study-guide{background:var(--card);border:1px solid var(--card-border);border-left:5px solid var(--accent3);border-radius:12px;padding:1.2rem 1.4rem;margin:0 0 2.2rem;}
+.study-guide .sg-title{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;letter-spacing:1.5px;color:var(--accent3);margin-bottom:.5rem;}
+.study-guide p{font-size:.92rem;margin-bottom:.5rem;}
+.study-guide .sg-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem;}
+.study-guide .sg-links a{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--accent2);border:1px solid var(--card-border);border-radius:999px;padding:.3rem .85rem;text-decoration:none;transition:all .2s;}
+.study-guide .sg-links a:hover{background:var(--accent2);color:#fff;}
+.fc-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 1.2rem;}
+.fc-controls button{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:1px solid var(--card-border);cursor:pointer;background:var(--card);color:var(--ink);transition:all .2s;}
+.fc-controls button:hover{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.9rem;}
+.fc-card{perspective:900px;height:170px;cursor:pointer;}
+.fc-card .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-card .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:.9rem;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.08);}
+.fc-card .fc-front{background:linear-gradient(150deg,var(--accent2),var(--ink));color:#fff;font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:700;letter-spacing:.02em;flex-direction:column;gap:.4rem;}
+.fc-card .fc-front .fc-hint{font-size:.62rem;color:rgba(255,255,255,.5);font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.1em;}
+.fc-card .fc-back{background:var(--card);border:2px solid var(--accent3);color:var(--ink);font-size:.78rem;line-height:1.55;transform:rotateY(180deg);overflow-y:auto;}
+.chapter-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:stretch;margin:2.5rem 0 1rem;}
+.chapter-nav a{display:block;border:1px solid var(--card-border);border-radius:12px;padding:.8rem 1.1rem;text-decoration:none;color:var(--ink);background:var(--card);transition:all .2s;}
+.chapter-nav a:hover{border-color:var(--accent2);box-shadow:0 4px 14px rgba(0,0,0,.08);}
+.chapter-nav .nav-dir{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:.2rem;}
+.chapter-nav .nav-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.95rem;color:var(--accent2);}
+.chapter-nav a.next{text-align:right;}
+.chapter-nav a.home{display:flex;flex-direction:column;justify-content:center;text-align:center;}
+@media(max-width:700px){.chapter-nav{grid-template-columns:1fr;}}
+</style>
+<style>
+/* ===== 講義範例卡 ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+.expected-out{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--accent3);border-radius:0 8px 8px 0;padding:.5rem .9rem;margin-top:.5rem;}
+.expected-out .eo-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--accent3);display:block;margin-bottom:.2rem;}
+.expected-out pre{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.55;white-space:pre-wrap;margin:0;}
+.warn-box{background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.25);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:.6rem 1rem;margin:.8rem 0;font-size:.9rem;}
+.warn-box b{color:var(--accent);}
+</style>
+<style>
+/* ===== algorithm-selfstudy 附加樣式（三分頁籤 / CLRS pseudocode / 補充徽章）===== */
+.code-tabs{margin:1rem 0;}
+.code-tabs .ct-bar{display:flex;gap:.35rem;flex-wrap:wrap;}
+.code-tabs .ct-btn{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:.4rem 1rem;border:1px solid var(--card-border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;background:var(--paper);color:var(--muted);transition:all .2s;}
+.code-tabs .ct-btn:hover{color:var(--accent2);}
+.code-tabs .ct-btn.active{background:var(--code-bg);color:#fff;border-color:var(--code-bg);}
+.code-tabs .ct-btn.active.ct-pseudo{background:var(--accent2);border-color:var(--accent2);}
+.code-tabs .ct-panel{display:none;}
+.code-tabs .ct-panel.active{display:block;}
+.code-tabs .ct-panel .pseudo-code{border-radius:0 10px 10px 10px;}
+.code-tabs .ct-note{font-size:.82rem;color:var(--muted);margin-top:.4rem;}
+
+/* CLRS 風格 pseudocode：行號 + 縮排 */
+.clrs-code{background:#fffdf7;border:1px solid var(--card-border);border-left:4px solid var(--accent2);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;}
+.clrs-code .cc-title{font-weight:600;color:var(--ink);margin-bottom:.35rem;white-space:pre;}
+.clrs-code .cc-title .fn{color:var(--accent2);font-weight:700;}
+.clrs-code .line{display:block;white-space:pre;padding:0 4px;border-radius:3px;}
+.clrs-code .line .ln{display:inline-block;min-width:1.6em;color:var(--muted);text-align:right;margin-right:.9em;font-size:.88em;user-select:none;}
+.clrs-code .line.active{background:var(--highlight);}
+.clrs-code .kw{color:#8e44ad;font-weight:600;}
+.clrs-code .fn{color:var(--accent2);font-weight:600;}
+.clrs-code .com{color:var(--accent3);font-style:italic;}
+.clrs-code .attr{color:#b9770e;}
+
+/* 補充徽章（課堂未授內容） */
+.sec-badge.supp{color:#8e44ad;border-color:#d2b4de;background:#f9f4fc;}
+
+/* 定理 / 證明框 */
+.thm-box{background:var(--card);border:1px solid var(--card-border);border-left:5px solid #8e44ad;border-radius:0 10px 10px 0;padding:1rem 1.3rem;margin:1.2rem 0;}
+.thm-box .thm-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:#8e44ad;margin-bottom:.35rem;}
+.thm-box.proof{border-left-color:var(--accent3);}
+.thm-box.proof .thm-label{color:var(--accent3);}
+
+/* ===== 講義範例卡（deck-extra，Phase 14 加深加廣） ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+
+/* Foundations 動畫：可換行的行號欄與高對比高亮。 */
+.foundations-animation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.foundations-animation-layout .side-panel,.foundations-animation-layout .viz-panel{min-width:0;}
+@media(max-width:900px){.foundations-animation-layout{grid-template-columns:minmax(0,1fr);}}
+.foundations-animation-code{min-width:0;}
+.foundations-animation-code .cc-title{white-space:normal;overflow-wrap:anywhere;}
+.foundations-animation-code .line{display:grid;grid-template-columns:2.5ch minmax(0,1fr);column-gap:.7ch;align-items:start;border-left:0;}
+.foundations-animation-code .line .ln{min-width:0;margin-right:0;}
+.foundations-animation-code .foundations-code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--code-indent,0ch);text-indent:calc(-1 * var(--code-indent,0ch));}
+.foundations-animation-code .line.active{color:var(--ink);background:var(--highlight);border-left:0;padding:0 4px;box-shadow:inset 3px 0 var(--accent);}
+
+/* Analysis 程式分頁：長行保留原縮排並可換行。 */
+.analysis-source-code .line{white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--analysis-indent,2ch);text-indent:calc(-1 * var(--analysis-indent,2ch));}
+
+/* Sorting 頁：窄螢幕可橫向捲動的長式子與 ASCII 圖。 */
+.x-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;}
+
+/* Sorting 頁堆積動畫：樹狀（SVG）＋陣列同步、狀態列外的獨立圖例。 */
+.hs-info{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);font-weight:600;line-height:1.6;min-height:3.2em;overflow-wrap:anywhere;}
+.hs-tree svg{display:block;width:100%;max-width:520px;height:auto;margin:.2rem auto 0;}
+.hs-tree .hs-edge{stroke:#8a8578;stroke-width:2;fill:none;}
+.hs-tree .hs-edge.out{stroke:#b9b4a8;stroke-dasharray:4 4;}
+.hs-tree .hs-edge.cmp{stroke:#f39c12;stroke-width:3;}
+.hs-tree .hs-edge.swap{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node rect{fill:#5b7eb8;stroke:#2c3e7a;stroke-width:1.5;}
+.hs-tree .hs-node text{font-family:'JetBrains Mono',monospace;text-anchor:middle;fill:#fff;}
+.hs-tree .hs-node .hs-key{font-size:16px;font-weight:700;}
+.hs-tree .hs-node .hs-ix{font-size:11px;opacity:.9;}
+.hs-tree .hs-node.cur rect{fill:#f39c12;stroke:#b9770e;}
+.hs-tree .hs-node.cmp rect{fill:#f5b7b1;stroke:#c0392b;}
+.hs-tree .hs-node.cmp text{fill:var(--ink);}
+.hs-tree .hs-node.lg rect{fill:#8e44ad;stroke:#5b2c6f;}
+.hs-tree .hs-node.swap rect{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node.sorted rect{fill:#1a6b4a;stroke:#0e3d2a;}
+.hs-tree .hs-role{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;fill:#c0392b;text-anchor:middle;paint-order:stroke;stroke:#fbf7ee;stroke-width:4px;stroke-linejoin:round;}
+.hs-arr{display:flex;align-items:stretch;gap:4px;margin:.5rem 0 .2rem;}
+.hs-cell{flex:1 1 0;min-width:0;max-width:52px;text-align:center;background:#5b7eb8;color:#fff;border:3px solid transparent;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.85rem;padding:.1rem 0 .25rem;}
+.hs-cell .hs-ix{display:block;font-size:.6rem;font-weight:400;opacity:.85;}
+.hs-cell.cur{background:#f39c12;}
+.hs-cell.cmp{background:#f5b7b1;color:var(--ink);}
+.hs-cell.lg{background:#8e44ad;}
+.hs-cell.swap{border-color:#c0392b;}
+.hs-cell.sorted{background:#1a6b4a;}
+.hs-sep{flex:0 0 3px;background:#c0392b;border-radius:2px;}
+.anim-legend{margin:.5rem 0 0;gap:.4rem;font-size:.7rem;}
+.anim-legend .legend-item{padding:.15rem .45rem;}
+.anim-legend .lg-swatch{border-radius:3px;border:1.5px solid transparent;}
+.clrs-code.hs-idle{opacity:.5;}
+.foundations-animation-code .line.hs-caller{background:#efe7d4;box-shadow:inset 3px 0 #8a8578;}
+/* dp.html：DP 表格、候選清單與圖 */
+.dp-wrap{overflow-x:auto;margin:.5rem 0;}
+.dp-table{border-collapse:collapse;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.dp-table th,.dp-table td{border:1px solid var(--card-border);min-width:2.1em;height:2em;padding:.1rem .35rem;text-align:center;line-height:1.3;white-space:nowrap;}
+.dp-table th{background:var(--paper);color:var(--muted);font-weight:600;}
+.dp-table th.hl{background:var(--highlight);color:var(--ink);}
+.dp-table td{background:var(--card);}
+.dp-table td.empty{color:#c9c2b4;}
+.dp-table td.blank{background:transparent;border-color:transparent;}
+.dp-table td.dep{background:#f5b7b1;}
+.dp-table td.path{background:var(--accent3);color:#fff;}
+.dp-table td.cur{background:var(--node-current);color:#fff;font-weight:700;}
+.dp-table td.hit{box-shadow:inset 0 0 0 3px var(--accent);}
+.dp-table .arw{display:inline-block;margin-right:.15em;font-size:.85em;opacity:.8;}
+.dp-cands{font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.6;margin:.4rem 0;padding:.4rem .6rem;background:var(--paper);border-radius:6px;overflow-wrap:anywhere;}
+.dp-cands .best{color:var(--accent3);font-weight:700;}
+.dp-fig svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;}
+.dp-fig-narrow svg{max-width:300px;}
+.dp-fig text{font-family:'JetBrains Mono',monospace;font-size:14px;text-anchor:middle;fill:var(--ink);}
+.dp-fig .dp-subtxt{font-size:10px;}
+.dp-node circle{fill:var(--card);stroke:var(--accent2);stroke-width:1.6;}
+.dp-node.leaf circle{fill:var(--paper);stroke:var(--muted);}
+.dp-leaf rect{fill:var(--paper);stroke:var(--muted);stroke-width:1.4;}
+.dp-edge{stroke:var(--muted);stroke-width:1.4;}
+.dp-arc{stroke:#5b6b8c;stroke-width:1.5;fill:none;}
+@media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
+/* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
+.quiz-opt .opt-text{flex:1 1 0;min-width:0;}
+/* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
+mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
+@media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}}
+</style>
+</head>
+<body>
+<script>
+/* ============ shared utilities ============ */
+const $ = id => document.getElementById(id);
+
+function quizCheck(quizId, optEl) {
+  const isCorrect = optEl.dataset.correct === 'true';
+  optEl.parentElement.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct','wrong'));
+  optEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = $(quizId + 'Feedback');
+  fb.classList.remove('correct','wrong');
+  fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '<strong>正確 ✓</strong> ' : '<strong>不對 ✗</strong> ') + (optEl.dataset.fb || '');
+}
+
+function hlLine(rootId, n) {
+  const root = $(rootId);
+  if (!root) return;
+  root.querySelectorAll('.line').forEach(l => l.classList.remove('active'));
+  if (n != null) {
+    const line = root.querySelector(`.line[data-l="${n}"]`);
+    if (line) line.classList.add('active');
+  }
+}
+
+/* step player: frames = [{...}], apply(frame) renders */
+class Player {
+  constructor({frames, apply, delayInput, onDone}) {
+    this.frames = frames; this.apply = apply;
+    this.delayInput = delayInput; this.i = -1; this.timer = null;
+    this.onDone = onDone || (()=>{});
+  }
+  step() {
+    if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+    this.i += 1; this.apply(this.frames[this.i]);
+  }
+  play() {
+    this.stop();
+    const tick = () => {
+      if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+      this.step();
+      this.timer = setTimeout(tick, this.delayInput ? parseInt(this.delayInput.value,10) : 700);
+    };
+    tick();
+  }
+  stop() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
+  reset() { this.stop(); this.i = -1; if (this.frames.length) this.apply(this.frames[0]); }
+}
+
+function setStatus(id, html) {
+  const el = $(id); if (el) el.querySelector('.status-text').innerHTML = html;
+}
+
+/* vertical box stack renderer (DOM) */
+function renderBoxStack(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  const hl = opts.highlight ?? -1;   // index from top (0 = top)
+  el.innerHTML = '';
+  const label = document.createElement('div');
+  label.className = 'bs-toplabel';
+  label.textContent = items.length ? 'top ↓' : '(empty)';
+  el.appendChild(label);
+  items.slice().reverse().forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bs-item' + (idx === hl ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+}
+
+/* horizontal queue renderer: front at left */
+function renderBoxQueue(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  el.innerHTML = '';
+  const front = document.createElement('div');
+  front.className = 'bq-label'; front.textContent = items.length ? 'front →' : '(empty)';
+  el.appendChild(front);
+  items.forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bq-item' + (idx === (opts.highlight ?? -1) ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+  const rear = document.createElement('div');
+  rear.className = 'bq-label'; rear.textContent = items.length ? '← rear' : '';
+  el.appendChild(rear);
+}
+
+/* floating nav scroll spy（共用 JS 先於 body 載入，等 DOM 齊了再抓元素） */
+document.addEventListener('DOMContentLoaded', function setupNav() {
+  const nav = $('floatNav');
+  if (!nav) return;
+  const links = nav.querySelectorAll('a[data-target]');
+  const sections = Array.from(links).map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+  function update() {
+    const y = window.scrollY + window.innerHeight * 0.3;
+    let active = sections[0]?.id;
+    for (const s of sections) if (s.offsetTop <= y) active = s.id;
+    links.forEach(a => a.classList.toggle('active', a.dataset.target === active));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+});
+</script>
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#diagnostic" data-target="diagnostic"><span class="fn-num">01</span><span class="fn-name">診斷小測</span></a><a href="#indices" data-target="indices"><span class="fn-num">02</span><span class="fn-name">從 CLRS pseudocode 到 Python</span></a><a href="#references" data-target="references"><span class="fn-num">03</span><span class="fn-name">名字、參考與原地修改</span></a><a href="#expressions" data-target="expressions"><span class="fn-num">04</span><span class="fn-name">生成式、聚合與走訪</span></a><a href="#ordering" data-target="ordering"><span class="fn-num">05</span><span class="fn-name">排序、key 與 tuple 比較</span></a><a href="#containers" data-target="containers"><span class="fn-num">06</span><span class="fn-name">dict、set、deque 與 heapq</span></a><a href="#functions" data-target="functions"><span class="fn-num">07</span><span class="fn-name">函式、遞迴與記憶化</span></a><a href="#classes" data-target="classes"><span class="fn-num">08</span><span class="fn-name">小類別與頂點屬性</span></a><a href="#testing" data-target="testing"><span class="fn-num">09</span><span class="fn-name">測試習慣：assert 與參考解比對</span></a><a href="#lookup" data-target="lookup"><span class="fn-num">10</span><span class="fn-name">看到再查的 Python 寫法</span></a><a href="#cards" data-target="cards"><span class="fn-num">11</span><span class="fn-name">關鍵詞彙卡</span></a><a href="#top" class="fn-top">↑ TOP</a></nav><div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="green">Python</span> 先備</h1><div class="subtitle">課前準備 5 — MATH211 演算法</div><div class="big-formula">pseudocode → Python</div><div class="scroll-hint">向下捲動開始複習<span>↓</span></div></div></div><div class="container"><div class="study-guide"><div class="sg-title">本頁導讀</div><p>你已經修過 Python 資料結構，這一頁集中複習讀懂本站各章的 86 支 Python 程式（不含課前準備）所需的觀念。依據使用檔數的 AST 統計，assert 出現在 69 支、tuple 解包 75 支（其中 68 支在指定敘述左側使用解包）、range 64 支、串列生成式 57 支、產生器運算式 54 支、f-string 44 支、切片 37 支。建議先做診斷，再按回饋複習，最後用詞彙卡確認。</p></div><div class="toc"><div class="toc-title">內容目錄</div><div class="toc-grid"><a href="#diagnostic"><span class="toc-num">01</span>診斷小測</a><a href="#indices"><span class="toc-num">02</span>從 CLRS pseudocode 到 Python</a><a href="#references"><span class="toc-num">03</span>名字、參考與原地修改</a><a href="#expressions"><span class="toc-num">04</span>生成式、聚合與走訪</a><a href="#ordering"><span class="toc-num">05</span>排序、key 與 tuple 比較</a><a href="#containers"><span class="toc-num">06</span>dict、set、deque 與 heapq</a><a href="#functions"><span class="toc-num">07</span>函式、遞迴與記憶化</a><a href="#classes"><span class="toc-num">08</span>小類別與頂點屬性</a><a href="#testing"><span class="toc-num">09</span>測試習慣：assert 與參考解比對</a><a href="#lookup"><span class="toc-num">10</span>看到再查的 Python 寫法</a><a href="#cards"><span class="toc-num">11</span>關鍵詞彙卡</a></div></div>
+<section id="diagnostic"><h2>診斷小測</h2>
+<p>開學前先花十分鐘讀下面六個小片段。每題請先在紙上寫出結果，再選答案。這些問題測的是讀程式時能否在腦中追蹤資料的變化。若答錯，可以依回饋跳到對應的小節，再回來重做。</p>
+<div class="pseudo-code"><span class="line"><span class="fn">print</span>(<span class="fn">list</span>(<span class="fn">range</span>(<span class="num">3</span>, <span class="num">0</span>, -<span class="num">1</span>)))</span>
+<span class="line"> </span></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>這段程式印出什麼？</p><div class="quiz-options" id="d0Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：停止值 0 不包含。&lt;a href=&quot;#indices&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d0',this)"><span class="opt-letter">(A)</span>[3, 2, 1, 0]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="答對了：停止值 0 不包含。&lt;a href=&quot;#indices&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d0',this)"><span class="opt-letter">(B)</span>[3, 2, 1]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：停止值 0 不包含。&lt;a href=&quot;#indices&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d0',this)"><span class="opt-letter">(C)</span>[]</div>
+</div><div class="quiz-feedback" id="d0Feedback" aria-live="polite"></div></div>
+<div class="pseudo-code"><span class="line">a = [<span class="num">1</span>, <span class="num">2</span>]</span>
+<span class="line">b = a</span>
+<span class="line">b[<span class="num">0</span>] = <span class="num">9</span></span>
+<span class="line"><span class="fn">print</span>(a)</span>
+<span class="line"> </span></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>這段程式印出什麼？</p><div class="quiz-options" id="d1Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="答對了：兩個名字指向同一串列。&lt;a href=&quot;#references&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d1',this)"><span class="opt-letter">(A)</span>[9, 2]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：兩個名字指向同一串列。&lt;a href=&quot;#references&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d1',this)"><span class="opt-letter">(B)</span>[1, 2]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：兩個名字指向同一串列。&lt;a href=&quot;#references&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d1',this)"><span class="opt-letter">(C)</span>[9]</div>
+</div><div class="quiz-feedback" id="d1Feedback" aria-live="polite"></div></div>
+<div class="pseudo-code"><span class="line"><span class="fn">print</span>(<span class="fn">sum</span>(x*x <span class="kw">for</span> x in <span class="fn">range</span>(<span class="num">4</span>) <span class="kw">if</span> x%<span class="num">2</span>))</span>
+<span class="line"> </span></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>這段程式印出什麼？</p><div class="quiz-options" id="d2Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：只有 1 和 3 通過條件，平方和是 10。&lt;a href=&quot;#expressions&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d2',this)"><span class="opt-letter">(A)</span>14</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：只有 1 和 3 通過條件，平方和是 10。&lt;a href=&quot;#expressions&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d2',this)"><span class="opt-letter">(B)</span>4</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="答對了：只有 1 和 3 通過條件，平方和是 10。&lt;a href=&quot;#expressions&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d2',this)"><span class="opt-letter">(C)</span>10</div>
+</div><div class="quiz-feedback" id="d2Feedback" aria-live="polite"></div></div>
+<div class="pseudo-code"><span class="line"><span class="fn">print</span>(<span class="fn">sorted</span>([(<span class="num">2</span>, <span class="str">"</span><span class="str">b</span><span class="str">"</span>), (<span class="num">2</span>, <span class="str">"</span><span class="str">a</span><span class="str">"</span>)], key=<span class="kw">lambda</span> t: t[<span class="num">0</span>]))</span>
+<span class="line"> </span></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>這段程式印出什麼？</p><div class="quiz-options" id="d3Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：鍵相同時保留原順序。&lt;a href=&quot;#ordering&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d3',this)"><span class="opt-letter">(A)</span>[(2, &quot;a&quot;), (2, &quot;b&quot;)]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="答對了：鍵相同時保留原順序。&lt;a href=&quot;#ordering&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d3',this)"><span class="opt-letter">(B)</span>[(2, &quot;b&quot;), (2, &quot;a&quot;)]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：鍵相同時保留原順序。&lt;a href=&quot;#ordering&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d3',this)"><span class="opt-letter">(C)</span>[(2, &quot;a&quot;)]</div>
+</div><div class="quiz-feedback" id="d3Feedback" aria-live="polite"></div></div>
+<div class="pseudo-code"><span class="line"><span class="kw">from</span> heapq <span class="kw">import</span> heappop</span>
+<span class="line">h = [(<span class="num">1</span>, <span class="str">"</span><span class="str">a</span><span class="str">"</span>), (<span class="num">1</span>, <span class="str">"</span><span class="str">b</span><span class="str">"</span>), (<span class="num">2</span>, <span class="str">"</span><span class="str">c</span><span class="str">"</span>)]</span>
+<span class="line"><span class="fn">print</span>(heappop(h))</span>
+<span class="line"> </span></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>這段程式印出什麼？</p><div class="quiz-options" id="d4Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="答對了：最小鍵在前，平手比較第二欄。&lt;a href=&quot;#containers&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d4',this)"><span class="opt-letter">(A)</span>(1, &quot;a&quot;)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：最小鍵在前，平手比較第二欄。&lt;a href=&quot;#containers&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d4',this)"><span class="opt-letter">(B)</span>(2, &quot;c&quot;)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：最小鍵在前，平手比較第二欄。&lt;a href=&quot;#containers&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d4',this)"><span class="opt-letter">(C)</span>(1, &quot;b&quot;)</div>
+</div><div class="quiz-feedback" id="d4Feedback" aria-live="polite"></div></div>
+<div class="pseudo-code"><span class="line"><span class="kw">def</span> <span class="fn">f</span>(n):</span>
+<span class="line">    <span class="kw">if</span> n == <span class="num">0</span>:</span>
+<span class="line">        <span class="kw">return</span> <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> n*f(n-<span class="num">1</span>)</span>
+<span class="line"><span class="fn">print</span>(f(<span class="num">3</span>))</span>
+<span class="line"> </span></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>這段程式印出什麼？</p><div class="quiz-options" id="d5Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：3×2×1×1 等於 6。&lt;a href=&quot;#functions&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d5',this)"><span class="opt-letter">(A)</span>3</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="實際結果不同：3×2×1×1 等於 6。&lt;a href=&quot;#functions&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d5',this)"><span class="opt-letter">(B)</span>0</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="答對了：3×2×1×1 等於 6。&lt;a href=&quot;#functions&quot;&gt;複習對應節&lt;/a&gt;。" onclick="quizCheck('d5',this)"><span class="opt-letter">(C)</span>6</div>
+</div><div class="quiz-feedback" id="d5Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p1_python_basics.html#variables">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="foundations.html#insertion">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="indices"><h2>從 CLRS pseudocode 到 Python</h2>
+<p>課本用 pseudocode（虛擬碼）描述演算法，讓數學推導不依賴特定程式語言。本站通常採用 CLRS 的一基索引（1-indexed）慣例，陣列第一格是 A[1]；Python 串列是零基索引（0-indexed），第一格是 A[0]。轉換時要先問每個變數代表位置還是數量。長度 n 不必減一，但第 i 個元素的位置要改成 i−1。</p>
+<p>特別注意子陣列的端點。CLRS 的 A[p:r] 兩端都包含，共 r−p+1 格。若 p、r 仍是課本的索引，Python 應寫 A[p-1:r]。若已把 p、r 都轉成 Python 的索引，則寫 A[p:r+1]。例如資料 [8, 3, 5, 2, 9]，課本 A[2:4] 是 3、5、2，Python A[1:4] 也得到同樣三格。空區間的長度為零，有時正好是遞迴停止的條件。</p>
+<div style="overflow-x:auto"><table class="cmp-table"><thead><tr><th>CLRS 位置</th><th>Python 位置</th><th>值</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>8</td></tr><tr><td>2</td><td>1</td><td>3</td></tr><tr><td>3</td><td>2</td><td>5</td></tr><tr><td>4</td><td>3</td><td>2</td></tr><tr><td>5</td><td>4</td><td>9</td></tr></tbody></table></div>
+<p>range 的停止值永遠不包含，第三個引數是步長。若只翻譯迴圈的數值，從 a 到 b 使用 range(a, b+1)，向下數使用 range(a, b-1, -1)。若迴圈變數是陣列位置，還需要將整串走訪值減一。例如 CLRS 從 4 向下到 2，走過 4、3、2；Python 對應位置為 3、2、1，寫成 range(3, 0, -1)。以下讓你直接比較兩種翻譯。</p>
+<div class="info-box"><h3>試著翻譯迴圈</h3><form id="rangeForm"><label for="rangeInput">CLRS 迴圈</label><br><input id="rangeInput" value="for i = 4 downto 2" style="width:100%;max-width:28rem;padding:.5rem" required><button type="submit">轉換</button></form><pre id="rangeResult" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p>輸入整數端點（−1000 至 1000，最多走訪 100 格）。第二種翻譯假設端點代表陣列位置。</p></div>
+<p>插入排序（insertion sort）是 CLRS §2.1 的第一個完整例子，也是本站 foundations/insertion_sort.py 的翻譯練習。外層迴圈開始時，前面的元素已排好，內層把比待插入值大的元素向右移，最後填入空出的位置。這個每輪開始都成立的敘述稱為迴圈不變量（loop invariant）。</p>
+<div class="code-tabs" id="tabinsertion"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('tabinsertion','py',this)">Python</button><button class="ct-btn ct-pseudo" onclick="tabShow('tabinsertion','pseudo',this)">CLRS pseudocode</button></div><div class="ct-panel active" data-lang="py"><div class="pseudo-code"><span class="line"><span class="kw">def</span> <span class="fn">insertion_sort</span>(a):</span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(a)):</span>
+<span class="line">        key = a[i]</span>
+<span class="line">        j = i - <span class="num">1</span></span>
+<span class="line">        <span class="kw">while</span> j &gt;= <span class="num">0</span> and a[j] &gt; key:</span>
+<span class="line">            a[j + <span class="num">1</span>] = a[j]</span>
+<span class="line">            j -= <span class="num">1</span></span>
+<span class="line">        a[j + <span class="num">1</span>] = key</span>
+<span class="line">        <span class="fn">print</span>(a)</span>
+<span class="line"> </span>
+<span class="line">a = [<span class="num">5</span>, <span class="num">2</span>, <span class="num">4</span>]</span>
+<span class="line">insertion_sort(a)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/insertion.py</span><pre>[2, 5, 4]
+[2, 4, 5]</pre></div></div><div class="ct-panel" data-lang="pseudo"><pre class="clrs-code">INSERTION-SORT(A, n)
+    for i = 2 to n
+        key = A[i]
+        j = i - 1
+        while j &gt; 0 and A[j] &gt; key
+            A[j + 1] = A[j]
+            j = j - 1
+        A[j + 1] = key
+        print A</pre></div></div>
+<p>第一輪 i=1，key=2，先將 5 搬到位置 1，此時 j 降為 −1，將 2 放到位置 0。第二輪 i=2，key=4，將 5 搬到位置 2，看到位置 0 的 2 已經比較小，停止移動，把 4 放在位置 1。兩輪後得到 [2, 4, 5]。課本的 j&gt;0 要改成 j&gt;=0，否則 Python 版永遠不會比較第一格。還有一種更隱蔽的錯誤是把 while 的兩個條件交換，Python 遇到負索引會從尾端讀取，可能無聲無息地讀錯格。and 會先判斷左側，左側為假便不再求值右側。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>課本的 A[3:5] 對應哪個 Python 切片（端點仍用課本編號）？</p><div class="quiz-options" id="q1Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這會取到課本第 4、5 格。" onclick="quizCheck('q1',this)"><span class="opt-letter">(A)</span>A[3:5]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="只取到第 3、4 格。" onclick="quizCheck('q1',this)"><span class="opt-letter">(B)</span>A[2:4]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="左端減一，右端停止在索引 5 之前，共三格。" onclick="quizCheck('q1',this)"><span class="opt-letter">(C)</span>A[2:5]</div>
+</div><div class="quiz-feedback" id="q1Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p4_lists_tuples.html#slicing">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="foundations.html#insertion">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="references"><h2>名字、參考與原地修改</h2>
+<p>讀排序、圖搜尋和動態規劃時，常要分辨某個操作到底修改原資料，還是另外產生一份結果。Python 的變數名可以想成物件的標籤，賦值 b=a 只讓 b 指向同一個物件。若 a 是可變的（mutable）串列，透過 b 修改某一格，a 所看到的資料也跟著變。函式傳入串列時也一樣，參數名指向呼叫者給的物件。</p>
+<p>原地修改（in-place modification）的函式可能根本不需要回傳資料。Python 函式跑到底沒有 return 時，回傳值是 None；list.sort()、append() 也採用這種慣例。要檢查排序的結果，應在呼叫之後查看原串列。第 2 章的插入排序和第 6 章的堆積排序都是這種情況。另一方面 sorted(a) 建立新串列，原資料仍可保留給另一個方法使用。</p>
+<div class="pseudo-code"><span class="line">a = [<span class="num">3</span>, <span class="num">1</span>, <span class="num">2</span>]</span>
+<span class="line">b = a</span>
+<span class="line">c = a[:]</span>
+<span class="line">result = b.sort()</span>
+<span class="line"><span class="fn">print</span>(a, c, result)</span>
+<span class="line"> </span>
+<span class="line">bad = [[<span class="num">0</span>] * <span class="num">3</span>] * <span class="num">2</span></span>
+<span class="line">good = [[<span class="num">0</span>] * <span class="num">3</span> <span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">2</span>)]</span>
+<span class="line">bad[<span class="num">0</span>][<span class="num">1</span>] = good[<span class="num">0</span>][<span class="num">1</span>] = <span class="num">7</span></span>
+<span class="line"><span class="fn">print</span>(bad)</span>
+<span class="line"><span class="fn">print</span>(good)</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">record</span>(x, history=<span class="kw">None</span>):</span>
+<span class="line">    <span class="kw">if</span> history is <span class="kw">None</span>:</span>
+<span class="line">        history = []</span>
+<span class="line">    history.append(x)</span>
+<span class="line">    <span class="kw">return</span> history</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(record(<span class="num">4</span>), record(<span class="num">5</span>))</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/references.py</span><pre>[1, 2, 3] [3, 1, 2] None
+[[0, 7, 0], [0, 7, 0]]
+[[0, 7, 0], [0, 0, 0]]
+[4] [5]</pre></div>
+<p>第一部分的 b.sort() 把 a 和 b 共同指向的物件排成 [1, 2, 3]，c 是先前切片產生的另一個串列，還維持 [3, 1, 2]，result 是 None。如果寫 a=a.sort()，原物件雖已排序，名字 a 卻重新綁定到 None。這時再呼叫 len(a) 會報錯。切片複製的是元素的參考，稱為淺複製（shallow copy）。複製 k 格需要 Θ(k) 的時間與額外空間，分析合併排序時不能把切片算成一次常數時間的索引存取。</p>
+<p>第二部分模擬動態規劃表格。bad 先建好一個三格的串列，再複製兩次指向它的參考，所以修改第一列第二格，第二列也變成 7。good 每輪都建立新的內層串列，兩列彼此獨立。對二維表做外層切片也無法解決共享內層串列的問題。相同陷阱會發生在相鄰矩陣（adjacency matrix）和用串列表示的相鄰串列（adjacency list）。</p>
+<p>第三部分處理函式的可變預設參數。若定義 record(x, history=[])，空串列是在定義函式時建立一次，往後省略 history 的呼叫都共用它。第一次收集 4，第二次繼續收集 5，第二次得到 [4, 5]，而且第一次回傳的物件也已改變。使用 None 當預設值，再於每次呼叫時建立空串列，就可以讓兩次獨立的搜尋各自記錄走訪結果。若呼叫者真的傳入空串列，也應尊重它，因此判斷 is None 比判斷 not history 更精確。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>a=[[0],[0]]；b=a[:]；b[0][0]=8 後 a 是什麼？</p><div class="quiz-options" id="q2Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="外層已複製，但第一個內層串列仍共享。" onclick="quizCheck('q2',this)"><span class="opt-letter">(A)</span>[[8], [0]]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這需要另行複製內層。" onclick="quizCheck('q2',this)"><span class="opt-letter">(B)</span>[[0], [0]]</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="原本的兩個內層是各自建立的。" onclick="quizCheck('q2',this)"><span class="opt-letter">(C)</span>[[8], [8]]</div>
+</div><div class="quiz-feedback" id="q2Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p4_lists_tuples.html#mutate">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="dp.html#lcs">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="expressions"><h2>生成式、聚合與走訪</h2>
+<p>本站的實作經常把一個數學集合或總和直接寫成 Python 的一行。看到串列生成式（list comprehension），先找到 for 所定義的走訪範圍，再找 if 篩選條件，最後才計算最前面的值。例如 [w for u, v, w in edges if w&gt;0]，先從每條邊解包（tuple unpacking）出兩個端點和權重，再留下正權重。產生器運算式（generator expression）使用相近的語法，卻在需要下一個元素時才計算，不先建立整份串列。</p>
+<p>以 Kruskal 演算法的邊權重計算為例，假定三角形的三條輸入邊權重分別為 4、1、3，輸入邊的權重總和是 4+1+3=8。若求最小生成樹，只會選權重 1 和 3 的兩條邊，樹的總權重為 4。本站 mst/kruskal.py 的 weight 函式直接用 sum 加總。下例再把權重和相鄰兩個值配對，練習讀懂常見的寫法。</p>
+<div class="pseudo-code"><span class="line">edges = [(<span class="str">"</span><span class="str">a</span><span class="str">"</span>, <span class="str">"</span><span class="str">b</span><span class="str">"</span>, <span class="num">4</span>), (<span class="str">"</span><span class="str">b</span><span class="str">"</span>, <span class="str">"</span><span class="str">c</span><span class="str">"</span>, <span class="num">1</span>), (<span class="str">"</span><span class="str">a</span><span class="str">"</span>, <span class="str">"</span><span class="str">c</span><span class="str">"</span>, <span class="num">3</span>)]</span>
+<span class="line">weights = [w <span class="kw">for</span> u, v, w in edges]</span>
+<span class="line"><span class="fn">print</span>(weights)</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">sum</span>(w <span class="kw">for</span> u, v, w in edges))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">min</span>(weights), <span class="fn">max</span>(weights))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">all</span>(w &gt; <span class="num">0</span> <span class="kw">for</span> w in weights))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">any</span>(w &gt; <span class="num">3</span> <span class="kw">for</span> w in weights))</span>
+<span class="line"><span class="fn">print</span>([<span class="str">"</span><span class="str">heavy</span><span class="str">"</span> <span class="kw">if</span> w &gt; <span class="num">2</span> <span class="kw">else</span> <span class="str">"</span><span class="str">light</span><span class="str">"</span> <span class="kw">for</span> w in weights])</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">list</span>(<span class="fn">zip</span>(weights, weights[<span class="num">1</span>:])))</span>
+<span class="line"><span class="kw">for</span> i, (u, v, w) in <span class="fn">enumerate</span>(edges, start=<span class="num">1</span>):</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>i<span class="str">}</span><span class="str">: </span><span class="str">{</span>u<span class="str">}</span><span class="str">-</span><span class="str">{</span>v<span class="str">}</span><span class="str"> (</span><span class="str">{</span>w<span class="str">}</span><span class="str">)</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>({u + v: w <span class="kw">for</span> u, v, w in edges})</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/expressions.py</span><pre>[4, 1, 3]
+8
+1 4
+True
+True
+[&#x27;heavy&#x27;, &#x27;light&#x27;, &#x27;heavy&#x27;]
+[(4, 1), (1, 3)]
+1: a-b (4)
+2: b-c (1)
+3: a-c (3)
+{&#x27;ab&#x27;: 4, &#x27;bc&#x27;: 1, &#x27;ac&#x27;: 3}</pre></div>
+<p>sum 的初始值預設為零；min 和 max 尋找最小值及最大值。all 要每項都為真，any 只要一項為真，兩者在答案已確定時就停止走訪。上例第一條邊的權重 4 已滿足 w&gt;3，any 不必再檢查後面。遇到空資料時 sum 為零、all 為真、any 為假，min 和 max 預設會丟出 ValueError，除非指定 default。這些空集合情況在驗證演算法的基本情況（base case）時尤其重要。</p>
+<p>條件運算式（conditional expression）的格式是「值一 if 條件 else 值二」，每次只求值其中一個分支，可以用來把權重分類，或設定某個尚未抵達的頂點距離。注意這裡的 if 不是生成式的篩選器，三條邊都會產生一個標籤。zip 則同時走訪兩份資料，預設在較短者結束時停止。本例配對 (4,1)、(1,3)，恰好檢查相鄰值，沒有把最後一項和第一項接起來。enumerate 同時取得索引與元素，start=1 可印出從一開始的步驟編號。</p>
+<p>字典生成式（dict comprehension）將每次走訪得到的鍵和值放入字典。若鍵重複，後面的值覆蓋前面的值。f-string 讓花括號裡的變數或運算結果嵌入字串，例如 f"{i}: {u}-{v} ({w})" 印出步驟、端點和權重，常用於追蹤演算法。這些語法可以組合，但讀的時候最好逐層拆開，先解包一條邊，再代入條件與計算式。生成式也有走訪成本，尤其 sum、all、any 的最壞時間會隨元素數增加；已被消耗完的產生器不能再拿來重複計算。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>all(w >= 0 for w in []) 的值是？</p><div class="quiz-options" id="q3Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="沒有任何元素違反條件，因此全稱命題成立。" onclick="quizCheck('q3',this)"><span class="opt-letter">(A)</span>False</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="空集合上沒有反例，all 回傳 True。" onclick="quizCheck('q3',this)"><span class="opt-letter">(B)</span>True</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="min 和 max 對空輸入預設才會報錯。" onclick="quizCheck('q3',this)"><span class="opt-letter">(C)</span>ValueError</div>
+</div><div class="quiz-feedback" id="q3Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p4_lists_tuples.html#comprehension">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="mst.html#kruskal">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="ordering"><h2>排序、key 與 tuple 比較</h2>
+<p>許多演算法先按某個數值把候選者排序。例如區間選擇按結束時間，Kruskal 按邊權重。資料本身通常是一個 tuple（元組），其中每欄有不同意義；排序鍵（sorting key）就是從中抽取真正要比較的欄位。lambda e: e[2] 代表一個接受 e 並傳回其第三欄的匿名函式。sorted 會先計算各元素的鍵，再依鍵排序。</p>
+<p>Python 的 tuple 預設按字典序（lexicographic order）比較，先比較第一欄，相等才比較第二欄，依此類推。Python 的排序是穩定的（stable sort），如果兩個元素的排序鍵相等，排序後仍保持輸入的相對順序。這使我們能夠控制追蹤圖時同權重邊的先後次序。</p>
+<div class="pseudo-code"><span class="line">edges = [(<span class="str">"</span><span class="str">c</span><span class="str">"</span>, <span class="str">"</span><span class="str">d</span><span class="str">"</span>, <span class="num">2</span>), (<span class="str">"</span><span class="str">b</span><span class="str">"</span>, <span class="str">"</span><span class="str">c</span><span class="str">"</span>, <span class="num">1</span>), (<span class="str">"</span><span class="str">a</span><span class="str">"</span>, <span class="str">"</span><span class="str">b</span><span class="str">"</span>, <span class="num">2</span>)]</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">sorted</span>(edges))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">sorted</span>(edges, key=<span class="kw">lambda</span> e: e[<span class="num">2</span>]))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">sorted</span>(edges, key=<span class="kw">lambda</span> e: (e[<span class="num">2</span>], e[<span class="num">0</span>])))</span>
+<span class="line"><span class="fn">print</span>(edges)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/ordering.py</span><pre>[(&#x27;a&#x27;, &#x27;b&#x27;, 2), (&#x27;b&#x27;, &#x27;c&#x27;, 1), (&#x27;c&#x27;, &#x27;d&#x27;, 2)]
+[(&#x27;b&#x27;, &#x27;c&#x27;, 1), (&#x27;c&#x27;, &#x27;d&#x27;, 2), (&#x27;a&#x27;, &#x27;b&#x27;, 2)]
+[(&#x27;b&#x27;, &#x27;c&#x27;, 1), (&#x27;a&#x27;, &#x27;b&#x27;, 2), (&#x27;c&#x27;, &#x27;d&#x27;, 2)]
+[(&#x27;c&#x27;, &#x27;d&#x27;, 2), (&#x27;b&#x27;, &#x27;c&#x27;, 1), (&#x27;a&#x27;, &#x27;b&#x27;, 2)]</pre></div>
+<p>第一種排序先比較端點 a、b、c，所以權重 1 並沒有排在最前。第二種取權重為鍵，先選 b-c，再保留原來 c-d 在 a-b 前面的順序。第三種的鍵也是 tuple，第一欄是權重，第二欄是起點；平手時 a 排在 c 前。本例中，第二、三種排序只改變選邊順序，最後都選到同樣三條邊，總權重為 5。若再加入權重為 2 的 a-d，先選 b-c 後，其餘三條邊只需選兩條。例如可以選 c-d、a-b，也可以選 a-b、a-d，兩棵生成樹的總權重都是 5。</p>
+<p>常見錯誤是寫成 key=e[2]，這會在排序前就求出某個值，甚至因 e 尚未定義而失敗。key 需要的是可以呼叫的函式；另有 reverse=True 可以把整體順序改為遞減。還要注意將排序寫成迴圈的一部分可能反覆付出排序成本。若原本只需先排一次，應先完成排序再走訪。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>[(3,"z"), (3,"a"), (1,"b")] 依 key=lambda t:t[0] 排序後，第二項為？</p><div class="quiz-options" id="q4Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這是額外比較第二欄的結果。" onclick="quizCheck('q4',this)"><span class="opt-letter">(A)</span>(3, &quot;a&quot;)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="它的鍵最小，所以是第一項。" onclick="quizCheck('q4',this)"><span class="opt-letter">(B)</span>(1, &quot;b&quot;)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="鍵相同時保留 z 在 a 前面的順序。" onclick="quizCheck('q4',this)"><span class="opt-letter">(C)</span>(3, &quot;z&quot;)</div>
+</div><div class="quiz-feedback" id="q4Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p9_oop_advanced.html#lt">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="mst.html#kruskal">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="containers"><h2>dict、set、deque 與 heapq</h2>
+<p>圖的頂點有時以整數編號，有時以字串命名。用 dict（字典）表示每個頂點的鄰居，能直接以頂點當鍵查找相鄰串列。set（集合）適合記錄已經拜訪的頂點，測試成員是否存在通常很快。這兩種容器以雜湊（hashing）為基礎，常見操作在一般雜湊假設下平均為常數時間，最壞情形仍可能較慢。鍵或集合元素須可雜湊，例如整數、字串與由可雜湊元素組成的 tuple。</p>
+<p>初始化頂點資料時，shortest_paths/relax.py 使用 <code>dict.fromkeys(G, inf)</code> 以 G 中每個頂點為鍵，初值設為 inf；省略第二個引數時初值為 None。所有鍵共用傳入的初值物件，因此若每個頂點各需要一份可修改的串列，應用字典生成式 <code>{v: [] for v in G}</code>。下例修改 s 的串列後，共享版本的 a 也改變，獨立版本的 a 仍是空串列。</p><div class="pseudo-code" style="font-size:.72rem;"><span class="line">G = [<span class="str">"</span><span class="str">s</span><span class="str">"</span>, <span class="str">"</span><span class="str">a</span><span class="str">"</span>]</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">dict</span>.fromkeys(G, <span class="fn">float</span>(<span class="str">"</span><span class="str">inf</span><span class="str">"</span>)))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">dict</span>.fromkeys(G))</span>
+<span class="line">shared = <span class="fn">dict</span>.fromkeys(G, [])</span>
+<span class="line">shared[<span class="str">"</span><span class="str">s</span><span class="str">"</span>].append(<span class="str">"</span><span class="str">a</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(shared)</span>
+<span class="line">separate = {v: [] <span class="kw">for</span> v in G}</span>
+<span class="line">separate[<span class="str">"</span><span class="str">s</span><span class="str">"</span>].append(<span class="str">"</span><span class="str">a</span><span class="str">"</span>)</span>
+<span class="line"><span class="fn">print</span>(separate)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_python/fromkeys.py）</span><pre>{&#x27;s&#x27;: inf, &#x27;a&#x27;: inf}
+{&#x27;s&#x27;: None, &#x27;a&#x27;: None}
+{&#x27;s&#x27;: [&#x27;a&#x27;], &#x27;a&#x27;: [&#x27;a&#x27;]}
+{&#x27;s&#x27;: [&#x27;a&#x27;], &#x27;a&#x27;: []}</pre></div>
+<p>廣度優先搜尋（breadth-first search，BFS）按發現順序處理頂點，需要先進先出佇列。collections.deque（雙端佇列）提供兩端的 append、popleft 等操作，兩端插入移除通常為常數時間。串列的 pop(0) 會搬移後續所有元素，如果每次取出都這樣做，便可能破壞 BFS 的線性時間分析。以下改寫 graph_traversal/bfs.py，用集合 seen 判斷頂點是否已經發現，用字典 d 記錄從起點到各頂點的邊數。</p>
+<div class="pseudo-code"><span class="line"><span class="kw">from</span> collections <span class="kw">import</span> deque</span>
+<span class="line"><span class="kw">from</span> heapq <span class="kw">import</span> heappush, heappop</span>
+<span class="line"> </span>
+<span class="line">adj = {<span class="str">"</span><span class="str">s</span><span class="str">"</span>: [<span class="str">"</span><span class="str">a</span><span class="str">"</span>, <span class="str">"</span><span class="str">b</span><span class="str">"</span>], <span class="str">"</span><span class="str">a</span><span class="str">"</span>: [<span class="str">"</span><span class="str">b</span><span class="str">"</span>], <span class="str">"</span><span class="str">b</span><span class="str">"</span>: []}</span>
+<span class="line">q = deque([<span class="str">"</span><span class="str">s</span><span class="str">"</span>])</span>
+<span class="line">d = {<span class="str">"</span><span class="str">s</span><span class="str">"</span>: <span class="num">0</span>}</span>
+<span class="line">seen = {<span class="str">"</span><span class="str">s</span><span class="str">"</span>}</span>
+<span class="line"><span class="kw">while</span> q:</span>
+<span class="line">    u = q.popleft()</span>
+<span class="line">    <span class="kw">for</span> v in adj[u]:</span>
+<span class="line">        <span class="kw">if</span> v not in seen:</span>
+<span class="line">            seen.add(v)</span>
+<span class="line">            d[v] = d[u] + <span class="num">1</span></span>
+<span class="line">            q.append(v)</span>
+<span class="line">    <span class="fn">print</span>(u, <span class="fn">list</span>(q))</span>
+<span class="line"><span class="fn">print</span>(d)</span>
+<span class="line"> </span>
+<span class="line">heap = []</span>
+<span class="line"><span class="kw">for</span> pair in [(<span class="num">5</span>, <span class="str">"</span><span class="str">b</span><span class="str">"</span>), (<span class="num">2</span>, <span class="str">"</span><span class="str">c</span><span class="str">"</span>), (<span class="num">2</span>, <span class="str">"</span><span class="str">a</span><span class="str">"</span>)]:</span>
+<span class="line">    heappush(heap, pair)</span>
+<span class="line"><span class="kw">while</span> heap:</span>
+<span class="line">    <span class="fn">print</span>(heappop(heap))</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/containers.py</span><pre>s [&#x27;a&#x27;, &#x27;b&#x27;]
+a [&#x27;b&#x27;]
+b []
+{&#x27;s&#x27;: 0, &#x27;a&#x27;: 1, &#x27;b&#x27;: 1}
+(2, &#x27;a&#x27;)
+(2, &#x27;c&#x27;)
+(5, &#x27;b&#x27;)</pre></div>
+<p>起點 s 距離為零，取出 s 時第一次看到 a、b，把兩者距離設定為一並入列。下一輪取出 a，雖然它也連向 b，但 b 已在 seen 中，因此不必再次入列。最後取出 b，佇列清空，所得距離是 s:0、a:1、b:1。若直到出列才標記已拜訪，可能使同一個頂點重複進入佇列，距離也可能被後來的路徑覆蓋。</p>
+<p>最短路徑演算法 Dijkstra 則需要優先佇列（priority queue），每次選出目前距離最小者。Python 的 heapq 是最小堆積（min-heap），heappush 插入、heappop 移除最小項，含 n 項的二元堆積每次操作最多需要 O(log n) 次比較。若每次比較視為常數時間，並將底層串列偶爾調整容量的成本攤還（amortization），每次操作的攤還時間為 O(log n)。heap[0] 可直接讀到最小值；整個堆積串列並未完全排序。例中兩個距離 2 平手，下一欄字串 a 小於 c，所以先取出 (2,"a")，再取 (2,"c")，最後才是 (5,"b")。這種寫法改寫自 shortest_paths/dijkstra.py。</p>
+<p>如果第二欄是沒有定義大小關係的自訂頂點物件，第一欄相等時可能觸發 TypeError。可以加入唯一的遞增序號，使用 (距離, 序號, 頂點)，確保不會比較頂點本身。heapq 也沒有直接的 decrease-key 操作；本站 Dijkstra 發現更短距離時插入新 tuple，取出舊記錄時與目前距離比較，發現過期就跳過。這比直接改 heap 裡的一格安全，直接改值可能破壞堆積順序。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>堆積有 (4,"z") 與 (4,"a")，先取出哪項？</p><div class="quiz-options" id="q5Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="首欄相等，再比較字串，a 較小。" onclick="quizCheck('q5',this)"><span class="opt-letter">(A)</span>(4,&quot;a&quot;)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="插入順序不決定 tuple 平手的結果。" onclick="quizCheck('q5',this)"><span class="opt-letter">(B)</span>(4,&quot;z&quot;)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這兩個 tuple 有明確的大小關係。" onclick="quizCheck('q5',this)"><span class="opt-letter">(C)</span>任意一個</div>
+</div><div class="quiz-feedback" id="q5Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p5_dicts_sets.html#membership">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="shortest_paths.html#dijkstra">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="functions"><h2>函式、遞迴與記憶化</h2>
+<p>分治法和動態規劃都需要把問題拆成較小的子問題，再把答案合起來。Python 函式可以定義在另一個函式裡，內部函式能讀取外部函式的區域變數，這是閉包（closure）常見的用途。若要重新綁定外層函式中的名字，例如累計遞迴呼叫次數，需要宣告 nonlocal。對外層字典做 cache[n]=q 是修改物件，不涉及重新綁定 cache，所以不用 nonlocal。</p>
+<p>以 CLRS §14.1 的鋼條切割為例，長度 n 的最佳收益 r(n) 可以透過第一段長度 i 的價格 p[i] 加上剩下長度的最佳收益找出，基本情況是 r(0)=0。遞迴式（recurrence）為 r(n)=max{p[i]+r(n−i) | 1≤i≤n}。Python 把長度一的價格放在 prices[0]。以下改寫 dp/cut_rod.py 的記憶化（memoization）方法，用字典保存已完成的子問題。</p>
+<div class="pseudo-code"><span class="line"><span class="kw">def</span> <span class="fn">best_price</span>(prices, n):</span>
+<span class="line">    cache = {<span class="num">0</span>: <span class="num">0</span>}</span>
+<span class="line">    calls = <span class="num">0</span></span>
+<span class="line"> </span>
+<span class="line">    <span class="kw">def</span> <span class="fn">solve</span>(k):</span>
+<span class="line">        <span class="kw">nonlocal</span> calls</span>
+<span class="line">        calls += <span class="num">1</span></span>
+<span class="line">        <span class="kw">if</span> k not in cache:</span>
+<span class="line">            cache[k] = <span class="fn">max</span>(prices[i-<span class="num">1</span>] + solve(k-i)</span>
+<span class="line">                           <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, k+<span class="num">1</span>))</span>
+<span class="line">        <span class="kw">return</span> cache[k]</span>
+<span class="line"> </span>
+<span class="line">    answer = solve(n)</span>
+<span class="line">    <span class="kw">return</span> answer, calls, <span class="fn">sorted</span>(cache.items())</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(best_price([<span class="num">1</span>, <span class="num">5</span>, <span class="num">8</span>, <span class="num">9</span>], <span class="num">4</span>))</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/functions.py</span><pre>(10, 11, [(0, 0), (1, 1), (2, 5), (3, 8), (4, 10)])</pre></div>
+<p>從長度一開始計算，只有價格 1 加上 r(0)，得到 1。長度二的兩個候選值是 1+1=2 和 5+0=5，因此 r(2)=5。長度三的候選值為 1+5、5+1、8+0，最佳為 8。長度四的四個候選值為 1+8=9、5+5=10、8+1=9、9+0=9，因此最佳是 10，切成兩段長度二。程式雖從四開始向下呼叫，第一次算出小問題時就會儲存答案，後續同樣的長度直接查表。</p>
+<p>呼叫次數為 1+4+3+2+1=11，第一個 1 是 solve(4) 本身；其餘是每個未計算長度所展開的候選項數。每個長度 k=1,…,n 恰好展開一次，逐一檢查 k 個第一段長度，因此共檢查 1+2+⋯+n=n(n+1)/2 個候選。在價格加法、比較與字典操作視為常數成本的模型下，時間為 Θ(n²)，表格空間為 Θ(n)。表格可能依賴價格資料，若改用全域 cache 且下一次傳入不同的 prices，很容易誤用前一次的答案。把 cache 放在外層函式內便會在每次呼叫時重新建立。</p>
+<p>遞迴深度（recursion depth）是同時尚未結束的函式呼叫層數。solve(4) 第一次一路呼叫到 solve(0)，所以最多有五層 solve；Python 還要計入外層呼叫與產生器等執行框架。若 n 很大，可能在尚未算完就遇到 RecursionError。即使數學上保證終止，實際執行仍受堆疊限制；深度很大的圖搜尋常改寫成顯式堆疊，動態規劃則可依子問題的依賴順序由小到大填表。提高遞迴限制無法消除記憶體成本。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>內部函式要執行 calls += 1，calls 定義在外層函式，應如何寫？</p><div class="quiz-options" id="q6Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="會指向模組層級的名字。" onclick="quizCheck('q6',this)"><span class="opt-letter">(A)</span>global calls</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="讓重新綁定指向最近的外層函式變數。" onclick="quizCheck('q6',this)"><span class="opt-letter">(B)</span>nonlocal calls</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="賦值使 calls 被視為區域變數，讀取舊值會失敗。" onclick="quizCheck('q6',this)"><span class="opt-letter">(C)</span>不用宣告</div>
+</div><div class="quiz-feedback" id="q6Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p3_functions.html#scope">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="dp.html#rod">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="classes"><h2>小類別與頂點屬性</h2>
+<p>CLRS 圖演算法常把距離與前驅直接記在頂點身上，寫成 v.d 與 v.π。Python 可用小類別（class）表達這種有多個欄位的物件。__init__ 在新物件建立後初始化屬性，self 指向目前的物件；呼叫 Vertex("s") 時，Python 自動把新物件傳給 self。本站多數圖程式使用距離字典 d[v] 和前驅字典 pi[v]，但像 mst/kruskal.py 的 DisjointSet 則把 parent、rank 存成物件屬性。</p>
+<p>CLRS §22.3 的 Dijkstra 使用鬆弛（relaxation）更新距離與前驅。下面把 shortest_paths/relax.py 的觀念改成物件版本：當從 u 經權重 w 的邊走到 v 的距離比 v 的舊值短，就將 v 的距離和前驅一起更新。</p>
+<div class="pseudo-code"><span class="line"><span class="kw">class</span> Vertex:</span>
+<span class="line">    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="fn">self</span>, name):</span>
+<span class="line">        <span class="fn">self</span>.name = name</span>
+<span class="line">        <span class="fn">self</span>.d = <span class="fn">float</span>(<span class="str">"</span><span class="str">inf</span><span class="str">"</span>)</span>
+<span class="line">        <span class="fn">self</span>.pi = <span class="kw">None</span></span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">relax</span>(u, v, w):</span>
+<span class="line">    <span class="kw">if</span> u.d + w &lt; v.d:</span>
+<span class="line">        v.d = u.d + w</span>
+<span class="line">        v.pi = u</span>
+<span class="line"> </span>
+<span class="line">s, a, b = Vertex(<span class="str">"</span><span class="str">s</span><span class="str">"</span>), Vertex(<span class="str">"</span><span class="str">a</span><span class="str">"</span>), Vertex(<span class="str">"</span><span class="str">b</span><span class="str">"</span>)</span>
+<span class="line">s.d = <span class="num">0</span></span>
+<span class="line">relax(s, b, <span class="num">9</span>)</span>
+<span class="line">relax(s, a, <span class="num">3</span>)</span>
+<span class="line">relax(a, b, <span class="num">2</span>)</span>
+<span class="line"><span class="kw">for</span> v in (s, a, b):</span>
+<span class="line">    <span class="fn">print</span>(v.name, v.d, v.pi.name <span class="kw">if</span> v.pi <span class="kw">else</span> <span class="str">"</span><span class="str">-</span><span class="str">"</span>)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/classes.py</span><pre>s 0 -
+a 3 s
+b 5 a</pre></div>
+<p>先將 s 的距離設為零，從 s 走到 b 的候選距離是 0+9=9，比無限大短，b 的前驅變成 s。接著 a 的距離變成 3，前驅也是 s。第三次鬆弛得到 3+2=5，比 b 原本的 9 小，於是 b.d 變成 5、b.pi 改成 a。最後由 b 的 pi 回到 a，再回到 s，就能重建走過的路徑。這裡每個 Vertex 都有各自的屬性，更新 b 不會使 a 的距離改變。</p>
+<p>常見錯誤是在類別主體直接寫 neighbors=[]，這會成為類別屬性，多個實例共享同一串列。若每個頂點要有自己的鄰居，應在 __init__ 中寫 self.neighbors=[]。另外，self.pi 存的是真正的頂點物件，查看前驅名稱時才需要 .name。如果前驅是 None，直接讀取 .name 會失敗，故上例用條件運算式先檢查。定義實例方法時，第一個參數依慣例命名為 self。呼叫 v.method() 時，Python 會自動將實例 v 傳給這個參數。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>若 u.d=3、v.d=4、邊權重為 2，呼叫 relax(u,v,2) 後 v.d 為？</p><div class="quiz-options" id="q7Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="候選值 5 比原距離大，不應更新。" onclick="quizCheck('q7',this)"><span class="opt-letter">(A)</span>5</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="邊權重是新增成本，還需加上 u.d。" onclick="quizCheck('q7',this)"><span class="opt-letter">(B)</span>2</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="舊距離較短，因此保留。" onclick="quizCheck('q7',this)"><span class="opt-letter">(C)</span>4</div>
+</div><div class="quiz-feedback" id="q7Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p8_oop_basics.html#init">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="shortest_paths.html#dijkstra">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="testing"><h2>測試習慣：assert 與參考解比對</h2>
+<p>演算法課最容易遇到的是程式能跑，答案卻悄悄錯了。assert（斷言）要求某個條件成立，若結果為假便立即丟出 AssertionError。本站用它確認已知輸入的答案、輸出長度、排列是否保留原元素，甚至檢查迴圈每一輪的性質。固定小測資可以快速指出邊界錯誤，隨機測資則能探索許多手動沒想到的情形。</p>
+<p>與參考解比對時，讓待測演算法和簡單、獨立的參考解處理相同輸入，再比對結果。以下改寫 foundations/insertion_sort_checked.py 的檢查精神，參考解列舉所有索引對 i&lt;j，計算其中有幾對滿足 a[i]&gt;a[j]，用逆序數（inversion count）驗證相鄰交換排序所做的交換次數。逆序是索引 i&lt;j 但 a[i]&gt;a[j] 的一對元素。每次交換相鄰且逆序的兩個元素，逆序數就減少一。</p>
+<div class="pseudo-code"><span class="line"><span class="kw">import</span> random</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">swap_sort</span>(a):</span>
+<span class="line">    a = a[:]</span>
+<span class="line">    swaps = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> i in <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(a)):</span>
+<span class="line">        j = i</span>
+<span class="line">        <span class="kw">while</span> j &gt; <span class="num">0</span> and a[j-<span class="num">1</span>] &gt; a[j]:</span>
+<span class="line">            a[j-<span class="num">1</span>], a[j] = a[j], a[j-<span class="num">1</span>]</span>
+<span class="line">            swaps += <span class="num">1</span></span>
+<span class="line">            j -= <span class="num">1</span></span>
+<span class="line">    <span class="kw">return</span> a, swaps</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">brute</span>(a):</span>
+<span class="line">    <span class="kw">return</span> <span class="fn">sum</span>(a[i] &gt; a[j]</span>
+<span class="line">               <span class="kw">for</span> i in <span class="fn">range</span>(<span class="fn">len</span>(a))</span>
+<span class="line">               <span class="kw">for</span> j in <span class="fn">range</span>(i+<span class="num">1</span>, <span class="fn">len</span>(a)))</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(swap_sort([<span class="num">3</span>, <span class="num">1</span>, <span class="num">2</span>]))</span>
+<span class="line">rng = random.Random(<span class="num">211</span>)</span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">100</span>):</span>
+<span class="line">    a = [rng.randint(-<span class="num">3</span>, <span class="num">3</span>) <span class="kw">for</span> _ in <span class="fn">range</span>(rng.randint(<span class="num">0</span>, <span class="num">8</span>))]</span>
+<span class="line">    result, swaps = swap_sort(a)</span>
+<span class="line">    <span class="kw">assert</span> result == <span class="fn">sorted</span>(a), a</span>
+<span class="line">    <span class="kw">assert</span> swaps == brute(a), a</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">100 random cases passed</span><span class="str">"</span>)</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/testing.py</span><pre>([1, 2, 3], 2)
+100 random cases passed</pre></div>
+<p>手算 [3,1,2]，索引對 (0,1) 和 (0,2) 為逆序，(1,2) 不算。排序第一輪交換 3、1 得 [1,3,2]，第二輪交換 3、2 得 [1,2,3]，交換兩次，與暴力解相符。暴力解走遍所有 i&lt;j 的位置，布林值 True 在 sum 裡當成 1，False 當成 0。它的時間是 Θ(n²)，但在長度不超過八的測資上很容易執行。</p>
+<p>固定 seed（亂數種子）讓同一版程式重跑時取得相同測資，找出失敗案例後可以直接重現。上例允許長度零，也讓元素有機會重複或為負數。若把 while 的 &gt; 改成 &gt;=，相等元素也會被交換，排序結果仍然可能正確，但交換次數會與暴力解不同。測試同時檢查兩種性質，能找出只靠正確輸出看不見的問題。assert 後的逗號可附上失敗時要顯示的資料，便於重現。</p>
+<p>執行 Python 的最佳化模式 -O 時 assert 可能被略去，所以別把必須執行的資料修改放在 assert 中。測試通過只能說目前測過的輸入沒有反例；正確性證明仍需涵蓋所有合法輸入，例如用迴圈不變量證明排序每輪維持已排好的前綴，再用終止條件推出整份串列有序。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>隨機測試全部通過可以推出什麼？</p><div class="quiz-options" id="q8Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="仍需要證明涵蓋所有合法輸入。" onclick="quizCheck('q8',this)"><span class="opt-letter">(A)</span>目前的測資沒有找到反例</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這 100 次抽樣沒有涵蓋所有合法輸入。即使把這個小範圍全部測完，也只能確認該範圍內的結果。" onclick="quizCheck('q8',this)"><span class="opt-letter">(B)</span>演算法必定正確</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這需要分析操作次數，測試答案無法推出時間界。" onclick="quizCheck('q8',this)"><span class="opt-letter">(C)</span>最壞時間必定是 Θ(n²)</div>
+</div><div class="quiz-feedback" id="q8Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p7_files_exceptions.html#errors">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="analysis.html#inversions">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="lookup"><h2>看到再查的 Python 寫法</h2>
+<p>以下語法在讀到特定實作時再查即可。每一項都能把較長的程式縮短，前提是你能說出它究竟做了哪件事。尤其要注意物件是否可變、結果是否延後計算，以及看似普通的除法是否會引進浮點近似。</p>
+<div class="pseudo-code"><span class="line"><span class="kw">from</span> functools <span class="kw">import</span> lru_cache</span>
+<span class="line"><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass</span>
+<span class="line"><span class="kw">from</span> fractions <span class="kw">import</span> Fraction</span>
+<span class="line"> </span>
+<span class="line">a = [<span class="num">2</span>, <span class="num">4</span>, <span class="num">6</span>]</span>
+<span class="line"><span class="kw">if</span> (n := <span class="fn">len</span>(a)) &gt; <span class="num">0</span>: <span class="fn">print</span>(n)</span>
+<span class="line"> </span>
+<span class="line">@lru_cache(maxsize=<span class="kw">None</span>)</span>
+<span class="line"><span class="kw">def</span> <span class="fn">fib</span>(n): <span class="kw">return</span> n <span class="kw">if</span> n &lt; <span class="num">2</span> <span class="kw">else</span> fib(n-<span class="num">1</span>) + fib(n-<span class="num">2</span>)</span>
+<span class="line"><span class="fn">print</span>(fib(<span class="num">5</span>))</span>
+<span class="line"> </span>
+<span class="line">@dataclass</span>
+<span class="line"><span class="kw">class</span> Edge:</span>
+<span class="line">    u: <span class="fn">str</span></span>
+<span class="line">    v: <span class="fn">str</span></span>
+<span class="line">    w: <span class="fn">int</span></span>
+<span class="line"><span class="fn">print</span>(Edge(<span class="str">"</span><span class="str">a</span><span class="str">"</span>, <span class="str">"</span><span class="str">b</span><span class="str">"</span>, <span class="num">3</span>))</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">twice</span>(x): <span class="kw">yield</span> x; <span class="kw">yield</span> <span class="num">2</span>*x</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">list</span>(twice(<span class="num">3</span>)))</span>
+<span class="line"><span class="fn">print</span>(Fraction(<span class="num">1</span>, <span class="num">3</span>) + Fraction(<span class="num">1</span>, <span class="num">6</span>))</span>
+<span class="line"> </span></div><div class="expected-out"><span class="eo-tag">預期輸出 · src/prereq_python/lookup.py</span><pre>3
+5
+Edge(u=&#x27;a&#x27;, v=&#x27;b&#x27;, w=3)
+[3, 6]
+1/2</pre></div>
+<p>指定運算式（assignment expression）:= 讓一個運算結果在條件判斷的同時綁定給名字。這裡先算 len(a)=3，儲存在 n，再檢查是否大於零，若成立就印出 3。不要與 == 的相等比較混淆。</p>
+<p>lru_cache 是函式裝飾器（decorator），將先前呼叫的結果以引數作為鍵儲存起來。fib(5) 依序需要 fib(4)、fib(3) 等小問題，結果從 0、1 累加成 1、2、3、5；再次需要相同引數時便讀取快取。maxsize=None 表示不限制快取數量，引數必須可雜湊，且函式最好只依賴引數決定答案，否則快取可能回傳已經不適用的結果。</p>
+<p>dataclass 能根據型別標註建立常用方法，例如 __init__ 和可讀的 __repr__，上例便能直接印出一條邊的三個欄位。不過型別標註預設不會在執行時強制檢查，也不會自動讓物件具備大小順序。yield 讓函式成為產生器函式，每次需要下一項時才從上一次暫停的位置繼續；twice(3) 先產生 3，下一次產生 6，最後結束。這可用於逐個走訪候選解，避免先存下所有候選。</p>
+<p>Fraction 是標準函式庫提供的精確有理數物件。例如 1/3+1/6=(2+1)/6=1/2，Fraction 會約分並保留整數分子和分母，適合精確檢查機率或比例。若先用浮點數算出 1/3 再傳入 Fraction，得到的是那個浮點近似值所對應的有理數，所以最好直接傳入整數分子和分母。</p>
+<h3>列舉候選與數值工具</h3><p>在 dp/lcs.py 與 greedy/lateness_d5.py 的參考解中，itertools 提供逐項列舉候選的工具。combinations("AB", 2) 只產生 AB；permutations("AB", 2) 還會產生 BA。兩者都不重用同一個輸入位置。product("AB", repeat=2) 讓兩格各自選 A 或 B，依序產生 AA、AB、BA、BB 四種配對。若要列舉順序重要的排程，應使用 permutations；若只選子集合，則用 combinations。</p><p>strings/rabin_karp.py 用三參數 pow 計算模冪。對非負整數指數 b 和正整數 m，pow(a, b, m) 計算 a 的 b 次方除以 m 的餘數，不必先建立完整的冪。例如 pow(10, 4, 13) 是 3，因為 10000=13×769+3。amortized/counter.py 用 n.bit_count() 計算整數絕對值的二進位表示中有幾個 1，例如 13 的二進位是 1101，所以 (13).bit_count() 是 3。</p><p>在 dp/interval.py，bisect_right(ends, s, 0, j) 對已排序的 ends 前 j 項找出 s 的右側插入位置，等於其中小於或等於 s 的項數。例如 ends=[2,4,4,7]，在前 3 項尋找 4，結果是 3，因此剛好在時間 4 結束的工作也算相容。若改用 bisect_left，只會計入嚴格小於 4 的結束時間。</p><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> itertools <span class="kw">import</span> combinations, permutations, product</span>
+<span class="line"><span class="kw">from</span> bisect <span class="kw">import</span> bisect_right</span>
+<span class="line"> </span>
+<span class="line"><span class="fn">print</span>(<span class="fn">list</span>(combinations(<span class="str">"</span><span class="str">AB</span><span class="str">"</span>, <span class="num">2</span>)))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">list</span>(permutations(<span class="str">"</span><span class="str">AB</span><span class="str">"</span>, <span class="num">2</span>)))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">list</span>(product(<span class="str">"</span><span class="str">AB</span><span class="str">"</span>, repeat=<span class="num">2</span>)))</span>
+<span class="line"><span class="fn">print</span>(<span class="fn">pow</span>(<span class="num">10</span>, <span class="num">4</span>, <span class="num">13</span>))</span>
+<span class="line"><span class="fn">print</span>((<span class="num">13</span>).bit_count())</span>
+<span class="line">ends = [<span class="num">2</span>, <span class="num">4</span>, <span class="num">4</span>, <span class="num">7</span>]</span>
+<span class="line"><span class="fn">print</span>(bisect_right(ends, <span class="num">4</span>, <span class="num">0</span>, <span class="num">3</span>))</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_python/extra_tools.py）</span><pre>[(&#x27;A&#x27;, &#x27;B&#x27;)]
+[(&#x27;A&#x27;, &#x27;B&#x27;), (&#x27;B&#x27;, &#x27;A&#x27;)]
+[(&#x27;A&#x27;, &#x27;A&#x27;), (&#x27;A&#x27;, &#x27;B&#x27;), (&#x27;B&#x27;, &#x27;A&#x27;), (&#x27;B&#x27;, &#x27;B&#x27;)]
+3
+3
+3</pre></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>為什麼 list(twice(3)) 得到兩項？</p><div class="quiz-options" id="q9Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="yield 只暫停，下一次迭代繼續。" onclick="quizCheck('q9',this)"><span class="opt-letter">(A)</span>yield 會結束整個函式</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="兩次分別產生 3 和 6。" onclick="quizCheck('q9',this)"><span class="opt-letter">(B)</span>第一次 yield 後暫停，下一次繼續到第二個 yield</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="第二項是函式自己算出來的。" onclick="quizCheck('q9',this)"><span class="opt-letter">(C)</span>list 自動把 3 乘以二</div>
+</div><div class="quiz-feedback" id="q9Feedback" aria-live="polite"></div></div>
+<p>還不熟？回到<a href="https://phonchi.github.io/ds-python-selfstudy/p9_oop_advanced.html#dataclass">資料結構自學站的相關 Python 小節</a>，先做一遍該節例子。</p>
+<p>接下來在<a href="dp.html#rod">本課的對應章節</a>會用到這個觀念。</p>
+</section>
+<section id="cards"><h2>關鍵詞彙卡</h2>
+<p>先想出定義或一個小例子，再翻面核對。</p><div class="fc-controls"><button id="fcShuffle">打亂順序</button><button id="fcUnflip">全部翻回</button><button id="fcFlipAll">全部翻面</button></div><div class="fc-grid" id="fcGrid"></div></section><div class="chapter-nav"><a href="prereq_ds.html"><div class="nav-dir">◂ 上一頁</div><div class="nav-title">資料結構複習</div></a><a class="home" href="index.html"><div class="nav-dir">HOME</div><div class="nav-title">課程地圖</div></a><a class="next" href="prereq_cpp.html"><div class="nav-dir">下一頁 ▸</div><div class="nav-title">C++ 先備</div></a></div></div><footer>MATH211 演算法 · 國立中山大學應用數學系 · 2027 春</footer><script>
+const FLASHCARDS = [{"front": "零基索引", "back": "第一個位置為 0；第 i 個元素的位置為 i−1。"}, {"front": "切片", "back": "右端不含，複製 k 格需要 Θ(k) 時間。"}, {"front": "原地修改", "back": "直接改動輸入物件，可能回傳 None。"}, {"front": "淺複製", "back": "新外層容器仍保留原元素的參考。"}, {"front": "生成式", "back": "依走訪與條件產生新容器或逐項產生值。"}, {"front": "解包", "back": "將 tuple 的各欄分別綁定給名字。"}, {"front": "穩定排序", "back": "相同排序鍵的元素保持原相對順序。"}, {"front": "排序鍵", "back": "用來決定比較順序的值。"}, {"front": "deque", "back": "支援兩端有效率插入及移除的容器。"}, {"front": "heapq", "back": "最小堆積，取出最小項。"}, {"front": "nonlocal", "back": "重新綁定外層函式的區域變數。"}, {"front": "記憶化", "back": "儲存已算好的子問題結果。"}, {"front": "基本情況", "back": "遞迴直接回傳答案的情形。"}, {"front": "assert", "back": "條件不成立時引發 AssertionError。"}, {"front": "與參考解比對", "back": "同一輸入比較待測解與獨立參考解。"}];
+function updateRange() {
+    const result = document.getElementById('rangeResult');
+    const match = document.getElementById('rangeInput').value.trim().match(/^for\s+i\s*=\s*(-?\d+)\s+(to|downto)\s+(-?\d+)$/i);
+    if (!match) {
+        result.textContent = '請輸入如 for i = 4 downto 2 的格式。';
+        return;
+    }
+    const a = Number(match[1]), b = Number(match[3]);
+    const step = match[2].toLowerCase() === 'to' ? 1 : -1;
+    const count = Math.max(0, (b-a)*step+1);
+    if (Math.abs(a)>1000 || Math.abs(b)>1000 || count>100) {
+        result.textContent = '請縮小端點或走訪範圍。';
+        return;
+    }
+    const values = Array.from({length:count}, (_,i)=>a+i*step);
+    const suffix = step === -1 ? ', -1' : '';
+    result.textContent = '保留數值：range('+a+', '+(b+step)+suffix+')\n走訪：['+values.join(', ')+']';
+    if (values.some(v => v < 1)) {
+        result.textContent += '\n走訪值包含小於 1 的數，不能當作本例的一基陣列位置。請參考上方保留數值的翻譯。';
+    } else {
+        result.textContent += '\n轉為零基位置：range('+(a-1)+', '+(b+step-1)+suffix+')\n走訪：['+values.map(v=>v-1).join(', ')+']';
+    }
+}
+document.getElementById('rangeForm').addEventListener('submit', event => {event.preventDefault(); updateRange();});
+updateRange();
+document.addEventListener('keydown', event => {
+    const target = event.target.closest('.quiz-opt, .fc-card');
+    if (target && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        target.click();
+    }
+});
+const grid = document.getElementById('fcGrid');
+function enableCards() {
+    grid.querySelectorAll('.fc-card').forEach(card => {
+        card.tabIndex = 0;
+        card.setAttribute('role','button');
+        card.setAttribute('aria-label',card.querySelector('.fc-front').textContent.trim());
+    });
+}
+new MutationObserver(enableCards).observe(grid,{childList:true});
+</script>
+<script>
+/* ===== code tabs（pseudocode / C++ / Python 切換）===== */
+function tabShow(groupId, lang, btn) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.ct-btn').forEach(b => b.classList.remove('active'));
+  group.querySelectorAll('.ct-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = group.querySelector(`.ct-panel[data-lang="${lang}"]`);
+  if (panel) panel.classList.add('active');
+}
+
+/* ===== Flashcards engine ===== */
+(function(){
+  if (typeof FLASHCARDS === 'undefined') return;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const grid = document.getElementById('fcGrid');
+  if (!grid) return;
+  const render = cards => {
+    grid.innerHTML = cards.map(c =>
+      `<div class="fc-card"><div class="fc-inner">
+         <div class="fc-face fc-front"><div>${esc(c.front)}</div><div class="fc-hint">CLICK TO FLIP</div></div>
+         <div class="fc-face fc-back">${esc(c.back)}</div>
+       </div></div>`).join('');
+  };
+  render(FLASHCARDS);
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.fc-card');
+    if (card) card.classList.toggle('flipped');
+  });
+  document.getElementById('fcShuffle').addEventListener('click', () => render([...FLASHCARDS].sort(() => Math.random() - .5)));
+  document.getElementById('fcUnflip').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.remove('flipped')));
+  document.getElementById('fcFlipAll').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.add('flipped')));
+})();
+</script>
+</body>
+</html>

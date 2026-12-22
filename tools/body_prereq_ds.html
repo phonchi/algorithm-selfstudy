@@ -1,0 +1,248 @@
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#diagnostic" data-target="diagnostic"><span class="fn-num">01</span><span class="fn-name">診斷小測</span></a><a href="#cost" data-target="cost"><span class="fn-num">02</span><span class="fn-name">操作成本</span></a><a href="#linear" data-target="linear"><span class="fn-num">03</span><span class="fn-name">堆疊與佇列</span></a><a href="#hash" data-target="hash"><span class="fn-num">04</span><span class="fn-name">雜湊表</span></a><a href="#heap" data-target="heap"><span class="fn-num">05</span><span class="fn-name">二元堆積</span></a><a href="#bst" data-target="bst"><span class="fn-num">06</span><span class="fn-name">二元搜尋樹</span></a><a href="#recursion" data-target="recursion"><span class="fn-num">07</span><span class="fn-name">遞迴與呼叫堆疊</span></a><a href="#graph" data-target="graph"><span class="fn-num">08</span><span class="fn-name">圖與表示法</span></a><a href="#reference" data-target="reference"><span class="fn-num">09</span><span class="fn-name">結尾速查表</span></a><a href="#cards" data-target="cards"><span class="fn-num">10</span><span class="fn-name">關鍵詞彙卡</span></a><a href="#top" class="fn-top">↑ TOP</a></nav>
+<div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="green">資料結構</span>複習</h1><div class="subtitle">課前準備 4 · MATH211 演算法 · 2027 春</div><div class="big-formula">Stack · Queue · Hash · Heap · Tree · Graph</div><div class="scroll-hint">向下捲動開始複習<span>↓</span></div></div></div>
+<div class="container"><div class="study-guide"><div class="sg-title">本頁導讀</div><p>你可能還記得去年用 Python 寫過堆疊、樹和圖，卻已經忘記某個操作到底要搬動多少資料。這一頁從這些操作重新出發，讓你在開學前能追蹤狀態、估計時間，並知道演算法為什麼會選用特定的資料結構。先做診斷題，再讀需要加強的節；即使全部答對，也建議親手走一次堆積動畫。</p><div class="sg-links"><a href="https://phonchi.github.io/ds-python-selfstudy/">2025 Python 資料結構自學站</a></div></div>
+<section id="diagnostic"><h2>診斷小測</h2>
+<p>先憑記憶作答，每題只選一個答案。回饋會指出應回去讀的主題。你可以把不確定的題目當成答錯，等看完相應章節再回來試一次。</p>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 3 節</div><p>長度一千的 Python list 刪掉第一個元素，要搬動多少個參照？</p><div class="quiz-options" id="d1Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="第一格空出來後，後面仍需搬移。複習第 3 節。" onclick="quizCheck('d1', this)"><span class="opt-letter">(A)</span> 0 個</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，詳見第 3 節堆疊與佇列。" onclick="quizCheck('d1', this)"><span class="opt-letter">(B)</span> 999 個</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="刪除一個元素和搬移的數目不同。複習第 3 節。" onclick="quizCheck('d1', this)"><span class="opt-letter">(C)</span> 1 個</div>
+</div><div class="quiz-feedback" id="d1Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 4 節</div><p>兩個不同鍵值落到同一雜湊位置，會怎樣？</p><div class="quiz-options" id="d2Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，詳見第 4 節雜湊表。" onclick="quizCheck('d2', this)"><span class="opt-letter">(A)</span> 必須處理碰撞</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="合法的雜湊表會保留兩個鍵。複習第 4 節。" onclick="quizCheck('d2', this)"><span class="opt-letter">(B)</span> 其中一個永遠遺失</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="雜湊值相同不代表鍵相等。複習第 4 節。" onclick="quizCheck('d2', this)"><span class="opt-letter">(C)</span> 一定是相等的鍵</div>
+</div><div class="quiz-feedback" id="d2Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 5 節</div><p>最小堆積的根一定是什麼？</p><div class="quiz-options" id="d3Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="最小堆積的根不大於任何其他鍵。例如鍵為 1、2、3 時，根是 1，中位數卻是 2。複習第 5 節。" onclick="quizCheck('d3', this)"><span class="opt-letter">(A)</span> 中位數</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="插入後可能上移也可能留在葉節點。複習第 5 節。" onclick="quizCheck('d3', this)"><span class="opt-letter">(B)</span> 最後插入值</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，每條從根出發的路徑鍵值皆不遞減。詳見第 5 節。" onclick="quizCheck('d3', this)"><span class="opt-letter">(C)</span> 最小值</div>
+</div><div class="quiz-feedback" id="d3Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 6 節</div><p>普通二元搜尋樹依序插入 1、2、3、4，高度（邊數）是多少？</p><div class="quiz-options" id="d4Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這接近平衡樹的高度，普通搜尋樹未必平衡。複習第 6 節。" onclick="quizCheck('d4', this)"><span class="opt-letter">(A)</span> 2</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，四個節點排成一條鏈。詳見第 6 節。" onclick="quizCheck('d4', this)"><span class="opt-letter">(B)</span> 3</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="高度數邊而非節點。複習第 6 節。" onclick="quizCheck('d4', this)"><span class="opt-letter">(C)</span> 4</div>
+</div><div class="quiz-feedback" id="d4Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 7 節</div><p>遞迴函式呼叫自己之前，需要確保什麼？</p><div class="quiz-options" id="d5Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，詳見第 7 節。" onclick="quizCheck('d5', this)"><span class="opt-letter">(A)</span> 子問題會逐步接近可直接回答的情況</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="遞迴可以只有一個子呼叫。複習第 7 節。" onclick="quizCheck('d5', this)"><span class="opt-letter">(B)</span> 每次一定分成兩個子問題</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="印出並不能保證終止。複習第 7 節。" onclick="quizCheck('d5', this)"><span class="opt-letter">(C)</span> 每次都印出答案</div>
+</div><div class="quiz-feedback" id="d5Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 8 節</div><p>無向圖有五條邊，度數總和是多少？</p><div class="quiz-options" id="d6Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每條邊連接兩端，各貢獻一次。複習第 8 節。" onclick="quizCheck('d6', this)"><span class="opt-letter">(A)</span> 5</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="平方是某些矩陣的格數，與度數和無關。複習第 8 節。" onclick="quizCheck('d6', this)"><span class="opt-letter">(B)</span> 25</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，詳見第 8 節。" onclick="quizCheck('d6', this)"><span class="opt-letter">(C)</span> 10</div>
+</div><div class="quiz-feedback" id="d6Feedback" aria-live="polite"></div></div>
+<p>這些概念會在 <a href="foundations.html#analysis">演算法分析</a> 中轉化成時間與空間的計算。</p></section>
+<section id="cost"><h2>操作成本總表 <span class="sec-badge">CLRS 10–12、16.4</span></h2>
+<p>寫演算法時，經常需要反覆找資料、插入新資料或刪除已處理的資料。同一個步驟用不同容器實作，時間可能差很多。例如我們把一百萬個待辦項目逐一從前端取出，如果每次取出都得搬動剩下的項目，光是管理待辦項目就會成為主要成本。因此讀到演算法中的 INSERT、DELETE 或 SEARCH 時，要先問清楚底層用的是什麼結構。</p>
+<p>以下令 $n$ 為目前元素數，$h$ 為樹高，假設讀寫一個參照、比較固定大小的鍵值與計算其雜湊值都花常數時間。最壞情況（worst case）是固定規模下所有合法輸入的最大成本；平均情況（average case）需要指定輸入的機率分布；期望成本（expected cost）也可能來自演算法內部的隨機選擇。攤還（amortized）成本則是對一串操作的總成本分析，即使操作順序是特意挑過的，仍然可以成立。三者的意義要分清楚。</p>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>結構</th><th>讀取／搜尋</th><th>插入／刪除</th><th>前提與界限</th></tr></thead><tbody><tr><td>Python list（動態陣列）</td><td>索引 Θ(1)，按值最壞 Θ(n)</td><td>尾端 append／pop 攤還 O(1)，單次最壞 O(n)，前端 Θ(n)</td><td>容量調整可能搬移元素</td></tr><tr><td>deque（雙端佇列）</td><td>端點 O(1)，中間最壞 O(n)</td><td>兩端 O(1)</td><td>Python deque；中間定位非直接索引</td></tr><tr><td>鏈結串列</td><td>按值或索引最壞 Θ(n)</td><td>已知雙向節點 O(1)</td><td>單向刪除通常需前驅；含搜尋則 O(n)</td></tr><tr><td>dict／set</td><td>期望 O(1)，最壞 O(n)</td><td>期望攤還 O(1)，單次最壞 O(n)</td><td>良好雜湊分布、控制負載、固定成本鍵</td></tr><tr><td>二元最小堆積</td><td>最小值 Θ(1)，任意鍵最壞 Θ(n)</td><td>插入、取出根或刪除已知索引的項目：修復最壞 O(lg n)</td><td>若只給鍵值，定位最壞另需 Θ(n)；陣列容量調整另計</td></tr><tr><td>普通二元搜尋樹</td><td>O(h+1)，最壞 O(n)</td><td>O(h+1)，最壞 O(n)</td><td>隨機插入相異鍵時期望 O(lg n)；平衡樹保證 O(lg n)</td></tr></tbody></table></div>
+<p>注意表中所謂的讀取，對不同結構是不同的問題。陣列可以用索引立即取得第七個元素，但如果你要找出數值等於七的元素，就得另外想辦法。排序好的陣列可以用二分搜尋把候選區間一直減半；未排序的陣列若沒有額外索引，最壞要逐個比較。鏈結串列（linked list）每個節點記住下一個節點的參照，雙向版本還記住上一個節點，所以即使節點散落在記憶體裡也能串起來。</p>
+<h3>算一次擴容的代價</h3>
+<p>想像簡化版的動態陣列（dynamic array），初始容量為 1，滿了就配置兩倍大的空間並把原有元素複製過去。從空陣列開始新增八筆，容量依序從 1 變成 2、4、8。第二、第三、第五次新增分別需要額外複製 1、2、4 筆，共七次搬移。加上八次寫入新元素，總共十五次寫入。下一次新增第九筆時，卻得一下子複製八筆。一般而言直到第 $n$ 次新增，所有擴容複製次數為等比級數，其總和小於 $2n$，加上新寫入共不到 $3n$ 次，因此每次新增攤還 Θ(1)。Python list 實際的容量成長規則與這個倍增模型不同，但同樣利用預留容量避免每次新增都配置空間。</p>
+<p>再想像鏈結串列 8 → 3 → 6，若已經握有指向 3 的參照，要在它後面插入 5，只需令新節點指向 6，再令 3 指向 5，兩次修改就完成。若只知道要插在值為 3 的節點後面，還要從頭走到該節點。常見錯誤是看到「鏈結串列插入常數時間」就忽略定位成本，或者把攤還常數時間當作每次操作都只需常數時間。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>倍增陣列新增八筆，額外搬移七筆。這支持哪個結論？</p><div class="quiz-options" id="qcostOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="第五次需要搬四筆。" onclick="quizCheck('qcost', this)"><span class="opt-letter">(A)</span> 每次 append 都最多搬一筆</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="擴容分析與按值搜尋無關。" onclick="quizCheck('qcost', this)"><span class="opt-letter">(B)</span> 任意搜尋均為常數時間</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，等比級數給出總搬移 O(n)。" onclick="quizCheck('qcost', this)"><span class="opt-letter">(C)</span> 連續新增的攤還成本為常數</div>
+</div><div class="quiz-feedback" id="qcostFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/arrays.html#layout">陣列配置</a> 與 <a href="https://phonchi.github.io/ds-python-selfstudy/linked_lists.html#node">鏈結節點</a>；本課會在 <a href="amortized.html#tables">攤還分析的動態表</a> 正式證明擴容的成本。</p></section>
+<section id="linear"><h2>堆疊、佇列與 deque <span class="sec-badge">CLRS 10.1、20.2–20.3</span></h2>
+<p>圖的搜尋需要記下尚未處理的頂點，遞迴需要記下尚未完成的函式呼叫。這些工作有明確的處理順序，通常只需要從容器的某一端放入或取出元素。選對容器之後，便可以專注在搜尋策略上，避免額外的搬移成本。</p>
+<p><strong>堆疊（stack）</strong>採後進先出（last in, first out, LIFO），就像把書一本本疊起來，再從頂端拿走。放入叫 push，取出叫 pop，讀取頂端但不刪除叫 peek。Python list 的尾端正好適合當堆疊頂端，使用 append 與 pop 即可。<strong>佇列（queue）</strong>採先進先出（first in, first out, FIFO），先到的人先離開；在尾端加入叫 enqueue，前端取出叫 dequeue。<strong>雙端佇列（deque, double-ended queue）</strong>則兩端都能加入和刪除，因此也能當堆疊或一般佇列。</p>
+<h3>從前面取出到底搬了多少？</h3><p>假設 list 目前有四筆 [4, 7, 9, 12]，每格放一個物件參照。呼叫 pop(0) 回傳 4，還要把 7 從索引 1 搬到 0、9 從 2 搬到 1、12 從 3 搬到 2，才能維持索引連續。陣列有 $n$ 筆時便需搬 $n-1$ 筆。因此單次操作為 Θ(n)，若不再加入而一直取到空，搬移總數是 $(n-1)+(n-2)+\cdots+1+0=n(n-1)/2$，四筆共六次搬移。改用 collections.deque 的 popleft，內部可以直接調整前端位置，四次取出只花常數倍的四次工作。</p>
+<p>下面把相同的三筆資料放在堆疊與佇列中。先預測兩行輸出的順序，再讀程式。Python 會由左到右求出 print 的各個引數，因此每次 pop 的結果都能依照實際取出順序印出。</p>
+<div class="code-tabs" id="ctqueue_demo"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctqueue_demo', 'python', this)">Python</button></div><div class="ct-panel active" data-lang="python"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> collections <span class="kw">import</span> deque</span>
+<span class="line"> </span>
+<span class="line">stack = [<span class="num">4</span>, <span class="num">7</span>, <span class="num">9</span>]</span>
+<span class="line">queue = deque(stack)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">stack:</span><span class="str">"</span>, stack.pop(), stack.pop(), stack.pop())</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">queue:</span><span class="str">"</span>, queue.popleft(), queue.popleft(), queue.popleft())</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_ds/queue_demo.py）</span><pre>stack: 9 7 4
+queue: 4 7 9</pre></div>
+</div><p class="ct-note"><a href="src/prereq_ds/queue_demo.py">下載程式</a></p></div>
+<p>廣度優先搜尋（breadth-first search, BFS）從起點出發，先處理距離一條邊的鄰居，再處理距離兩條邊的頂點。這個順序由 FIFO 佇列維持。例如 A 連到 B、C，而 B 又連到 D，從 A 開始，處理 A 後佇列是 [B,C]，處理 B 後是 [C,D]，處理 C 後是 [D]，最後取出 D。四個頂點依 A、B、C、D 的順序被處理。深度優先搜尋（depth-first search, DFS）則會依序檢查目前頂點的鄰居。遇到已發現的鄰居就略過，遇到尚未發現的鄰居就遞迴走訪。等目前頂點的鄰居全部檢查完，才返回上一層，因此可以用遞迴呼叫堆疊實作。以上述圖為例，若優先選 B，訪問順序就是 A、B、D、C。</p>
+<p>兩種搜尋都需要記住已發現的頂點，否則無向邊可能讓 A 與 B 反覆加入。BFS 通常在頂點入隊時就標記已發現，讓每個頂點只入隊一次。DFS 的遞迴版在進入函式時標記，返回時才回到原本的鄰居迴圈；若改用顯式堆疊並希望完全重現遞迴的訪問與完成順序，還要保存每層尚未掃描的鄰居位置。</p>
+<div class="info-box"><strong>容易混淆的地方。</strong> deque 中間位置的索引可能需要走過多個區塊，因此若常常要讀第 $i$ 筆資料，list 更合適。還要確定容器非空才取出，否則 Python 的 pop 或 popleft 會引發 IndexError。</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>用 list.pop(0) 將 n 個元素全部取出，搬移總成本為何？</p><div class="quiz-options" id="qlinearOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，搬移次數為 n(n−1)/2。" onclick="quizCheck('qlinear', this)"><span class="opt-letter">(A)</span> Θ(n²)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這是用 deque 逐次取出時的成本。" onclick="quizCheck('qlinear', this)"><span class="opt-letter">(B)</span> Θ(n)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每次只少一筆，沒有減半。" onclick="quizCheck('qlinear', this)"><span class="opt-letter">(C)</span> Θ(lg n)</div>
+</div><div class="quiz-feedback" id="qlinearFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/linear_structures.html#deque">雙端佇列</a>；本課的 <a href="graph_traversal.html#bfs">BFS</a> 與 <a href="graph_traversal.html#dfs">DFS</a> 會分別利用佇列與呼叫堆疊。</p></section>
+<section id="hash"><h2>雜湊表 <span class="sec-badge">CLRS 11.2–11.4</span></h2>
+<p>搜尋圖時要判斷某頂點是否已出現，計算字詞次數時要知道某個鍵之前是否登記過。如果每次都掃完整份清單，整個演算法就可能多出一個線性的因子。雜湊表（hash table）讓我們在適當條件下用期望常數時間完成這類查詢。Python 的 dict 將鍵（key）對應到值（value），set 則只保存相異的鍵，兩者都使用雜湊。</p>
+<p>雜湊函數（hash function）把鍵轉成範圍有限的索引。假設我們有五格，使用簡化的函數 $h(k)=k\bmod 5$，那麼鍵 12 放在索引 2，鍵 8 放在索引 3。但是鍵 17 也會落到索引 2，這稱為碰撞（collision）。因為可能的鍵通常比格數多，碰撞無法完全避免。CLRS 介紹的鏈結法（chaining）讓每格保存一份串列，同格的鍵逐一串起來，而開放定址法（open addressing）則在表內尋找其他可用的位置。Python dict 與 set 採用開放定址的設計，下面用較容易手算的鏈結法理解成本。</p>
+<h3>碰撞如何影響搜尋</h3><p>依序插入 12、8、17、22，並把每個新鍵加到對應串列尾端。索引 2 內是 [12,17,22]，索引 3 內是 [8]，其餘三格為空。查詢 22 時，先算出索引 2，再比較 12、17、22 三個值；查詢 7 時同樣從索引 2 開始，將三個鍵都比較完才知道不存在。查詢 4 則直接發現索引 4 是空的。由此可以看出只計算雜湊索引還不足以完成搜尋，鍵值相等的比較也是必要的。</p>
+<p>令 $m$ 為格數，$n$ 為鍵數，定義負載因子（load factor）$\alpha=n/m$。本例負載因子為 4/5，但最長串列仍然達三筆。剛才的取餘數函數對固定鍵的結果是確定的。以下分析鏈結法時，固定表中的 $n$ 個鍵與一個不在表中的查詢鍵 $q$，假設隨機選取雜湊函數後，每個已存鍵與 $q$ 同格的機率恰為 $1/m$。使用指示隨機變數（indicator random variable），令 $X_j$ 在第 $j$ 個鍵與查詢鍵碰撞時為 1，否則為 0。由期望值的線性性質（linearity of expectation），期望碰撞數為 $\mathbb E[\sum_j X_j]=\sum_j\mathbb E[X_j]=n/m$。算雜湊與定位也需要常數時間，故在此模型下未成功搜尋的期望時間為 Θ(1+α)。若只保證碰撞機率至多為 $1/m$，同一推導給出 O(1+α) 的上界。CLRS 定理 11.1 與 11.2 在獨立均勻雜湊假設下，分別給出未成功與成功搜尋的平均 Θ(1+α) 界限，後者另假設查詢的已存鍵均勻選取。把負載因子控制在常數範圍，就可在這些假設下得到期望 O(1)。</p>
+<p>若插入 2、7、12、17、22 這五個鍵，全部落入同一格，查詢最後一筆就需要五次比較，未命中的同格查詢也需五次。推廣到 $n$ 個鍵都是同格的情況，搜尋便成為 Θ(n)。負載因子小本身無法避免碰撞集中。即使平時分布良好，插入也可能觸發擴容並重新配置鍵，因此對 Python 容器的插入通常使用期望攤還 O(1) 描述。</p>
+<div class="info-box"><strong>使用 dict 時的注意事項。</strong> 鍵要可雜湊，且若兩鍵相等，雜湊值必須相同；普通 list 內容可以變動，因此不能直接當鍵。字串長度本身很大時，首次計算雜湊或比較字串的成本也可能與字串長度有關。表中的常數時間分析採用固定大小的鍵與常數時間雜湊的假設。dict 保留插入順序也不表示它按鍵值排序。</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>所有 n 個鍵落入同一個鏈結法桶，未命中的同格查詢成本？</p><div class="quiz-options" id="qhashOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="計算索引雖為常數，仍需比較所有鍵。" onclick="quizCheck('qhash', this)"><span class="opt-letter">(A)</span> Θ(1)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，必須走完整條碰撞串列。" onclick="quizCheck('qhash', this)"><span class="opt-letter">(B)</span> Θ(n)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="桶內沒有排序或平衡樹的保證。" onclick="quizCheck('qhash', this)"><span class="opt-letter">(C)</span> Θ(lg n)</div>
+</div><div class="quiz-feedback" id="qhashFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/p5_dicts_sets.html#membership">dict 成員查詢</a>；本課 <a href="graph_traversal.html#bfs">圖的搜尋</a> 中若用集合登記已發現頂點，就會用到這些成本假設。</p></section>
+<section id="heap"><h2>二元堆積與優先佇列 <span class="sec-badge">CLRS 6.1–6.5</span></h2>
+<p>有時候待處理項目的順序由緊急程度或距離決定。例如每次要選目前距離最小的頂點，若使用普通佇列，就可能取到不該先處理的人；若每次從未排序陣列找最小值，又得掃過全部候選者。<strong>優先佇列（priority queue）</strong>提供插入、查看最高優先項目與取出該項目的操作。二元堆積（binary heap）便是一種有效率的實作。</p>
+<p>堆積的形狀是近乎完整的二元樹，除了最後一層之外，每層填滿，最後一層從左往右填入。把各層由上而下、同層由左而右排成陣列，就不需要額外儲存父子指標。最小堆積（min-heap）要求每個父節點的鍵值小於或等於子節點；最大堆積（max-heap）恰好相反。從根走到任何節點，最小堆積的鍵值都不會下降，因此根是全體最小值。左右子樹之間沒有大小關係的要求。</p>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>位置</th><th>CLRS（從 1 開始）</th><th>Python（從 0 開始）</th></tr></thead><tbody><tr><td>根</td><td>1</td><td>0</td></tr><tr><td>父節點（非根）</td><td>$\lfloor i/2\rfloor$</td><td>$\lfloor(i-1)/2\rfloor$（Python：<code>(i-1)//2</code>）</td></tr><tr><td>左子節點</td><td>$2i$</td><td>$2i+1$</td></tr><tr><td>右子節點</td><td>$2i+1$</td><td>$2i+2$</td></tr></tbody></table></div>
+<p>例如 Python 陣列 [3,7,5,12,9] 的索引 1 是 7，子節點位於索引 3 與 4，分別為 12 與 9。索引 2 的值是 5，計算出的子節點索引為 5 與 6，都超出陣列範圍，所以它是葉節點。若把相同的資料改用 CLRS 從 1 開始編號，7 位於索引 2，兩個子節點則是 4 與 5。</p>
+<h3>插入與取出最小值的逐步追蹤</h3>
+<p>插入 2 時，先放到陣列尾端，維持完整樹的形狀。它的父節點是索引 2 的 5，交換後得到 [3,7,2,12,9,5]，再與根 3 交換得到 [2,7,3,12,9,5]。這個向上修復的過程叫上移（sift up）。取出最小值時，先保存根 2，把尾端的 5 移到根，再縮短陣列，得到 [5,7,3,12,9]。兩個孩子中 3 較小，與它交換後是 [3,7,5,12,9]，已恢復最小堆積。這個向下修復的過程叫下移（sift down）。按單步以前，試著指出可能違反父子順序的那個位置。</p>
+<div class="viz-panel"><svg id="heapTree" viewBox="0 0 360 224" role="img" aria-label="最小堆積樹，節點旁標示陣列索引" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto"></svg><div class="bq-row" id="heapArray"></div><div class="status-banner" id="heapStatus" aria-live="polite"><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="heapPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="heapPlayer.step()">單步</button><button class="btn btn-reset" onclick="heapPlayer.reset();heapPlayer.i=0">↺ 重來</button><button class="btn" onclick="heapPlayer.stop()">暫停</button></div></div>
+<p>樹和陣列顯示的是同一組資料，橘色框是這一步需要檢查或交換的節點。插入只可能破壞新葉到根的路徑；取出只可能破壞新根開始的一條路徑。這就是修復時可略過其他子樹的理由，也可以用迴圈不變量（loop invariant）表達。完整形狀讓 $n$ 筆資料的高度為 $\lfloor\lg n\rfloor$，兩種操作最多沿著一條高度長的路徑移動，所以比較與交換的成本是 O(lg n)。取得根的值則只需 Θ(1)。以下 Python heapq 使用最小堆積，實際執行剛才的插入與取出。</p>
+<div class="code-tabs" id="ctheap_demo"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctheap_demo', 'python', this)">Python</button></div><div class="ct-panel active" data-lang="python"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">import</span> heapq</span>
+<span class="line"> </span>
+<span class="line">heap = [<span class="num">3</span>, <span class="num">7</span>, <span class="num">5</span>, <span class="num">12</span>, <span class="num">9</span>]</span>
+<span class="line">heapq.heappush(heap, <span class="num">2</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">insert:</span><span class="str">"</span>, heap)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">minimum:</span><span class="str">"</span>, heapq.heappop(heap))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">remaining:</span><span class="str">"</span>, heap)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_ds/heap_demo.py）</span><pre>insert: [2, 7, 3, 12, 9, 5]
+minimum: 2
+remaining: [3, 7, 5, 12, 9]</pre></div>
+</div><p class="ct-note"><a href="src/prereq_ds/heap_demo.py">下載程式</a></p></div>
+<p>如果已有一批資料，可以從最後一個非葉節點開始向下修復，一路做到根。葉節點根本不用動，靠近底層的節點也最多走很短的距離，因此建立堆積的總成本為 Θ(n)，比逐筆插入的 O(n lg n) 上界更好。堆積排序（heapsort）利用最大堆積反覆把最大值移到未排序區尾端，每次縮短堆積的有效長度，最後得到遞增序列。優先佇列還可以保存項目的優先值與其他資料，例如將頂點編號和距離一起儲存。</p>
+<p>常見錯誤是看到堆積的根最小，就以為整個陣列已排序；上例裡 7 就排在 5 前面。搜尋任意鍵也無法在每一步決定只走左邊或右邊，最壞要檢查所有節點。若要修改某個已存在項目的優先值，還需要知道它的位置，才能進行適當方向的修復。Python heapq 沒有直接依鍵修改優先值的操作；在最短路徑演算法中可以加入新版項目，取出時辨認並略過過期項目。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>最小堆積 [3,7,5,12,9] 取出根後，用 9 補根。第一步應交換哪個值？</p><div class="quiz-options" id="qheapOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="左右孩子中 5 更小，選 7 會留下違規。" onclick="quizCheck('qheap', this)"><span class="opt-letter">(A)</span> 7</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="12 不是根的直接孩子。" onclick="quizCheck('qheap', this)"><span class="opt-letter">(B)</span> 12</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，選較小孩子才可維持兩條父子邊的順序。" onclick="quizCheck('qheap', this)"><span class="opt-letter">(C)</span> 5</div>
+</div><div class="quiz-feedback" id="qheapFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/trees.html#heap">二元堆積</a>；本課會在 <a href="sorting.html#heapsort">堆積排序</a>、<a href="greedy.html#huffman">Huffman 編碼</a>、<a href="mst.html#prim">Prim</a> 與 <a href="shortest_paths.html#dijkstra">Dijkstra</a> 使用堆積或優先佇列。</p></section>
+<section id="bst"><h2>二元搜尋樹 <span class="sec-badge">CLRS 12.1–12.3</span></h2>
+<p>如果除了找最小值，還希望尋找指定鍵、依序列出所有鍵，或找到某鍵的下一個較大值，二元搜尋樹（binary search tree, BST）會很自然。它把鍵值的相對順序放進樹的結構，使每次比較都能排除另一側子樹。</p>
+<p>先假設所有鍵互異。每個節點的左子樹中所有鍵都小於該節點，右子樹所有鍵都大於它。這個條件管到整棵子樹，而不只管直接的孩子。搜尋時從根開始，等於就找到，小於就走左邊，大於就走右邊；走到不存在的子節點表示查無此鍵。插入時沿著一樣的路徑找到空位置並接上新的節點。刪除葉節點可以直接解除連結，有一個子節點的情況用該子節點取代原位置，若有兩個子節點則可用右子樹的最小鍵（中序後繼）取代，再把後繼從原本位置移走，因為後繼沒有左孩子。</p>
+<h3>插入順序決定樹形</h3><p>依序插入 4、2、6、1、3、5、7。4 成為根，2 與 6 成為左右子節點。1 小於 4 且小於 2，因此是 2 的左孩子；3 小於 4 卻大於 2，因此是 2 的右孩子；5 與 7 則分別放到 6 的左右側。搜尋 5 時比較 4、6、5，共三次。若找 8，會走 4、6、7，發現 7 沒有右子節點，於是結束搜尋。</p>
+<div class="info-box"><div style="text-align:center;font-family:monospace;line-height:2"><div>4</div><div>↙　　↘</div><div>2　　　　6</div><div>↙ ↘　　 ↙ ↘</div><div>1　3　　5　7</div></div></div>
+<p><strong>中序走訪（inorder traversal）</strong>依序處理左子樹、目前節點、右子樹。對根 4，先走到 2，先訪問 1，再訪問 2，最後訪問 3。回到根訪問 4，接著以同樣方式訪問 5、6、7。完整輸出是 1、2、3、4、5、6、7，共訪問七個節點。一般而言每個節點都處理一次，外加空子樹的檢查，所以成本為 Θ(n)。</p>
+<p>高度（height）是從根到最深葉節點的邊數。上面有七個節點，高度為 2，搜尋最多比較三次。若改成依序插入 1、2、3、4、5、6、7，每個新鍵都比之前的大，只能接到最右端，得到高度為 6 的單鏈。搜尋 7 要比較七次，插入同樣的鍵總共需做 $0+1+2+3+4+5+6=21$ 次鍵比較。推廣到 $n$ 筆，建樹在這個順序下要 Θ(n²)。一般搜尋、插入和刪除的成本為 O(h+1)，最壞高度為 $n-1$。若相異鍵以均勻隨機的排列插入，普通 BST 的期望高度為 O(lg n)；AVL 樹和紅黑樹則透過維持平衡條件，讓高度有對數級最壞情況保證。</p>
+<p>常見錯誤是把二元搜尋樹和二元堆積混淆。堆積的形狀受到完整性限制，BST 的形狀可能退化；BST 中序走訪會產生排序結果，堆積中序走訪則沒有這種保證。只檢查每個節點與直接孩子的大小關係也不夠，例如根 4 的左孩子為 2，而 2 的右孩子是 5，雖然每條直接父子邊方向看似合理，但 5 仍違反根 4 的左子樹限制。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>同樣七個相異鍵，普通 BST 的最壞搜尋需要比較幾次？</p><div class="quiz-options" id="qbstOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，遞增插入會形成含七個節點、高度為六的單鏈。搜尋最深的鍵時，沿途七個節點各比較一次。" onclick="quizCheck('qbst', this)"><span class="opt-letter">(A)</span> 7</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這是完整七節點樹的情況。" onclick="quizCheck('qbst', this)"><span class="opt-letter">(B)</span> 3</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="高度二的樹仍可能要比較根與下方兩個節點。" onclick="quizCheck('qbst', this)"><span class="opt-letter">(C)</span> 2</div>
+</div><div class="quiz-feedback" id="qbstFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/trees.html#bst-analysis">搜尋樹成本</a>；本課在 <a href="dp.html#obst">動態規劃的最佳二元搜尋樹</a> 會進一步考慮各鍵查詢頻率。</p></section>
+<section id="recursion"><h2>遞迴與呼叫堆疊 <span class="sec-badge">CLRS 2.3、4、14</span></h2>
+<p>合併排序先把陣列分成兩半，再分別排序，圖的 DFS 也會沿鄰居呼叫同一個搜尋程序。這類演算法的共同點是大問題可以交給同樣的程序處理較小問題。遞迴（recursion）就是一個函式直接或間接呼叫自己的方式。寫遞迴之前先定義函式的意義，再找出可以直接回答的<strong>基本情況（base case）</strong>，最後確認每次呼叫都向基本情況靠近。</p>
+<h3>逐層展開並回傳</h3><p>以非負整數的階乘為例，定義 $0!=1$，當 $n&gt;0$ 時 $n!=n(n-1)!$。計算 $3!$ 會先呼叫 $2!$，此時尚未完成乘以 3 的動作；$2!$ 呼叫 $1!$，再呼叫 $0!$。呼叫堆疊（call stack）從底到頂分別保存 3、2、1、0 四層的區域變數及返回位置。最內層直接回傳 1，$1!$ 接到這個值後乘 1 再回傳 1，$2!$ 乘 2 回傳 2，$3!$ 乘 3 回傳 6。總共四次函式呼叫、三次乘法，最深時同時存在四層呼叫。若以固定成本的整數乘法模型分析，時間與額外堆疊空間都是 Θ(n)。實際 Python 大整數的乘法還要考慮位元長度。</p>
+<h3>費氏數列為何重複計算</h3><p>定義 $F_0=0$、$F_1=1$ 及 $F_n=F_{n-1}+F_{n-2}$。計算 $F_4$ 時，先算 $F_3$，再算 $F_2$。其中 $F_3$ 又需要 $F_2$ 和 $F_1$；每個 $F_2$ 都要算 $F_1$ 和 $F_0$。因此 $F_2$ 重複算了兩次，而 $F_1$ 出現三次。整棵呼叫樹的九個節點都要算入時間，包含最初的呼叫及每個直接返回的基本情況。</p>
+<p>用 $C(n)$ 記錄呼叫次數，則遞迴式（recurrence）為 $C(0)=C(1)=1$，以及 $C(n)=1+C(n-1)+C(n-2)$。代入得到 $C(2)=3$、$C(3)=5$、$C(4)=9$、$C(5)=15$。更一般可用數學歸納法證明 $C(n)=2F_{n+1}-1$：兩個基本情況皆為 1，假設前兩項成立，代入右側即得 $1+(2F_n-1)+(2F_{n-1}-1)=2F_{n+1}-1$。因此呼叫次數呈指數成長。下列程式每次同時回傳算出的費氏數與這次子樹所包含的呼叫次數。</p>
+<div class="code-tabs" id="ctfib_demo"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctfib_demo', 'python', this)">Python</button></div><div class="ct-panel active" data-lang="python"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">fib</span>(n):</span>
+<span class="line">    <span class="kw">if</span> n &lt;= <span class="num">1</span>:</span>
+<span class="line">        <span class="kw">return</span> n, <span class="num">1</span></span>
+<span class="line">    a, ca = fib(n - <span class="num">1</span>)</span>
+<span class="line">    b, cb = fib(n - <span class="num">2</span>)</span>
+<span class="line">    <span class="kw">return</span> a + b, <span class="num">1</span> + ca + cb</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">6</span>):</span>
+<span class="line">    value, calls = fib(n)</span>
+<span class="line">    <span class="fn">print</span>(n, value, calls)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_ds/fib_demo.py）</span><pre>0 0 1
+1 1 1
+2 1 3
+3 2 5
+4 3 9
+5 5 15</pre></div>
+</div><p class="ct-note"><a href="src/prereq_ds/fib_demo.py">下載程式</a></p></div>
+<p>雖然 $F_5$ 有十五次呼叫，最深路徑只會同時保存 5、4、3、2、1 五層，另一路的呼叫會等前一路完成後才執行。一般 $n\ge 1$ 時最深是 $n$ 層，額外堆疊空間為 Θ(n)。這和總時間呈指數成長是兩回事。若記下已求得的 $F_2$，第二次遇到時就能直接讀取，其他重複的子問題也一樣。從 0、1 依序算到 $n$ 只需要 $n-1$ 次加法（對 $n\ge 1$），若只需最後一項甚至只留相鄰兩項即可。這就是動態規劃（dynamic programming, DP）會用的觀念；儲存中間結果避免重算。</p>
+<p>常見的錯誤包括漏掉基本情況、使用沒有變小的參數，以及誤以為只要有兩次遞迴呼叫就一定是指數時間。合併排序每次呼叫的規模約減半，費氏數列的規模只少一或二，所以應寫出實際的遞迴式再分析。Python 有遞迴深度限制，大型鏈狀輸入可能觸發 RecursionError，即使數學上保證終止也一樣；此時可考慮顯式堆疊或迴圈。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>直接遞迴計算 F₄，包含基本情況的呼叫總數？</p><div class="quiz-options" id="qrecOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="3 是 F₄ 的數值。" onclick="quizCheck('qrec', this)"><span class="opt-letter">(A)</span> 3</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，1+C(3)+C(2)=1+5+3。" onclick="quizCheck('qrec', this)"><span class="opt-letter">(B)</span> 9</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="4 是最深呼叫層數。" onclick="quizCheck('qrec', this)"><span class="opt-letter">(C)</span> 4</div>
+</div><div class="quiz-feedback" id="qrecFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/recursion.html#frames">呼叫框架</a>；本課 <a href="analysis.html#recurrences">分治與遞迴式</a> 及 <a href="dp.html#elements">動態規劃</a> 會深入分析這兩類問題。</p></section>
+<section id="graph"><h2>圖的基本概念與表示法 <span class="sec-badge">CLRS B.4、20.1</span></h2>
+<p>許多問題中的資料不是排成一列，而是具有彼此之間的關係。課程的後半段會研究道路、網路、先修關係等問題，這些都可以抽象成圖（graph）$G=(V,E)$。$V$ 是頂點（vertex）的集合，$E$ 是邊（edge）的集合。選定哪些事物是頂點、哪些關係是邊之後，才能用同一套演算法處理看似不同的問題。</p>
+<p>無向圖（undirected graph）的邊是無序的一對頂點，例如朋友關係；有向圖（directed graph）的邊有起點和終點，例如課程 A 是課程 B 的先修。有向邊 $(u,v)$ 允許我們從 $u$ 走到 $v$，反方向需有另外一條邊。加權圖（weighted graph）為每條邊指定數值，例如距離或費用。權重取零仍然表示存在一條邊，設計資料表示時必須能和不存在的邊區別。</p>
+<p>無向圖的度數（degree）是與某頂點相接的邊數；以下都使用不含自迴圈與重複邊的簡單無向圖。每條邊恰有兩個端點，因此 $\sum_{v\in V}\deg(v)=2|E|$。有向圖則區分入度（in-degree）與出度（out-degree），分別數進入和離開頂點的邊，兩者各自加總都等於 $|E|$。路徑（path）是一串頂點，連續兩頂點間都有可走的邊，路徑長度在本節指邊數，簡單路徑不重複頂點。加權圖另計路徑權重，也就是沿途各邊權重的總和。例如直達邊權重為 10，經另一頂點的兩條邊各重 2，前者邊數較少，後者總權重較小。在簡單無向圖中，沿同一條邊來回只是一趟封閉走訪。簡單環（cycle）至少有三條邊，首尾頂點相同，其餘頂點互異。有向圖則可由 $A\to B$ 與 $B\to A$ 兩條不同的邊形成長度二的環。若無向圖中任意兩點都有路徑相連，稱為連通（connected）；有向圖若任意兩點在兩個方向都互相可達，則稱為強連通（strongly connected）。</p>
+<h3>同一張圖的兩種儲存方式</h3><p>考慮無向圖 $V=\{A,B,C,D\}$，$E=\{AB,AC,BC,CD\}$。圖中 A、B、C 形成三角形，D 接在 C 上。度數依序是 2、2、3、1，總和 8，正好是四條邊的兩倍。A 到 D 有 A、C、D 這條長度二的路徑，也有 A、B、C、D 這條長度三的路徑；A、B、C、A 是一個環。這四個頂點彼此可達，因此整張圖連通。</p>
+<div class="info-box"><svg viewBox="0 0 260 140" width="100%" style="max-width:330px;display:block;margin:auto" role="img" aria-label="A、B、C 形成三角形，C 與 D 相連"><g stroke="currentColor" stroke-width="2"><path d="M40 35 L120 35 L80 105 Z M80 105 L220 105" fill="none"/></g><g fill="#1a6b4a" stroke="white"><circle cx="40" cy="35" r="15"/><circle cx="120" cy="35" r="15"/><circle cx="80" cy="105" r="15"/><circle cx="220" cy="105" r="15"/></g><g fill="white" text-anchor="middle" font-size="14"><text x="40" y="40">A</text><text x="120" y="40">B</text><text x="80" y="110">C</text><text x="220" y="110">D</text></g></svg></div>
+<p>相鄰串列（adjacency list）針對每個頂點紀錄所有鄰居；相鄰矩陣（adjacency matrix）則使用 $|V|\times|V|$ 的矩陣，第 $u$ 列第 $v$ 欄的值為 1 表示存在邊，0 表示沒有邊。下面左右並列的資料屬於剛才同一張圖，無向圖的矩陣具有對稱性。</p>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>頂點</th><th>相鄰串列</th><th>矩陣 A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr><td>A</td><td>B, C</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>B</td><td>A, C</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>C</td><td>A, B, D</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>D</td><td>C</td><td>0</td><td>0</td><td>1</td><td>0</td></tr></tbody></table></div>
+<p>這張圖的相鄰串列有四個串列及八個鄰居項目，矩陣則需十六格。若問是否存在 A 到 D 的邊，串列要檢查 B、C 才知道沒有；矩陣直接查看 A 列 D 欄的 0。若要列出 C 的所有鄰居，串列只讀 A、B、D 三筆，矩陣則要掃過一整列的四格。推廣到一般圖，使用普通串列保存鄰居、且可直接定位頂點時，空間與查詢成本如下。成本表沿用 CLRS 的簡寫，漸近式中的 $V$ 和 $E$ 分別代表頂點數 $|V|$ 和邊數 $|E|$。例如 $\Theta(V+E)$ 表示空間與頂點數加邊數同階。</p>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>操作</th><th>相鄰串列</th><th>相鄰矩陣</th></tr></thead><tbody><tr><td>空間</td><td>Θ(V+E)</td><td>Θ(V²)</td></tr><tr><td>查詢 u 到 v 是否有邊</td><td>最壞 O(deg(u)+1)，有向圖用出度</td><td>Θ(1)</td></tr><tr><td>列出 u 的鄰居</td><td>Θ(deg(u)+1)，有向圖用出度</td><td>Θ(V)</td></tr><tr><td>掃描整張圖</td><td>Θ(V+E)</td><td>Θ(V²)</td></tr></tbody></table></div>
+<p>若有一萬個頂點及一萬條無向邊，矩陣需要一億格，相鄰串列只需一萬個表頭與兩萬個鄰居項目。邊數遠小於頂點數平方的圖通常稱為稀疏圖（sparse graph），此時相鄰串列較節省空間；若邊非常多，或需要經常詢問某條邊是否存在，矩陣就有它的優勢。加權圖的相鄰串列可以儲存（鄰居、權重）配對，矩陣則可用特殊值標示沒有邊，例如 None 或無限大，視後續演算法而定。</p>
+<p>常見錯誤是只把無向邊記在其中一個端點的串列，導致反方向搜尋時看不見鄰居；另一個錯誤是把相鄰串列的所有鄰居數當作無向圖的邊數，這樣會多算一倍。使用矩陣表示有向圖時也要弄清楚列與欄的方向，避免把入度與出度弄反。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>對一萬個頂點、只有一萬條無向邊的圖，通常哪種表示最省空間？</p><div class="quiz-options" id="qgraphOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="矩陣仍要配置一億格。" onclick="quizCheck('qgraph', this)"><span class="opt-letter">(A)</span> 相鄰矩陣</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="兩種表示的儲存規模分別是 Θ(V²) 和 Θ(V+E)。" onclick="quizCheck('qgraph', this)"><span class="opt-letter">(B)</span> 兩者相同</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，只需表頭與兩萬個鄰居項目。" onclick="quizCheck('qgraph', this)"><span class="opt-letter">(C)</span> 相鄰串列</div>
+</div><div class="quiz-feedback" id="qgraphFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/graphs.html#representation">圖的表示法</a>；本課 <a href="graph_traversal.html#representation">圖的基本演算法</a> 將從這兩種表示出發分析搜尋成本。</p></section>
+<section id="reference"><h2>結尾速查表</h2>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>要做的事</th><th>優先考慮</th><th>成本或條件</th></tr></thead><tbody><tr><td>依索引存取</td><td>list</td><td>Θ(1)</td></tr><tr><td>後進先出</td><td>list</td><td>尾端操作攤還 O(1)</td></tr><tr><td>先進先出</td><td>deque</td><td>兩端 O(1)</td></tr><tr><td>查成員或鍵值</td><td>set／dict</td><td>期望 O(1)</td></tr><tr><td>反覆取最小</td><td>min-heap</td><td>取根 O(1)，取出 O(lg n) 堆積修復</td></tr><tr><td>維持鍵的排序關係</td><td>平衡 BST</td><td>搜尋 O(lg n)</td></tr><tr><td>掃描稀疏圖</td><td>相鄰串列</td><td>Θ(V+E)</td></tr><tr><td>確認任意兩點是否相鄰</td><td>相鄰矩陣</td><td>Θ(1)</td></tr></tbody></table></div>
+<p>開學前試著遮住表的後兩欄，自己說出每種操作的適用結構及前提。尤其要能區分讀取最小值和取出最小值、找到節點和插入節點、總呼叫數和堆疊深度。</p>
+<p>接著可閱讀 <a href="foundations.html#asymptotic">演算法基礎的漸近符號</a>，將這些操作成本組合成整體時間界限。</p></section>
+<section id="cards"><h2>關鍵詞彙卡</h2>
+<p>看見術語時先說出定義與一個例子，再翻面核對。</p><div class="fc-controls"><button id="fcShuffle">🔀 洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div></section>
+<p style="font-size:.85rem;color:var(--muted)">參考資料：CLRS 第四版（MIT Press，2022），第 6、10–12、16、20 章與附錄 B.4；2025 Python 資料結構自學站。</p><div class="chapter-nav"><a href="prereq_math.html"><div class="nav-dir">◂ 上一頁</div><div class="nav-title">數學先備</div></a><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">課程地圖</div></a><a class="next" href="prereq_python.html"><div class="nav-dir">下一頁 ▸</div><div class="nav-title">Python 先備</div></a></div></div><footer>演算法互動自學教材 · 課前準備 4 · NSYSU</footer>
+<script>
+const FLASHCARDS = [{"front": "攤還成本（amortized cost）", "back": "攤還分析把昂貴操作的成本分攤到整串操作。若從指定初始狀態出發，任意 m 次操作的總成本皆為 O(m)，則每次操作的攤還成本為 O(1)，無須假設輸入的機率分布。"}, {"front": "堆疊（stack）", "back": "後進先出；從同一端加入與取出。"}, {"front": "佇列（queue）", "back": "先進先出；尾端加入、前端取出。"}, {"front": "雙端佇列（deque）", "back": "兩端皆可加入、取出。"}, {"front": "碰撞（collision）", "back": "不同鍵落入同一雜湊位置。"}, {"front": "負載因子（load factor）", "back": "鍵數除以表格數。"}, {"front": "最小堆積（min-heap）", "back": "近乎完整二元樹，父鍵不大於子鍵，根最小。"}, {"front": "優先佇列（priority queue）", "back": "依優先值取出項目。"}, {"front": "二元搜尋樹（BST）", "back": "左子樹鍵較小，右子樹鍵較大（相異鍵）。"}, {"front": "中序走訪（inorder）", "back": "左子樹、根、右子樹。"}, {"front": "基本情況（base case）", "back": "無須再遞迴即可直接求值的情況。"}, {"front": "呼叫堆疊（call stack）", "back": "保存尚未完成的呼叫框架。"}, {"front": "度數（degree）", "back": "無向圖中與頂點相接的邊數；度數和為兩倍邊數。"}, {"front": "相鄰串列（adjacency list）", "back": "每個頂點保存其鄰居；空間 Θ(V+E)。"}, {"front": "相鄰矩陣（adjacency matrix）", "back": "頂點對應矩陣列欄；空間 Θ(V²)。"}];
+
+const heapFrames = [
+  {a:[3,7,5,12,9], h:[], msg:'初始最小堆積，根為 3。'},
+  {a:[3,7,5,12,9,2], h:[2,5], msg:'插入 2 到索引 5，與父節點 5 比較。'},
+  {a:[3,7,2,12,9,5], h:[0,2], msg:'交換後，2 再與根 3 比較。'},
+  {a:[2,7,3,12,9,5], h:[0], msg:'交換至根，插入完成。'},
+  {a:[5,7,3,12,9], h:[0,1,2], msg:'取出 2，尾端 5 補根；比較兩個孩子。'},
+  {a:[3,7,5,12,9], h:[0,2], msg:'與較小孩子 3 交換，下移完成，最小值已取出。'}
+];
+function heapApply(frame) {
+  const tree = $('heapTree');
+  const positions = [
+    [180,30], [100,105], [260,105],
+    [55,180], [145,180], [215,180], [305,180]
+  ];
+  const edges = frame.a.slice(1).map((_, offset) => {
+    const index = offset + 1;
+    const [x1,y1] = positions[Math.floor((index-1)/2)];
+    const [x2,y2] = positions[index];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8794a6" stroke-width="2.5"/>`;
+  });
+  const nodes = frame.a.map((value,index) => {
+    const [x,y] = positions[index];
+    const active = frame.h.includes(index);
+    return `<g>
+      <circle cx="${x}" cy="${y}" r="19" fill="${active?'#f39c12':'#5b7eb8'}" stroke="${active?'#a65b00':'#365884'}" stroke-width="2"/>
+      <text x="${x}" y="${y+5}" text-anchor="middle" font-size="16" font-weight="700" fill="${active?'#332000':'white'}">${value}</text>
+      <text x="${x}" y="${y+33}" text-anchor="middle" font-size="13" fill="#435267">i=${index}</text>
+    </g>`;
+  });
+  tree.innerHTML = edges.join('') + nodes.join('');
+  const arr=$('heapArray');
+  arr.replaceChildren();
+  frame.a.forEach((value,index)=>{
+    const node=document.createElement('div');
+    node.className='bq-item';
+    node.style.cssText='min-width:0;'+(frame.h.includes(index)?'outline:3px solid #f39c12;':'');
+    node.textContent=index+': '+value;
+    arr.append(node);
+  });
+  setStatus('heapStatus',frame.msg);
+}
+const heapPlayer=new Player({frames:heapFrames,apply:heapApply});
+heapPlayer.reset();
+heapPlayer.i=0;
+document.addEventListener('keydown',event=>{
+  if(event.target.matches('.quiz-opt,.fc-card') && ['Enter',' '].includes(event.key)){
+    event.preventDefault();
+    event.target.click();
+  }
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  const grid=$('fcGrid');
+  const prepare=()=>grid.querySelectorAll('.fc-card').forEach(card=>{
+    card.tabIndex=0;card.setAttribute('role','button');
+  });
+  prepare();
+  new MutationObserver(prepare).observe(grid,{childList:true});
+});
+</script>

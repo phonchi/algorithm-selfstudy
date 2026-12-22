@@ -76,7 +76,7 @@ RELAX(u, v, w)
       v.d = u.d + w(u, v)
       v.pi = u</div>
   <h1>演算法 <span class="clrs">× CLRS</span> 互動自學網站</h1>
-  <div class="subtitle">中山大學應數系 MATH211 演算法（2027 春）的互動配套：11 章課程教材加 2 個自主學習模組，內容對應《Introduction to Algorithms》第四版。每個演算法附 pseudocode／Python／C++ 三版對照，動手玩逐步動畫、預測、驗證，配上每節 quiz、關鍵詞彙卡與速查表。</div>
+  <div class="subtitle">中山大學應數系 MATH211 演算法（2027 春）的互動配套：11 章課程教材、2 個自主學習模組與 6 頁課前準備，內容對應《Introduction to Algorithms》第四版。每個演算法附 pseudocode／Python／C++ 三版對照，動手玩逐步動畫、預測、驗證，配上每節 quiz、關鍵詞彙卡與速查表。</div>
   <div class="big-formula">recurrences｜divide &amp; conquer｜sorting｜DP｜greedy｜graphs｜shortest paths｜amortized｜max flow｜NP</div>
 </div>
 
@@ -101,6 +101,7 @@ RELAX(u, v, w)
   <table class="wk-table">
     <thead><tr><th>週</th><th>日期</th><th>主題</th><th>CLRS</th></tr></thead>
     <tbody>
+      <tr><td>課前</td><td>2/23 前</td><td><a href="#prep">課前準備</a>：<a href="why_algorithms.html">為什麼學演算法</a>、<a href="setup.html">環境設定</a>、<a href="prereq_math.html">數學</a>、<a href="prereq_ds.html">資料結構</a>、<a href="prereq_python.html">Python</a>、<a href="prereq_cpp.html">C++（選讀）</a></td><td>§3.3、附錄</td></tr>
       <tr><td>W1</td><td>2/23</td><td><a href="foundations.html">演算法基礎：插入排序、loop invariant、漸近符號、穩定配對</a></td><td>Ch 1–3、25.2</td></tr>
       <tr><td>W2</td><td>3/2</td><td><a href="analysis.html">遞迴式（代入法、遞迴樹、主定理）與分治法：逆序數、Strassen</a></td><td>Ch 4</td></tr>
       <tr><td>W3</td><td>3/9</td><td><a href="sorting.html">隨機快速排序、堆積排序複習、比較排序下界、線性時間排序、選擇問題</a></td><td>Ch 5–9</td></tr>
@@ -119,6 +120,49 @@ RELAX(u, v, w)
       <tr class="exam"><td>W16</td><td>6/8</td><td>期末考（W9–W15）</td><td></td></tr>
     </tbody>
   </table>
+  </div>
+</section>
+
+<section id="prep">
+  <h2>課前準備（開學前讀完）</h2>
+  <p style="margin-bottom:1.2rem;">先讀前兩頁，把環境跑起來。後面四頁是複習，開頭都有診斷小測：答得順就跳過，答錯再讀對應的那一節。</p>
+  <div class="ch-grid">
+    <a class="ch-card" href="why_algorithms.html">
+      <div class="ch-num">P1 · WHY</div><h3>AI 時代，為什麼還要學演算法</h3>
+      <div class="ch-badge">必讀</div>
+      <p>AI 會寫程式也會跑測試，那還要學什麼？用幾個「測試幾乎都過，其實是錯的」演算法，看清楚判斷答案的依據從哪裡來。</p>
+      <div class="ch-meta">可操作的反例 · 自我檢核 · 詞彙卡</div>
+    </a>
+    <a class="ch-card" href="setup.html">
+      <div class="ch-num">P2 · SETUP</div><h3>環境設定與驗收</h3>
+      <div class="ch-badge">必做</div>
+      <p>Colab、本機 Jupyter、VS Code 三選一，跑完一段驗收程式就能開講義；另附選用的 C++ 編譯設定與 AI 家教提示詞。</p>
+      <div class="ch-meta">驗收清單 · 疑難排解</div>
+    </a>
+    <a class="ch-card" href="prereq_math.html">
+      <div class="ch-num">P3 · MATH</div><h3>數學先備</h3>
+      <div class="ch-badge">CLRS §3.3、附錄 A–D</div>
+      <p>對數與取整、求和、量詞與證明、數學歸納法、計數、機率與期望值、成長率、矩陣乘法，每個主題都有算到底的例子。</p>
+      <div class="ch-meta">診斷小測 · 互動 · 公式速查表</div>
+    </a>
+    <a class="ch-card" href="prereq_ds.html">
+      <div class="ch-num">P4 · DATA STRUCTURES</div><h3>資料結構複習</h3>
+      <div class="ch-badge">複習 MATH208</div>
+      <p>佇列、雜湊表、堆積、二元搜尋樹、圖的兩種表示法與遞迴，連同各操作的成本，一頁找回去年的手感。</p>
+      <div class="ch-meta">診斷小測 · 逐步動畫 · 成本總表</div>
+    </a>
+    <a class="ch-card" href="prereq_python.html">
+      <div class="ch-num">P5 · PYTHON</div><h3>Python 先備</h3>
+      <div class="ch-badge">讀懂本站程式</div>
+      <p>從 CLRS pseudocode 翻成 Python 的索引規則，到原地修改、生成式、heapq、deque 與暴力解比對測試。</p>
+      <div class="ch-meta">診斷小測 · 索引轉換器</div>
+    </a>
+    <a class="ch-card" href="prereq_cpp.html">
+      <div class="ch-num">P6 · C++</div><h3>C++ 先備</h3>
+      <div class="ch-badge supp">選讀</div>
+      <p>想看 C++ 分頁的人再讀：用你已經會的 Python 寫法，對照 vector、傳參考、整數溢位、lambda 與優先佇列。</p>
+      <div class="ch-meta">診斷小測 · 對照速查表</div>
+    </a>
   </div>
 </section>
 

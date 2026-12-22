@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資料結構複習 — 課前準備 4</title>
+<script>
+  MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1a2e;--paper:#f7f3eb;--accent:#c0392b;--accent2:#2c3e7a;--accent3:#1a6b4a;
+  --muted:#8a8578;--card:#fffdf7;--card-border:#e8e2d6;--highlight:#fff3cd;
+  --code-bg:#2d2d3f;--code-fg:#e8e6df;
+  --node-white:#ffffff;--node-gray:#bdc3c7;--node-black:#34495e;
+  --node-current:#f39c12;--node-found:#16a085;--node-start:#9b59b6;
+  --edge-default:#95a5a6;--edge-tree:#27ae60;--edge-explore:#f39c12;--edge-mst:#1a6b4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);line-height:1.9;font-size:17px;}
+
+/* Hero */
+.hero{min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden;background:linear-gradient(170deg,#1a1a2e 0%,#2c3e7a 40%,#1a6b4a 100%);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.06) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04) 0%,transparent 40%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;max-width:860px;}
+.hero h1{font-family:'Noto Serif TC',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;letter-spacing:.04em;line-height:1.3;margin-bottom:1rem;}
+.hero h1 .green{color:#2ecc71;}
+.hero h1 .blue{color:#5dade2;}
+.hero h1 .orange{color:#f39c12;}
+.hero h1 .purple{color:#bb8fce;}
+.hero .subtitle{font-size:clamp(.95rem,2.2vw,1.2rem);color:rgba(255,255,255,.65);font-weight:300;margin-bottom:2rem;}
+.hero .big-formula{color:#2ecc71;background:rgba(0,0,0,.3);padding:.8rem 2rem;border-radius:12px;display:inline-block;border:1px solid rgba(255,255,255,.1);margin-bottom:2rem;backdrop-filter:blur(4px);font-size:1.05rem;}
+.scroll-hint{color:rgba(255,255,255,.4);font-size:.9rem;animation:bounce 2s infinite;}
+.scroll-hint span{display:block;font-size:1.4rem;margin-top:.3rem;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+/* Hero mini-graph illustration */
+.hero-graph{position:absolute;right:5%;top:50%;transform:translateY(-50%);opacity:.18;pointer-events:none;}
+@media(max-width:900px){.hero-graph{display:none;}}
+
+/* Layout */
+.container{max-width:1180px;margin:0 auto;padding:3rem 1.5rem;}
+.section-number{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.5rem;}
+h2{font-family:'Noto Serif TC',serif;font-size:1.65rem;font-weight:700;color:var(--ink);margin-bottom:1.2rem;line-height:1.4;}
+h3{font-family:'Noto Serif TC',serif;font-size:1.15rem;font-weight:700;color:var(--accent2);margin:1.4rem 0 .8rem;}
+section{margin-bottom:3rem;padding-bottom:2rem;border-bottom:1px solid var(--card-border);}
+section:last-of-type{border-bottom:none;}
+p{margin-bottom:1rem;}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em;background:rgba(44,62,122,.08);padding:1px 6px;border-radius:4px;color:var(--accent2);}
+strong{color:var(--ink);}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:1.2rem 1.5rem;margin:1rem 0 2rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.toc-title{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent3);font-weight:600;letter-spacing:.15em;margin-bottom:.7rem;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem .8rem;}
+.toc-grid a{color:var(--accent2);text-decoration:none;font-size:.9rem;padding:.3rem 0;display:flex;align-items:center;gap:.4rem;transition:color .2s;}
+.toc-grid a:hover{color:var(--accent);}
+.toc-grid a .toc-num{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);min-width:34px;}
+
+/* Viz layout */
+.viz-layout{display:grid;grid-template-columns:1fr 320px;gap:1.3rem;margin:1.2rem 0;align-items:start;}
+@media(max-width:900px){.viz-layout{grid-template-columns:1fr;}}
+
+.viz-panel{background:linear-gradient(160deg,#fffdf7 0%,#f4efe3 100%);border:1px solid var(--card-border);border-radius:12px;padding:1rem;box-shadow:0 4px 18px rgba(0,0,0,.06);position:relative;}
+
+/* Graph SVG canvas */
+.graph-canvas{position:relative;width:100%;height:380px;background:#fafafa;border-radius:8px;overflow:hidden;border:1px solid #ececec;}
+.graph-canvas svg{width:100%;height:100%;display:block;}
+
+/* SVG elements styles */
+.graph-edge{stroke:var(--edge-default);stroke-width:2;fill:none;transition:stroke .25s, stroke-width .25s;}
+.graph-edge.tree{stroke:var(--edge-tree);stroke-width:3.5;}
+.graph-edge.exploring{stroke:var(--edge-explore);stroke-width:3.5;stroke-dasharray:5 4;animation:dash 1s linear infinite;}
+.graph-edge.mst{stroke:var(--edge-mst);stroke-width:4;}
+.graph-edge.path{stroke:var(--accent);stroke-width:4;}
+.graph-edge.dotted{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;}
+@keyframes dash{to{stroke-dashoffset:-18;}}
+
+.edge-label{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none;}
+.edge-label-bg{fill:#fafafa;stroke:#ececec;stroke-width:1;}
+
+.graph-node{cursor:pointer;}
+.graph-node circle{fill:var(--node-white);stroke:var(--ink);stroke-width:2;transition:fill .25s, stroke .25s, r .2s;}
+.graph-node.gray circle{fill:var(--node-gray);}
+.graph-node.black circle{fill:var(--node-black);stroke:var(--node-black);}
+.graph-node.current circle{fill:var(--node-current);stroke:#d68910;stroke-width:3;}
+.graph-node.start circle{fill:var(--node-start);stroke:#7d3c98;stroke-width:3;}
+.graph-node.found circle{fill:var(--node-found);stroke:#117a65;stroke-width:3;}
+.graph-node.in-mst circle{fill:#82e0aa;stroke:var(--accent3);stroke-width:3;}
+.graph-node text.node-key{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+.graph-node.black text.node-key{fill:#fff;}
+.graph-node.current text.node-key{fill:#fff;}
+.graph-node.start text.node-key{fill:#fff;}
+.graph-node.found text.node-key{fill:#fff;}
+.graph-node text.node-meta{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;fill:var(--accent);text-anchor:middle;pointer-events:none;}
+
+/* Status banner */
+.status-banner{margin-top:.8rem;padding:.7rem 1rem;background:var(--code-bg);color:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.85rem;min-height:42px;display:flex;align-items:center;gap:.6rem;}
+.status-banner .status-icon{color:#2ecc71;font-weight:700;}
+.status-banner .status-text{flex:1;}
+
+/* Controls */
+.controls-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--card-border);}
+.btn{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s;}
+.btn-play{background:var(--accent3);color:#fff;}
+.btn-play:hover{background:#22845c;}
+.btn-play.active{background:var(--accent);}
+.btn-step{background:var(--accent2);color:#fff;}
+.btn-step:hover{background:#1f2e5f;}
+.btn-step:disabled{background:#ccc;cursor:not-allowed;}
+.btn-reset{background:var(--card-border);color:var(--ink);}
+.btn-reset:hover{background:#ccc;}
+.btn-toggle{background:var(--accent2);color:#fff;}
+.btn-toggle:hover{background:#1f2e5f;}
+.btn-toggle.off{background:#bbb;color:#555;}
+.btn-shuffle{background:#8e44ad;color:#fff;}
+.btn-shuffle:hover{background:#6c3485;}
+
+/* Slider row */
+.slider-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:var(--paper);border-radius:8px;margin-bottom:.5rem;}
+.slider-row .slider-label{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--accent2);font-weight:600;min-width:60px;}
+.slider-row input[type="range"]{flex:1;accent-color:var(--accent3);height:5px;cursor:pointer;}
+.slider-row .slider-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--accent);font-weight:600;min-width:60px;text-align:right;}
+
+/* Side panel */
+.side-panel{display:flex;flex-direction:column;gap:.85rem;}
+.info-card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:.85rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.info-card .ic-title{font-size:.72rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem;border-bottom:1px solid var(--card-border);padding-bottom:.3rem;display:flex;align-items:center;justify-content:space-between;}
+.info-card .ic-title .ic-badge{font-size:.7rem;color:#fff;background:var(--accent3);padding:1px 7px;border-radius:3px;letter-spacing:.05em;font-weight:700;}
+.info-card .ic-row{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.83rem;padding:.2rem 0;}
+.info-card .ic-label{color:var(--muted);}
+.info-card .ic-value{color:var(--ink);font-weight:600;}
+.info-card .ic-value.highlight{color:var(--accent);}
+.info-card .ic-value.big{font-size:1.4rem;color:var(--accent2);}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem;}
+.stat-tile{background:var(--paper);border-radius:8px;padding:.5rem .7rem;text-align:center;}
+.stat-tile .stat-label{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.stat-tile .stat-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent2);}
+
+/* Queue / Stack / PQ visualization */
+.ds-display{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--paper);border-radius:6px;padding:.5rem .7rem;min-height:36px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border:1px dashed var(--card-border);}
+.ds-display .ds-empty{color:var(--muted);font-style:italic;}
+.ds-item{background:var(--accent2);color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;}
+.ds-item.front{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.top{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-item.pq{background:var(--accent3);}
+.ds-item.pq.min{background:var(--accent);box-shadow:0 0 0 2px rgba(192,57,43,.3);}
+.ds-arrow{color:var(--muted);}
+
+/* Pseudo code */
+.pseudo-code{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:.85rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.6;overflow-x:auto;}
+.pseudo-code .line{padding:1px 4px;border-radius:3px;display:block;white-space:pre;}
+.pseudo-code .line.active{background:rgba(243,156,18,.3);color:#fff;border-left:3px solid var(--node-current);padding-left:6px;}
+.pseudo-code .kw{color:#ff79c6;}
+.pseudo-code .fn{color:#50fa7b;}
+.pseudo-code .num{color:#bd93f9;}
+.pseudo-code .com{color:#6272a4;font-style:italic;}
+.pseudo-code .str{color:#f1fa8c;}
+
+/* Adjacency table */
+.adj-display{margin:.5rem 0;font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.adj-matrix{border-collapse:collapse;margin:.5rem auto;}
+.adj-matrix td,.adj-matrix th{border:1px solid var(--card-border);padding:6px 10px;text-align:center;min-width:34px;background:#fff;}
+.adj-matrix th{background:var(--accent2);color:#fff;font-weight:700;}
+.adj-matrix td.zero{color:#ccc;}
+.adj-matrix td.nonzero{background:#eafaf1;color:var(--accent3);font-weight:700;}
+.adj-matrix td.highlight{background:#fff3cd;}
+.adj-list{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:.7rem 1rem;}
+.adj-list .adj-row{padding:3px 0;border-bottom:1px dashed var(--card-border);}
+.adj-list .adj-row:last-child{border-bottom:none;}
+.adj-list .adj-key{color:var(--accent);font-weight:700;display:inline-block;min-width:32px;}
+.adj-list .adj-arrow{color:var(--muted);margin:0 6px;}
+.adj-list .adj-neighbor{background:#eef2ff;color:var(--accent2);padding:1px 8px;border-radius:4px;margin:1px 3px;display:inline-block;font-weight:600;}
+
+/* Chess board for Knight's tour */
+.chess-board{display:grid;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:.5rem auto;width:fit-content;}
+.chess-cell{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:700;position:relative;transition:background .2s;}
+.chess-cell.light{background:#f0d9b5;color:#666;}
+.chess-cell.dark{background:#b58863;color:#fff;}
+.chess-cell.visited{background:#27ae60 !important;color:#fff;}
+.chess-cell.current{background:#f39c12 !important;color:#fff;box-shadow:inset 0 0 0 3px #d68910;}
+.chess-cell.start{background:#9b59b6 !important;color:#fff;}
+.chess-cell .knight{font-size:1.4em;line-height:1;}
+.chess-cell .step-num{font-size:.7em;}
+
+/* Info box */
+.info-box{background:#eef2ff;border:2px solid var(--accent2);border-radius:10px;padding:1.1rem 1.4rem;margin:1.3rem 0;position:relative;}
+.info-box .info-label{position:absolute;top:-11px;left:14px;background:var(--accent2);color:#fff;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:4px;letter-spacing:.05em;}
+.info-box.warm{background:#fef5e7;border-color:#d68910;}
+.info-box.warm .info-label{background:#d68910;}
+.info-box.green{background:#eafaf1;border-color:var(--accent3);}
+.info-box.green .info-label{background:var(--accent3);}
+.info-box.purple{background:#f4ecf7;border-color:#8e44ad;}
+.info-box.purple .info-label{background:#8e44ad;}
+
+/* Pill labels */
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:4px;margin:0 .15rem;vertical-align:1px;}
+.pill-blue{background:rgba(41,128,185,.12);color:#2980b9;border:1px solid rgba(41,128,185,.3);}
+.pill-red{background:rgba(192,57,43,.12);color:var(--accent);border:1px solid rgba(192,57,43,.3);}
+.pill-green{background:rgba(39,174,96,.12);color:var(--accent3);border:1px solid rgba(39,174,96,.3);}
+.pill-orange{background:rgba(243,156,18,.12);color:#d68910;border:1px solid rgba(243,156,18,.3);}
+.pill-purple{background:rgba(142,68,173,.12);color:#8e44ad;border:1px solid rgba(142,68,173,.3);}
+.pill-gray{background:rgba(0,0,0,.06);color:var(--muted);border:1px solid rgba(0,0,0,.12);}
+
+/* Comparison table */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.8rem 0;background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.cmp-table th{background:var(--accent2);color:#fff;padding:.6rem .8rem;text-align:center;font-weight:600;font-size:.82rem;}
+.cmp-table td{padding:.6rem .8rem;text-align:center;border-bottom:1px solid var(--card-border);font-family:'JetBrains Mono',monospace;font-size:.82rem;}
+.cmp-table td:first-child{font-family:'Noto Sans TC',sans-serif;color:var(--accent2);font-weight:600;text-align:left;}
+.cmp-table tr:last-child td{border-bottom:none;}
+.cmp-table tr:nth-child(even){background:rgba(0,0,0,.015);}
+.cmp-table .best{color:var(--accent3);font-weight:700;}
+.cmp-table .worst{color:var(--accent);font-weight:700;}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0;font-family:'JetBrains Mono',monospace;font-size:.75rem;}
+.legend-item{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .5rem;background:var(--paper);border-radius:5px;}
+.legend-item .lg-swatch{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);}
+.legend-item .lg-edge{width:18px;height:3px;border-radius:2px;}
+
+/* Quiz */
+.quiz-box{background:var(--card);border:2px solid var(--accent2);border-radius:12px;padding:1.3rem 1.5rem;margin:1.5rem 0;}
+.quiz-box .quiz-label{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);font-weight:700;letter-spacing:.1em;margin-bottom:.5rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem;margin:.8rem 0;}
+.quiz-opt{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;background:var(--paper);border:2px solid var(--card-border);border-radius:8px;cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;font-size:.86rem;}
+.quiz-opt:hover{border-color:var(--accent2);}
+.quiz-opt .opt-letter{font-weight:700;color:var(--accent2);min-width:22px;}
+.quiz-opt.correct{background:#eafaf1;border-color:var(--accent3);}
+.quiz-opt.correct .opt-letter{color:var(--accent3);}
+.quiz-opt.wrong{background:#fef5e7;border-color:var(--accent);}
+.quiz-opt.wrong .opt-letter{color:var(--accent);}
+.quiz-feedback{margin-top:.7rem;padding:.7rem 1rem;border-radius:8px;font-size:.88rem;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.correct{background:#eafaf1;color:var(--accent3);border-left:4px solid var(--accent3);}
+.quiz-feedback.wrong{background:#fef5e7;color:var(--accent);border-left:4px solid var(--accent);}
+
+/* Floating sidebar navigation */
+.float-nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:2px;background:rgba(255,253,250,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--card-border);border-radius:12px;padding:10px 7px;box-shadow:0 6px 24px rgba(0,0,0,.10);font-family:'JetBrains Mono',monospace;max-height:88vh;overflow-y:auto;transition:padding .25s ease;}
+.float-nav .fn-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.68rem;color:var(--accent2);text-align:center;letter-spacing:1.5px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--card-border);max-width:0;overflow:hidden;transition:max-width .25s ease;}
+.float-nav:hover .fn-title{max-width:220px;}
+.float-nav a{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;color:var(--ink);text-decoration:none;white-space:nowrap;transition:all .2s ease;border-left:3px solid transparent;}
+.float-nav a .fn-num{font-weight:700;font-size:.66rem;color:var(--muted);letter-spacing:.4px;flex-shrink:0;width:30px;text-align:left;}
+.float-nav a .fn-name{font-family:'Noto Sans TC',sans-serif;font-size:.76rem;font-weight:500;max-width:0;overflow:hidden;transition:max-width .25s ease,padding .25s ease;padding:0;}
+.float-nav:hover a .fn-name{max-width:220px;padding-left:2px;}
+.float-nav a:hover{background:var(--card);}
+.float-nav a.active{background:var(--accent2);color:#fff;border-left-color:var(--accent);box-shadow:0 2px 6px rgba(192,57,43,.25);}
+.float-nav a.active .fn-num{color:rgba(255,255,255,.85);}
+.float-nav a.active .fn-name{color:#fff;}
+.float-nav .fn-top{margin-top:6px;padding-top:6px;border-top:1px solid var(--card-border);justify-content:center;}
+.float-nav .fn-top .fn-num{width:auto;color:var(--accent2);font-size:.78rem;}
+@media(max-width:768px){
+  .float-nav{right:8px;top:auto;bottom:14px;transform:none;padding:6px 5px;max-height:70vh;}
+  .float-nav .fn-title{display:none;}
+  .float-nav a{padding:4px 7px;}
+  .float-nav a .fn-num{width:26px;font-size:.62rem;}
+}
+
+footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--card-border);}
+
+/* Distance / table inside graph viz */
+.vert-table{margin-top:.6rem;width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.vert-table th,.vert-table td{padding:4px 6px;text-align:center;border:1px solid var(--card-border);}
+.vert-table th{background:var(--accent2);color:#fff;font-weight:600;font-size:.74rem;}
+.vert-table td.tcell-current{background:#fff3cd;font-weight:700;color:var(--accent);}
+.vert-table td.tcell-done{background:#eafaf1;color:var(--accent3);}
+.vert-table td.tcell-inf{color:#ccc;}
+.sec-badge{font-size:.6em;color:var(--muted);border:1px solid var(--card-border);background:var(--card);padding:2px 10px;border-radius:999px;vertical-align:middle;margin-left:.6rem;font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.02em;white-space:nowrap;}
+
+/* Phase 8 shared widgets */
+.bs-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:180px;justify-content:flex-start;padding:.6rem;}
+.bs-item{width:110px;text-align:center;padding:.4rem .6rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.15);}
+.bs-hl{background:#f39c12;}
+.bs-toplabel,.bq-label{font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.bq-row{display:flex;align-items:center;gap:6px;min-height:64px;flex-wrap:wrap;padding:.4rem;}
+.bq-item{min-width:52px;text-align:center;padding:.45rem .5rem;background:#5b7eb8;color:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+.char-strip{display:flex;gap:3px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;padding:.4rem 0;}
+.char-cell{min-width:30px;text-align:center;padding:.35rem .25rem;border:1px solid var(--card-border);border-radius:5px;background:var(--card);}
+.char-cur{background:#f39c12;color:#fff;border-color:#f39c12;}
+.char-done{background:#e8f5ec;color:#1a6b4a;border-color:#bfe3cd;}
+.char-bad{background:#c0392b;color:#fff;border-color:#c0392b;}
+.token-out{display:flex;gap:4px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;min-height:40px;padding:.3rem 0;}
+.tok{padding:.3rem .55rem;border-radius:5px;background:#2c3e7a;color:#fff;font-weight:600;}
+.tok-op{background:#8e44ad;}
+.tok-new{outline:3px solid #f39c12;}
+.mono{font-family:'JetBrains Mono',monospace;}
+</style>
+<style>
+/* ===== 網站化附加樣式（study-guide / flashcards / chapter-nav）===== */
+.study-guide{background:var(--card);border:1px solid var(--card-border);border-left:5px solid var(--accent3);border-radius:12px;padding:1.2rem 1.4rem;margin:0 0 2.2rem;}
+.study-guide .sg-title{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;letter-spacing:1.5px;color:var(--accent3);margin-bottom:.5rem;}
+.study-guide p{font-size:.92rem;margin-bottom:.5rem;}
+.study-guide .sg-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem;}
+.study-guide .sg-links a{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--accent2);border:1px solid var(--card-border);border-radius:999px;padding:.3rem .85rem;text-decoration:none;transition:all .2s;}
+.study-guide .sg-links a:hover{background:var(--accent2);color:#fff;}
+.fc-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 1.2rem;}
+.fc-controls button{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:600;padding:.45rem 1rem;border-radius:6px;border:1px solid var(--card-border);cursor:pointer;background:var(--card);color:var(--ink);transition:all .2s;}
+.fc-controls button:hover{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.9rem;}
+.fc-card{perspective:900px;height:170px;cursor:pointer;}
+.fc-card .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-card .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:.9rem;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.08);}
+.fc-card .fc-front{background:linear-gradient(150deg,var(--accent2),var(--ink));color:#fff;font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:700;letter-spacing:.02em;flex-direction:column;gap:.4rem;}
+.fc-card .fc-front .fc-hint{font-size:.62rem;color:rgba(255,255,255,.5);font-family:'JetBrains Mono',monospace;font-weight:400;letter-spacing:.1em;}
+.fc-card .fc-back{background:var(--card);border:2px solid var(--accent3);color:var(--ink);font-size:.78rem;line-height:1.55;transform:rotateY(180deg);overflow-y:auto;}
+.chapter-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:stretch;margin:2.5rem 0 1rem;}
+.chapter-nav a{display:block;border:1px solid var(--card-border);border-radius:12px;padding:.8rem 1.1rem;text-decoration:none;color:var(--ink);background:var(--card);transition:all .2s;}
+.chapter-nav a:hover{border-color:var(--accent2);box-shadow:0 4px 14px rgba(0,0,0,.08);}
+.chapter-nav .nav-dir{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:.2rem;}
+.chapter-nav .nav-title{font-family:'Noto Serif TC',serif;font-weight:700;font-size:.95rem;color:var(--accent2);}
+.chapter-nav a.next{text-align:right;}
+.chapter-nav a.home{display:flex;flex-direction:column;justify-content:center;text-align:center;}
+@media(max-width:700px){.chapter-nav{grid-template-columns:1fr;}}
+</style>
+<style>
+/* ===== 講義範例卡 ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+.expected-out{background:var(--card);border:1px solid var(--card-border);border-left:4px solid var(--accent3);border-radius:0 8px 8px 0;padding:.5rem .9rem;margin-top:.5rem;}
+.expected-out .eo-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;letter-spacing:1px;color:var(--accent3);display:block;margin-bottom:.2rem;}
+.expected-out pre{font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.55;white-space:pre-wrap;margin:0;}
+.warn-box{background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.25);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:.6rem 1rem;margin:.8rem 0;font-size:.9rem;}
+.warn-box b{color:var(--accent);}
+</style>
+<style>
+/* ===== algorithm-selfstudy 附加樣式（三分頁籤 / CLRS pseudocode / 補充徽章）===== */
+.code-tabs{margin:1rem 0;}
+.code-tabs .ct-bar{display:flex;gap:.35rem;flex-wrap:wrap;}
+.code-tabs .ct-btn{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600;padding:.4rem 1rem;border:1px solid var(--card-border);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer;background:var(--paper);color:var(--muted);transition:all .2s;}
+.code-tabs .ct-btn:hover{color:var(--accent2);}
+.code-tabs .ct-btn.active{background:var(--code-bg);color:#fff;border-color:var(--code-bg);}
+.code-tabs .ct-btn.active.ct-pseudo{background:var(--accent2);border-color:var(--accent2);}
+.code-tabs .ct-panel{display:none;}
+.code-tabs .ct-panel.active{display:block;}
+.code-tabs .ct-panel .pseudo-code{border-radius:0 10px 10px 10px;}
+.code-tabs .ct-note{font-size:.82rem;color:var(--muted);margin-top:.4rem;}
+
+/* CLRS 風格 pseudocode：行號 + 縮排 */
+.clrs-code{background:#fffdf7;border:1px solid var(--card-border);border-left:4px solid var(--accent2);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;}
+.clrs-code .cc-title{font-weight:600;color:var(--ink);margin-bottom:.35rem;white-space:pre;}
+.clrs-code .cc-title .fn{color:var(--accent2);font-weight:700;}
+.clrs-code .line{display:block;white-space:pre;padding:0 4px;border-radius:3px;}
+.clrs-code .line .ln{display:inline-block;min-width:1.6em;color:var(--muted);text-align:right;margin-right:.9em;font-size:.88em;user-select:none;}
+.clrs-code .line.active{background:var(--highlight);}
+.clrs-code .kw{color:#8e44ad;font-weight:600;}
+.clrs-code .fn{color:var(--accent2);font-weight:600;}
+.clrs-code .com{color:var(--accent3);font-style:italic;}
+.clrs-code .attr{color:#b9770e;}
+
+/* 補充徽章（課堂未授內容） */
+.sec-badge.supp{color:#8e44ad;border-color:#d2b4de;background:#f9f4fc;}
+
+/* 定理 / 證明框 */
+.thm-box{background:var(--card);border:1px solid var(--card-border);border-left:5px solid #8e44ad;border-radius:0 10px 10px 0;padding:1rem 1.3rem;margin:1.2rem 0;}
+.thm-box .thm-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:#8e44ad;margin-bottom:.35rem;}
+.thm-box.proof{border-left-color:var(--accent3);}
+.thm-box.proof .thm-label{color:var(--accent3);}
+
+/* ===== 講義範例卡（deck-extra，Phase 14 加深加廣） ===== */
+.deck-extra{margin:1.2rem 0;}
+.deck-extra .dx-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:1px;color:var(--accent3);margin-bottom:.4rem;}
+.deck-extra .dx-note{font-size:.9rem;margin-top:.6rem;}
+
+/* Foundations 動畫：可換行的行號欄與高對比高亮。 */
+.foundations-animation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.foundations-animation-layout .side-panel,.foundations-animation-layout .viz-panel{min-width:0;}
+@media(max-width:900px){.foundations-animation-layout{grid-template-columns:minmax(0,1fr);}}
+.foundations-animation-code{min-width:0;}
+.foundations-animation-code .cc-title{white-space:normal;overflow-wrap:anywhere;}
+.foundations-animation-code .line{display:grid;grid-template-columns:2.5ch minmax(0,1fr);column-gap:.7ch;align-items:start;border-left:0;}
+.foundations-animation-code .line .ln{min-width:0;margin-right:0;}
+.foundations-animation-code .foundations-code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--code-indent,0ch);text-indent:calc(-1 * var(--code-indent,0ch));}
+.foundations-animation-code .line.active{color:var(--ink);background:var(--highlight);border-left:0;padding:0 4px;box-shadow:inset 3px 0 var(--accent);}
+
+/* Analysis 程式分頁：長行保留原縮排並可換行。 */
+.analysis-source-code .line{white-space:pre-wrap;overflow-wrap:anywhere;padding-inline-start:var(--analysis-indent,2ch);text-indent:calc(-1 * var(--analysis-indent,2ch));}
+
+/* Sorting 頁：窄螢幕可橫向捲動的長式子與 ASCII 圖。 */
+.x-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;}
+
+/* Sorting 頁堆積動畫：樹狀（SVG）＋陣列同步、狀態列外的獨立圖例。 */
+.hs-info{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);font-weight:600;line-height:1.6;min-height:3.2em;overflow-wrap:anywhere;}
+.hs-tree svg{display:block;width:100%;max-width:520px;height:auto;margin:.2rem auto 0;}
+.hs-tree .hs-edge{stroke:#8a8578;stroke-width:2;fill:none;}
+.hs-tree .hs-edge.out{stroke:#b9b4a8;stroke-dasharray:4 4;}
+.hs-tree .hs-edge.cmp{stroke:#f39c12;stroke-width:3;}
+.hs-tree .hs-edge.swap{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node rect{fill:#5b7eb8;stroke:#2c3e7a;stroke-width:1.5;}
+.hs-tree .hs-node text{font-family:'JetBrains Mono',monospace;text-anchor:middle;fill:#fff;}
+.hs-tree .hs-node .hs-key{font-size:16px;font-weight:700;}
+.hs-tree .hs-node .hs-ix{font-size:11px;opacity:.9;}
+.hs-tree .hs-node.cur rect{fill:#f39c12;stroke:#b9770e;}
+.hs-tree .hs-node.cmp rect{fill:#f5b7b1;stroke:#c0392b;}
+.hs-tree .hs-node.cmp text{fill:var(--ink);}
+.hs-tree .hs-node.lg rect{fill:#8e44ad;stroke:#5b2c6f;}
+.hs-tree .hs-node.swap rect{stroke:#c0392b;stroke-width:4;}
+.hs-tree .hs-node.sorted rect{fill:#1a6b4a;stroke:#0e3d2a;}
+.hs-tree .hs-role{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;fill:#c0392b;text-anchor:middle;paint-order:stroke;stroke:#fbf7ee;stroke-width:4px;stroke-linejoin:round;}
+.hs-arr{display:flex;align-items:stretch;gap:4px;margin:.5rem 0 .2rem;}
+.hs-cell{flex:1 1 0;min-width:0;max-width:52px;text-align:center;background:#5b7eb8;color:#fff;border:3px solid transparent;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.85rem;padding:.1rem 0 .25rem;}
+.hs-cell .hs-ix{display:block;font-size:.6rem;font-weight:400;opacity:.85;}
+.hs-cell.cur{background:#f39c12;}
+.hs-cell.cmp{background:#f5b7b1;color:var(--ink);}
+.hs-cell.lg{background:#8e44ad;}
+.hs-cell.swap{border-color:#c0392b;}
+.hs-cell.sorted{background:#1a6b4a;}
+.hs-sep{flex:0 0 3px;background:#c0392b;border-radius:2px;}
+.anim-legend{margin:.5rem 0 0;gap:.4rem;font-size:.7rem;}
+.anim-legend .legend-item{padding:.15rem .45rem;}
+.anim-legend .lg-swatch{border-radius:3px;border:1.5px solid transparent;}
+.clrs-code.hs-idle{opacity:.5;}
+.foundations-animation-code .line.hs-caller{background:#efe7d4;box-shadow:inset 3px 0 #8a8578;}
+/* dp.html：DP 表格、候選清單與圖 */
+.dp-wrap{overflow-x:auto;margin:.5rem 0;}
+.dp-table{border-collapse:collapse;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:.78rem;}
+.dp-table th,.dp-table td{border:1px solid var(--card-border);min-width:2.1em;height:2em;padding:.1rem .35rem;text-align:center;line-height:1.3;white-space:nowrap;}
+.dp-table th{background:var(--paper);color:var(--muted);font-weight:600;}
+.dp-table th.hl{background:var(--highlight);color:var(--ink);}
+.dp-table td{background:var(--card);}
+.dp-table td.empty{color:#c9c2b4;}
+.dp-table td.blank{background:transparent;border-color:transparent;}
+.dp-table td.dep{background:#f5b7b1;}
+.dp-table td.path{background:var(--accent3);color:#fff;}
+.dp-table td.cur{background:var(--node-current);color:#fff;font-weight:700;}
+.dp-table td.hit{box-shadow:inset 0 0 0 3px var(--accent);}
+.dp-table .arw{display:inline-block;margin-right:.15em;font-size:.85em;opacity:.8;}
+.dp-cands{font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.6;margin:.4rem 0;padding:.4rem .6rem;background:var(--paper);border-radius:6px;overflow-wrap:anywhere;}
+.dp-cands .best{color:var(--accent3);font-weight:700;}
+.dp-fig svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;}
+.dp-fig-narrow svg{max-width:300px;}
+.dp-fig text{font-family:'JetBrains Mono',monospace;font-size:14px;text-anchor:middle;fill:var(--ink);}
+.dp-fig .dp-subtxt{font-size:10px;}
+.dp-node circle{fill:var(--card);stroke:var(--accent2);stroke-width:1.6;}
+.dp-node.leaf circle{fill:var(--paper);stroke:var(--muted);}
+.dp-leaf rect{fill:var(--paper);stroke:var(--muted);stroke-width:1.4;}
+.dp-edge{stroke:var(--muted);stroke-width:1.4;}
+.dp-arc{stroke:#5b6b8c;stroke-width:1.5;fill:none;}
+@media (max-width:520px){.dp-table{font-size:.68rem;}.dp-table th,.dp-table td{min-width:1.5em;padding:.1rem .18rem;}}
+/* mst.html：quiz 選項文字可換行，不擠壓 (A) 字母欄。 */
+.quiz-opt .opt-text{flex:1 1 0;min-width:0;}
+/* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
+mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
+@media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}}
+</style>
+</head>
+<body>
+<script>
+/* ============ shared utilities ============ */
+const $ = id => document.getElementById(id);
+
+function quizCheck(quizId, optEl) {
+  const isCorrect = optEl.dataset.correct === 'true';
+  optEl.parentElement.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct','wrong'));
+  optEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  const fb = $(quizId + 'Feedback');
+  fb.classList.remove('correct','wrong');
+  fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '<strong>正確 ✓</strong> ' : '<strong>不對 ✗</strong> ') + (optEl.dataset.fb || '');
+}
+
+function hlLine(rootId, n) {
+  const root = $(rootId);
+  if (!root) return;
+  root.querySelectorAll('.line').forEach(l => l.classList.remove('active'));
+  if (n != null) {
+    const line = root.querySelector(`.line[data-l="${n}"]`);
+    if (line) line.classList.add('active');
+  }
+}
+
+/* step player: frames = [{...}], apply(frame) renders */
+class Player {
+  constructor({frames, apply, delayInput, onDone}) {
+    this.frames = frames; this.apply = apply;
+    this.delayInput = delayInput; this.i = -1; this.timer = null;
+    this.onDone = onDone || (()=>{});
+  }
+  step() {
+    if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+    this.i += 1; this.apply(this.frames[this.i]);
+  }
+  play() {
+    this.stop();
+    const tick = () => {
+      if (this.i + 1 >= this.frames.length) { this.stop(); this.onDone(); return; }
+      this.step();
+      this.timer = setTimeout(tick, this.delayInput ? parseInt(this.delayInput.value,10) : 700);
+    };
+    tick();
+  }
+  stop() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
+  reset() { this.stop(); this.i = -1; if (this.frames.length) this.apply(this.frames[0]); }
+}
+
+function setStatus(id, html) {
+  const el = $(id); if (el) el.querySelector('.status-text').innerHTML = html;
+}
+
+/* vertical box stack renderer (DOM) */
+function renderBoxStack(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  const hl = opts.highlight ?? -1;   // index from top (0 = top)
+  el.innerHTML = '';
+  const label = document.createElement('div');
+  label.className = 'bs-toplabel';
+  label.textContent = items.length ? 'top ↓' : '(empty)';
+  el.appendChild(label);
+  items.slice().reverse().forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bs-item' + (idx === hl ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+}
+
+/* horizontal queue renderer: front at left */
+function renderBoxQueue(containerId, items, opts={}) {
+  const el = $(containerId); if (!el) return;
+  el.innerHTML = '';
+  const front = document.createElement('div');
+  front.className = 'bq-label'; front.textContent = items.length ? 'front →' : '(empty)';
+  el.appendChild(front);
+  items.forEach((v, idx) => {
+    const d = document.createElement('div');
+    d.className = 'bq-item' + (idx === (opts.highlight ?? -1) ? ' bs-hl' : '');
+    d.textContent = v;
+    el.appendChild(d);
+  });
+  const rear = document.createElement('div');
+  rear.className = 'bq-label'; rear.textContent = items.length ? '← rear' : '';
+  el.appendChild(rear);
+}
+
+/* floating nav scroll spy（共用 JS 先於 body 載入，等 DOM 齊了再抓元素） */
+document.addEventListener('DOMContentLoaded', function setupNav() {
+  const nav = $('floatNav');
+  if (!nav) return;
+  const links = nav.querySelectorAll('a[data-target]');
+  const sections = Array.from(links).map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+  function update() {
+    const y = window.scrollY + window.innerHeight * 0.3;
+    let active = sections[0]?.id;
+    for (const s of sections) if (s.offsetTop <= y) active = s.id;
+    links.forEach(a => a.classList.toggle('active', a.dataset.target === active));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+});
+</script>
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#diagnostic" data-target="diagnostic"><span class="fn-num">01</span><span class="fn-name">診斷小測</span></a><a href="#cost" data-target="cost"><span class="fn-num">02</span><span class="fn-name">操作成本</span></a><a href="#linear" data-target="linear"><span class="fn-num">03</span><span class="fn-name">堆疊與佇列</span></a><a href="#hash" data-target="hash"><span class="fn-num">04</span><span class="fn-name">雜湊表</span></a><a href="#heap" data-target="heap"><span class="fn-num">05</span><span class="fn-name">二元堆積</span></a><a href="#bst" data-target="bst"><span class="fn-num">06</span><span class="fn-name">二元搜尋樹</span></a><a href="#recursion" data-target="recursion"><span class="fn-num">07</span><span class="fn-name">遞迴與呼叫堆疊</span></a><a href="#graph" data-target="graph"><span class="fn-num">08</span><span class="fn-name">圖與表示法</span></a><a href="#reference" data-target="reference"><span class="fn-num">09</span><span class="fn-name">結尾速查表</span></a><a href="#cards" data-target="cards"><span class="fn-num">10</span><span class="fn-name">關鍵詞彙卡</span></a><a href="#top" class="fn-top">↑ TOP</a></nav>
+<div class="hero" id="top"><div class="hero-grid"></div><div class="hero-content"><h1><span class="green">資料結構</span>複習</h1><div class="subtitle">課前準備 4 · MATH211 演算法 · 2027 春</div><div class="big-formula">Stack · Queue · Hash · Heap · Tree · Graph</div><div class="scroll-hint">向下捲動開始複習<span>↓</span></div></div></div>
+<div class="container"><div class="study-guide"><div class="sg-title">本頁導讀</div><p>你可能還記得去年用 Python 寫過堆疊、樹和圖，卻已經忘記某個操作到底要搬動多少資料。這一頁從這些操作重新出發，讓你在開學前能追蹤狀態、估計時間，並知道演算法為什麼會選用特定的資料結構。先做診斷題，再讀需要加強的節；即使全部答對，也建議親手走一次堆積動畫。</p><div class="sg-links"><a href="https://phonchi.github.io/ds-python-selfstudy/">2025 Python 資料結構自學站</a></div></div>
+<section id="diagnostic"><h2>診斷小測</h2>
+<p>先憑記憶作答，每題只選一個答案。回饋會指出應回去讀的主題。你可以把不確定的題目當成答錯，等看完相應章節再回來試一次。</p>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 3 節</div><p>長度一千的 Python list 刪掉第一個元素，要搬動多少個參照？</p><div class="quiz-options" id="d1Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="第一格空出來後，後面仍需搬移。複習第 3 節。" onclick="quizCheck('d1', this)"><span class="opt-letter">(A)</span> 0 個</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，詳見第 3 節堆疊與佇列。" onclick="quizCheck('d1', this)"><span class="opt-letter">(B)</span> 999 個</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="刪除一個元素和搬移的數目不同。複習第 3 節。" onclick="quizCheck('d1', this)"><span class="opt-letter">(C)</span> 1 個</div>
+</div><div class="quiz-feedback" id="d1Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 4 節</div><p>兩個不同鍵值落到同一雜湊位置，會怎樣？</p><div class="quiz-options" id="d2Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，詳見第 4 節雜湊表。" onclick="quizCheck('d2', this)"><span class="opt-letter">(A)</span> 必須處理碰撞</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="合法的雜湊表會保留兩個鍵。複習第 4 節。" onclick="quizCheck('d2', this)"><span class="opt-letter">(B)</span> 其中一個永遠遺失</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="雜湊值相同不代表鍵相等。複習第 4 節。" onclick="quizCheck('d2', this)"><span class="opt-letter">(C)</span> 一定是相等的鍵</div>
+</div><div class="quiz-feedback" id="d2Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 5 節</div><p>最小堆積的根一定是什麼？</p><div class="quiz-options" id="d3Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="最小堆積的根不大於任何其他鍵。例如鍵為 1、2、3 時，根是 1，中位數卻是 2。複習第 5 節。" onclick="quizCheck('d3', this)"><span class="opt-letter">(A)</span> 中位數</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="插入後可能上移也可能留在葉節點。複習第 5 節。" onclick="quizCheck('d3', this)"><span class="opt-letter">(B)</span> 最後插入值</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，每條從根出發的路徑鍵值皆不遞減。詳見第 5 節。" onclick="quizCheck('d3', this)"><span class="opt-letter">(C)</span> 最小值</div>
+</div><div class="quiz-feedback" id="d3Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 6 節</div><p>普通二元搜尋樹依序插入 1、2、3、4，高度（邊數）是多少？</p><div class="quiz-options" id="d4Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這接近平衡樹的高度，普通搜尋樹未必平衡。複習第 6 節。" onclick="quizCheck('d4', this)"><span class="opt-letter">(A)</span> 2</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，四個節點排成一條鏈。詳見第 6 節。" onclick="quizCheck('d4', this)"><span class="opt-letter">(B)</span> 3</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="高度數邊而非節點。複習第 6 節。" onclick="quizCheck('d4', this)"><span class="opt-letter">(C)</span> 4</div>
+</div><div class="quiz-feedback" id="d4Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 7 節</div><p>遞迴函式呼叫自己之前，需要確保什麼？</p><div class="quiz-options" id="d5Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，詳見第 7 節。" onclick="quizCheck('d5', this)"><span class="opt-letter">(A)</span> 子問題會逐步接近可直接回答的情況</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="遞迴可以只有一個子呼叫。複習第 7 節。" onclick="quizCheck('d5', this)"><span class="opt-letter">(B)</span> 每次一定分成兩個子問題</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="印出並不能保證終止。複習第 7 節。" onclick="quizCheck('d5', this)"><span class="opt-letter">(C)</span> 每次都印出答案</div>
+</div><div class="quiz-feedback" id="d5Feedback" aria-live="polite"></div></div>
+<div class="quiz-box"><div class="quiz-label">診斷 · 第 8 節</div><p>無向圖有五條邊，度數總和是多少？</p><div class="quiz-options" id="d6Options">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每條邊連接兩端，各貢獻一次。複習第 8 節。" onclick="quizCheck('d6', this)"><span class="opt-letter">(A)</span> 5</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="平方是某些矩陣的格數，與度數和無關。複習第 8 節。" onclick="quizCheck('d6', this)"><span class="opt-letter">(B)</span> 25</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，詳見第 8 節。" onclick="quizCheck('d6', this)"><span class="opt-letter">(C)</span> 10</div>
+</div><div class="quiz-feedback" id="d6Feedback" aria-live="polite"></div></div>
+<p>這些概念會在 <a href="foundations.html#analysis">演算法分析</a> 中轉化成時間與空間的計算。</p></section>
+<section id="cost"><h2>操作成本總表 <span class="sec-badge">CLRS 10–12、16.4</span></h2>
+<p>寫演算法時，經常需要反覆找資料、插入新資料或刪除已處理的資料。同一個步驟用不同容器實作，時間可能差很多。例如我們把一百萬個待辦項目逐一從前端取出，如果每次取出都得搬動剩下的項目，光是管理待辦項目就會成為主要成本。因此讀到演算法中的 INSERT、DELETE 或 SEARCH 時，要先問清楚底層用的是什麼結構。</p>
+<p>以下令 $n$ 為目前元素數，$h$ 為樹高，假設讀寫一個參照、比較固定大小的鍵值與計算其雜湊值都花常數時間。最壞情況（worst case）是固定規模下所有合法輸入的最大成本；平均情況（average case）需要指定輸入的機率分布；期望成本（expected cost）也可能來自演算法內部的隨機選擇。攤還（amortized）成本則是對一串操作的總成本分析，即使操作順序是特意挑過的，仍然可以成立。三者的意義要分清楚。</p>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>結構</th><th>讀取／搜尋</th><th>插入／刪除</th><th>前提與界限</th></tr></thead><tbody><tr><td>Python list（動態陣列）</td><td>索引 Θ(1)，按值最壞 Θ(n)</td><td>尾端 append／pop 攤還 O(1)，單次最壞 O(n)，前端 Θ(n)</td><td>容量調整可能搬移元素</td></tr><tr><td>deque（雙端佇列）</td><td>端點 O(1)，中間最壞 O(n)</td><td>兩端 O(1)</td><td>Python deque；中間定位非直接索引</td></tr><tr><td>鏈結串列</td><td>按值或索引最壞 Θ(n)</td><td>已知雙向節點 O(1)</td><td>單向刪除通常需前驅；含搜尋則 O(n)</td></tr><tr><td>dict／set</td><td>期望 O(1)，最壞 O(n)</td><td>期望攤還 O(1)，單次最壞 O(n)</td><td>良好雜湊分布、控制負載、固定成本鍵</td></tr><tr><td>二元最小堆積</td><td>最小值 Θ(1)，任意鍵最壞 Θ(n)</td><td>插入、取出根或刪除已知索引的項目：修復最壞 O(lg n)</td><td>若只給鍵值，定位最壞另需 Θ(n)；陣列容量調整另計</td></tr><tr><td>普通二元搜尋樹</td><td>O(h+1)，最壞 O(n)</td><td>O(h+1)，最壞 O(n)</td><td>隨機插入相異鍵時期望 O(lg n)；平衡樹保證 O(lg n)</td></tr></tbody></table></div>
+<p>注意表中所謂的讀取，對不同結構是不同的問題。陣列可以用索引立即取得第七個元素，但如果你要找出數值等於七的元素，就得另外想辦法。排序好的陣列可以用二分搜尋把候選區間一直減半；未排序的陣列若沒有額外索引，最壞要逐個比較。鏈結串列（linked list）每個節點記住下一個節點的參照，雙向版本還記住上一個節點，所以即使節點散落在記憶體裡也能串起來。</p>
+<h3>算一次擴容的代價</h3>
+<p>想像簡化版的動態陣列（dynamic array），初始容量為 1，滿了就配置兩倍大的空間並把原有元素複製過去。從空陣列開始新增八筆，容量依序從 1 變成 2、4、8。第二、第三、第五次新增分別需要額外複製 1、2、4 筆，共七次搬移。加上八次寫入新元素，總共十五次寫入。下一次新增第九筆時，卻得一下子複製八筆。一般而言直到第 $n$ 次新增，所有擴容複製次數為等比級數，其總和小於 $2n$，加上新寫入共不到 $3n$ 次，因此每次新增攤還 Θ(1)。Python list 實際的容量成長規則與這個倍增模型不同，但同樣利用預留容量避免每次新增都配置空間。</p>
+<p>再想像鏈結串列 8 → 3 → 6，若已經握有指向 3 的參照，要在它後面插入 5，只需令新節點指向 6，再令 3 指向 5，兩次修改就完成。若只知道要插在值為 3 的節點後面，還要從頭走到該節點。常見錯誤是看到「鏈結串列插入常數時間」就忽略定位成本，或者把攤還常數時間當作每次操作都只需常數時間。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>倍增陣列新增八筆，額外搬移七筆。這支持哪個結論？</p><div class="quiz-options" id="qcostOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="第五次需要搬四筆。" onclick="quizCheck('qcost', this)"><span class="opt-letter">(A)</span> 每次 append 都最多搬一筆</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="擴容分析與按值搜尋無關。" onclick="quizCheck('qcost', this)"><span class="opt-letter">(B)</span> 任意搜尋均為常數時間</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，等比級數給出總搬移 O(n)。" onclick="quizCheck('qcost', this)"><span class="opt-letter">(C)</span> 連續新增的攤還成本為常數</div>
+</div><div class="quiz-feedback" id="qcostFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/arrays.html#layout">陣列配置</a> 與 <a href="https://phonchi.github.io/ds-python-selfstudy/linked_lists.html#node">鏈結節點</a>；本課會在 <a href="amortized.html#tables">攤還分析的動態表</a> 正式證明擴容的成本。</p></section>
+<section id="linear"><h2>堆疊、佇列與 deque <span class="sec-badge">CLRS 10.1、20.2–20.3</span></h2>
+<p>圖的搜尋需要記下尚未處理的頂點，遞迴需要記下尚未完成的函式呼叫。這些工作有明確的處理順序，通常只需要從容器的某一端放入或取出元素。選對容器之後，便可以專注在搜尋策略上，避免額外的搬移成本。</p>
+<p><strong>堆疊（stack）</strong>採後進先出（last in, first out, LIFO），就像把書一本本疊起來，再從頂端拿走。放入叫 push，取出叫 pop，讀取頂端但不刪除叫 peek。Python list 的尾端正好適合當堆疊頂端，使用 append 與 pop 即可。<strong>佇列（queue）</strong>採先進先出（first in, first out, FIFO），先到的人先離開；在尾端加入叫 enqueue，前端取出叫 dequeue。<strong>雙端佇列（deque, double-ended queue）</strong>則兩端都能加入和刪除，因此也能當堆疊或一般佇列。</p>
+<h3>從前面取出到底搬了多少？</h3><p>假設 list 目前有四筆 [4, 7, 9, 12]，每格放一個物件參照。呼叫 pop(0) 回傳 4，還要把 7 從索引 1 搬到 0、9 從 2 搬到 1、12 從 3 搬到 2，才能維持索引連續。陣列有 $n$ 筆時便需搬 $n-1$ 筆。因此單次操作為 Θ(n)，若不再加入而一直取到空，搬移總數是 $(n-1)+(n-2)+\cdots+1+0=n(n-1)/2$，四筆共六次搬移。改用 collections.deque 的 popleft，內部可以直接調整前端位置，四次取出只花常數倍的四次工作。</p>
+<p>下面把相同的三筆資料放在堆疊與佇列中。先預測兩行輸出的順序，再讀程式。Python 會由左到右求出 print 的各個引數，因此每次 pop 的結果都能依照實際取出順序印出。</p>
+<div class="code-tabs" id="ctqueue_demo"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctqueue_demo', 'python', this)">Python</button></div><div class="ct-panel active" data-lang="python"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> collections <span class="kw">import</span> deque</span>
+<span class="line"> </span>
+<span class="line">stack = [<span class="num">4</span>, <span class="num">7</span>, <span class="num">9</span>]</span>
+<span class="line">queue = deque(stack)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">stack:</span><span class="str">"</span>, stack.pop(), stack.pop(), stack.pop())</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">queue:</span><span class="str">"</span>, queue.popleft(), queue.popleft(), queue.popleft())</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_ds/queue_demo.py）</span><pre>stack: 9 7 4
+queue: 4 7 9</pre></div>
+</div><p class="ct-note"><a href="src/prereq_ds/queue_demo.py">下載程式</a></p></div>
+<p>廣度優先搜尋（breadth-first search, BFS）從起點出發，先處理距離一條邊的鄰居，再處理距離兩條邊的頂點。這個順序由 FIFO 佇列維持。例如 A 連到 B、C，而 B 又連到 D，從 A 開始，處理 A 後佇列是 [B,C]，處理 B 後是 [C,D]，處理 C 後是 [D]，最後取出 D。四個頂點依 A、B、C、D 的順序被處理。深度優先搜尋（depth-first search, DFS）則會依序檢查目前頂點的鄰居。遇到已發現的鄰居就略過，遇到尚未發現的鄰居就遞迴走訪。等目前頂點的鄰居全部檢查完，才返回上一層，因此可以用遞迴呼叫堆疊實作。以上述圖為例，若優先選 B，訪問順序就是 A、B、D、C。</p>
+<p>兩種搜尋都需要記住已發現的頂點，否則無向邊可能讓 A 與 B 反覆加入。BFS 通常在頂點入隊時就標記已發現，讓每個頂點只入隊一次。DFS 的遞迴版在進入函式時標記，返回時才回到原本的鄰居迴圈；若改用顯式堆疊並希望完全重現遞迴的訪問與完成順序，還要保存每層尚未掃描的鄰居位置。</p>
+<div class="info-box"><strong>容易混淆的地方。</strong> deque 中間位置的索引可能需要走過多個區塊，因此若常常要讀第 $i$ 筆資料，list 更合適。還要確定容器非空才取出，否則 Python 的 pop 或 popleft 會引發 IndexError。</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>用 list.pop(0) 將 n 個元素全部取出，搬移總成本為何？</p><div class="quiz-options" id="qlinearOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，搬移次數為 n(n−1)/2。" onclick="quizCheck('qlinear', this)"><span class="opt-letter">(A)</span> Θ(n²)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這是用 deque 逐次取出時的成本。" onclick="quizCheck('qlinear', this)"><span class="opt-letter">(B)</span> Θ(n)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="每次只少一筆，沒有減半。" onclick="quizCheck('qlinear', this)"><span class="opt-letter">(C)</span> Θ(lg n)</div>
+</div><div class="quiz-feedback" id="qlinearFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/linear_structures.html#deque">雙端佇列</a>；本課的 <a href="graph_traversal.html#bfs">BFS</a> 與 <a href="graph_traversal.html#dfs">DFS</a> 會分別利用佇列與呼叫堆疊。</p></section>
+<section id="hash"><h2>雜湊表 <span class="sec-badge">CLRS 11.2–11.4</span></h2>
+<p>搜尋圖時要判斷某頂點是否已出現，計算字詞次數時要知道某個鍵之前是否登記過。如果每次都掃完整份清單，整個演算法就可能多出一個線性的因子。雜湊表（hash table）讓我們在適當條件下用期望常數時間完成這類查詢。Python 的 dict 將鍵（key）對應到值（value），set 則只保存相異的鍵，兩者都使用雜湊。</p>
+<p>雜湊函數（hash function）把鍵轉成範圍有限的索引。假設我們有五格，使用簡化的函數 $h(k)=k\bmod 5$，那麼鍵 12 放在索引 2，鍵 8 放在索引 3。但是鍵 17 也會落到索引 2，這稱為碰撞（collision）。因為可能的鍵通常比格數多，碰撞無法完全避免。CLRS 介紹的鏈結法（chaining）讓每格保存一份串列，同格的鍵逐一串起來，而開放定址法（open addressing）則在表內尋找其他可用的位置。Python dict 與 set 採用開放定址的設計，下面用較容易手算的鏈結法理解成本。</p>
+<h3>碰撞如何影響搜尋</h3><p>依序插入 12、8、17、22，並把每個新鍵加到對應串列尾端。索引 2 內是 [12,17,22]，索引 3 內是 [8]，其餘三格為空。查詢 22 時，先算出索引 2，再比較 12、17、22 三個值；查詢 7 時同樣從索引 2 開始，將三個鍵都比較完才知道不存在。查詢 4 則直接發現索引 4 是空的。由此可以看出只計算雜湊索引還不足以完成搜尋，鍵值相等的比較也是必要的。</p>
+<p>令 $m$ 為格數，$n$ 為鍵數，定義負載因子（load factor）$\alpha=n/m$。本例負載因子為 4/5，但最長串列仍然達三筆。剛才的取餘數函數對固定鍵的結果是確定的。以下分析鏈結法時，固定表中的 $n$ 個鍵與一個不在表中的查詢鍵 $q$，假設隨機選取雜湊函數後，每個已存鍵與 $q$ 同格的機率恰為 $1/m$。使用指示隨機變數（indicator random variable），令 $X_j$ 在第 $j$ 個鍵與查詢鍵碰撞時為 1，否則為 0。由期望值的線性性質（linearity of expectation），期望碰撞數為 $\mathbb E[\sum_j X_j]=\sum_j\mathbb E[X_j]=n/m$。算雜湊與定位也需要常數時間，故在此模型下未成功搜尋的期望時間為 Θ(1+α)。若只保證碰撞機率至多為 $1/m$，同一推導給出 O(1+α) 的上界。CLRS 定理 11.1 與 11.2 在獨立均勻雜湊假設下，分別給出未成功與成功搜尋的平均 Θ(1+α) 界限，後者另假設查詢的已存鍵均勻選取。把負載因子控制在常數範圍，就可在這些假設下得到期望 O(1)。</p>
+<p>若插入 2、7、12、17、22 這五個鍵，全部落入同一格，查詢最後一筆就需要五次比較，未命中的同格查詢也需五次。推廣到 $n$ 個鍵都是同格的情況，搜尋便成為 Θ(n)。負載因子小本身無法避免碰撞集中。即使平時分布良好，插入也可能觸發擴容並重新配置鍵，因此對 Python 容器的插入通常使用期望攤還 O(1) 描述。</p>
+<div class="info-box"><strong>使用 dict 時的注意事項。</strong> 鍵要可雜湊，且若兩鍵相等，雜湊值必須相同；普通 list 內容可以變動，因此不能直接當鍵。字串長度本身很大時，首次計算雜湊或比較字串的成本也可能與字串長度有關。表中的常數時間分析採用固定大小的鍵與常數時間雜湊的假設。dict 保留插入順序也不表示它按鍵值排序。</div>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>所有 n 個鍵落入同一個鏈結法桶，未命中的同格查詢成本？</p><div class="quiz-options" id="qhashOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="計算索引雖為常數，仍需比較所有鍵。" onclick="quizCheck('qhash', this)"><span class="opt-letter">(A)</span> Θ(1)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，必須走完整條碰撞串列。" onclick="quizCheck('qhash', this)"><span class="opt-letter">(B)</span> Θ(n)</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="桶內沒有排序或平衡樹的保證。" onclick="quizCheck('qhash', this)"><span class="opt-letter">(C)</span> Θ(lg n)</div>
+</div><div class="quiz-feedback" id="qhashFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/p5_dicts_sets.html#membership">dict 成員查詢</a>；本課 <a href="graph_traversal.html#bfs">圖的搜尋</a> 中若用集合登記已發現頂點，就會用到這些成本假設。</p></section>
+<section id="heap"><h2>二元堆積與優先佇列 <span class="sec-badge">CLRS 6.1–6.5</span></h2>
+<p>有時候待處理項目的順序由緊急程度或距離決定。例如每次要選目前距離最小的頂點，若使用普通佇列，就可能取到不該先處理的人；若每次從未排序陣列找最小值，又得掃過全部候選者。<strong>優先佇列（priority queue）</strong>提供插入、查看最高優先項目與取出該項目的操作。二元堆積（binary heap）便是一種有效率的實作。</p>
+<p>堆積的形狀是近乎完整的二元樹，除了最後一層之外，每層填滿，最後一層從左往右填入。把各層由上而下、同層由左而右排成陣列，就不需要額外儲存父子指標。最小堆積（min-heap）要求每個父節點的鍵值小於或等於子節點；最大堆積（max-heap）恰好相反。從根走到任何節點，最小堆積的鍵值都不會下降，因此根是全體最小值。左右子樹之間沒有大小關係的要求。</p>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>位置</th><th>CLRS（從 1 開始）</th><th>Python（從 0 開始）</th></tr></thead><tbody><tr><td>根</td><td>1</td><td>0</td></tr><tr><td>父節點（非根）</td><td>$\lfloor i/2\rfloor$</td><td>$\lfloor(i-1)/2\rfloor$（Python：<code>(i-1)//2</code>）</td></tr><tr><td>左子節點</td><td>$2i$</td><td>$2i+1$</td></tr><tr><td>右子節點</td><td>$2i+1$</td><td>$2i+2$</td></tr></tbody></table></div>
+<p>例如 Python 陣列 [3,7,5,12,9] 的索引 1 是 7，子節點位於索引 3 與 4，分別為 12 與 9。索引 2 的值是 5，計算出的子節點索引為 5 與 6，都超出陣列範圍，所以它是葉節點。若把相同的資料改用 CLRS 從 1 開始編號，7 位於索引 2，兩個子節點則是 4 與 5。</p>
+<h3>插入與取出最小值的逐步追蹤</h3>
+<p>插入 2 時，先放到陣列尾端，維持完整樹的形狀。它的父節點是索引 2 的 5，交換後得到 [3,7,2,12,9,5]，再與根 3 交換得到 [2,7,3,12,9,5]。這個向上修復的過程叫上移（sift up）。取出最小值時，先保存根 2，把尾端的 5 移到根，再縮短陣列，得到 [5,7,3,12,9]。兩個孩子中 3 較小，與它交換後是 [3,7,5,12,9]，已恢復最小堆積。這個向下修復的過程叫下移（sift down）。按單步以前，試著指出可能違反父子順序的那個位置。</p>
+<div class="viz-panel"><svg id="heapTree" viewBox="0 0 360 224" role="img" aria-label="最小堆積樹，節點旁標示陣列索引" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto"></svg><div class="bq-row" id="heapArray"></div><div class="status-banner" id="heapStatus" aria-live="polite"><span class="status-text"></span></div><div class="controls-bar"><button class="btn btn-play" onclick="heapPlayer.play()">▶ 播放</button><button class="btn btn-step" onclick="heapPlayer.step()">單步</button><button class="btn btn-reset" onclick="heapPlayer.reset();heapPlayer.i=0">↺ 重來</button><button class="btn" onclick="heapPlayer.stop()">暫停</button></div></div>
+<p>樹和陣列顯示的是同一組資料，橘色框是這一步需要檢查或交換的節點。插入只可能破壞新葉到根的路徑；取出只可能破壞新根開始的一條路徑。這就是修復時可略過其他子樹的理由，也可以用迴圈不變量（loop invariant）表達。完整形狀讓 $n$ 筆資料的高度為 $\lfloor\lg n\rfloor$，兩種操作最多沿著一條高度長的路徑移動，所以比較與交換的成本是 O(lg n)。取得根的值則只需 Θ(1)。以下 Python heapq 使用最小堆積，實際執行剛才的插入與取出。</p>
+<div class="code-tabs" id="ctheap_demo"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctheap_demo', 'python', this)">Python</button></div><div class="ct-panel active" data-lang="python"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">import</span> heapq</span>
+<span class="line"> </span>
+<span class="line">heap = [<span class="num">3</span>, <span class="num">7</span>, <span class="num">5</span>, <span class="num">12</span>, <span class="num">9</span>]</span>
+<span class="line">heapq.heappush(heap, <span class="num">2</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">insert:</span><span class="str">"</span>, heap)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">minimum:</span><span class="str">"</span>, heapq.heappop(heap))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">remaining:</span><span class="str">"</span>, heap)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_ds/heap_demo.py）</span><pre>insert: [2, 7, 3, 12, 9, 5]
+minimum: 2
+remaining: [3, 7, 5, 12, 9]</pre></div>
+</div><p class="ct-note"><a href="src/prereq_ds/heap_demo.py">下載程式</a></p></div>
+<p>如果已有一批資料，可以從最後一個非葉節點開始向下修復，一路做到根。葉節點根本不用動，靠近底層的節點也最多走很短的距離，因此建立堆積的總成本為 Θ(n)，比逐筆插入的 O(n lg n) 上界更好。堆積排序（heapsort）利用最大堆積反覆把最大值移到未排序區尾端，每次縮短堆積的有效長度，最後得到遞增序列。優先佇列還可以保存項目的優先值與其他資料，例如將頂點編號和距離一起儲存。</p>
+<p>常見錯誤是看到堆積的根最小，就以為整個陣列已排序；上例裡 7 就排在 5 前面。搜尋任意鍵也無法在每一步決定只走左邊或右邊，最壞要檢查所有節點。若要修改某個已存在項目的優先值，還需要知道它的位置，才能進行適當方向的修復。Python heapq 沒有直接依鍵修改優先值的操作；在最短路徑演算法中可以加入新版項目，取出時辨認並略過過期項目。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>最小堆積 [3,7,5,12,9] 取出根後，用 9 補根。第一步應交換哪個值？</p><div class="quiz-options" id="qheapOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="左右孩子中 5 更小，選 7 會留下違規。" onclick="quizCheck('qheap', this)"><span class="opt-letter">(A)</span> 7</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="12 不是根的直接孩子。" onclick="quizCheck('qheap', this)"><span class="opt-letter">(B)</span> 12</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，選較小孩子才可維持兩條父子邊的順序。" onclick="quizCheck('qheap', this)"><span class="opt-letter">(C)</span> 5</div>
+</div><div class="quiz-feedback" id="qheapFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/trees.html#heap">二元堆積</a>；本課會在 <a href="sorting.html#heapsort">堆積排序</a>、<a href="greedy.html#huffman">Huffman 編碼</a>、<a href="mst.html#prim">Prim</a> 與 <a href="shortest_paths.html#dijkstra">Dijkstra</a> 使用堆積或優先佇列。</p></section>
+<section id="bst"><h2>二元搜尋樹 <span class="sec-badge">CLRS 12.1–12.3</span></h2>
+<p>如果除了找最小值，還希望尋找指定鍵、依序列出所有鍵，或找到某鍵的下一個較大值，二元搜尋樹（binary search tree, BST）會很自然。它把鍵值的相對順序放進樹的結構，使每次比較都能排除另一側子樹。</p>
+<p>先假設所有鍵互異。每個節點的左子樹中所有鍵都小於該節點，右子樹所有鍵都大於它。這個條件管到整棵子樹，而不只管直接的孩子。搜尋時從根開始，等於就找到，小於就走左邊，大於就走右邊；走到不存在的子節點表示查無此鍵。插入時沿著一樣的路徑找到空位置並接上新的節點。刪除葉節點可以直接解除連結，有一個子節點的情況用該子節點取代原位置，若有兩個子節點則可用右子樹的最小鍵（中序後繼）取代，再把後繼從原本位置移走，因為後繼沒有左孩子。</p>
+<h3>插入順序決定樹形</h3><p>依序插入 4、2、6、1、3、5、7。4 成為根，2 與 6 成為左右子節點。1 小於 4 且小於 2，因此是 2 的左孩子；3 小於 4 卻大於 2，因此是 2 的右孩子；5 與 7 則分別放到 6 的左右側。搜尋 5 時比較 4、6、5，共三次。若找 8，會走 4、6、7，發現 7 沒有右子節點，於是結束搜尋。</p>
+<div class="info-box"><div style="text-align:center;font-family:monospace;line-height:2"><div>4</div><div>↙　　↘</div><div>2　　　　6</div><div>↙ ↘　　 ↙ ↘</div><div>1　3　　5　7</div></div></div>
+<p><strong>中序走訪（inorder traversal）</strong>依序處理左子樹、目前節點、右子樹。對根 4，先走到 2，先訪問 1，再訪問 2，最後訪問 3。回到根訪問 4，接著以同樣方式訪問 5、6、7。完整輸出是 1、2、3、4、5、6、7，共訪問七個節點。一般而言每個節點都處理一次，外加空子樹的檢查，所以成本為 Θ(n)。</p>
+<p>高度（height）是從根到最深葉節點的邊數。上面有七個節點，高度為 2，搜尋最多比較三次。若改成依序插入 1、2、3、4、5、6、7，每個新鍵都比之前的大，只能接到最右端，得到高度為 6 的單鏈。搜尋 7 要比較七次，插入同樣的鍵總共需做 $0+1+2+3+4+5+6=21$ 次鍵比較。推廣到 $n$ 筆，建樹在這個順序下要 Θ(n²)。一般搜尋、插入和刪除的成本為 O(h+1)，最壞高度為 $n-1$。若相異鍵以均勻隨機的排列插入，普通 BST 的期望高度為 O(lg n)；AVL 樹和紅黑樹則透過維持平衡條件，讓高度有對數級最壞情況保證。</p>
+<p>常見錯誤是把二元搜尋樹和二元堆積混淆。堆積的形狀受到完整性限制，BST 的形狀可能退化；BST 中序走訪會產生排序結果，堆積中序走訪則沒有這種保證。只檢查每個節點與直接孩子的大小關係也不夠，例如根 4 的左孩子為 2，而 2 的右孩子是 5，雖然每條直接父子邊方向看似合理，但 5 仍違反根 4 的左子樹限制。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>同樣七個相異鍵，普通 BST 的最壞搜尋需要比較幾次？</p><div class="quiz-options" id="qbstOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，遞增插入會形成含七個節點、高度為六的單鏈。搜尋最深的鍵時，沿途七個節點各比較一次。" onclick="quizCheck('qbst', this)"><span class="opt-letter">(A)</span> 7</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="這是完整七節點樹的情況。" onclick="quizCheck('qbst', this)"><span class="opt-letter">(B)</span> 3</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="高度二的樹仍可能要比較根與下方兩個節點。" onclick="quizCheck('qbst', this)"><span class="opt-letter">(C)</span> 2</div>
+</div><div class="quiz-feedback" id="qbstFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/trees.html#bst-analysis">搜尋樹成本</a>；本課在 <a href="dp.html#obst">動態規劃的最佳二元搜尋樹</a> 會進一步考慮各鍵查詢頻率。</p></section>
+<section id="recursion"><h2>遞迴與呼叫堆疊 <span class="sec-badge">CLRS 2.3、4、14</span></h2>
+<p>合併排序先把陣列分成兩半，再分別排序，圖的 DFS 也會沿鄰居呼叫同一個搜尋程序。這類演算法的共同點是大問題可以交給同樣的程序處理較小問題。遞迴（recursion）就是一個函式直接或間接呼叫自己的方式。寫遞迴之前先定義函式的意義，再找出可以直接回答的<strong>基本情況（base case）</strong>，最後確認每次呼叫都向基本情況靠近。</p>
+<h3>逐層展開並回傳</h3><p>以非負整數的階乘為例，定義 $0!=1$，當 $n&gt;0$ 時 $n!=n(n-1)!$。計算 $3!$ 會先呼叫 $2!$，此時尚未完成乘以 3 的動作；$2!$ 呼叫 $1!$，再呼叫 $0!$。呼叫堆疊（call stack）從底到頂分別保存 3、2、1、0 四層的區域變數及返回位置。最內層直接回傳 1，$1!$ 接到這個值後乘 1 再回傳 1，$2!$ 乘 2 回傳 2，$3!$ 乘 3 回傳 6。總共四次函式呼叫、三次乘法，最深時同時存在四層呼叫。若以固定成本的整數乘法模型分析，時間與額外堆疊空間都是 Θ(n)。實際 Python 大整數的乘法還要考慮位元長度。</p>
+<h3>費氏數列為何重複計算</h3><p>定義 $F_0=0$、$F_1=1$ 及 $F_n=F_{n-1}+F_{n-2}$。計算 $F_4$ 時，先算 $F_3$，再算 $F_2$。其中 $F_3$ 又需要 $F_2$ 和 $F_1$；每個 $F_2$ 都要算 $F_1$ 和 $F_0$。因此 $F_2$ 重複算了兩次，而 $F_1$ 出現三次。整棵呼叫樹的九個節點都要算入時間，包含最初的呼叫及每個直接返回的基本情況。</p>
+<p>用 $C(n)$ 記錄呼叫次數，則遞迴式（recurrence）為 $C(0)=C(1)=1$，以及 $C(n)=1+C(n-1)+C(n-2)$。代入得到 $C(2)=3$、$C(3)=5$、$C(4)=9$、$C(5)=15$。更一般可用數學歸納法證明 $C(n)=2F_{n+1}-1$：兩個基本情況皆為 1，假設前兩項成立，代入右側即得 $1+(2F_n-1)+(2F_{n-1}-1)=2F_{n+1}-1$。因此呼叫次數呈指數成長。下列程式每次同時回傳算出的費氏數與這次子樹所包含的呼叫次數。</p>
+<div class="code-tabs" id="ctfib_demo"><div class="ct-bar"><button class="ct-btn active" onclick="tabShow('ctfib_demo', 'python', this)">Python</button></div><div class="ct-panel active" data-lang="python"><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">def</span> <span class="fn">fib</span>(n):</span>
+<span class="line">    <span class="kw">if</span> n &lt;= <span class="num">1</span>:</span>
+<span class="line">        <span class="kw">return</span> n, <span class="num">1</span></span>
+<span class="line">    a, ca = fib(n - <span class="num">1</span>)</span>
+<span class="line">    b, cb = fib(n - <span class="num">2</span>)</span>
+<span class="line">    <span class="kw">return</span> a + b, <span class="num">1</span> + ca + cb</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> n in <span class="fn">range</span>(<span class="num">6</span>):</span>
+<span class="line">    value, calls = fib(n)</span>
+<span class="line">    <span class="fn">print</span>(n, value, calls)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/prereq_ds/fib_demo.py）</span><pre>0 0 1
+1 1 1
+2 1 3
+3 2 5
+4 3 9
+5 5 15</pre></div>
+</div><p class="ct-note"><a href="src/prereq_ds/fib_demo.py">下載程式</a></p></div>
+<p>雖然 $F_5$ 有十五次呼叫，最深路徑只會同時保存 5、4、3、2、1 五層，另一路的呼叫會等前一路完成後才執行。一般 $n\ge 1$ 時最深是 $n$ 層，額外堆疊空間為 Θ(n)。這和總時間呈指數成長是兩回事。若記下已求得的 $F_2$，第二次遇到時就能直接讀取，其他重複的子問題也一樣。從 0、1 依序算到 $n$ 只需要 $n-1$ 次加法（對 $n\ge 1$），若只需最後一項甚至只留相鄰兩項即可。這就是動態規劃（dynamic programming, DP）會用的觀念；儲存中間結果避免重算。</p>
+<p>常見的錯誤包括漏掉基本情況、使用沒有變小的參數，以及誤以為只要有兩次遞迴呼叫就一定是指數時間。合併排序每次呼叫的規模約減半，費氏數列的規模只少一或二，所以應寫出實際的遞迴式再分析。Python 有遞迴深度限制，大型鏈狀輸入可能觸發 RecursionError，即使數學上保證終止也一樣；此時可考慮顯式堆疊或迴圈。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>直接遞迴計算 F₄，包含基本情況的呼叫總數？</p><div class="quiz-options" id="qrecOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="3 是 F₄ 的數值。" onclick="quizCheck('qrec', this)"><span class="opt-letter">(A)</span> 3</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，1+C(3)+C(2)=1+5+3。" onclick="quizCheck('qrec', this)"><span class="opt-letter">(B)</span> 9</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="4 是最深呼叫層數。" onclick="quizCheck('qrec', this)"><span class="opt-letter">(C)</span> 4</div>
+</div><div class="quiz-feedback" id="qrecFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/recursion.html#frames">呼叫框架</a>；本課 <a href="analysis.html#recurrences">分治與遞迴式</a> 及 <a href="dp.html#elements">動態規劃</a> 會深入分析這兩類問題。</p></section>
+<section id="graph"><h2>圖的基本概念與表示法 <span class="sec-badge">CLRS B.4、20.1</span></h2>
+<p>許多問題中的資料不是排成一列，而是具有彼此之間的關係。課程的後半段會研究道路、網路、先修關係等問題，這些都可以抽象成圖（graph）$G=(V,E)$。$V$ 是頂點（vertex）的集合，$E$ 是邊（edge）的集合。選定哪些事物是頂點、哪些關係是邊之後，才能用同一套演算法處理看似不同的問題。</p>
+<p>無向圖（undirected graph）的邊是無序的一對頂點，例如朋友關係；有向圖（directed graph）的邊有起點和終點，例如課程 A 是課程 B 的先修。有向邊 $(u,v)$ 允許我們從 $u$ 走到 $v$，反方向需有另外一條邊。加權圖（weighted graph）為每條邊指定數值，例如距離或費用。權重取零仍然表示存在一條邊，設計資料表示時必須能和不存在的邊區別。</p>
+<p>無向圖的度數（degree）是與某頂點相接的邊數；以下都使用不含自迴圈與重複邊的簡單無向圖。每條邊恰有兩個端點，因此 $\sum_{v\in V}\deg(v)=2|E|$。有向圖則區分入度（in-degree）與出度（out-degree），分別數進入和離開頂點的邊，兩者各自加總都等於 $|E|$。路徑（path）是一串頂點，連續兩頂點間都有可走的邊，路徑長度在本節指邊數，簡單路徑不重複頂點。加權圖另計路徑權重，也就是沿途各邊權重的總和。例如直達邊權重為 10，經另一頂點的兩條邊各重 2，前者邊數較少，後者總權重較小。在簡單無向圖中，沿同一條邊來回只是一趟封閉走訪。簡單環（cycle）至少有三條邊，首尾頂點相同，其餘頂點互異。有向圖則可由 $A\to B$ 與 $B\to A$ 兩條不同的邊形成長度二的環。若無向圖中任意兩點都有路徑相連，稱為連通（connected）；有向圖若任意兩點在兩個方向都互相可達，則稱為強連通（strongly connected）。</p>
+<h3>同一張圖的兩種儲存方式</h3><p>考慮無向圖 $V=\{A,B,C,D\}$，$E=\{AB,AC,BC,CD\}$。圖中 A、B、C 形成三角形，D 接在 C 上。度數依序是 2、2、3、1，總和 8，正好是四條邊的兩倍。A 到 D 有 A、C、D 這條長度二的路徑，也有 A、B、C、D 這條長度三的路徑；A、B、C、A 是一個環。這四個頂點彼此可達，因此整張圖連通。</p>
+<div class="info-box"><svg viewBox="0 0 260 140" width="100%" style="max-width:330px;display:block;margin:auto" role="img" aria-label="A、B、C 形成三角形，C 與 D 相連"><g stroke="currentColor" stroke-width="2"><path d="M40 35 L120 35 L80 105 Z M80 105 L220 105" fill="none"/></g><g fill="#1a6b4a" stroke="white"><circle cx="40" cy="35" r="15"/><circle cx="120" cy="35" r="15"/><circle cx="80" cy="105" r="15"/><circle cx="220" cy="105" r="15"/></g><g fill="white" text-anchor="middle" font-size="14"><text x="40" y="40">A</text><text x="120" y="40">B</text><text x="80" y="110">C</text><text x="220" y="110">D</text></g></svg></div>
+<p>相鄰串列（adjacency list）針對每個頂點紀錄所有鄰居；相鄰矩陣（adjacency matrix）則使用 $|V|\times|V|$ 的矩陣，第 $u$ 列第 $v$ 欄的值為 1 表示存在邊，0 表示沒有邊。下面左右並列的資料屬於剛才同一張圖，無向圖的矩陣具有對稱性。</p>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>頂點</th><th>相鄰串列</th><th>矩陣 A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr><td>A</td><td>B, C</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>B</td><td>A, C</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>C</td><td>A, B, D</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>D</td><td>C</td><td>0</td><td>0</td><td>1</td><td>0</td></tr></tbody></table></div>
+<p>這張圖的相鄰串列有四個串列及八個鄰居項目，矩陣則需十六格。若問是否存在 A 到 D 的邊，串列要檢查 B、C 才知道沒有；矩陣直接查看 A 列 D 欄的 0。若要列出 C 的所有鄰居，串列只讀 A、B、D 三筆，矩陣則要掃過一整列的四格。推廣到一般圖，使用普通串列保存鄰居、且可直接定位頂點時，空間與查詢成本如下。成本表沿用 CLRS 的簡寫，漸近式中的 $V$ 和 $E$ 分別代表頂點數 $|V|$ 和邊數 $|E|$。例如 $\Theta(V+E)$ 表示空間與頂點數加邊數同階。</p>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>操作</th><th>相鄰串列</th><th>相鄰矩陣</th></tr></thead><tbody><tr><td>空間</td><td>Θ(V+E)</td><td>Θ(V²)</td></tr><tr><td>查詢 u 到 v 是否有邊</td><td>最壞 O(deg(u)+1)，有向圖用出度</td><td>Θ(1)</td></tr><tr><td>列出 u 的鄰居</td><td>Θ(deg(u)+1)，有向圖用出度</td><td>Θ(V)</td></tr><tr><td>掃描整張圖</td><td>Θ(V+E)</td><td>Θ(V²)</td></tr></tbody></table></div>
+<p>若有一萬個頂點及一萬條無向邊，矩陣需要一億格，相鄰串列只需一萬個表頭與兩萬個鄰居項目。邊數遠小於頂點數平方的圖通常稱為稀疏圖（sparse graph），此時相鄰串列較節省空間；若邊非常多，或需要經常詢問某條邊是否存在，矩陣就有它的優勢。加權圖的相鄰串列可以儲存（鄰居、權重）配對，矩陣則可用特殊值標示沒有邊，例如 None 或無限大，視後續演算法而定。</p>
+<p>常見錯誤是只把無向邊記在其中一個端點的串列，導致反方向搜尋時看不見鄰居；另一個錯誤是把相鄰串列的所有鄰居數當作無向圖的邊數，這樣會多算一倍。使用矩陣表示有向圖時也要弄清楚列與欄的方向，避免把入度與出度弄反。</p>
+<div class="quiz-box"><div class="quiz-label">自我檢測</div><p>對一萬個頂點、只有一萬條無向邊的圖，通常哪種表示最省空間？</p><div class="quiz-options" id="qgraphOptions">
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="矩陣仍要配置一億格。" onclick="quizCheck('qgraph', this)"><span class="opt-letter">(A)</span> 相鄰矩陣</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="false" data-fb="兩種表示的儲存規模分別是 Θ(V²) 和 Θ(V+E)。" onclick="quizCheck('qgraph', this)"><span class="opt-letter">(B)</span> 兩者相同</div>
+<div class="quiz-opt" role="button" tabindex="0" data-correct="true" data-fb="正確，只需表頭與兩萬個鄰居項目。" onclick="quizCheck('qgraph', this)"><span class="opt-letter">(C)</span> 相鄰串列</div>
+</div><div class="quiz-feedback" id="qgraphFeedback" aria-live="polite"></div></div>
+<p>舊課可回看 <a href="https://phonchi.github.io/ds-python-selfstudy/graphs.html#representation">圖的表示法</a>；本課 <a href="graph_traversal.html#representation">圖的基本演算法</a> 將從這兩種表示出發分析搜尋成本。</p></section>
+<section id="reference"><h2>結尾速查表</h2>
+<div class="x-scroll" style="overflow-x:auto"><table class="cmp-table" style="width:100%"><thead><tr><th>要做的事</th><th>優先考慮</th><th>成本或條件</th></tr></thead><tbody><tr><td>依索引存取</td><td>list</td><td>Θ(1)</td></tr><tr><td>後進先出</td><td>list</td><td>尾端操作攤還 O(1)</td></tr><tr><td>先進先出</td><td>deque</td><td>兩端 O(1)</td></tr><tr><td>查成員或鍵值</td><td>set／dict</td><td>期望 O(1)</td></tr><tr><td>反覆取最小</td><td>min-heap</td><td>取根 O(1)，取出 O(lg n) 堆積修復</td></tr><tr><td>維持鍵的排序關係</td><td>平衡 BST</td><td>搜尋 O(lg n)</td></tr><tr><td>掃描稀疏圖</td><td>相鄰串列</td><td>Θ(V+E)</td></tr><tr><td>確認任意兩點是否相鄰</td><td>相鄰矩陣</td><td>Θ(1)</td></tr></tbody></table></div>
+<p>開學前試著遮住表的後兩欄，自己說出每種操作的適用結構及前提。尤其要能區分讀取最小值和取出最小值、找到節點和插入節點、總呼叫數和堆疊深度。</p>
+<p>接著可閱讀 <a href="foundations.html#asymptotic">演算法基礎的漸近符號</a>，將這些操作成本組合成整體時間界限。</p></section>
+<section id="cards"><h2>關鍵詞彙卡</h2>
+<p>看見術語時先說出定義與一個例子，再翻面核對。</p><div class="fc-controls"><button id="fcShuffle">🔀 洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div></section>
+<p style="font-size:.85rem;color:var(--muted)">參考資料：CLRS 第四版（MIT Press，2022），第 6、10–12、16、20 章與附錄 B.4；2025 Python 資料結構自學站。</p><div class="chapter-nav"><a href="prereq_math.html"><div class="nav-dir">◂ 上一頁</div><div class="nav-title">數學先備</div></a><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">課程地圖</div></a><a class="next" href="prereq_python.html"><div class="nav-dir">下一頁 ▸</div><div class="nav-title">Python 先備</div></a></div></div><footer>演算法互動自學教材 · 課前準備 4 · NSYSU</footer>
+<script>
+const FLASHCARDS = [{"front": "攤還成本（amortized cost）", "back": "攤還分析把昂貴操作的成本分攤到整串操作。若從指定初始狀態出發，任意 m 次操作的總成本皆為 O(m)，則每次操作的攤還成本為 O(1)，無須假設輸入的機率分布。"}, {"front": "堆疊（stack）", "back": "後進先出；從同一端加入與取出。"}, {"front": "佇列（queue）", "back": "先進先出；尾端加入、前端取出。"}, {"front": "雙端佇列（deque）", "back": "兩端皆可加入、取出。"}, {"front": "碰撞（collision）", "back": "不同鍵落入同一雜湊位置。"}, {"front": "負載因子（load factor）", "back": "鍵數除以表格數。"}, {"front": "最小堆積（min-heap）", "back": "近乎完整二元樹，父鍵不大於子鍵，根最小。"}, {"front": "優先佇列（priority queue）", "back": "依優先值取出項目。"}, {"front": "二元搜尋樹（BST）", "back": "左子樹鍵較小，右子樹鍵較大（相異鍵）。"}, {"front": "中序走訪（inorder）", "back": "左子樹、根、右子樹。"}, {"front": "基本情況（base case）", "back": "無須再遞迴即可直接求值的情況。"}, {"front": "呼叫堆疊（call stack）", "back": "保存尚未完成的呼叫框架。"}, {"front": "度數（degree）", "back": "無向圖中與頂點相接的邊數；度數和為兩倍邊數。"}, {"front": "相鄰串列（adjacency list）", "back": "每個頂點保存其鄰居；空間 Θ(V+E)。"}, {"front": "相鄰矩陣（adjacency matrix）", "back": "頂點對應矩陣列欄；空間 Θ(V²)。"}];
+
+const heapFrames = [
+  {a:[3,7,5,12,9], h:[], msg:'初始最小堆積，根為 3。'},
+  {a:[3,7,5,12,9,2], h:[2,5], msg:'插入 2 到索引 5，與父節點 5 比較。'},
+  {a:[3,7,2,12,9,5], h:[0,2], msg:'交換後，2 再與根 3 比較。'},
+  {a:[2,7,3,12,9,5], h:[0], msg:'交換至根，插入完成。'},
+  {a:[5,7,3,12,9], h:[0,1,2], msg:'取出 2，尾端 5 補根；比較兩個孩子。'},
+  {a:[3,7,5,12,9], h:[0,2], msg:'與較小孩子 3 交換，下移完成，最小值已取出。'}
+];
+function heapApply(frame) {
+  const tree = $('heapTree');
+  const positions = [
+    [180,30], [100,105], [260,105],
+    [55,180], [145,180], [215,180], [305,180]
+  ];
+  const edges = frame.a.slice(1).map((_, offset) => {
+    const index = offset + 1;
+    const [x1,y1] = positions[Math.floor((index-1)/2)];
+    const [x2,y2] = positions[index];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8794a6" stroke-width="2.5"/>`;
+  });
+  const nodes = frame.a.map((value,index) => {
+    const [x,y] = positions[index];
+    const active = frame.h.includes(index);
+    return `<g>
+      <circle cx="${x}" cy="${y}" r="19" fill="${active?'#f39c12':'#5b7eb8'}" stroke="${active?'#a65b00':'#365884'}" stroke-width="2"/>
+      <text x="${x}" y="${y+5}" text-anchor="middle" font-size="16" font-weight="700" fill="${active?'#332000':'white'}">${value}</text>
+      <text x="${x}" y="${y+33}" text-anchor="middle" font-size="13" fill="#435267">i=${index}</text>
+    </g>`;
+  });
+  tree.innerHTML = edges.join('') + nodes.join('');
+  const arr=$('heapArray');
+  arr.replaceChildren();
+  frame.a.forEach((value,index)=>{
+    const node=document.createElement('div');
+    node.className='bq-item';
+    node.style.cssText='min-width:0;'+(frame.h.includes(index)?'outline:3px solid #f39c12;':'');
+    node.textContent=index+': '+value;
+    arr.append(node);
+  });
+  setStatus('heapStatus',frame.msg);
+}
+const heapPlayer=new Player({frames:heapFrames,apply:heapApply});
+heapPlayer.reset();
+heapPlayer.i=0;
+document.addEventListener('keydown',event=>{
+  if(event.target.matches('.quiz-opt,.fc-card') && ['Enter',' '].includes(event.key)){
+    event.preventDefault();
+    event.target.click();
+  }
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  const grid=$('fcGrid');
+  const prepare=()=>grid.querySelectorAll('.fc-card').forEach(card=>{
+    card.tabIndex=0;card.setAttribute('role','button');
+  });
+  prepare();
+  new MutationObserver(prepare).observe(grid,{childList:true});
+});
+</script>
+<script>
+/* ===== code tabs（pseudocode / C++ / Python 切換）===== */
+function tabShow(groupId, lang, btn) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.ct-btn').forEach(b => b.classList.remove('active'));
+  group.querySelectorAll('.ct-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = group.querySelector(`.ct-panel[data-lang="${lang}"]`);
+  if (panel) panel.classList.add('active');
+}
+
+/* ===== Flashcards engine ===== */
+(function(){
+  if (typeof FLASHCARDS === 'undefined') return;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const grid = document.getElementById('fcGrid');
+  if (!grid) return;
+  const render = cards => {
+    grid.innerHTML = cards.map(c =>
+      `<div class="fc-card"><div class="fc-inner">
+         <div class="fc-face fc-front"><div>${esc(c.front)}</div><div class="fc-hint">CLICK TO FLIP</div></div>
+         <div class="fc-face fc-back">${esc(c.back)}</div>
+       </div></div>`).join('');
+  };
+  render(FLASHCARDS);
+  grid.addEventListener('click', e => {
+    const card = e.target.closest('.fc-card');
+    if (card) card.classList.toggle('flipped');
+  });
+  document.getElementById('fcShuffle').addEventListener('click', () => render([...FLASHCARDS].sort(() => Math.random() - .5)));
+  document.getElementById('fcUnflip').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.remove('flipped')));
+  document.getElementById('fcFlipAll').addEventListener('click', () => grid.querySelectorAll('.fc-card').forEach(c => c.classList.add('flipped')));
+})();
+</script>
+</body>
+</html>

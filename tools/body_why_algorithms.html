@@ -1,0 +1,373 @@
+<nav class="float-nav" id="floatNav" aria-label="章節導覽"><div class="fn-title">章節導覽</div><a href="#start" data-target="start"><span class="fn-num">01</span><span class="fn-name">一個聽起來很合理的建議</span></a><a href="#break" data-target="break"><span class="fn-num">02</span><span class="fn-name">讓它出錯</span></a><a href="#proof" data-target="proof"><span class="fn-num">03</span><span class="fn-name">哪一步斷了</span></a><a href="#enough" data-target="enough"><span class="fn-num">04</span><span class="fn-name">證據什麼時候夠用</span></a><a href="#cost" data-target="cost"><span class="fn-num">05</span><span class="fn-name">量過了，然後呢</span></a><a href="#learn" data-target="learn"><span class="fn-num">06</span><span class="fn-name">怎麼用 AI 學這門課</span></a><a href="#check" data-target="check"><span class="fn-num">EX</span><span class="fn-name">自我檢核</span></a><a href="#sources" data-target="sources"><span class="fn-num">REF</span><span class="fn-name">資料來源</span></a><a href="#cards" data-target="cards"><span class="fn-num">CARD</span><span class="fn-name">關鍵詞彙卡</span></a><a class="fn-top" href="#"><span class="fn-num">↑ TOP</span></a></nav>
+<style>
+.quiz-opt .opt-letter{flex-shrink:0;}
+.container .viz-panel{margin:1.2rem 0;}#proofStatus{margin-bottom:1.2rem;}
+.chat{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:1rem 1.2rem;margin:1.2rem 0;}
+.chat p{margin:0 0 .7rem;}.chat p:last-child{margin-bottom:0;}
+.chat .who{display:block;font-size:.8rem;font-weight:700;color:var(--accent3);}
+.act-row{display:grid;grid-template-columns:2.2rem 1fr 1fr;gap:.8rem;align-items:center;margin:.35rem 0;font-size:.85rem;}
+.act-row label{display:flex;align-items:center;gap:.5rem;min-width:0;}.act-row input{flex:1;min-width:0;accent-color:var(--accent3);}
+.act-row output{font-family:'JetBrains Mono',monospace;min-width:1.6rem;text-align:right;}
+@media(max-width:600px){.act-row{grid-template-columns:1.6rem 1fr;}.act-row label:last-child{grid-column:2;}}
+.proof-step{display:block;width:100%;text-align:left;font:inherit;font-size:.95rem;line-height:1.8;background:var(--card);border:2px solid var(--card-border);border-radius:8px;padding:.7rem 1rem;margin:.5rem 0;cursor:pointer;color:var(--ink);}
+.proof-step:hover,.proof-step:focus-visible{border-color:var(--accent2);}
+.proof-step.ok{border-color:var(--accent);background:#fef5e7;}.proof-step.hit{border-color:var(--accent3);background:#eafaf1;}
+.ctl{font:inherit;font-size:.9rem;padding:.35rem .6rem;border:1px solid var(--card-border);border-radius:6px;background:#fff;max-width:100%;}
+details.src{margin:1rem 0;}details.src summary{cursor:pointer;color:var(--accent2);font-weight:600;}
+.prompt-text{white-space:pre-wrap;font-family:'Noto Sans TC',sans-serif;font-size:.92rem;line-height:1.8;background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:1rem 1.2rem;}
+</style>
+<div class="hero"><div class="hero-grid"></div><div class="hero-content">
+<h1><span class="green">AI 時代</span>，為什麼還要學<span class="orange">演算法</span>？</h1>
+<div class="subtitle">課前準備 1</div>
+<div class="big-formula">反例｜證明｜適用條件｜成本｜證據夠不夠</div>
+<div class="scroll-hint">向下捲動開始互動<span>↓</span></div>
+</div></div>
+<div class="container"><div class="study-guide"><div class="sg-title">本頁導讀</div><p>這一頁大約 20 分鐘，只追一個小問題：會議室要怎麼排，才能排進最多場活動。你會先相信一個答案，再推翻它，最後把它修好。請真的動手操作，直接往下捲會錯過重點。</p><div class="sg-links"><a href="setup.html">下一頁：環境設定</a><a href="index.html">章節總覽</a></div></div>
+
+<section id="start"><h2>一個聽起來很合理的建議</h2>
+<p>先把話說清楚：這一頁不打算告訴你「AI 寫不好程式」。2025 年 9 月，Google DeepMind 宣布 Gemini 2.5 Deep Think 的進階版本在 ICPC 世界總決賽的 12 題中解出 10 題，達到金牌水準。AI 工具也會自己補測試、量時間，甚至附上一段證明。</p>
+<p>所以真正該問的是：既然它這麼能幹，我還要學什麼？與其直接回答，不如看一個具體情況。你管理一間會議室，手上有一堆借用申請，每筆都有開始與結束時間，同一時間只能有一場。你希望核准的<strong>場數</strong>越多越好，於是你問了 AI：</p>
+<div class="chat"><p><span class="who">你</span>怎麼選，才能排進最多場活動？</p><p><span class="who">AI</span>每次都選<strong>時間最短</strong>、而且跟已選活動不衝突的那一場。短的活動占用最少時間，留給別人的空檔最多。我用 10,000 組隨機資料跟暴力解比對，97.1% 的答案是最佳的，剩下的可能是邊界情況。</p></div>
+<p style="font-size:.88rem">這段對話是為了教學編寫的，97.1% 則是真的跑出來的數字，程式附在下一節。</p>
+<p>先別往下看。你會採用這個建議嗎？如果不會，你能說出它<strong>哪裡</strong>有問題嗎？</p>
+<div class="quiz-box"><div class="quiz-label">先押一個答案</div><p>「先選最短的活動」這個方法，你認為如何？</p><div class="quiz-options" id="w1Options">
+<div class="quiz-opt" data-correct="false" data-fb="97.1% 是「在這種隨機資料上」的通過率。沒過的那些不是雜訊，每一組都是實實在在的反例。下一節就來找一組。" onclick="quizCheck('w1', this)"><span class="opt-letter">(A)</span> 可以用，通過率這麼高，理由也合理</div>
+<div class="quiz-opt" data-correct="false" data-fb="再多測幾組，通過率大概還是 97% 上下。問題在方法本身，不在測試的組數。" onclick="quizCheck('w1', this)"><span class="opt-letter">(B)</span> 再多測一百萬組，就知道能不能用</div>
+<div class="quiz-opt" data-correct="true" data-fb="對。「最佳」是對所有輸入的承諾，只要有一組輸入失敗就不成立。接下來要弄清楚的是：它為什麼會失敗，又該怎麼修。" onclick="quizCheck('w1', this)"><span class="opt-letter">(C)</span> 它不保證最佳，只要有一組失敗就夠了</div>
+</div><div class="quiz-feedback" id="w1Feedback"></div></div></section>
+
+<section id="break"><h2>讓它出錯</h2>
+<p>下面有三場活動，目前「先選最短」剛好選到最多場。請調整開始時間與長度，讓它選到的場數<strong>少於</strong>最佳解。活動占用的是半開區間 $[s,f)$，前一場結束的那一刻，下一場可以立刻開始。</p>
+<div class="viz-panel"><div id="actSvg"></div><div id="actInputs"></div>
+<div class="status-banner" id="actStatus" aria-live="polite"><span class="status-icon">▸</span><span class="status-text"></span></div>
+<div class="controls-bar"><button class="btn btn-play" id="actRandom">隨機測 1000 組</button><button class="btn btn-step" id="actHint">給我提示</button><button class="btn btn-reset" id="actReset">↺ 重來</button></div>
+<p id="actNote" aria-live="polite" style="font-size:.88rem;margin:.8rem 0 0"></p></div>
+<p>找到了嗎？一個典型的反例是 $[1,5)$、$[4,7)$、$[6,10)$。最短的是中間那場，長度 3，但它同時擋住了左右兩場。先選它就只排得進 1 場，放棄它卻能排 2 場。原來「占用時間短」跟「擋到的活動少」是兩回事。</p>
+<p>再按幾次「隨機測 1000 組」，每次都會重新抽資料，通過率大多在 97% 附近浮動。這個數字取決於你怎麼產生資料：這裡每組 6 場活動，開始時間從 0 到 14、長度從 1 到 6 均勻抽取。換一種抽法，數字就會變。所以通過率描述的是<strong>你的測試資料</strong>，不能當成方法本身的正確率。</p>
+<details class="src"><summary>產生 97.1% 的完整程式與輸出</summary><p style="margin-top:.6rem">為了用同一個函式比較不同選法，這裡逐一檢查所有已選的活動，所以比第 05 章的版本慢。亂數種子固定為 211，重跑會得到一樣的數字。</p><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> itertools <span class="kw">import</span> combinations</span>
+<span class="line"><span class="kw">from</span> random <span class="kw">import</span> Random</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">compatible</span>(a, b):</span>
+<span class="line">    <span class="kw">return</span> a[<span class="num">1</span>] &lt;= b[<span class="num">0</span>] or b[<span class="num">1</span>] &lt;= a[<span class="num">0</span>]</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">greedy</span>(activities, key):</span>
+<span class="line">    chosen = []</span>
+<span class="line">    <span class="kw">for</span> a in <span class="fn">sorted</span>(activities, key=key):</span>
+<span class="line">        <span class="kw">if</span> <span class="fn">all</span>(compatible(a, b) <span class="kw">for</span> b in chosen):</span>
+<span class="line">            chosen.append(a)</span>
+<span class="line">    <span class="kw">return</span> chosen</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">brute_force</span>(activities):</span>
+<span class="line">    <span class="kw">for</span> size in <span class="fn">range</span>(<span class="fn">len</span>(activities), -<span class="num">1</span>, -<span class="num">1</span>):</span>
+<span class="line">        <span class="kw">for</span> group in combinations(activities, size):</span>
+<span class="line">            <span class="kw">if</span> <span class="fn">all</span>(compatible(a, b) <span class="kw">for</span> a, b in combinations(group, <span class="num">2</span>)):</span>
+<span class="line">                <span class="kw">return</span> size</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">shortest</span>(a):</span>
+<span class="line">    <span class="kw">return</span> a[<span class="num">1</span>] - a[<span class="num">0</span>]</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">earliest_finish</span>(a):</span>
+<span class="line">    <span class="kw">return</span> a[<span class="num">1</span>]</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line">rng = Random(<span class="num">211</span>)</span>
+<span class="line">trials = <span class="num">10_000</span></span>
+<span class="line">passed = {<span class="str">"</span><span class="str">shortest</span><span class="str">"</span>: <span class="num">0</span>, <span class="str">"</span><span class="str">earliest finish</span><span class="str">"</span>: <span class="num">0</span>}</span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(trials):</span>
+<span class="line">    data = []</span>
+<span class="line">    <span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">6</span>):</span>
+<span class="line">        s = rng.randint(<span class="num">0</span>, <span class="num">14</span>)</span>
+<span class="line">        data.append((s, s + rng.randint(<span class="num">1</span>, <span class="num">6</span>)))</span>
+<span class="line">    best = brute_force(data)</span>
+<span class="line">    passed[<span class="str">"</span><span class="str">shortest</span><span class="str">"</span>] += <span class="fn">len</span>(greedy(data, shortest)) == best</span>
+<span class="line">    passed[<span class="str">"</span><span class="str">earliest finish</span><span class="str">"</span>] += <span class="fn">len</span>(greedy(data, earliest_finish)) == best</span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> name, count in passed.items():</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">{</span>name<span class="str">}</span><span class="str">: </span><span class="str">{</span>count<span class="str">}</span><span class="str">/</span><span class="str">{</span>trials<span class="str">}</span><span class="str"> = </span><span class="str">{</span>count / trials<span class="str">:</span><span class="str">.1%</span><span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line">bad = [(<span class="num">1</span>, <span class="num">5</span>), (<span class="num">4</span>, <span class="num">7</span>), (<span class="num">6</span>, <span class="num">10</span>)]</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">counterexample:</span><span class="str">"</span>, greedy(bad, shortest), <span class="str">"</span><span class="str">best size:</span><span class="str">"</span>, brute_force(bad))</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/why_algorithms/shortest_first.py）</span><pre>shortest: 9706/10000 = 97.1%
+earliest finish: 10000/10000 = 100.0%
+counterexample: [(4, 7)] best size: 2</pre></div>
+</details>
+<p>現實中也有類似的事。2015 年，de Gouw 等人嘗試用形式化方法驗證 OpenJDK 內建的排序程式 TimSort，過程中發現某些輸入會讓它丟出 <code>ArrayIndexOutOfBoundsException</code> 而中止；更早之前有人回報過相關錯誤，也修過一次，但他們發現那次修正並沒有真的解決問題。這是每天都有無數程式在呼叫的排序。逼出問題的不是又一輪測試，而是有人認真追問「這個不變量真的一直成立嗎？」</p></section>
+
+<section id="proof"><h2>哪一步斷了</h2>
+<p>你把反例貼回去，AI 大概會馬上道歉，改口說「應該選最早結束的」。這次它對了。但你要怎麼知道這次是對的？就算它又附上「10,000 組全部通過」，那也只表示這一萬組裡沒有找到反例。</p>
+<p>要從「目前都通過」走到「對所有輸入都最佳」，還缺一個<strong>證明</strong>。下面是一段替「先選最短」辯護的證明，讀起來相當流暢，用的也是第 05 章會正式教的交換論證（exchange argument）。其中恰好有一步不成立，請點選你認為錯的那一步。</p>
+<div id="proofSteps">
+<button class="proof-step" data-k="1"><strong>第 1 步。</strong>令 g 為時間最短的活動。任取一個場數最多的可行排程 O，令 a 為 O 中最早開始的活動。</button>
+<button class="proof-step" data-k="2"><strong>第 2 步。</strong>若 g 已在 O 中，就已經有一個最佳排程包含 g。否則把 O 裡的 a 換成 g，其他活動不動。</button>
+<button class="proof-step" data-k="3"><strong>第 3 步。</strong>因為 g 的長度不超過 a 的長度，所以 g 的結束時間不晚於 a 的結束時間。</button>
+<button class="proof-step" data-k="4"><strong>第 4 步。</strong>原本排在 a 之後的活動，都在 a 結束後才開始，因此也不會與 g 衝突。場數沒變，所以有一個包含 g 的最佳排程。</button></div>
+<div class="status-banner" id="proofStatus" aria-live="polite"><span class="status-icon">▸</span><span class="status-text">點選一個步驟。</span></div>
+<div id="repair" hidden><h3>現在把它修好</h3>
+<p>第 3 步需要的是「g 的結束時間不晚於 a」。長度短給不了這個保證，因為 g 可能開始得比較晚。那麼，第 1 步的 g 該改用什麼規則來選，第 3 步才一定成立？</p>
+<p><label>令 g 為 <select class="ctl" id="ruleSel"><option value="">請選擇</option><option value="start">開始時間最早</option><option value="conf">與最少活動衝突</option><option value="finish">結束時間最早</option></select> 的活動</label></p>
+<p id="ruleFb" aria-live="polite"></p></div>
+<p>這就是證明的用處。它不只宣告方法正確，還指出<strong>每一步靠什麼條件撐著</strong>。條件一旦不見，你馬上知道是哪一步垮掉；想修，也知道該補哪裡。「先選最短」和「先選最早結束」的程式只差一個排序鍵，測試時看起來也很像，真正把兩者分開的是第 3 步的那個不等式。</p>
+<p>到了第 05 章，這個論證會變成 Theorem 15.1，見<a href="greedy.html#activity">活動選擇</a>與<a href="greedy.html#proof">證明模式</a>。迴圈的正確性則有另一套工具，叫<a href="foundations.html#insertion">迴圈不變量</a>，第 01 章就會用到。</p></section>
+
+<section id="enough"><h2>證據什麼時候夠用</h2>
+<p>讀到這裡，你可能會覺得測試沒什麼用。這也不對。有時候測試就是足夠的證據，問題在於你想保證什麼。</p>
+<h3>可以收工的情況</h3>
+<p>假設你寫一個找零程式，硬幣有 1、5、10、50 元，每種數量不限，目標是用最少的硬幣，金額只會是 0 到 1000 元的整數。貪婪法每次拿最大的硬幣。你把 1001 種金額全部拿去跟正確的動態規劃解比對，一個都沒錯。那就可以收工了，因為你檢查的不是樣本，而是<strong>整個</strong>輸入範圍，這本身就是一種證明。</p>
+<p>可是哪天幣值換成 1、3、4 元，這份保證就不能沿用。湊 6 元時，貪婪法拿 4＋1＋1 共 3 枚，最佳是 3＋3 共 2 枚。同樣的程式，同樣在 0 到 1000 元之間，會有 249 種金額算錯。</p>
+<details class="src"><summary>找零的比對程式與輸出</summary><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> math <span class="kw">import</span> inf</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">greedy</span>(coins, amount):</span>
+<span class="line">    count = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> c in <span class="fn">sorted</span>(coins, reverse=<span class="kw">True</span>):</span>
+<span class="line">        count += amount // c</span>
+<span class="line">        amount %= c</span>
+<span class="line">    <span class="kw">return</span> count</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">optimal</span>(coins, limit):</span>
+<span class="line">    best = [<span class="num">0</span>] + [inf] * limit</span>
+<span class="line">    <span class="kw">for</span> x in <span class="fn">range</span>(<span class="num">1</span>, limit + <span class="num">1</span>):</span>
+<span class="line">        best[x] = <span class="num">1</span> + <span class="fn">min</span>(best[x - c] <span class="kw">for</span> c in coins <span class="kw">if</span> c &lt;= x)</span>
+<span class="line">    <span class="kw">return</span> best</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">for</span> coins in ((<span class="num">1</span>, <span class="num">5</span>, <span class="num">10</span>, <span class="num">50</span>), (<span class="num">1</span>, <span class="num">3</span>, <span class="num">4</span>)):</span>
+<span class="line">    best = optimal(coins, <span class="num">1000</span>)</span>
+<span class="line">    wrong = [x <span class="kw">for</span> x in <span class="fn">range</span>(<span class="num">1001</span>) <span class="kw">if</span> greedy(coins, x) != best[x]]</span>
+<span class="line">    <span class="fn">print</span>(coins, <span class="str">"</span><span class="str">wrong amounts:</span><span class="str">"</span>, <span class="fn">len</span>(wrong), wrong[:<span class="num">5</span>])</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">amount 6 with (1, 3, 4):</span><span class="str">"</span>, greedy((<span class="num">1</span>, <span class="num">3</span>, <span class="num">4</span>), <span class="num">6</span>), <span class="str">"</span><span class="str">vs</span><span class="str">"</span>, optimal((<span class="num">1</span>, <span class="num">3</span>, <span class="num">4</span>), <span class="num">6</span>)[<span class="num">6</span>])</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/why_algorithms/coins.py）</span><pre>(1, 5, 10, 50) wrong amounts: 0 []
+(1, 3, 4) wrong amounts: 249 [6, 10, 14, 18, 22]
+amount 6 with (1, 3, 4): 3 vs 2</pre></div>
+</details>
+<h3>需求變了，舊保證還在嗎？</h3>
+<p>第 08 章的 Dijkstra 演算法可以求最短路徑。用邊權 0 到 9 的隨機圖，拿它和另一個演算法 Bellman-Ford 比對 10,000 次，每次都一致。後來需求改了：有些路段會退錢，邊權可以是負的。程式一個字都沒動，原本的測試也照樣全過，因為測試資料裡根本沒有負邊。</p>
+<p>看這張小圖：$s\to a$ 權重 2，$s\to b$ 權重 5，$b\to a$ 權重 $-4$，$a\to c$ 權重 1。到 $c$ 的最短路徑是 $s\to b\to a\to c$，長度 $5-4+1=2$。Dijkstra 卻先確定了 $a$ 的距離是 2，也據此算出 $c$ 的距離是 3；等它處理到 $b$、發現有更短的路可以到 $a$ 時，已經不會再回頭更新 $c$ 了。</p>
+<details class="src"><summary>負邊的比對程式與輸出</summary><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">import</span> heapq</span>
+<span class="line"><span class="kw">from</span> math <span class="kw">import</span> inf</span>
+<span class="line"><span class="kw">from</span> random <span class="kw">import</span> Random</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">dijkstra</span>(graph, s):</span>
+<span class="line">    d = {v: inf <span class="kw">for</span> v in graph}</span>
+<span class="line">    d[s] = <span class="num">0</span></span>
+<span class="line">    done = <span class="fn">set</span>()</span>
+<span class="line">    queue = [(<span class="num">0</span>, s)]</span>
+<span class="line">    <span class="kw">while</span> queue:</span>
+<span class="line">        _, u = heapq.heappop(queue)</span>
+<span class="line">        <span class="kw">if</span> u in done:</span>
+<span class="line">            <span class="kw">continue</span></span>
+<span class="line">        done.add(u)</span>
+<span class="line">        <span class="kw">for</span> v, w in graph[u]:</span>
+<span class="line">            <span class="kw">if</span> v not in done and d[u] + w &lt; d[v]:</span>
+<span class="line">                d[v] = d[u] + w</span>
+<span class="line">                heapq.heappush(queue, (d[v], v))</span>
+<span class="line">    <span class="kw">return</span> d</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">bellman_ford</span>(graph, s):</span>
+<span class="line">    d = {v: inf <span class="kw">for</span> v in graph}</span>
+<span class="line">    d[s] = <span class="num">0</span></span>
+<span class="line">    <span class="kw">for</span> _ in <span class="fn">range</span>(<span class="fn">len</span>(graph) - <span class="num">1</span>):</span>
+<span class="line">        <span class="kw">for</span> u in graph:</span>
+<span class="line">            <span class="kw">for</span> v, w in graph[u]:</span>
+<span class="line">                d[v] = <span class="fn">min</span>(d[v], d[u] + w)</span>
+<span class="line">    <span class="kw">return</span> d</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line">rng = Random(<span class="num">211</span>)</span>
+<span class="line">trials = <span class="num">10_000</span></span>
+<span class="line">passed = <span class="num">0</span></span>
+<span class="line"><span class="kw">for</span> _ in <span class="fn">range</span>(trials):</span>
+<span class="line">    graph = {u: [(v, rng.randint(<span class="num">0</span>, <span class="num">9</span>)) <span class="kw">for</span> v in <span class="fn">range</span>(<span class="num">6</span>)</span>
+<span class="line">                 <span class="kw">if</span> v != u and rng.random() &lt; <span class="num">0.4</span>] <span class="kw">for</span> u in <span class="fn">range</span>(<span class="num">6</span>)}</span>
+<span class="line">    passed += dijkstra(graph, <span class="num">0</span>) == bellman_ford(graph, <span class="num">0</span>)</span>
+<span class="line"><span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">weights 0..9: </span><span class="str">{</span>passed<span class="str">}</span><span class="str">/</span><span class="str">{</span>trials<span class="str">}</span><span class="str"> passed</span><span class="str">"</span>)</span>
+<span class="line"> </span>
+<span class="line">graph = {<span class="str">"</span><span class="str">s</span><span class="str">"</span>: [(<span class="str">"</span><span class="str">a</span><span class="str">"</span>, <span class="num">2</span>), (<span class="str">"</span><span class="str">b</span><span class="str">"</span>, <span class="num">5</span>)], <span class="str">"</span><span class="str">a</span><span class="str">"</span>: [(<span class="str">"</span><span class="str">c</span><span class="str">"</span>, <span class="num">1</span>)], <span class="str">"</span><span class="str">b</span><span class="str">"</span>: [(<span class="str">"</span><span class="str">a</span><span class="str">"</span>, -<span class="num">4</span>)], <span class="str">"</span><span class="str">c</span><span class="str">"</span>: []}</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">Dijkstra:    </span><span class="str">"</span>, dijkstra(graph, <span class="str">"</span><span class="str">s</span><span class="str">"</span>))</span>
+<span class="line"><span class="fn">print</span>(<span class="str">"</span><span class="str">Bellman-Ford:</span><span class="str">"</span>, bellman_ford(graph, <span class="str">"</span><span class="str">s</span><span class="str">"</span>))</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/why_algorithms/negative_edge.py）</span><pre>weights 0..9: 10000/10000 passed
+Dijkstra:     {&#x27;s&#x27;: 0, &#x27;a&#x27;: 2, &#x27;b&#x27;: 5, &#x27;c&#x27;: 3}
+Bellman-Ford: {&#x27;s&#x27;: 0, &#x27;a&#x27;: 1, &#x27;b&#x27;: 5, &#x27;c&#x27;: 2}</pre></div>
+</details>
+<p>懂得 Dijkstra 的證明，你就知道它靠的是「邊權非負」這個條件：已經取出的頂點，之後不可能再出現更短的路。需求一提到「退錢」，你立刻會想到那一步不成立了，不必等到上線後出錯。詳見<a href="shortest_paths.html#dijkstra">第 08 章的 Dijkstra</a>與<a href="shortest_paths.html#pitfalls">刻意錯誤與反例</a>。</p>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>你手上的證據</th><th>它能支持的結論</th><th>它支持不了的結論</th></tr></thead><tbody>
+<tr><td>一個反例</td><td>方法不正確</td><td>其他方法正確</td></tr>
+<tr><td>隨機測試全過</td><td>在這種資料上還沒看到錯</td><td>所有輸入都對</td></tr>
+<tr><td>把範圍內的輸入全部檢查過</td><td>在這個範圍內正確</td><td>範圍或規則改變後仍正確</td></tr>
+<tr><td>檢查過的證明</td><td>只要前提成立，方法就正確</td><td>你的問題符合前提</td></tr>
+</tbody></table></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 證據</div><p>你的 Dijkstra 在一萬張隨機圖上全部通過，這些圖的邊權都是 0 到 9。現在可以放心說什麼？</p><div class="quiz-options" id="w2Options">
+<div class="quiz-opt" data-correct="true" data-fb="對。測試說的是「還沒看到錯」，而且只針對你產生的那種圖。要保證所有非負權重的圖都對，靠的是正確性證明，加上確認程式忠實實作了它。" onclick="quizCheck('w2', this)"><span class="opt-letter">(A)</span> 在這種邊權非負的隨機圖上，還沒發現錯誤</div>
+<div class="quiz-opt" data-correct="false" data-fb="測試資料裡沒有負邊，所以對負邊的情況什麼都沒說。本節的四頂點圖就是反例。" onclick="quizCheck('w2', this)"><span class="opt-letter">(B)</span> 邊權有正有負的圖也會對</div>
+<div class="quiz-opt" data-correct="false" data-fb="一萬張圖只是無窮多張圖中的樣本。TimSort 也通過了大量測試與長年使用。" onclick="quizCheck('w2', this)"><span class="opt-letter">(C)</span> 這個實作已經證明正確</div>
+</div><div class="quiz-feedback" id="w2Feedback"></div></div></section>
+
+<section id="cost"><h2>量過了，然後呢</h2>
+<p>正確之外，還有成本。AI 可以替你跑效能測試，但測試只會回答你問的那個問題。下面是最基本的快速排序，每次拿最後一個元素當主元（pivot），跟其餘元素逐一比較，把資料分成兩側，再分別處理；元素全部相異。先猜猜看：$n=2000$ 時，已經排好的輸入會比隨機輸入多做幾倍的比較？</p>
+<div class="viz-panel"><div class="slider-row"><label class="slider-label" for="qsN">n</label><input type="range" id="qsN" min="100" max="2000" step="100" value="500"><span class="slider-val" id="qsNv">500</span></div>
+<div id="qsBars"></div><div class="status-banner" id="qsStatus" aria-live="polite"><span class="status-icon">▸</span><span class="status-text"></span></div>
+<div class="controls-bar"><button class="btn btn-play" id="qsRun">換一組隨機輸入</button></div></div>
+<p>已排序時，每次分割都只切掉一個元素，比較次數恰好是 $n(n-1)/2$；$n=2000$ 時就是 1,999,000 次。隨機輸入在我們跑的 20 組平均約 25,000 次，差了將近 80 倍。只拿隨機排列來測，幾乎不可能碰上已經排好的輸入，但現實中的資料常常剛好排好了。</p>
+<p>這不表示你永遠該盯著最壞情況。想改善一般使用者感受到的速度，拿真實流量來量就很合理；想承諾「每一筆請求都在時限內完成」，就得知道上限。先決定要承諾什麼，才知道該量什麼、該證什麼。第 03 章會<a href="sorting.html#qanalysis">分析隨機化快速排序</a>，把隨機性搬進演算法裡：改為隨機選主元，只要元素相異，對任何一個固定的輸入，期望時間都是 $\Theta(n\lg n)$。</p>
+<details class="src"><summary>快速排序比較次數的程式與輸出</summary><div class="pseudo-code" style="font-size:.72rem;"><span class="line"><span class="kw">from</span> random <span class="kw">import</span> Random</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line"><span class="kw">def</span> <span class="fn">comparisons</span>(A):</span>
+<span class="line">    <span class="str">"""Comparisons made by quicksort with the last element as pivot."""</span></span>
+<span class="line">    A = A[:]</span>
+<span class="line">    count = <span class="num">0</span></span>
+<span class="line">    stack = [(<span class="num">0</span>, <span class="fn">len</span>(A) - <span class="num">1</span>)]</span>
+<span class="line">    <span class="kw">while</span> stack:</span>
+<span class="line">        p, r = stack.pop()</span>
+<span class="line">        <span class="kw">if</span> p &gt;= r:</span>
+<span class="line">            <span class="kw">continue</span></span>
+<span class="line">        x, i = A[r], p - <span class="num">1</span></span>
+<span class="line">        <span class="kw">for</span> j in <span class="fn">range</span>(p, r):</span>
+<span class="line">            count += <span class="num">1</span></span>
+<span class="line">            <span class="kw">if</span> A[j] &lt;= x:</span>
+<span class="line">                i += <span class="num">1</span></span>
+<span class="line">                A[i], A[j] = A[j], A[i]</span>
+<span class="line">        A[i + <span class="num">1</span>], A[r] = A[r], A[i + <span class="num">1</span>]</span>
+<span class="line">        stack += [(p, i), (i + <span class="num">2</span>, r)]</span>
+<span class="line">    <span class="kw">assert</span> A == <span class="fn">sorted</span>(A)</span>
+<span class="line">    <span class="kw">return</span> count</span>
+<span class="line"> </span>
+<span class="line"> </span>
+<span class="line">rng = Random(<span class="num">211</span>)</span>
+<span class="line"><span class="kw">for</span> n in (<span class="num">500</span>, <span class="num">1000</span>, <span class="num">2000</span>):</span>
+<span class="line">    runs = [comparisons(rng.sample(<span class="fn">range</span>(n), n)) <span class="kw">for</span> _ in <span class="fn">range</span>(<span class="num">20</span>)]</span>
+<span class="line">    <span class="fn">print</span>(<span class="str">f</span><span class="str">"</span><span class="str">n=</span><span class="str">{</span>n<span class="str">}</span><span class="str">: random average </span><span class="str">{</span><span class="fn">sum</span>(runs) / <span class="fn">len</span>(runs)<span class="str">:</span><span class="str">.0f</span><span class="str">}</span><span class="str">, sorted </span><span class="str">{</span>comparisons(<span class="fn">list</span>(<span class="fn">range</span>(n)))<span class="str">}</span><span class="str">"</span>)</span>
+<span class="line"> </span></div>
+<div class="expected-out"><span class="eo-tag">執行輸出（src/why_algorithms/pivot.py）</span><pre>n=500: random average 4871, sorted 124750
+n=1000: random average 11115, sorted 499500
+n=2000: random average 25282, sorted 1999000</pre></div>
+</details>
+<h3>有些事，再試也沒有用</h3>
+<p>實測能告訴你某個程式有多快，卻沒辦法告訴你「有沒有可能更快」。第 03 章會證明：任何只靠兩兩比較來排序的演算法，最壞情況都至少要做 $\Omega(n\lg n)$ 次比較。這句話講的是<strong>所有</strong>這類演算法，包括還沒有人寫出來的。知道<a href="sorting.html#lowerbound">這個下界</a>，你就不會再叫 AI「想辦法把比較排序做到線性時間」，而會改問：我的資料是不是範圍不大的整數，可以<a href="sorting.html#linear">不靠比較來排</a>？</p>
+<p>硬體也救不了成長率。假設某個演算法要 $2^n$ 步，換成快 1000 倍的電腦，同樣時間內能處理的 $n$ 只會增加大約 $\lg 1000\approx 9.97$。原本剛好做到 40，現在頂多做到 49，如此而已。</p>
+<div class="info-box"><span class="info-label">延伸：NP-hard 是什麼訊號</span><p>第 11 章會遇到一大群目前沒有人找到多項式時間演算法的問題。認出手上的問題是 NP-hard，並不代表每一筆資料都解不動，但它會改變你接下來的問題：資料有沒有特殊結構？規模是不是小到可以硬解？能不能接受<a href="np_approx.html#approx">有保證的近似解</a>？這比反覆要求「再快一點」有用得多。</p></div>
+<div class="quiz-box"><div class="quiz-label">自我檢測 · 成本</div><p>某演算法需要 $2^n$ 步，目前一小時可以處理 $n=30$。換成快 1000 倍的電腦，一小時大約能處理到多大？</p><div class="quiz-options" id="w3Options">
+<div class="quiz-opt" data-correct="false" data-fb="那是線性時間才有的好處。這裡 n 每加 1，工作量就加倍。" onclick="quizCheck('w3', this)"><span class="opt-letter">(A)</span> n = 30,000</div>
+<div class="quiz-opt" data-correct="true" data-fb="對。2 的 10 次方是 1024，所以快 1000 倍大約只抵得過 n 增加 10。嚴格來說，若 n = 30 剛好用滿一小時，上限是 39。" onclick="quizCheck('w3', this)"><span class="opt-letter">(B)</span> n = 40</div>
+<div class="quiz-opt" data-correct="false" data-fb="n 從 30 到 300，工作量會變成 2 的 270 次方倍，遠遠超過 1000 倍。" onclick="quizCheck('w3', this)"><span class="opt-letter">(C)</span> n = 300</div>
+</div><div class="quiz-feedback" id="w3Feedback"></div></div></section>
+
+<section id="learn"><h2>怎麼用 AI 學這門課</h2>
+<p>回到最初的問題。學演算法，是為了能判斷一個方法<strong>在什麼條件下正確、要花多少資源，以及手上的證據夠不夠支撐你要做的決定</strong>。就算 AI 每次都答對，你還是得有辦法知道它答對了，並決定要不要照做。</p>
+<p>這種判斷力要靠自己練，而用法不同，結果可能差很多。Bastani 等人在土耳其一所高中找了將近一千名學生做實驗。練習數學時可以使用一般 GPT-4 聊天介面的學生，練習成績比對照組高 48%；但收走工具後考試，成績反而比從未使用的對照組低 17%。另一組用的是加了防護的版本，它會給提示、不直接給答案，考試成績就和對照組沒有顯著差異。這是高中數學，不能直接套到大學的演算法課，但提醒很清楚：練習時做得好，不等於學會了。</p>
+<h3>四個具體做法</h3>
+<p><strong>動手前先寫三行。</strong>輸入的範圍是什麼（可不可以是負的、空的、重複的）？輸出要滿足什麼？你猜哪一類輸入會最慢或最容易出錯？第三行猜錯也沒關係，發現自己猜錯正是學到東西的時候。</p>
+<p><strong>向 AI 要反例，不要答案。</strong>「幫我寫活動選擇」換來一段程式；「我打算先選最短的，請給我一個最小的反例，先不要告訴我正確做法」換來的是你剛才在這一頁經歷的過程。拿到反例後，親手算一遍。</p>
+<p><strong>自己寫暴力解來核對。</strong>暴力解很慢，但通常簡單到你能確信它是對的。拿小規模的隨機資料，比對題目真正要求的結果；像活動選擇要比的是場數，兩邊選出的活動可以不同。比對完再問自己一句：我的產生器<em>沒有</em>產生過哪些輸入？</p>
+<p><strong>隔天關掉 AI 重來一次。</strong>每章挑一個演算法，從空白檔案寫出來，再用三句話說明它為什麼正確。卡住的那一句，就是該回去重讀的地方。</p>
+<h3>可以直接貼上的提示詞</h3>
+<div class="prompt-text" id="promptText">我正在修演算法課（教科書是 CLRS 第四版，用 Python）。請當我的助教，不要直接給完整解答或完整程式。
+1. 先問我打算怎麼做、為什麼覺得它正確。
+2. 如果我的方法有錯，給我一個最小的反例，讓我自己找出哪一步不成立。
+3. 如果我的方法是對的，請挑戰我的理由：它用到什麼前提？拿掉前提會怎樣？
+4. 最後問我最壞情況的執行時間，等我回答後再告訴我對不對。
+只有在我說「請給完整答案」時，才給完整解答。</div>
+<div class="controls-bar"><button class="btn btn-step" id="copyPrompt">複製提示詞</button><span id="copyMsg" aria-live="polite" style="font-size:.85rem"></span></div>
+<h3>帶著這張小表進教室</h3>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>每學一個演算法就問</th><th>活動選擇的答案</th></tr></thead><tbody>
+<tr><td>它承諾什麼？</td><td>選出場數最多的相容活動</td></tr>
+<tr><td>靠什麼條件？</td><td>每場活動價值相同，只有一間會議室</td></tr>
+<tr><td>為什麼正確？</td><td>把最佳解的第一場換成最早結束的，不會變差</td></tr>
+<tr><td>要花多少？</td><td>排序 O(n lg n)；之後只記住上一場的結束時間，掃一遍 Θ(n)</td></tr>
+<tr><td>條件變了怎麼辦？</td><td>每場價值不同時，改用動態規劃（第 04 章）</td></tr>
+</tbody></table></div>
+<p>最後一列的變化，就是<a href="dp.html#interval">第 04 章的加權區間排程</a>。</p></section>
+
+<section id="check"><h2>自我檢核</h2>
+<div class="quiz-box"><div class="quiz-label">EXERCISE 1</div><p>AI 說「先選最早結束」通過了 10,000 組測試，所以是最佳的。這個結論對，但理由不夠。最好的下一步是什麼？</p><div class="quiz-options" id="w4Options">
+<div class="quiz-opt" data-correct="false" data-fb="測試組數增加十倍，仍然是抽樣，理由的性質沒有改變。" onclick="quizCheck('w4', this)"><span class="opt-letter">(A)</span> 把測試增加到 100,000 組</div>
+<div class="quiz-opt" data-correct="false" data-fb="兩個模型可能一起犯同樣的錯；意見一致不等於有理由。" onclick="quizCheck('w4', this)"><span class="opt-letter">(B)</span> 換另一個 AI 問，看答案是否一致</div>
+<div class="quiz-opt" data-correct="true" data-fb="對。你在前面已經做過這件事：第 1 步決定怎麼選，第 3 步檢查這個選法能不能保證 g 不比 a 晚結束。" onclick="quizCheck('w4', this)"><span class="opt-letter">(C)</span> 逐步檢查交換論證，確認每一步用到的條件都成立</div>
+</div><div class="quiz-feedback" id="w4Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">EXERCISE 2</div><p>會議室的規則改了：每場活動有不同的租金，要讓總租金最高。「先選最早結束」還能用嗎？</p><div class="quiz-options" id="w5Options">
+<div class="quiz-opt" data-correct="false" data-fb="試試看：[0,2) 租金 1、[1,5) 租金 10。先選最早結束只拿到 1。" onclick="quizCheck('w5', this)"><span class="opt-letter">(A)</span> 可以，證明沒有提到租金，所以不受影響</div>
+<div class="quiz-opt" data-correct="true" data-fb="對。第 4 步的「場數沒變」換成租金後就不成立：把 a 換成 g，總租金可能變少。例如 [0,2) 租金 1 與 [1,5) 租金 10。" onclick="quizCheck('w5', this)"><span class="opt-letter">(B)</span> 不行，把 a 換成 g 之後，總租金可能下降</div>
+<div class="quiz-opt" data-correct="false" data-fb="[0,2) 與 [2,4) 租金各 6，[1,3) 租金 10：先選最貴只拿到 10，最佳是 12。" onclick="quizCheck('w5', this)"><span class="opt-letter">(C)</span> 不行，改成先選租金最高的就對了</div>
+</div><div class="quiz-feedback" id="w5Feedback"></div></div>
+<div class="quiz-box"><div class="quiz-label">EXERCISE 3</div><p>哪一個提問最能幫你學會這門課？</p><div class="quiz-options" id="w6Options">
+<div class="quiz-opt" data-correct="true" data-fb="對。你先提出方法與理由，AI 負責找漏洞，最後的判斷仍由你完成。" onclick="quizCheck('w6', this)"><span class="opt-letter">(A)</span> 「這是我的方法和理由，請找一個最小的反例，先別給正解。」</div>
+<div class="quiz-opt" data-correct="false" data-fb="讀得懂不等於推得出來。讀完解答後，試著關掉它自己推一遍，才知道卡在哪裡。" onclick="quizCheck('w6', this)"><span class="opt-letter">(B)</span> 「請寫出完整解答，並加上詳細註解。」</div>
+<div class="quiz-opt" data-correct="false" data-fb="它多半會說對。你需要的是能檢查的理由。" onclick="quizCheck('w6', this)"><span class="opt-letter">(C)</span> 「你確定這是對的嗎？」</div>
+</div><div class="quiz-feedback" id="w6Feedback"></div></div></section>
+
+<section id="sources"><h2>資料來源</h2>
+<div class="x-scroll"><table class="cmp-table"><thead><tr><th>來源</th><th>本頁用在哪裡</th></tr></thead><tbody>
+<tr><td>Cormen 等，<em>Introduction to Algorithms</em> 第四版，15.1、22.3、第 7 章、8.1</td><td>活動選擇、Dijkstra、快速排序、比較排序下界</td></tr>
+<tr><td><a href="https://deepmind.google/discover/blog/gemini-achieves-gold-level-performance-at-the-international-collegiate-programming-contest-world-finals/">Google DeepMind，2025 年 9 月 17 日</a></td><td>ICPC 世界總決賽 12 題解出 10 題（公司自行發布）</td></tr>
+<tr><td><a href="https://ir.cwi.nl/pub/23709">de Gouw 等，CAV 2015</a></td><td>驗證 OpenJDK 排序程式時發現的錯誤</td></tr>
+<tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/">Bastani 等，<em>PNAS</em> 122(26)，2025</a>（2025 年 8 月另有<a href="https://doi.org/10.1073/pnas.2518204122">更正通知</a>）</td><td>高中數學課使用生成式 AI 的實驗</td></tr>
+</tbody></table></div>
+<p>本頁附的程式都固定亂數種子，你可以自己重跑；互動區的按鈕則每次抽新的資料。外部資料查閱於 2026 年 12 月。</p></section>
+
+<section id="cards"><h2>關鍵詞彙卡 <span class="sec-badge">10 張</span></h2><p>先說出定義再翻面。這些詞整學期都會用到。</p><div class="fc-controls"><button id="fcShuffle">洗牌</button><button id="fcFlipAll">全部翻面</button><button id="fcUnflip">全部翻回</button></div><div class="fc-grid" id="fcGrid"></div></section>
+<div class="chapter-nav"><a class="home" href="index.html"><div class="nav-dir">INDEX</div><div class="nav-title">章節總覽</div></a><span></span><a class="next" href="setup.html"><div class="nav-dir">下一頁 ▸</div><div class="nav-title">環境設定與驗收</div></a></div></div>
+<footer>課前準備 1 · 演算法 × CLRS 互動自學網站</footer>
+<script>
+const FLASHCARDS = [
+{"front":"正確的演算法","back":"對每一個合法輸入都會停止，並給出正確輸出。"},
+{"front":"反例（counterexample）","back":"讓某個主張不成立的一組具體輸入。一個就足以推翻「對所有輸入都正確」。"},
+{"front":"貪婪演算法（greedy algorithm）","back":"每一步做眼前看起來最好的選擇，不回頭。是否最佳需要證明。"},
+{"front":"交換論證（exchange argument）","back":"把最佳解中的一項換成貪婪的選擇，並說明結果不會變差。"},
+{"front":"前提（precondition）","back":"保證成立所需的條件。例如 Dijkstra 要求邊權非負。"},
+{"front":"暴力解（brute force）","back":"檢查所有可能。很慢但容易確信正確，適合在小規模輸入上對答案。"},
+{"front":"與暴力解比對","back":"用大量小規模輸入，比較快速解與暴力解的結果，藉此找出錯誤。找不到錯不等於證明正確。"},
+{"front":"最壞情況執行時間","back":"大小為 n 的所有輸入中，執行時間的最大值。"},
+{"front":"下界（lower bound）","back":"成本至少有多大。例如任何正確的比較排序，總有某些長度 n 的輸入需要 Ω(n lg n) 次比較。"},
+{"front":"隨機測試通過率","back":"描述方法在某種輸入分布上的表現；換一種產生資料的方式，數字就可能改變。"}
+];
+(function(){
+const INIT=[[0,3],[4,2],[7,4]],HINT=[[1,4],[5,3],[6,4]];let acts=INIT.map(a=>a.slice());
+const names=['A','B','C'];
+const ok=(a,b)=>a[0]+a[1]<=b[0]||b[0]+b[1]<=a[0];
+function greedy(A){const idx=A.map((_,i)=>i).sort((i,j)=>A[i][1]-A[j][1]||i-j),c=[];idx.forEach(i=>{if(c.every(j=>ok(A[i],A[j])))c.push(i);});return c;}
+function best(A){let b=[];for(let m=0;m<1<<A.length;m++){const c=[];for(let i=0;i<A.length;i++)if(m>>i&1)c.push(i);if(c.length>b.length&&c.every((x,k)=>c.slice(k+1).every(y=>ok(A[x],A[y]))))b=c;}return b;}
+const box=$('actInputs');
+names.forEach((n,i)=>{const r=document.createElement('div');r.className='act-row';r.innerHTML='<b>'+n+'</b><label>開始<input type="range" min="0" max="10" data-i="'+i+'" data-k="0" aria-label="活動 '+n+' 開始時間"><output></output></label><label>長度<input type="range" min="1" max="6" data-i="'+i+'" data-k="1" aria-label="活動 '+n+' 長度"><output></output></label>';box.appendChild(r);});
+box.addEventListener('input',e=>{const t=e.target;acts[+t.dataset.i][+t.dataset.k]=+t.value;draw();});
+const iv=a=>'['+a[0]+','+(a[0]+a[1])+')';
+function draw(){
+ box.querySelectorAll('input').forEach(t=>{const v=acts[+t.dataset.i][+t.dataset.k];t.value=v;t.nextElementSibling.textContent=v;});
+ const g=greedy(acts),b=best(acts),X=t=>34+t*20;
+ let s='<svg viewBox="0 0 370 152" width="100%" style="max-width:640px;display:block;margin:auto" role="img" aria-label="三場活動的時間軸">';
+ for(let t=0;t<=16;t+=2)s+='<line x1="'+X(t)+'" y1="8" x2="'+X(t)+'" y2="126" stroke="#ddd6c8"/><text x="'+X(t)+'" y="143" text-anchor="middle" font-size="11" fill="#6f6a5e">'+t+'</text>';
+ acts.forEach((a,i)=>{const y=14+i*37,on=g.includes(i);s+='<text x="8" y="'+(y+19)+'" font-size="13" font-weight="700">'+names[i]+'</text><rect x="'+X(a[0])+'" y="'+y+'" width="'+a[1]*20+'" height="28" rx="4" fill="'+(on?'#1a6b4a':'#d5d0c4')+'"/><text x="'+(X(a[0])+a[1]*10)+'" y="'+(y+18)+'" text-anchor="middle" font-size="11" fill="'+(on?'#fff':'#333')+'">'+(on?'選':'')+'</text>';});
+ $('actSvg').innerHTML=s+'</svg>';
+ const G=g.map(i=>names[i]).sort().join('、'),B=b.map(i=>names[i]).join('、');
+ setStatus('actStatus',g.length<b.length?'<b>找到反例！</b>先選最短只得到 '+g.length+' 場（'+G+'），最佳是 '+b.length+' 場（'+B+'）。':'先選最短得到 '+g.length+' 場（'+G+'），最佳也是 '+b.length+' 場。還不是反例。');
+}
+$('actReset').onclick=()=>{acts=INIT.map(a=>a.slice());$('actNote').textContent='';draw();};
+$('actHint').onclick=()=>{acts=HINT.map(a=>a.slice());$('actNote').textContent='提示：已經把 A 放在 [1,5)、C 放在 [6,10)，兩場不衝突。現在移動 B，讓它同時碰到左右兩場，而且比兩場都短。';draw();};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+$('actRandom').onclick=()=>{let pass=0,bad=null;for(let t=0;t<1000;t++){const A=[];for(let i=0;i<6;i++)A.push([ri(0,14),ri(1,6)]);if(greedy(A).length===best(A).length)pass++;else if(!bad)bad=A;}
+ $('actNote').textContent='1000 組中有 '+pass+' 組得到最佳解（'+(pass/10).toFixed(1)+'%）。'+(bad?'其中一組失敗的輸入：'+bad.map(iv).join('、')+'。先選最短得到 '+greedy(bad).length+' 場，最佳是 '+best(bad).length+' 場。':'這次剛好沒有遇到反例，再按一次看看。');};
+draw();
+
+const FB={1:'這一步只是取名字。活動集合非空，最短的活動與場數最多的排程都存在。再看看其他步驟。',2:'這一步只是描述要做的替換，還沒有宣稱替換後可行，所以沒有錯。再看看其他步驟。',3:'就是這一步。長度短，不代表結束得早。取 O＝{[1,5), [6,10)}，g＝[4,7)：g 長 3，a＝[1,5) 長 4，但 g 在 7 結束，晚於 a 的 5。換上去之後，g 會與 [6,10) 重疊。',4:'如果第 3 步成立，這一步的推論就沒問題：後面的活動都在 a 結束後才開始，g 又不比 a 晚結束。所以問題出在更前面。'};
+document.querySelectorAll('.proof-step').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.proof-step').forEach(x=>x.classList.remove('ok','hit'));const k=b.dataset.k;b.classList.add(k==='3'?'hit':'ok');setStatus('proofStatus',FB[k]);if(k==='3')$('repair').hidden=false;}));
+const RF={'':'',start:'不行。最早開始的活動可能拖很久才結束。例如 [0,9)、[1,3)、[4,6)：選了第一場就只剩 1 場，最佳是 2 場。',conf:'直覺不錯，但衝突少也推不出結束得早，第 3 步仍然沒有依據。這個規則其實也有反例，只是比較大，第 05 章會給你看。',finish:'對。g 是所有活動中最早結束的，a 也是其中一場，所以 g 一定不晚於 a 結束，第 3 步直接由選法得到，第 2、4 步照舊成立。這樣就證明了「有一個最佳排程包含 g」。固定 g 之後，只看在 g 結束後才開始的活動；如果那裡還能多排一場，接到 g 後面就會比最佳解更好，矛盾。所以可以對剩下的活動重複同一套論證，直到沒有活動可選。'};
+$('ruleSel').onchange=e=>{$('ruleFb').textContent=RF[e.target.value];};
+
+function cmp(A){A=A.slice();let c=0;const st=[[0,A.length-1]];while(st.length){const [p,r]=st.pop();if(p>=r)continue;const x=A[r];let i=p-1;for(let j=p;j<r;j++){c++;if(A[j]<=x){i++;const t=A[i];A[i]=A[j];A[j]=t;}}const t=A[i+1];A[i+1]=A[r];A[r]=t;st.push([p,i],[i+2,r]);}return c;}
+function qs(){const n=+$('qsN').value;$('qsNv').textContent=n;const S=Array.from({length:n},(_,i)=>i),R=S.slice();for(let i=n-1;i>0;i--){const j=ri(0,i),t=R[i];R[i]=R[j];R[j]=t;}
+ const a=cmp(R),b=cmp(S);$('qsBars').innerHTML=[['隨機輸入',a,'#1a6b4a'],['已排序輸入',b,'#c0392b']].map(([l,v,c])=>'<div style="margin:.6rem 0;font-size:.88rem">'+l+'：<b class="mono">'+v.toLocaleString('en-US')+'</b> 次比較<div style="height:14px;border-radius:4px;background:'+c+';width:'+Math.max(.5,100*v/b)+'%"></div></div>').join('');
+ setStatus('qsStatus','n = '+n+' 時，已排序輸入的比較次數是這組隨機輸入的 '+(b/a).toFixed(1)+' 倍。');}
+$('qsN').addEventListener('input',qs);$('qsRun').onclick=qs;qs();
+$('copyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText($('promptText').textContent);$('copyMsg').textContent='已複製';}catch(e){const r=document.createRange();r.selectNodeContents($('promptText'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copyMsg').textContent='瀏覽器不允許自動複製，已替你選取文字，請按 Ctrl+C（macOS 按 ⌘C）';}};
+})();
+</script>
