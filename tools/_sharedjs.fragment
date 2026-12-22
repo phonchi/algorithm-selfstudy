@@ -117,3 +117,9 @@ document.addEventListener('DOMContentLoaded', function setupNav() {
   window.addEventListener('scroll', update, { passive: true });
   update();
 });
+/* 橫幅在畫面上時標記章節導覽（只有手機寬度的 CSS 會用到） */
+document.addEventListener('DOMContentLoaded', () => {
+  const hero = document.querySelector('.hero'), nav = document.getElementById('floatNav');
+  if (!hero || !nav || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(([e]) => nav.classList.toggle('at-hero', e.isIntersecting), {rootMargin: '-35% 0px 0px 0px'}).observe(hero);
+});

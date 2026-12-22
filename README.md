@@ -20,4 +20,6 @@ NSYSU MATH211 演算法課程（2027 春）的互動自學網站，對應教科�
 純靜態 HTML（無 build step），樣式與 JS 全部內嵌，透過 GitHub Pages 部署。
 頁面骨架沿用姊妹站 [ds-cpp-selfstudy](https://github.com/phonchi/ds-cpp-selfstudy)。
 
+橫幅右側的章節代表圖由 `python3 tools/gen_hero_art.py` 產生（寫回 body 片段與 `index.html`），改圖請改這支程式。
+
 `tools/rebuild_all.sh [頁名...]` 依 title 表重組章節頁；底層的 `tools/build_page.sh <輸出> "<title>" <body片段>` 可從 `tools/_head.fragment`＋`tools/extra.css`＋內容片段組裝章節頁；`src/` 存放驗證用的 C++／Python 原始碼。
