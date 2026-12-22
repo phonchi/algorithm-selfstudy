@@ -136,3 +136,4 @@ mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:a
 @media print{.hk{animation:none;}}
 /* 手機：橫幅還在畫面上時先收起章節導覽，免得蓋住代表圖 */
 @media(max-width:768px){.float-nav{transition:opacity .2s,visibility .2s;}.float-nav.at-hero{opacity:0;visibility:hidden;}}
+@media(min-width:769px) and (max-width:1020px){.hero.has-art .hero-content{max-width:calc(100vw - 210px);}}

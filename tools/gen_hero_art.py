@@ -85,7 +85,7 @@ def why_algorithms():
 def setup():
     o = R(8, 10, 464, 298, '#11131f', 'rgba(255,255,255,.22)', 12) + ''.join(f'<circle cx="{30 + 20 * i}" cy="32" r="6" fill="{c}"/>' for i, c in enumerate([BAD, HOT, OK])) + L(8, 52, 472, 52)
     rows = [('$ ', 'python3 --version', FG), ('', 'Python 3.13.12', DIM), ('$ ', 'python3 -m venv .venv', FG), ('$ ', 'source .venv/bin/activate', FG),
-            ('(.venv) $ ', 'python -m pip install notebook', FG), ('(.venv) $ ', 'jupyter notebook', FG)]
+            ('(.venv) $ ', 'python -m pip install notebook …', FG), ('(.venv) $ ', 'jupyter notebook', FG)]
     for i, (p, s, c) in enumerate(rows):
         y = 88 + i * 36
         o += key(T(28, y, p, 16, OK, 'start', True, 700) + T(28 + len(p) * 9.6, y, s, 16, c, 'start', True))
@@ -232,12 +232,12 @@ def graph_traversal():
 def mst():
     P0 = dict(a=(110, 167), b=(232, 45), c=(473, 45), d=(714, 45), e=(836, 167), f=(714, 287), g=(473, 287), h=(232, 287), i=(352, 167))
     P = {v: (30 + (x - 110) * .578, 48 + (y - 45) * .87) for v, (x, y) in P0.items()}
-    E = [('ab', 4), ('ah', 8), ('bc', 8), ('bh', 11), ('cd', 7), ('cf', 4), ('ci', 2), ('de', 9), ('df', 14), ('ef', 10), ('fg', 2), ('gh', 1), ('gi', 6), ('hi', 7)]
+    E = [('ab', 4), ('bc', 8), ('ah', 8), ('bh', 11), ('cd', 7), ('cf', 4), ('ci', 2), ('de', 9), ('df', 14), ('ef', 10), ('fg', 2), ('gh', 1), ('gi', 6), ('hi', 7)]
     p = {v: v for v in P}; find = lambda v: v if p[v] == v else find(p[v]); A = []
     for e, w in sorted(E, key=lambda t: t[1]):
         a, b = find(e[0]), find(e[1])
         if a != b: p[a] = b; A.append(e)
-    tot = sum(w for e, w in E if e in A); assert len(A) == 8 and tot == 37
+    tot = sum(w for e, w in E if e in A); assert len(A) == 8 and tot == 37 and 'bc' in A  # 與頁內圖 21.1 選同一棵
     o = ''; labs = ''
     for e, w in E:
         if e not in A: o += L(*P[e[0]], *P[e[1]], 'rgba(255,255,255,.32)', 2)
