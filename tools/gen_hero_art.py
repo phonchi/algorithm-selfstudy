@@ -359,17 +359,26 @@ def strings():
     return o + cap('KMP：用已經比對過的部分決定移多遠'), 'KMP 字串比對：位移 4 時比對五個字元後失敗，依前綴函數右移 2 格，前三個字元不用重比'
 
 def index():
-    N = ['基礎', '分治', '排序', '動態規劃', '貪婪', '圖的走訪', '最小生成樹', '最短路徑', '攤還', '最大流', 'NP']
-    HREF = 'foundations analysis sorting dp greedy graph_traversal mst shortest_paths amortized flow np_approx'.split(); assert len(HREF) == len(N) and all((ROOT / f'{h}.html').exists() for h in HREF)
-    P = [(54 + i * 124, 48) for i in range(4)] + [(426 - i * 124, 158) for i in range(4)] + [(54 + i * 124, 268) for i in range(3)]
-    d = f'M{P[0][0]} 48H426C486 48 486 158 426 158H54C-6 158 -6 268 54 268H{P[-1][0]}'
-    o = f'<path d="{d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>'
-    C = [HOT, HOT, HOT, OK, OK, BLUE, BLUE, BLUE, OK, BLUE, BAD]
-    for i, ((x, y), s) in enumerate(zip(P, N)): 
-        ring = f'<circle class="ring" cx="{x}" cy="{y}" r="33" fill="none" stroke="#fff" stroke-width="3"/>'
-        o += key(f'<a class="map-node" href="{HREF[i]}.html" aria-label="第 {i + 1:02d} 章：{s}">' + R(x - 50, y - 38, 100, 98, 'transparent') + ring
-                 + node(x, y, f'{i + 1:02d}', 27, C[i], DARK, '#fff', 20) + T(x, y + 50, s, 16, FG, w=600) + '</a>')
-    return o + T(240 + 190, 274, '11 章，', 15, DIM) + T(240 + 190, 298, '從排序走到 NP', 15, DIM), '課程地圖：點選進入各章'
+    """課程地圖：每個圓點都是連結；DOM 順序＝Tab 順序。"""
+    PREP = [('why_algorithms', '為什麼學'), ('setup', '環境'), ('prereq_math', '數學'), ('prereq_ds', '資料結構'), ('prereq_python', 'Python'), ('prereq_cpp', 'C++')]
+    CH = [('foundations', '基礎', HOT), ('analysis', '分治', HOT), ('sorting', '排序', HOT), ('dp', '動態規劃', OK), ('greedy', '貪婪', OK), ('graph_traversal', '圖的走訪', BLUE),
+          ('mst', '最小生成樹', BLUE), ('shortest_paths', '最短路徑', BLUE), ('amortized', '攤還', OK), ('flow', '最大流', BLUE), ('np_approx', 'NP', BAD)]
+    FLEX = [('number_theory', '數論'), ('strings', '字串')]
+    seen = []
+    def link(page, name, code, label, x, y, r, c, dy, w, fs):
+        seen.append(page)
+        assert (ROOT / f'{page}.html').exists()
+        return key(f'<a class="map-node" href="{page}.html" aria-label="{name}：{label}">' + R(x - w / 2, y - r - 7, w, r + dy + 16, 'transparent')
+                   + f'<circle class="ring" cx="{x:g}" cy="{y}" r="{r + 6}" fill="none" stroke="#fff" stroke-width="3"/>'
+                   + node(x, y, code, r, c, DARK, '#fff', 19 if r > 22 else 16) + T(x, y + dy, label, fs, FG, w=600) + '</a>', len(seen) * .35)
+    o = R(1, 1, 478, 102, 'rgba(255,255,255,.09)', r=14) + T(14, 20, '課前準備', 13, DIM, 'start') + R(288, 296, 191, 103, 'rgba(255,255,255,.09)', r=14) + T(302, 315, '自主學習', 13, DIM, 'start')
+    o += '<path d="M54 142H426C486 142 486 238 426 238H54C-6 238 -6 334 54 334H232" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>'
+    for i, (g, n) in enumerate(PREP): o += link(g, f'課前準備 {i + 1}', f'P{i + 1}', n, 47 + i * 77.2, 50, 20, '#e8ecf5', 40, 76, 15)
+    XY = [(54 + i * 124, 142) for i in range(4)] + [(426 - i * 124, 238) for i in range(4)] + [(54 + i * 89, 334) for i in range(3)]
+    for i, ((g, n, c), (x, y)) in enumerate(zip(CH, XY)): o += link(g, f'第 {i + 1:02d} 章', f'{i + 1:02d}', n, x, y, 26, c, 47, 88, 16)
+    for i, (g, n) in enumerate(FLEX): o += link(g, f'自主學習 {"AB"[i]}', 'AB'[i], n, 340 + i * 88, 346, 20, '#d9c2f0', 40, 84, 15)
+    assert len(seen) == len(set(seen)) == 19
+    return o, '課程地圖：點選進入各頁'
 
 # 每頁底色：由站上的深墨色漸變到該頁主色
 TINT = dict(why_algorithms=('#472a4c', '#7a3344'), setup=('#263449', '#3b5068'), prereq_math=('#26416f', '#2f6690'), prereq_ds=('#1c4a52', '#1f6b62'),
@@ -398,7 +407,7 @@ def main():
         for m in re.finditer(r'<div\b|</div>', s[i:]):
             depth += 1 if m[0] != '</div>' else -1
             if depth == 0: i += m.end(); break
-        svg = f'\n<!-- hero-art --><svg class="hero-art" viewBox="0 0 {W} {H}" role="{'group' if n == 'index' else 'img'}" aria-label="{escape(label)}">{art}</svg><!-- /hero-art -->'
+        svg = f'\n<!-- hero-art --><svg class="hero-art" viewBox="0 0 {W} {400 if n == 'index' else H}" role="{'group' if n == 'index' else 'img'}" aria-label="{escape(label)}">{art}</svg><!-- /hero-art -->'
         out[f] = s[:i] + svg + s[i:]
     for f, s in out.items(): f.write_text(s)   # 全部算完才寫
     print('hero art:', len(out), 'files')
