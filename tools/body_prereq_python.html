@@ -439,7 +439,7 @@ function updateRange() {
 document.getElementById('rangeForm').addEventListener('submit', event => {event.preventDefault(); updateRange();});
 updateRange();
 document.addEventListener('keydown', event => {
-    const target = event.target.closest('.quiz-opt, .fc-card');
+    const target = event.target.closest('.fc-card');
     if (target && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         target.click();

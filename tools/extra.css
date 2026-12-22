@@ -116,3 +116,5 @@
 /* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
 mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
 @media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}}
+/* 全站：鍵盤操作 quiz 選項時的焦點框。 */
+.quiz-opt:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;}

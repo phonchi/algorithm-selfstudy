@@ -448,6 +448,8 @@ footer{text-align:center;padding:2rem;font-size:.85rem;color:var(--muted);border
 /* 全站：長的行間公式與比較表在窄螢幕內部橫向捲動，不撐開頁面。 */
 mjx-container[display="true"]{max-width:100%;min-width:0 !important;overflow-x:auto;overflow-y:hidden;}
 @media (max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}section > table.cmp-table{display:block;max-width:100%;overflow-x:auto;}}
+/* 全站：鍵盤操作 quiz 選項時的焦點框。 */
+.quiz-opt:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;}
 </style>
 </head>
 <body>
@@ -464,6 +466,23 @@ function quizCheck(quizId, optEl) {
   fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
   fb.innerHTML = (isCorrect ? '<strong>正確 ✓</strong> ' : '<strong>不對 ✗</strong> ') + (optEl.dataset.fb || '');
 }
+
+/* quiz 選項的鍵盤操作：Tab 移動、Enter／空白鍵作答。全站統一在這裡處理，頁面不要再各自監聽。 */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.quiz-opt').forEach(o => { o.tabIndex = 0; o.setAttribute('role', 'button'); });
+  document.querySelectorAll('.quiz-feedback').forEach(f => f.setAttribute('aria-live', 'polite'));
+});
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'Enter' && e.key !== ' ') || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!e.target.matches('.quiz-opt')) return;
+  e.preventDefault();          // 空白鍵不捲動頁面
+  if (!e.repeat) e.target.click();
+});
+/* MathJax 會讓每個公式都能取得焦點；選項內的公式要排除，Tab 才會一次跳一個選項。 */
+window.addEventListener('load', () => {
+  window.MathJax?.startup?.promise?.then(() =>
+    document.querySelectorAll('.quiz-opt mjx-container').forEach(m => { m.tabIndex = -1; }));
+});
 
 function hlLine(rootId, n) {
   const root = $(rootId);

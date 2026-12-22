@@ -232,7 +232,7 @@ const heapPlayer=new Player({frames:heapFrames,apply:heapApply});
 heapPlayer.reset();
 heapPlayer.i=0;
 document.addEventListener('keydown',event=>{
-  if(event.target.matches('.quiz-opt,.fc-card') && ['Enter',' '].includes(event.key)){
+  if(event.target.matches('.fc-card') && ['Enter',' '].includes(event.key)){
     event.preventDefault();
     event.target.click();
   }

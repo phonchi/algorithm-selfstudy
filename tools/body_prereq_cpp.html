@@ -393,7 +393,7 @@ function showCopy(mode) {
   document.getElementById('copyResult').textContent = messages[mode];
 }
 document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.quiz-opt, .fc-card')) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.fc-card')) {
     e.preventDefault();
     e.target.click();
   }
