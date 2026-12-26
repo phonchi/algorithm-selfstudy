@@ -1,7 +1,7 @@
 [
  {
   "front": "相鄰串列",
-  "back": "每個頂點存相鄰頂點，空間 Θ(V+E)，查邊 O(出度)。"
+  "back": "每個頂點存相鄰頂點，空間 Θ(V+E)，查邊 O(|Adj[u]|)。"
  },
  {
   "front": "相鄰矩陣",
@@ -70,5 +70,21 @@
  {
   "front": "STRONGLY-CONNECTED-COMPONENTS",
   "back": "第一次 DFS 求完成時間，第二次在轉置圖依遞減時間搜尋，各樹為元件。"
+ },
+ {
+  "front": "聚集分析（aggregate analysis）",
+  "back": "把每種工作在整個執行中的總量加起來；BFS 每個頂點至多入列一次、每個串列至多掃描一次，故 O(V+E)。"
+ },
+ {
+  "front": "前驅子圖（predecessor subgraph）",
+  "back": "由 π 指標構成的子圖；BFS 得到廣度優先樹，DFS 得到深度優先森林。"
+ },
+ {
+  "front": "前向邊與交叉邊",
+  "back": "探索 (u, v) 時 v 為黑色：u.d < v.d 為前向邊，u.d > v.d 為交叉邊。"
+ },
+ {
+  "front": "Kahn 演算法",
+  "back": "反覆輸出入度 0 的頂點並刪去其出邊，Θ(V+E)；輸出少於 |V| 個表示有環。"
  }
 ]
